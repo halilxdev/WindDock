@@ -1,0 +1,85 @@
+.list {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--bar-gap);
+}
+
+.app {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--button-size);
+  height: var(--button-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--slot-radius);
+  background: transparent;
+  cursor: default;
+  touch-action: none;
+  transition:
+    background var(--motion-duration) var(--motion-spring),
+    transform var(--motion-duration) var(--motion-spring);
+}
+
+.app:hover {
+  background: var(--button-hover-bg);
+}
+
+.app:active {
+  transform: scale(var(--button-press-scale));
+}
+
+.app[data-active="true"] {
+  background: var(--button-active-bg);
+}
+
+/* The dragged app follows the pointer, with no easing. */
+.app[data-dragging] {
+  z-index: 2;
+  transition: none;
+  background: var(--button-active-bg);
+  box-shadow: var(--drag-shadow);
+}
+
+/* Dot under a running app; wider under the active one. */
+.app[data-running="true"]::after {
+  content: "";
+  position: absolute;
+  bottom: var(--indicator-offset);
+  width: var(--indicator-dot);
+  height: var(--indicator-height);
+  border-radius: var(--indicator-height);
+  background: var(--indicator-color);
+  opacity: 0.55;
+  transition: width var(--motion-duration) var(--motion-spring);
+}
+
+.app[data-active="true"]::after {
+  width: var(--indicator-width);
+  opacity: 1;
+}
+
+.app[data-minimized="true"] .icon {
+  opacity: var(--minimized-opacity);
+}
+
+.icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  object-fit: contain;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app,
+  .app::after {
+    transition: none;
+  }
+  .app:active {
+    transform: none;
+  }
+}

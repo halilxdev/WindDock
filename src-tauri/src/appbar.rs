@@ -2,14 +2,20 @@
 //! maximised windows stop above the bar instead of going under it.
 
 use anyhow::{bail, Result};
-use windows::Win32::Foundation::{HWND, LPARAM, RECT};
+use windows::Win32::Graphics::Gdi::{CreateRoundRectRgn, SetWindowRgn};
+
+use crate::bars::Placement;
+use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows::Win32::UI::Shell::{
-    SHAppBarMessage, ABE_BOTTOM, ABM_NEW, ABM_REMOVE, ABM_SETPOS, APPBARDATA,
+    DefSubclassProc, SHAppBarMessage, SetWindowSubclass, ABE_BOTTOM, ABM_NEW, ABM_REMOVE,
+    ABM_SETPOS, APPBARDATA,
 };
 use windows::core::{w, PCWSTR};
 use windows::Win32::UI::WindowsAndMessaging::{
-    FindWindowExW, GetWindowRect, SetWindowPos, HWND_TOPMOST, SWP_NOACTIVATE, SWP_SHOWWINDOW,
-    WM_USER,
+    FindWindowExW, GetWindowLongPtrW, GetWindowRect, SetWindowLongPtrW, SetWindowPos, ShowWindow, GWL_EXSTYLE, GWL_STYLE,
+    HWND_TOPMOST, SW_HIDE, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER,
+    SWP_SHOWWINDOW, WM_NCACTIVATE, WM_NCPAINT, WM_USER, WS_CAPTION, WS_EX_NOACTIVATE, WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_SYSMENU,
+    WS_THICKFRAME,
 };
 
 /// Message the shell would send us for AppBar events (not handled yet).
@@ -89,22 +95,106 @@ pub fn reserve_bottom(hwnd: HWND, monitor: RECT, height: i32) -> RECT {
     rc
 }
 
-/// Moves and resizes the bar window onto `rc` (physical pixels), above everything.
-pub fn place_window(hwnd: HWND, rc: RECT) -> Result<()> {
+/// Moves and resizes the bar window onto `placement`, above everything, and clips it to
+/// rounded corners of `placement.radius`.
+pub fn place_window(hwnd: HWND, placement: Placement) -> Result<()> {
+    let rc = placement.rect;
+    let (width, height) = (rc.right - rc.left, rc.bottom - rc.top);
     // SAFETY: `hwnd` is a live window owned by this process; the flags only change
-    // geometry, z-order and visibility, never activation.
+    // geometry, z-order and visibility, never activation. The region handle is handed
+    // over to the window, which frees it: we must not delete it.
     unsafe {
         SetWindowPos(
             hwnd,
             Some(HWND_TOPMOST),
             rc.left,
             rc.top,
-            rc.right - rc.left,
-            rc.bottom - rc.top,
+            width,
+            height,
             SWP_NOACTIVATE | SWP_SHOWWINDOW,
         )?;
+        let diameter = placement.radius * 2;
+        let region = CreateRoundRectRgn(0, 0, width + 1, height + 1, diameter, diameter);
+        SetWindowRgn(hwnd, Some(region), true);
     }
     Ok(())
+}
+
+/// Removes the title bar and frame bits from the bar window. The window is created without
+/// decorations, but it was seen with `WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX |
+/// WS_MAXIMIZEBOX` set (a real "Tauri App" title bar drawn behind the dock), so the style
+/// is enforced here. Idempotent.
+pub fn strip_frame(hwnd: HWND) {
+    let frame = (WS_CAPTION | WS_SYSMENU | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX).0 as isize;
+    // SAFETY: `hwnd` is a live window of this process; we only clear style bits, then ask
+    // Windows to recompute the non-client area (FRAMECHANGED) without moving anything.
+    unsafe {
+        let style = GetWindowLongPtrW(hwnd, GWL_STYLE);
+        if style & frame == 0 {
+            return;
+        }
+        SetWindowLongPtrW(hwnd, GWL_STYLE, style & !frame);
+        let _ = SetWindowPos(
+            hwnd,
+            None,
+            0,
+            0,
+            0,
+            0,
+            SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE,
+        );
+    }
+}
+
+/// Window procedure hook that keeps Windows from ever drawing a frame on the bar. When the
+/// window is activated, Windows repaints a title bar ("Tauri App" + buttons) behind the
+/// dock even though the style has no caption: the non-client paint is swallowed, and
+/// `WM_NCACTIVATE` is passed on with `lParam = -1`, the documented way to not repaint it.
+unsafe extern "system" fn frame_guard(
+    hwnd: HWND,
+    msg: u32,
+    wparam: WPARAM,
+    lparam: LPARAM,
+    _id: usize,
+    _data: usize,
+) -> LRESULT {
+    match msg {
+        WM_NCPAINT => LRESULT(0),
+        // SAFETY: forwards the message we were given, unchanged except `lParam`.
+        WM_NCACTIVATE => unsafe { DefSubclassProc(hwnd, msg, wparam, LPARAM(-1)) },
+        // SAFETY: forwards the message we were given, unchanged.
+        _ => unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) },
+    }
+}
+
+/// Installs `frame_guard` on the bar window. Must run on the thread that owns the window
+/// (the main thread). Idempotent: the same id replaces the previous hook.
+pub fn guard_frame(hwnd: HWND) {
+    // SAFETY: `hwnd` is a live window created on this thread; `frame_guard` has the exact
+    // SUBCLASSPROC signature and lives for the whole program. The hook is removed by
+    // Windows when the window is destroyed.
+    unsafe {
+        let _ = SetWindowSubclass(hwnd, Some(frame_guard), 1, 0);
+    }
+}
+
+/// Really hides a window that `place_window` showed. Tauri's own `hide()` does nothing for
+/// such a window: it believes the window is still hidden since it never showed it.
+pub fn hide_window(hwnd: HWND) {
+    // SAFETY: `hwnd` is a live window of this process; SW_HIDE only changes its visibility.
+    unsafe {
+        let _ = ShowWindow(hwnd, SW_HIDE);
+    }
+}
+
+/// Makes clicks on the bar leave the focus where it was. Without it, a click would first
+/// activate the bar, and "click the active window's button to minimise it" could never work.
+pub fn make_non_activating(hwnd: HWND) {
+    // SAFETY: `hwnd` is a live window of this process; we only add one extended style bit.
+    unsafe {
+        let style = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+        SetWindowLongPtrW(hwnd, GWL_EXSTYLE, style | WS_EX_NOACTIVATE.0 as isize);
+    }
 }
 
 /// Gives the reserved space back to the desktop.

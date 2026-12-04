@@ -50,7 +50,7 @@ Tout se fait sous **Windows 11 natif** (pas WSL) : les API Win32 ne se testent q
 ## Stack
 
 - **Tauri 2** : backend Rust dans `src-tauri/`, frontend **React + TypeScript + Vite** dans `src/`.
-- **Crates Rust** : `windows` (bindings Win32 officiels de Microsoft), `window-vibrancy` (acrylique/Mica), `serde` + `serde_json` (config), `notify` (rechargement à chaud de la config), `sys-locale` (langue de Windows), `anyhow` (erreurs), `tracing` (logs).
+- **Crates Rust** : `windows` (bindings Win32 officiels de Microsoft), `serde` + `serde_json` (config), `notify` (rechargement à chaud de la config), `sys-locale` (langue de Windows), `anyhow` (erreurs), `tracing` (logs).
 - **Frontend** : `react-i18next`, CSS Modules + variables CSS. Pas de bibliothèque de composants UI.
 - **Gestionnaire de paquets** : npm.
 
@@ -98,7 +98,7 @@ src/
 
 ## Le style verre
 
-- **Le vrai flou du bureau** vient de Windows : `window-vibrancy`, avec `apply_acrylic` par défaut, `apply_mica` en option, ou aucun effet en secours. Il faut `html, body { background: transparent }`.
+- **Pas de flou du bureau pour l'instant** : les flous de Windows (acrylique, Mica) ignorent les coins arrondis personnalisés et laissaient des coins carrés (voir `docs/DECISIONS.md`). Le dock est du verre translucide en CSS pur. Il faut `html, body { background: transparent }`. Un flou arrondi (Windows.UI.Composition) pourra être étudié plus tard.
 - **Attention** : en CSS, `backdrop-filter` ne floute PAS le bureau, seulement le contenu de notre fenêtre. On s'en sert uniquement pour les menus et popups au-dessus de la barre.
 - **La couche « Apple » en CSS** : teinte rgba, bordure 1 px en dégradé blanc, reflet lumineux en haut, léger grain, ombre douce, coins arrondis, animations « ressort ». Respecter `prefers-reduced-motion`.
 - **Interdit** : capturer l'écran pour simuler la réfraction façon Liquid Glass (trop lourd pour une barre toujours affichée).
@@ -142,7 +142,7 @@ Coche une étape uniquement quand le mainteneur l'a validée visuellement. **L'�
 - [ ] **4. Les bases** : bouton Démarrer, apps épinglées, horloge (`Intl.DateTimeFormat`), i18n FR/EN complète.
 - [ ] **5. Remplacer la barre native** : masquage + raccourci d'urgence + restauration automatique (règle n° 1).
 - [ ] **6. Réglages** : fenêtre de réglages, thèmes, import/export, rechargement à chaud.
-- [ ] **7. Bonus** : lecteur média, masquage auto en plein écran (jeux), aperçus au survol (`DwmRegisterThumbnail`), zone de notification en dernier.
+- [ ] **7. Bonus** : lecteur média, masquage auto en plein écran (jeux, fait : `fullscreen.rs`, à valider), aperçus au survol (`DwmRegisterThumbnail`), zone de notification en dernier.
 - [ ] **8. Install Wizard (étape finale du produit)** : assistant d'installation Windows 11 (NSIS) pensé pour le grand public, le plus simple possible : un seul `.exe` à télécharger, un double-clic, quelques écrans (langue FR/EN, dossier, option « lancer au démarrage de Windows »), raccourci créé, désinstallation propre, lancement à la fin. Sans droits administrateur (installation par utilisateur), sans modifier le registre de façon intrusive. Publié dans les Releases GitHub.
 
 ## Façon de travailler (économie de tokens)

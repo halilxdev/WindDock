@@ -5,7 +5,8 @@ export type Orientation = "landscape" | "portrait";
 export type BarPosition = "bottom";
 
 /** Items a bar can show (`BarElement` in src-tauri/src/config.rs). */
-export type BarElement = "start" | "windows" | "clock";
+export type BarElement = "start" | "windows" | "widgets" | "system" | "clock";
+export type WindowsScope = "all" | "monitor";
 
 /** What a bar needs to lay itself out (`BarContext` in src-tauri/src/bars.rs). */
 export interface BarContext {
@@ -13,5 +14,92 @@ export interface BarContext {
   orientation: Orientation;
   scale_factor: number;
   position: BarPosition;
+  windows_scope: WindowsScope;
   elements: BarElement[];
+  pinned: PinnedApp[];
+  app_order: string[];
+  max_apps: number;
+}
+
+/** An app pinned to a bar (`PinnedApp` in src-tauri/src/config.rs). */
+export interface PinnedApp {
+  aumid: string;
+  exe: string;
+  name: string;
+}
+
+/** One taskbar button (`WindowInfo` in src-tauri/src/window_tracker.rs). */
+export interface WindowInfo {
+  id: number;
+  title: string;
+  monitor_id: string;
+  icon_key: string;
+  aumid: string;
+  exe: string;
+  active: boolean;
+  minimized: boolean;
+}
+
+/** A popup request sent by a bar button (`PopupRequest` in src-tauri/src/popups.rs). */
+export interface PopupRequest {
+  /** Asking again for the same key closes the popup. */
+  key: string;
+  kind: "app-menu" | "apps-overflow" | "volume" | "bluetooth" | "network";
+  /** Horizontal centre of the clicked button, in CSS pixels from the left of its bar. */
+  anchor_x: number;
+  width: number;
+  height: number;
+  payload: unknown;
+}
+
+/** What the popup window renders (`PopupContent` in src-tauri/src/popups.rs). */
+export interface PopupContent {
+  key: string;
+  kind: PopupRequest["kind"];
+  monitor_id: string;
+  payload: unknown;
+}
+
+/** Master volume (`VolumeState` in src-tauri/src/audio.rs). */
+export interface VolumeState {
+  /** 0 to 100. */
+  level: number;
+  muted: boolean;
+}
+
+/** Bluetooth radio and paired devices (`BluetoothState` in src-tauri/src/bluetooth.rs). */
+export interface BluetoothDevice {
+  name: string;
+  connected: boolean;
+  /** 0 to 100, when the device reports it. */
+  battery: number | null;
+}
+
+export interface BluetoothState {
+  /** `null`: no Bluetooth radio on this computer. */
+  on: boolean | null;
+  devices: BluetoothDevice[];
+}
+
+/** Network state (`NetworkState` in src-tauri/src/network.rs). */
+export interface ActiveConnection {
+  kind: "wifi" | "ethernet" | "other";
+  name: string;
+  /** 0 to 4 for Wi-Fi. */
+  signal: number | null;
+}
+
+export interface WifiNetwork {
+  ssid: string;
+  /** 0 to 4. */
+  signal: number;
+  secured: boolean;
+  connected: boolean;
+}
+
+export interface NetworkState {
+  connection: ActiveConnection | null;
+  /** `null`: no Wi-Fi adapter. */
+  wifi_on: boolean | null;
+  networks: WifiNetwork[];
 }

@@ -1,8 +1,18 @@
 mod appbar;
-mod backdrop;
+mod audio;
+mod bluetooth;
 mod bars;
 mod config;
+mod fullscreen;
+mod icons;
 mod monitors;
+mod network;
+mod popup_guard;
+mod popups;
+mod radios;
+mod shell;
+mod window_tracker;
+mod winrt;
 
 use std::sync::Mutex;
 
@@ -15,8 +25,42 @@ struct ConfigWatcher(#[allow(dead_code)] Mutex<RecommendedWatcher>);
 pub fn run() {
     tauri::Builder::default()
         .manage(bars::BarsState::default())
-        .invoke_handler(tauri::generate_handler![bars::bar_context])
+        .manage(window_tracker::WindowsState::default())
+        .manage(popups::PopupState::default())
+        .invoke_handler(tauri::generate_handler![
+            bars::bar_context,
+            bars::set_bar_width,
+            bars::set_apps,
+            bluetooth::bluetooth_state,
+            bluetooth::set_bluetooth,
+            network::network_state,
+            network::wifi_scan,
+            network::set_wifi,
+            network::wifi_disconnect,
+            network::wifi_connect,
+            audio::get_volume,
+            audio::set_volume,
+            audio::set_muted,
+            popups::popup_request,
+            popups::toggle_popup,
+            popups::hide_popup,
+            window_tracker::close_window,
+            shell::launch_app,
+            shell::open_start_menu,
+            shell::open_search,
+            shell::open_target,
+            window_tracker::list_windows,
+            window_tracker::activate_window,
+            icons::get_icon
+        ])
         .on_window_event(|window, event| {
+            if popups::is_popup(window.label()) {
+                // Clicking elsewhere closes the popup.
+                if let WindowEvent::Focused(false) = event {
+                    let _ = popups::hide(window.app_handle());
+                }
+                return;
+            }
             if !bars::is_bar(window.label()) {
                 return;
             }
@@ -32,8 +76,12 @@ pub fn run() {
         })
         .setup(|app| {
             bars::reconcile(app.handle())?;
+            popups::create(app.handle())?;
+            fullscreen::start(app.handle());
             let handle = app.handle().clone();
             monitors::watch_display_changes(move || bars::schedule_reconcile(&handle))?;
+
+            window_tracker::start(app.handle())?;
 
             // Hot reload: any change of config.json updates the bars, no restart needed.
             let handle = app.handle().clone();

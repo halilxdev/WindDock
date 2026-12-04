@@ -10,21 +10,39 @@ Voir « Architecture cible » dans [`AGENTS.md`](../AGENTS.md) pour ce qui reste
 | `monitors.rs` | `list()` : écrans (id stable `display1`, position, taille, échelle DPI, orientation). `watch_display_changes()` : fenêtre cachée qui reçoit `WM_DISPLAYCHANGE` |
 | `bars.rs` | `reconcile()` : une fenêtre `bar-<id>` par écran activé (crée, replace, supprime). `BarContext` envoyé au front. `schedule_reconcile()` : anti-rebond 600 ms, exécuté sur le thread principal |
 | `appbar.rs` | Réservation d'espace (`ABM_NEW`/`SETPOS`/`REMOVE`) en bas d'un écran, juste au-dessus de sa barre native (`Shell_TrayWnd` / `Shell_SecondaryTrayWnd`) ; placement par `SetWindowPos` |
-| `backdrop.rs` | Effet de fond (acrylique via `SetWindowCompositionAttribute`), à appliquer APRÈS l'affichage |
-| `config.rs` | `config.json` : par écran `enabled`, `position`, `elements` (défauts selon l'orientation). `Config::read` (fichier absent = défauts, invalide = erreur) et `Config::watch` (veille du dossier avec `notify`) |
+| `fullscreen.rs` | Cache la barre d'un écran tant qu'une fenêtre le couvre entièrement (vidéo, jeu), la remet ensuite |
+| `bluetooth.rs` | Radio Bluetooth, appareils associés (connecté, batterie) via SetupAPI |
+| `network.rs` | Connexion active, réseaux Wi-Fi, connexion / déconnexion |
+| `radios.rs`, `winrt.rs` | Radios Windows (on / off) ; `blocking` exécute un appel bloquant hors du thread principal |
+| `audio.rs` | Volume maître du périphérique de lecture par défaut (Core Audio) : `get_volume`, `set_volume`, `set_muted` |
+| `popups.rs` | Fenêtre `popup` unique (créée cachée au démarrage) : `toggle_popup` la place au-dessus du bouton cliqué, `popup_request`, `hide_popup`. Se ferme par `ShowWindow(SW_HIDE)` |
+| `popup_guard.rs` | Thread de surveillance : clic hors du pop-up ou Échap le ferme (indépendant du focus) |
+| `shell.rs` | Démarrer (`open_start_menu`), Recherche (`open_search`), `open_target` (pages `ms-settings:` et claude.ai, liste blanche), `launch_app` |
+| `window_tracker.rs` | Fenêtres ouvertes : `EnumWindows` + filtres (visible, sans propriétaire, pas `WS_EX_TOOLWINDOW` sauf `WS_EX_APPWINDOW`, non « cloaked », titre non vide, pas nos fenêtres), écran de chaque fenêtre (`MonitorFromWindow`), ordre stable, mises à jour par `SetWinEventHook`. Commandes `list_windows`, `activate_window` (premier plan / réduire / restaurer), `close_window` ; événement `windows-changed`. Chaque fenêtre porte `aumid` et `exe` (identité de l'app) ; « active » = dernière fenêtre au premier plan qui n'est pas la nôtre |
+| `icons.rs` | Icône exe ou fenêtre → PNG → data URL, cache par clé. Commande `get_icon` |
+| `config.rs` | `config.json` : par écran `enabled`, `position`, `windows_scope`, `elements`, `pinned`, `app_order`, `max_apps`. `Config::write` (utilisé par `set_apps`) (défauts selon l'orientation). `Config::read` (fichier absent = défauts, invalide = erreur) et `Config::watch` (veille du dossier avec `notify`) |
 
 ## Flux
 
 1. Au démarrage, à chaque changement d'écran et à chaque modification de `config.json` : `reconcile` lit la config et les écrans, puis crée/replace/supprime les barres.
 2. Chaque barre appelle la commande `bar_context` au chargement et écoute l'événement `bar-context` (`src/bar/useBarContext.ts`).
-3. `src/bar/Bar.tsx` affiche un emplacement par élément ; l'orientation (`data-orientation`) choisit les variables CSS de gabarit.
+3. Les fenêtres : `useWindows` (liste + événement `windows-changed`), `WindowsList` (boutons de l'écran de la barre), `useIcon` (une requête `get_icon` par clé pour toute la session).
+4. Le dock flotte : `useContentWidth` mesure sa largeur et appelle `set_bar_width`, `bars.rs` recentre et redimensionne la fenêtre (coins arrondis par `SetWindowRgn`).
+5. `src/bar/Bar.tsx` affiche un emplacement par élément ; l'orientation (`data-orientation`) choisit les variables CSS de gabarit.
 
 ## Config par écran
 
 Fichier : `%APPDATA%\com.winddock.app\config.json` (rechargé à chaud : toute modification du fichier met les barres à jour, sans redémarrer ; si le fichier est invalide, la dernière config valide est conservée et l'erreur part dans les logs, l'affichage traduit viendra avec l'i18n).
 
 ```json
-{ "monitors": { "display2": { "enabled": true, "elements": ["start", "clock"] } } }
+{ "monitors": { "display2": { "enabled": true, "windows_scope": "all", "elements": ["start", "windows", "clock"] } } }
 ```
 
 `display1`, `display2`… = nom d'écran Windows nettoyé. Écran absent de la config : barre activée, éléments par défaut selon l'orientation.
+
+## Front (`src/`)
+
+- `main.tsx` : une seule page pour toutes les fenêtres ; le label `popup` affiche `popup/Popup`, les autres `bar/Bar`.
+- `bar/Bar.tsx` : les éléments de la barre, séparés par des lignes verticales. `bar/sections.tsx` : Démarrer + Recherche, widgets, système. `bar/AppsList.tsx` + `bar/apps.ts` : regroupement des fenêtres par app, épinglées, ordre, glisser-déposer, bouton « plus ». `bar/icons.tsx` : icônes SVG. `bar/BarButton.tsx` : bouton verre.
+- `popup/` : `Popup` (reçoit le contenu demandé), `AppMenu` (clic droit), `OverflowList` (apps au-delà de `max_apps`), `VolumePanel`, `BluetoothPanel`, `NetworkPanel` (+ `Switch`, `usePolled`).
+- `i18n/` : `fr.json`, `en.json` (langue de Windows).

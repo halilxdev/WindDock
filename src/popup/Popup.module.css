@@ -1,0 +1,310 @@
+/* The popup window is the panel itself: tint and edge from here (no blur for now). */
+.popup {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  padding: var(--popup-padding);
+  border-radius: var(--bar-radius);
+  border: 1px solid var(--bar-edge);
+  background:
+    linear-gradient(to bottom, var(--bar-highlight), transparent 45%),
+    color-mix(in srgb, var(--bar-tint) calc(var(--popup-opacity) * 100%), transparent);
+  color: var(--bar-icon-color);
+  font-size: var(--bar-font-size);
+  overflow: hidden;
+}
+
+.menu,
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.list {
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--bar-gap);
+  padding: 6px var(--popup-row-padding) 10px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--separator-color);
+}
+
+.titleIcon,
+.rowIcon {
+  width: var(--popup-icon-size);
+  height: var(--popup-icon-size);
+  flex: none;
+  object-fit: contain;
+}
+
+.titleText {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row,
+.appRow {
+  display: flex;
+  align-items: center;
+  gap: var(--bar-gap);
+  width: 100%;
+  min-height: var(--popup-row-height);
+  padding: 0 var(--popup-row-padding);
+  border: 0;
+  border-radius: var(--slot-radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+  transition: background var(--motion-duration) var(--motion-spring);
+}
+
+.row:hover,
+.appRow:hover {
+  background: var(--button-hover-bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .appRow {
+    transition: none;
+  }
+}
+
+/* Panels (volume, ...) */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bar-gap);
+  height: 100%;
+}
+
+.panelTitle {
+  display: flex;
+  align-items: baseline;
+  gap: var(--bar-gap);
+  padding: 6px var(--popup-row-padding) 4px;
+  font-weight: 600;
+}
+
+.value {
+  color: var(--bar-icon-color);
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+
+.sliderRow {
+  display: flex;
+  align-items: center;
+  gap: var(--bar-gap);
+  padding: 0 var(--popup-row-padding);
+  min-height: var(--popup-row-height);
+}
+
+.iconButton {
+  display: grid;
+  place-items: center;
+  width: var(--popup-icon-button);
+  height: var(--popup-icon-button);
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--slot-radius);
+  background: transparent;
+  color: inherit;
+  cursor: default;
+  transition: background var(--motion-duration) var(--motion-spring);
+}
+
+.iconButton:hover {
+  background: var(--button-hover-bg);
+}
+
+.iconButton svg,
+.rowGlyph {
+  width: var(--popup-glyph-size);
+  height: var(--popup-glyph-size);
+  flex: none;
+}
+
+.slider {
+  flex: 1;
+  min-width: 0;
+  height: var(--slider-thumb-size);
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  cursor: default;
+}
+
+.slider::-webkit-slider-runnable-track {
+  height: var(--slider-track-height);
+  border-radius: var(--slider-track-height);
+  background: linear-gradient(
+    to right,
+    var(--slider-fill) var(--fill),
+    var(--slider-track) var(--fill)
+  );
+}
+
+.slider::-webkit-slider-thumb {
+  width: var(--slider-thumb-size);
+  height: var(--slider-thumb-size);
+  margin-top: calc((var(--slider-track-height) - var(--slider-thumb-size)) / 2);
+  border-radius: 50%;
+  background: var(--slider-thumb);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+  appearance: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iconButton {
+    transition: none;
+  }
+}
+
+/* Switch, device and network rows, password field */
+.panelTitle .rowGlyph {
+  align-self: center;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--bar-gap);
+  padding: 4px var(--popup-row-padding);
+  font-weight: 600;
+  border-top: 1px solid var(--separator-color);
+}
+
+.switch {
+  position: relative;
+  width: var(--switch-width);
+  height: var(--switch-height);
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--switch-height);
+  background: var(--slider-track);
+  cursor: default;
+  transition: background var(--motion-duration) var(--motion-spring);
+}
+
+.switch[data-on] {
+  background: var(--slider-fill);
+}
+
+.switchKnob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(var(--switch-height) - 4px);
+  height: calc(var(--switch-height) - 4px);
+  border-radius: 50%;
+  background: var(--slider-thumb);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+  transition: transform var(--motion-duration) var(--motion-spring);
+}
+
+.switch[data-on] .switchKnob {
+  transform: translateX(calc(var(--switch-width) - var(--switch-height)));
+  background: var(--bar-tint);
+}
+
+.deviceRow {
+  display: flex;
+  align-items: center;
+  gap: var(--bar-gap);
+  width: 100%;
+  min-height: var(--popup-row-height);
+  padding: 0 var(--popup-row-padding);
+  border: 0;
+  border-radius: var(--slot-radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+  opacity: 0.6;
+}
+
+button.deviceRow:hover {
+  background: var(--button-hover-bg);
+}
+
+.deviceRow[data-connected] {
+  opacity: 1;
+}
+
+.meta {
+  flex: none;
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.note {
+  margin: 0;
+  padding: 10px var(--popup-row-padding);
+  opacity: 0.7;
+}
+
+.passwordRow {
+  display: flex;
+  gap: var(--bar-gap);
+  padding: 4px var(--popup-row-padding) 8px;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: var(--popup-input-height);
+  padding: 0 10px;
+  border: 1px solid var(--bar-edge);
+  border-radius: var(--slot-radius);
+  background: var(--slider-track);
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+
+.smallButton {
+  height: var(--popup-input-height);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--slot-radius);
+  background: var(--slider-fill);
+  color: var(--bar-tint);
+  font: inherit;
+  font-weight: 600;
+  cursor: default;
+}
+
+.footerRow {
+  border-top: 1px solid var(--separator-color);
+  padding-top: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch,
+  .switchKnob {
+    transition: none;
+  }
+}
+
+.panel > .list {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}

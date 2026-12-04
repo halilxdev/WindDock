@@ -1,21 +1,45 @@
+import { Fragment } from "react";
 import { useBarContext } from "./useBarContext";
+import { useContentWidth } from "./useContentWidth";
+import { useWindows } from "./useWindows";
+import { AppsList } from "./AppsList";
+import { StartSection, SystemSection, WidgetsSection } from "./sections";
+import type { BarContext, BarElement, WindowInfo } from "../types";
 import styles from "./Bar.module.css";
 
-/**
- * The taskbar of one monitor. Each element is a neutral placeholder until its real
- * content exists (windows: step 3, start button and clock: step 4).
- */
+function renderElement(element: BarElement, context: BarContext, windows: WindowInfo[]) {
+  switch (element) {
+    case "start":
+      return <StartSection compact={context.orientation === "portrait"} />;
+    case "windows":
+      return <AppsList context={context} windows={windows} />;
+    case "widgets":
+      return <WidgetsSection />;
+    case "system":
+      return <SystemSection />;
+    default:
+      return <div className={styles.slot} data-element={element} />;
+  }
+}
+
+/** The dock of one monitor: its sections, split by discreet vertical lines. */
 export function Bar() {
   const context = useBarContext();
+  const windows = useWindows();
+  const barRef = useContentWidth<HTMLDivElement>();
 
   return (
     <div
+      ref={barRef}
       className={styles.bar}
       data-orientation={context?.orientation}
       data-position={context?.position}
     >
-      {context?.elements.map((element) => (
-        <div key={element} className={styles.slot} data-element={element} />
+      {context?.elements.map((element, index) => (
+        <Fragment key={element}>
+          {index > 0 && <div className={styles.separator} />}
+          {renderElement(element, context, windows)}
+        </Fragment>
       ))}
     </div>
   );

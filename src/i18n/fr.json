@@ -1,0 +1,62 @@
+{
+  "bar": {
+    "start": "Démarrer",
+    "search": "Rechercher",
+    "apps": {
+      "more": "Autres applications",
+      "none": "Aucune application"
+    },
+    "widgets": {
+      "claudeChat": "Nouvelle conversation avec Claude"
+    },
+    "system": {
+      "wifi": "Wi-Fi",
+      "bluetooth": "Bluetooth",
+      "volume": "Volume",
+      "settings": "Réglages"
+    }
+  },
+  "volume": {
+    "title": "Volume",
+    "mute": "Couper le son",
+    "unmute": "Réactiver le son",
+    "settings": "Paramètres du son"
+  },
+  "menu": {
+    "pin": "Épingler à la barre",
+    "unpin": "Détacher de la barre",
+    "close": "Fermer la fenêtre",
+    "closeAll": "Fermer toutes les fenêtres"
+  },
+  "bluetooth": {
+    "title": "Bluetooth",
+    "on": "Activé",
+    "off": "Désactivé",
+    "unavailable": "Aucune radio Bluetooth",
+    "connected": "Connecté",
+    "paired": "Associé",
+    "noDevices": "Aucun appareil associé",
+    "settings": "Paramètres Bluetooth",
+    "toggle": "Activer ou désactiver le Bluetooth"
+  },
+  "network": {
+    "title": "Réseau",
+    "ethernet": "Ethernet",
+    "wifi": "Wi-Fi",
+    "none": "Non connecté",
+    "connected": "Connecté",
+    "wifiOff": "Wi-Fi désactivé",
+    "noWifi": "Aucune carte Wi-Fi",
+    "scanning": "Recherche des réseaux…",
+    "noNetworks": "Aucun réseau trouvé",
+    "secured": "Sécurisé",
+    "password": "Mot de passe",
+    "connect": "Se connecter",
+    "disconnect": "Se déconnecter",
+    "wrongPassword": "Mot de passe requis ou incorrect",
+    "failed": "Connexion impossible",
+    "rescan": "Actualiser",
+    "toggle": "Activer ou désactiver le Wi-Fi",
+    "settings": "Paramètres réseau"
+  }
+}

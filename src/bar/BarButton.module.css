@@ -1,0 +1,54 @@
+.button {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bar-gap);
+  min-width: var(--button-size);
+  height: var(--button-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--slot-radius);
+  background: transparent;
+  color: var(--bar-icon-color);
+  font: inherit;
+  font-size: var(--bar-font-size);
+  cursor: default;
+  transition:
+    background var(--motion-duration) var(--motion-spring),
+    transform var(--motion-duration) var(--motion-spring);
+}
+
+.button svg {
+  width: var(--glyph-size);
+  height: var(--glyph-size);
+  flex: none;
+  pointer-events: none;
+}
+
+.button:hover {
+  background: var(--button-hover-bg);
+}
+
+.button:active {
+  transform: scale(var(--button-press-scale));
+}
+
+/* Pill with a label, used by the search field on landscape monitors. */
+.button[data-wide] {
+  padding: 0 calc(var(--bar-padding) * 1.1);
+  background: var(--field-bg);
+  border: 1px solid var(--field-border);
+  color: var(--bar-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+  .button:active {
+    transform: none;
+  }
+}

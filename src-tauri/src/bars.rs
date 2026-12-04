@@ -11,13 +11,27 @@ use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use windows::Win32::Foundation::RECT;
 
-use crate::config::{BarElement, BarPosition, Config};
+use crate::config::{BarElement, BarPosition, Config, PinnedApp, WindowsScope};
 use crate::monitors::{self, MonitorInfo, Orientation};
-use crate::{appbar, backdrop};
+use crate::appbar;
 
-/// Bar height in logical pixels. Mirrors `--bar-height` in `src/styles/global.css`;
-/// both will come from the theme at step 6.
-const BAR_HEIGHT_LOGICAL: f64 = 48.0;
+// The dock floats: a rounded bar centred on its monitor, with free space below and on the
+// sides. All sizes are logical pixels and mirror the `--bar-*` variables of
+// `src/styles/global.css`; both come from the theme at step 6. The corner radius is
+// cut by the window region (see `appbar::place_window`).
+/// Height of the dock itself: a portrait monitor has less room, the dock is tighter.
+const BAR_HEIGHT_LANDSCAPE_LOGICAL: f64 = 88.0;
+const BAR_HEIGHT_PORTRAIT_LOGICAL: f64 = 68.0;
+/// Free space between the dock and the native taskbar (or the screen edge).
+const BAR_MARGIN_BOTTOM_LOGICAL: f64 = 20.0;
+/// Free space kept above the dock: maximised windows stop this far from it.
+const BAR_MARGIN_TOP_LOGICAL: f64 = 16.0;
+/// Free space kept on each side of the dock at the most.
+const BAR_SIDE_MARGIN_LOGICAL: f64 = 24.0;
+/// Corner radius of the dock (and of the popups).
+pub const BAR_RADIUS_LOGICAL: f64 = 22.0;
+/// Width before the frontend has measured its content.
+const BAR_INITIAL_WIDTH_LOGICAL: f64 = 240.0;
 
 const LABEL_PREFIX: &str = "bar-";
 
@@ -28,16 +42,105 @@ pub struct BarContext {
     pub orientation: Orientation,
     pub scale_factor: f64,
     pub position: BarPosition,
+    pub windows_scope: WindowsScope,
     pub elements: Vec<BarElement>,
+    pub pinned: Vec<PinnedApp>,
+    pub app_order: Vec<String>,
+    pub max_apps: usize,
 }
 
 /// Latest context and target rectangle (physical pixels) of every bar, by window label.
 #[derive(Default)]
 pub struct BarsState {
     contexts: Mutex<HashMap<String, BarContext>>,
-    targets: Mutex<HashMap<String, RECT>>,
+    targets: Mutex<HashMap<String, Placement>>,
+    /// Monitor and reserved strip of every bar, needed to re-place it when its width changes.
+    layouts: Mutex<HashMap<String, Layout>>,
+    /// Content width (logical pixels) reported by each bar's frontend.
+    widths: Mutex<HashMap<String, f64>>,
     /// Last config that parsed correctly, used while `config.json` is invalid.
     config: Mutex<Config>,
+}
+
+/// Where a bar window must be (physical pixels) and how round its corners are.
+#[derive(Debug, Clone, Copy)]
+pub struct Placement {
+    pub rect: RECT,
+    /// Corner radius, physical pixels.
+    pub radius: i32,
+}
+
+fn bar_height_logical(orientation: Orientation) -> f64 {
+    match orientation {
+        Orientation::Landscape => BAR_HEIGHT_LANDSCAPE_LOGICAL,
+        Orientation::Portrait => BAR_HEIGHT_PORTRAIT_LOGICAL,
+    }
+}
+
+pub fn radius_physical(scale: f64) -> i32 {
+    (BAR_RADIUS_LOGICAL * scale).round() as i32
+}
+
+/// The space a bar owns on its monitor.
+#[derive(Debug, Clone)]
+struct Layout {
+    monitor: MonitorInfo,
+    /// Full-width strip reserved with the AppBar API.
+    strip: RECT,
+}
+
+/// Where a bar is on screen, for placing popups next to it.
+pub struct BarGeometry {
+    /// The bar window rectangle, physical pixels.
+    pub rect: RECT,
+    pub scale: f64,
+    /// The monitor rectangle, physical pixels.
+    pub monitor: RECT,
+    pub monitor_id: String,
+}
+
+pub fn geometry(app: &AppHandle, label: &str) -> Option<BarGeometry> {
+    let state = app.state::<BarsState>();
+    let rect = state.targets.lock().ok()?.get(label)?.rect;
+    let layout = state.layouts.lock().ok()?.get(label)?.clone();
+    Some(BarGeometry {
+        rect,
+        scale: layout.monitor.scale_factor,
+        monitor: monitor_rect(&layout.monitor),
+        monitor_id: layout.monitor.id,
+    })
+}
+
+/// Saves the pinned apps and their order for one monitor in `config.json`, and updates
+/// that monitor's bar right away (the file watcher would only do it after its debounce).
+#[tauri::command]
+pub fn set_apps(
+    app: AppHandle,
+    monitor_id: String,
+    pinned: Vec<PinnedApp>,
+    app_order: Vec<String>,
+    state: tauri::State<'_, BarsState>,
+) -> Result<(), String> {
+    let mut config = Config::read(&app).map_err(|err| format!("{err:#}"))?;
+    let entry = config.monitors.entry(monitor_id.clone()).or_default();
+    entry.pinned = pinned.clone();
+    entry.app_order = app_order.clone();
+    config.write(&app).map_err(|err| format!("{err:#}"))?;
+    if let Ok(mut last_valid) = state.config.lock() {
+        *last_valid = config;
+    }
+
+    let label = format!("{LABEL_PREFIX}{monitor_id}");
+    let updated = state.contexts.lock().ok().and_then(|mut contexts| {
+        let context = contexts.get_mut(&label)?;
+        context.pinned = pinned;
+        context.app_order = app_order;
+        Some(context.clone())
+    });
+    if let Some(context) = updated {
+        let _ = app.emit_to(label.as_str(), "bar-context", context);
+    }
+    Ok(())
 }
 
 /// Frontend asks for its own context at start-up (events only cover later changes).
@@ -67,19 +170,84 @@ fn create_window(app: &AppHandle, label: &str) -> Result<WebviewWindow> {
         .build()?)
 }
 
-/// Puts `window` on its monitor and updates the reserved space. Placed twice: moving a
-/// window to a monitor with another DPI makes Windows resize it, the second pass fixes that.
+/// Reserves the strip for `window` on its monitor, then places the dock inside it.
 fn dock(app: &AppHandle, window: &WebviewWindow, monitor: &MonitorInfo) -> Result<()> {
     let hwnd = window.hwnd()?;
-    let height = (BAR_HEIGHT_LOGICAL * monitor.scale_factor).round() as i32;
-    let rect = appbar::reserve_bottom(hwnd, monitor_rect(monitor), height);
-    // The target is recorded first: `keep_in_place` compares against it while we move.
-    if let Ok(mut targets) = app.state::<BarsState>().targets.lock() {
-        targets.insert(window.label().to_string(), rect);
+    appbar::strip_frame(hwnd);
+    let scale = monitor.scale_factor;
+    let bar_height = bar_height_logical(monitor.orientation);
+    let strip_height =
+        ((bar_height + BAR_MARGIN_TOP_LOGICAL + BAR_MARGIN_BOTTOM_LOGICAL) * scale).round() as i32;
+    let strip = appbar::reserve_bottom(hwnd, monitor_rect(monitor), strip_height);
+    if let Ok(mut layouts) = app.state::<BarsState>().layouts.lock() {
+        layouts.insert(
+            window.label().to_string(),
+            Layout { monitor: monitor.clone(), strip },
+        );
     }
-    appbar::place_window(hwnd, rect)?;
-    appbar::place_window(hwnd, rect)?;
+    apply_layout(app, window)
+}
+
+/// Computes the dock rectangle (centred, as wide as its content, inside the strip) and
+/// moves the window there. Placed twice: moving a window to a monitor with another DPI
+/// makes Windows resize it, the second pass fixes that.
+fn apply_layout(app: &AppHandle, window: &WebviewWindow) -> Result<()> {
+    let state = app.state::<BarsState>();
+    let label = window.label().to_string();
+    let layout = state
+        .layouts
+        .lock()
+        .map_err(|_| anyhow::anyhow!("layouts poisoned"))?
+        .get(&label)
+        .cloned()
+        .with_context(|| format!("no layout for {label}"))?;
+    let logical_width = state
+        .widths
+        .lock()
+        .map_err(|_| anyhow::anyhow!("widths poisoned"))?
+        .get(&label)
+        .copied()
+        .unwrap_or(BAR_INITIAL_WIDTH_LOGICAL);
+
+    let scale = layout.monitor.scale_factor;
+    let monitor_width = layout.monitor.width as i32;
+    let max_width = monitor_width - (2.0 * BAR_SIDE_MARGIN_LOGICAL * scale).round() as i32;
+    let width = ((logical_width * scale).round() as i32).clamp(1, max_width.max(1));
+    let height = (bar_height_logical(layout.monitor.orientation) * scale).round() as i32;
+    let left = layout.monitor.x + (monitor_width - width) / 2;
+    let bottom = layout.strip.bottom - (BAR_MARGIN_BOTTOM_LOGICAL * scale).round() as i32;
+    let placement = Placement {
+        rect: RECT { left, top: bottom - height, right: left + width, bottom },
+        radius: radius_physical(scale),
+    };
+
+    // The target is recorded first: `keep_in_place` compares against it while we move.
+    if let Ok(mut targets) = state.targets.lock() {
+        targets.insert(label, placement);
+    }
+    let hwnd = window.hwnd()?;
+    appbar::place_window(hwnd, placement)?;
+    appbar::place_window(hwnd, placement)?;
     Ok(())
+}
+
+/// The frontend reports how wide its content is, so the dock hugs it.
+#[tauri::command]
+pub fn set_bar_width(window: WebviewWindow, width: f64, state: tauri::State<'_, BarsState>) {
+    if !width.is_finite() || width <= 0.0 {
+        return;
+    }
+    let changed = state
+        .widths
+        .lock()
+        .map(|mut widths| {
+            let old = widths.insert(window.label().to_string(), width);
+            old.is_none_or(|old| (old - width).abs() >= 0.5)
+        })
+        .unwrap_or(false);
+    if changed && let Err(err) = apply_layout(window.app_handle(), &window) {
+        eprintln!("cannot resize the bar: {err:#}");
+    }
 }
 
 /// Brings the bar windows in line with the monitors that exist and the config:
@@ -113,7 +281,11 @@ pub fn reconcile(app: &AppHandle) -> Result<()> {
             orientation: monitor.orientation,
             scale_factor: monitor.scale_factor,
             position: settings.position,
+            windows_scope: settings.windows_scope,
             elements: settings.elements_or_default(monitor.orientation),
+            pinned: settings.pinned.clone(),
+            app_order: settings.app_order.clone(),
+            max_apps: settings.max_apps,
         };
         wanted.push((format!("{LABEL_PREFIX}{}", monitor.id), monitor, context));
     }
@@ -123,6 +295,12 @@ pub fn reconcile(app: &AppHandle) -> Result<()> {
         if label.starts_with(LABEL_PREFIX) && !wanted_labels.contains(label.as_str()) {
             if let Ok(mut targets) = state.targets.lock() {
                 targets.remove(&label);
+            }
+            if let Ok(mut layouts) = state.layouts.lock() {
+                layouts.remove(&label);
+            }
+            if let Ok(mut widths) = state.widths.lock() {
+                widths.remove(&label);
             }
             if let Ok(mut contexts) = state.contexts.lock() {
                 contexts.remove(&label);
@@ -151,8 +329,9 @@ pub fn reconcile(app: &AppHandle) -> Result<()> {
                 let window = create_window(app, label)
                     .with_context(|| format!("cannot create {label}"))?;
                 appbar::register(window.hwnd()?)?;
+                appbar::guard_frame(window.hwnd()?);
+                appbar::make_non_activating(window.hwnd()?);
                 dock(app, &window, monitor)?;
-                backdrop::apply(&window)?;
             }
         }
     }
@@ -164,7 +343,7 @@ pub fn reconcile(app: &AppHandle) -> Result<()> {
 pub fn keep_in_place(window: &tauri::Window) {
     static BURST: Mutex<Option<(Instant, u32)>> = Mutex::new(None);
 
-    let Some(target) = window
+    let Some(placement) = window
         .state::<BarsState>()
         .targets
         .lock()
@@ -173,6 +352,7 @@ pub fn keep_in_place(window: &tauri::Window) {
     else {
         return;
     };
+    let target = placement.rect;
     let (Ok(position), Ok(size)) = (window.outer_position(), window.outer_size()) else {
         return;
     };
@@ -197,7 +377,7 @@ pub fn keep_in_place(window: &tauri::Window) {
         }
     }
     if let Ok(hwnd) = window.hwnd() {
-        let _ = appbar::place_window(hwnd, target);
+        let _ = appbar::place_window(hwnd, placement);
     }
 }
 
@@ -230,6 +410,11 @@ pub fn unregister_all(app: &AppHandle) {
             appbar::unregister(hwnd);
         }
     }
+}
+
+/// Puts a bar back on its place and shows it (after it was hidden for a full-screen window).
+pub fn show_bar(app: &AppHandle, window: &WebviewWindow) -> Result<()> {
+    apply_layout(app, window)
 }
 
 pub fn is_bar(label: &str) -> bool {

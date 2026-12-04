@@ -19,8 +19,14 @@ const FILE_NAME: &str = "config.json";
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum BarElement {
+    /// Start button + search.
     Start,
+    /// The apps: pinned and running.
     Windows,
+    /// Widgets: Claude and friends.
+    Widgets,
+    /// Bluetooth battery levels, Wi-Fi, Bluetooth, volume, settings.
+    System,
     Clock,
 }
 
@@ -31,14 +37,46 @@ pub enum BarPosition {
     Bottom,
 }
 
+/// Which windows a bar lists.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum WindowsScope {
+    /// Every open window, whatever its monitor.
+    #[default]
+    All,
+    /// Only the windows currently on this bar's monitor.
+    Monitor,
+}
+
+/// An app pinned to a bar. Launched through its executable, or through its AppUserModelID
+/// for Store apps (which have no usable executable).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct PinnedApp {
+    pub aumid: String,
+    pub exe: String,
+    pub name: String,
+}
+
+/// Default number of apps shown before the "more" button.
+const DEFAULT_MAX_APPS: usize = 8;
+
 /// Settings of one monitor's bar. Missing fields fall back to defaults.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct MonitorConfig {
     pub enabled: bool,
     pub position: BarPosition,
+    pub windows_scope: WindowsScope,
     /// `None` = use the defaults for the monitor orientation.
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub elements: Option<Vec<BarElement>>,
+    /// Apps pinned to this bar, in order.
+    pub pinned: Vec<PinnedApp>,
+    /// Order of the apps (pinned and running), as app keys. Apps not listed come last.
+    pub app_order: Vec<String>,
+    /// How many apps the bar shows before the "more" button.
+    pub max_apps: usize,
 }
 
 impl Default for MonitorConfig {
@@ -46,26 +84,35 @@ impl Default for MonitorConfig {
         Self {
             enabled: true,
             position: BarPosition::default(),
+            windows_scope: WindowsScope::default(),
             elements: None,
+            pinned: Vec::new(),
+            app_order: Vec::new(),
+            max_apps: DEFAULT_MAX_APPS,
         }
     }
 }
 
 impl MonitorConfig {
-    /// Elements to display: the user's choice, otherwise a set fitting the orientation
-    /// (a portrait monitor has less room, so fewer items).
+    /// Elements to display: the user's choice, otherwise the defaults for the orientation.
+    /// A portrait monitor has less room: no widgets section by default. The user trims or
+    /// extends the list per monitor in `config.json`.
     pub fn elements_or_default(&self, orientation: Orientation) -> Vec<BarElement> {
-        match (&self.elements, orientation) {
-            (Some(list), _) => list.clone(),
-            (None, Orientation::Landscape) => {
-                vec![BarElement::Start, BarElement::Windows, BarElement::Clock]
+        self.elements.clone().unwrap_or_else(|| match orientation {
+            Orientation::Landscape => vec![
+                BarElement::Start,
+                BarElement::Windows,
+                BarElement::Widgets,
+                BarElement::System,
+            ],
+            Orientation::Portrait => {
+                vec![BarElement::Start, BarElement::Windows, BarElement::System]
             }
-            (None, Orientation::Portrait) => vec![BarElement::Start, BarElement::Clock],
-        }
+        })
     }
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Config {
     pub monitors: HashMap<String, MonitorConfig>,
@@ -86,6 +133,20 @@ impl Config {
             Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(Self::default()),
             Err(err) => Err(err).with_context(|| format!("cannot read {FILE_NAME}")),
         }
+    }
+
+    /// Writes `config.json` (through a temporary file, so a reader never sees half of it).
+    /// Fields this version does not know are not kept.
+    pub fn write(&self, app: &AppHandle) -> Result<()> {
+        let path = Self::path(app)?;
+        if let Some(dir) = path.parent() {
+            std::fs::create_dir_all(dir).context("cannot create the config folder")?;
+        }
+        let temp = path.with_extension("json.tmp");
+        std::fs::write(&temp, serde_json::to_string_pretty(self)?)
+            .with_context(|| format!("cannot write {FILE_NAME}"))?;
+        std::fs::rename(&temp, &path).with_context(|| format!("cannot replace {FILE_NAME}"))?;
+        Ok(())
     }
 
     pub fn monitor(&self, id: &str) -> MonitorConfig {
@@ -114,5 +175,35 @@ impl Config {
         })?;
         watcher.watch(&dir, RecursiveMode::NonRecursive)?;
         Ok(watcher)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pinned_apps_and_order_survive_a_round_trip() {
+        let text = r#"{ "monitors": { "display1": {
+            "pinned": [{ "exe": "C:/apps/a.exe", "name": "A" }],
+            "app_order": ["c:/apps/a.exe"], "max_apps": 6 } } }"#;
+        let config: Config = serde_json::from_str(text).expect("valid config");
+        let again: Config =
+            serde_json::from_str(&serde_json::to_string(&config).expect("serialises")).expect("valid");
+        let monitor = again.monitor("display1");
+        assert_eq!(monitor.pinned.len(), 1);
+        assert_eq!(monitor.pinned[0].name, "A");
+        assert_eq!(monitor.app_order, vec!["c:/apps/a.exe"]);
+        assert_eq!(monitor.max_apps, 6);
+        assert!(monitor.enabled, "missing fields keep their defaults");
+    }
+
+    #[test]
+    fn an_empty_monitor_gets_the_defaults() {
+        let monitor = Config::default().monitor("display9");
+        assert!(monitor.enabled && monitor.pinned.is_empty() && monitor.max_apps == 8);
+        let landscape = monitor.elements_or_default(Orientation::Landscape);
+        let portrait = monitor.elements_or_default(Orientation::Portrait);
+        assert!(landscape.contains(&BarElement::Widgets) && !portrait.contains(&BarElement::Widgets));
     }
 }
