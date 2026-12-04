@@ -417,3 +417,37 @@ button.deviceRow:hover {
   font-size: var(--popup-detail-size);
   overflow-wrap: anywhere;
 }
+
+/* The search at the top of the Start screen: no panel of its own, the results below it. */
+.embeddedSearch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  width: 100%;
+  min-height: 0;
+}
+
+.embeddedSearch > .list {
+  max-height: var(--start-results-height);
+  overflow-y: auto;
+  padding: var(--popup-padding);
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--popup-tint) calc(var(--popup-opacity) * 100%), transparent);
+}
+
+.embeddedSearch > .list[hidden] {
+  display: none;
+}
+
+/* The Start screen fills a monitor: no panel, no rim, the blurred desktop shows through. */
+.popup[data-full-screen] {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--start-overlay);
+  box-shadow: none;
+}
+
+.popup[data-full-screen]::before {
+  display: none;
+}

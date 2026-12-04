@@ -20,6 +20,8 @@ Voir « Architecture cible » dans [`AGENTS.md`](../AGENTS.md) pour ce qui reste
 | `popups.rs` | Fenêtre `popup` unique (créée cachée au démarrage) : `toggle_popup` la place au-dessus du bouton cliqué, `popup_request`, `hide_popup`. Se ferme par `ShowWindow(SW_HIDE)` |
 | `popup_guard.rs` | Thread de surveillance : clic hors du pop-up ou Échap le ferme (indépendant du focus) |
 | `native_taskbar.rs` | Barre native Windows : `apply` (masque ou restaure selon `hide_native_taskbar`), `restore` (idempotent), raccourci d'urgence `Ctrl+Alt+Shift+F12`, panic hook, re-masquage toutes les 500 ms, processus gardien (`--restore-taskbar-after <pid>`, `run_if_watchdog`) |
+| `backdrop.rs` | Flou Windows (acrylique, `SetWindowCompositionAttribute`) derrière l'écran Démarrer plein écran seulement |
+| `previews.rs` | Miniatures vivantes des fenêtres sur l'écran Démarrer (`DwmRegisterThumbnail`) : `set_previews` (cases envoyées par la page), `clear_previews` |
 | `theme.rs` | Langue et thème : lit `language` / `theme` de `config.json` et `themes/<nom>.json`, commande `ui_settings`, événement `ui-settings` (envoyé à chaque changement de config ou de thème) |
 | `config_issues.rs` | Problèmes de `config.json` / du thème : `report` (enregistre ou efface), commande `config_issues`, événement `config-issues` ; le dock affiche un bouton d'avertissement tant qu'il y en a |
 | `settings.rs` | Fenêtre de réglages : `open_settings` (crée ou ramène la fenêtre `settings`), `get_settings`, `save_settings` (fusionne les champs édités dans une lecture fraîche de `config.json`) |
@@ -51,7 +53,7 @@ Fichier : `%APPDATA%\com.winddock.app\config.json` (rechargé à chaud : toute m
 
 - `main.tsx` : une seule page pour toutes les fenêtres ; le label `popup` affiche `popup/Popup`, les autres `bar/Bar`.
 - `bar/Bar.tsx` : les éléments de la barre, séparés par des lignes verticales. `bar/sections.tsx` : Démarrer (la recherche se fait dans le pop-up Démarrer), système (anneaux de batterie Bluetooth au-dessus des boutons Wi-Fi / Bluetooth / Volume). `bar/AppsList.tsx` + `bar/apps.ts` : regroupement des fenêtres par app, épinglées, ordre, glisser-déposer, bouton « plus ». `bar/icons.tsx` : icônes SVG. `bar/BarButton.tsx` : bouton verre.
-- `popup/` : `Popup` (reçoit le contenu demandé), `AppMenu` (clic droit), `OverflowList` (apps au-delà de `max_apps`), `StartMenu`, `SearchMenu`, `VolumePanel`, `BluetoothPanel`, `NetworkPanel` (+ `Switch`, `usePolled`).
+- `popup/` : `Popup` (reçoit le contenu demandé), `AppMenu` (clic droit), `OverflowList` (apps au-delà de `max_apps`), `StartScreen` (Démarrer plein écran : recherche, fenêtres ouvertes avec miniatures, actions), `SearchMenu` (aussi intégré à `StartScreen`), `VolumePanel`, `BluetoothPanel`, `NetworkPanel` (+ `Switch`, `usePolled`).
 - `i18n/` : `fr.json`, `en.json` (langue de Windows).
 
 - `useUiSettings.ts` (appelé par `main.tsx` pour chaque fenêtre) : applique la langue (`i18n.changeLanguage`) et les variables CSS du thème sur la racine.

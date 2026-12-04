@@ -42,6 +42,15 @@ export interface WindowInfo {
   minimized: boolean;
 }
 
+/** Where to draw the live preview of a window (`PreviewSlot` in src-tauri/src/previews.rs), in CSS pixels. */
+export interface PreviewSlot {
+  id: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 /** A popup request sent by a bar button (`PopupRequest` in src-tauri/src/popups.rs). */
 export interface PopupRequest {
   /** Asking again for the same key closes the popup. */

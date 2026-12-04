@@ -6,8 +6,20 @@ import type { StartApp } from "../types";
 import { LazyIcon } from "./LazyIcon";
 import styles from "./Popup.module.css";
 
-/** Search: type to filter the installed apps. Opened from the Search button, or by typing in the Start popup. */
-export function SearchMenu({ initialQuery }: { initialQuery: string }) {
+/**
+ * Search: type to filter the installed apps. On its own in a popup, or `embedded` at the top of
+ * the Start screen, where the results only show once something is typed (`onQueryChange` tells
+ * the Start screen when to hide its windows).
+ */
+export function SearchMenu({
+  initialQuery,
+  embedded = false,
+  onQueryChange,
+}: {
+  initialQuery: string;
+  embedded?: boolean;
+  onQueryChange?: (query: string) => void;
+}) {
   const { t } = useTranslation();
   const [apps, setApps] = useState<StartApp[]>([]);
   const [query, setQuery] = useState(initialQuery);
@@ -39,7 +51,11 @@ export function SearchMenu({ initialQuery }: { initialQuery: string }) {
   }, [apps, query]);
 
   // A new search starts on the first result.
-  useEffect(() => setSelected(0), [query]);
+  useEffect(() => {
+    setSelected(0);
+    onQueryChange?.(query);
+  }, [query, onQueryChange]);
+  const showList = !embedded || query.trim() !== "";
 
   // Keep the selected row in view while moving with the arrows.
   useEffect(() => {
@@ -52,7 +68,7 @@ export function SearchMenu({ initialQuery }: { initialQuery: string }) {
   };
 
   return (
-    <div className={styles.panel}>
+    <div className={embedded ? styles.embeddedSearch : styles.panel}>
       <label className={styles.searchBox}>
         <SearchIcon className={styles.rowGlyph} />
         <input
@@ -75,7 +91,7 @@ export function SearchMenu({ initialQuery }: { initialQuery: string }) {
         />
       </label>
 
-      <div ref={list} className={styles.list}>
+      <div ref={list} className={styles.list} hidden={!showList}>
         {shown.length === 0 && apps.length > 0 && <p className={styles.note}>{t("start.empty")}</p>}
         {shown.map((app, index) => (
           <button

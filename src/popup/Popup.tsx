@@ -6,7 +6,7 @@ import type { PopupContent } from "../types";
 import { AppMenu } from "./AppMenu";
 import { OverflowList } from "./OverflowList";
 import { SearchMenu } from "./SearchMenu";
-import { StartMenu } from "./StartMenu";
+import { StartScreen } from "./StartScreen";
 import { BluetoothPanel } from "./BluetoothPanel";
 import { ConfigIssuesPanel } from "./ConfigIssuesPanel";
 import { NetworkPanel } from "./NetworkPanel";
@@ -52,9 +52,14 @@ export function Popup() {
   }, []);
 
   return (
-    <div key={opened} className={styles.popup} onContextMenu={(event) => event.preventDefault()}>
+    <div
+      key={opened}
+      className={styles.popup}
+      data-full-screen={content?.kind === "start" || undefined}
+      onContextMenu={(event) => event.preventDefault()}
+    >
       {content?.kind === "app-menu" && <AppMenu payload={content.payload as AppMenuPayload} />}
-      {content?.kind === "start" && <StartMenu />}
+      {content?.kind === "start" && <StartScreen />}
       {content?.kind === "search" && (
         <SearchMenu initialQuery={(content.payload as { query?: string } | null)?.query ?? ""} />
       )}

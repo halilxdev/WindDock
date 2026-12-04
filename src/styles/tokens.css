@@ -229,6 +229,31 @@
   --popup-tile-size: 26px;
 }
 
+/* Start screen: full screen over one monitor, Windows' blur behind it */
+:root {
+  --start-overlay: rgb(8 8 12 / 0.38);
+  --start-padding: 72px;
+  --start-gap: 28px;
+  --start-content-width: 1400px;
+  --start-search-width: 560px;
+  --start-results-height: 420px;
+  --start-section-size: var(--font-sm);
+  --start-tile-min: 300px;
+  --start-tile-max: 400px;
+  --start-preview-height: 210px;
+  --start-tile-padding: var(--space-md);
+  --start-tile-radius: var(--radius-xl);
+  --start-tile-bg: var(--white-06);
+  --start-tile-hover: var(--white-14);
+  --start-tile-active: var(--accent-soft);
+  --start-preview-bg: rgb(0 0 0 / 0.22);
+  --start-preview-radius: var(--radius-lg);
+  --start-icon-size: 22px;
+  --start-big-icon-size: 56px;
+  --start-title-size: var(--font-sm);
+  --start-action-size: 44px;
+}
+
 /* Shared controls: text fields, sliders, switches */
 :root {
   --field-bg: var(--surface-field-strong);

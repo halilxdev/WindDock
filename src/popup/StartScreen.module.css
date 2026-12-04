@@ -1,0 +1,189 @@
+/* The Start screen: one column centred on the monitor, the blurred desktop all around. */
+.screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--start-gap);
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--start-padding) var(--start-padding) calc(var(--start-padding) / 2);
+  color: var(--text-primary);
+  animation: appear var(--dock-duration) var(--motion-spring);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen {
+    animation: none;
+  }
+}
+
+.search {
+  width: min(100%, var(--start-search-width));
+}
+
+.windows {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-lg);
+  width: min(100%, var(--start-content-width));
+  min-height: 0;
+  /* Previews are drawn by Windows at fixed places: the list never scrolls. */
+  overflow: hidden;
+}
+
+.windows[hidden] {
+  display: none;
+}
+
+.sectionTitle {
+  margin: 0;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: var(--start-section-size);
+  font-weight: 600;
+}
+
+.empty {
+  margin: 0;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--start-tile-min), var(--start-tile-max)));
+  justify-content: center;
+  gap: var(--start-gap);
+  align-content: start;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--start-tile-padding);
+  border: 0;
+  border-radius: var(--start-tile-radius);
+  background: var(--start-tile-bg);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+  /* No transform on hover: the preview drawn by Windows would not follow it. */
+  transition: background var(--motion-duration) ease;
+}
+
+.tile:hover {
+  background: var(--start-tile-hover);
+}
+
+.tile[data-active] {
+  box-shadow: inset 0 0 0 1px var(--border-edge);
+}
+
+.tile:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.preview {
+  display: grid;
+  place-items: center;
+  height: var(--start-preview-height);
+  border-radius: var(--start-preview-radius);
+  background: var(--start-preview-bg);
+}
+
+.bigIcon {
+  width: var(--start-big-icon-size);
+  height: var(--start-big-icon-size);
+  opacity: var(--minimized-opacity);
+}
+
+.tileFooter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.icon {
+  flex: none;
+  width: var(--start-icon-size);
+  height: var(--start-icon-size);
+}
+
+.tileTitle {
+  overflow: hidden;
+  font-size: var(--start-title-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions {
+  /* Always at the bottom, whether the windows or the search results are shown. */
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--popup-tint) calc(var(--popup-opacity) * 100%), transparent);
+}
+
+.action,
+.textAction {
+  display: grid;
+  place-items: center;
+  height: var(--start-action-size);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: default;
+  transition: background var(--motion-duration) ease;
+}
+
+.action {
+  width: var(--start-action-size);
+}
+
+.textAction {
+  padding: 0 var(--space-lg);
+}
+
+.action:hover,
+.textAction:hover {
+  background: var(--surface-hover);
+}
+
+.action svg {
+  width: var(--popup-glyph-size);
+  height: var(--popup-glyph-size);
+}
+
+.action[data-armed] {
+  background: var(--status-danger);
+  color: var(--on-accent);
+}
+
+.divider {
+  width: 1px;
+  height: calc(var(--start-action-size) / 2);
+  margin: 0 var(--space-sm);
+  background: var(--line);
+}
+
+.confirm {
+  color: var(--text-secondary);
+  font-size: var(--start-title-size);
+}

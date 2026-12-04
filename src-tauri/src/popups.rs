@@ -12,7 +12,7 @@ use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindo
 use windows::Win32::Foundation::RECT;
 
 use crate::bars::{self, Placement};
-use crate::{appbar, popup_guard};
+use crate::{appbar, backdrop, popup_guard, previews};
 
 const LABEL: &str = "popup";
 /// Free space between a bar and the popup above it (logical pixels).
@@ -100,7 +100,7 @@ pub fn toggle_popup(
     request: PopupRequest,
     state: tauri::State<'_, PopupState>,
 ) -> Result<(), String> {
-    show(&app, &window, request, &state).map_err(|err| format!("{err:#}"))
+    show(&app, &window, request, &state, false).map_err(|err| format!("{err:#}"))
 }
 
 #[tauri::command]
@@ -109,6 +109,7 @@ pub fn hide_popup(app: AppHandle) -> Result<(), String> {
 }
 
 pub fn hide(app: &AppHandle) -> Result<()> {
+    previews::clear();
     let state = app.state::<PopupState>();
     state.generation.fetch_add(1, Ordering::SeqCst);
     if let Ok(mut content) = state.content.lock() {
@@ -149,7 +150,9 @@ pub fn hide_if(app: &AppHandle, generation: u64) -> Result<()> {
     hide(app)
 }
 
-fn show(app: &AppHandle, bar: &WebviewWindow, request: PopupRequest, state: &PopupState) -> Result<()> {
+/// Opens the popup above `bar`, or over the bar's whole monitor when `full_screen` (the Start
+/// screen).
+fn show(app: &AppHandle, bar: &WebviewWindow, request: PopupRequest, state: &PopupState, full_screen: bool) -> Result<()> {
     let popup = app.get_webview_window(LABEL).context("the popup window does not exist")?;
     let same = state
         .content
@@ -184,7 +187,7 @@ fn show(app: &AppHandle, bar: &WebviewWindow, request: PopupRequest, state: &Pop
     let left = (centre - width / 2).clamp(min_left, max_left);
     let bottom = geometry.rect.top - gap;
     let placement = Placement {
-        rect: RECT { left, top: bottom - height, right: left + width, bottom },
+        rect: if full_screen { geometry.monitor } else { RECT { left, top: bottom - height, right: left + width, bottom } },
     };
 
     if let Ok(mut origin) = state.origin.lock() {
@@ -199,9 +202,20 @@ fn show(app: &AppHandle, bar: &WebviewWindow, request: PopupRequest, state: &Pop
     *state.content.lock().map_err(|_| anyhow!("popup state poisoned"))? = Some(content.clone());
 
     let hwnd = popup.hwnd()?;
+    // The blur is only for the full-screen Start screen (a rectangle): a small rounded popup
+    // would show it as a square around its corners.
+    previews::clear();
+    if !full_screen {
+        let _ = backdrop::set_blur(hwnd, false);
+    }
     // Placed twice for the DPI change when the popup moves between monitors.
     appbar::place_window(hwnd, placement, true)?;
     appbar::place_window(hwnd, placement, true)?;
+    if full_screen
+        && let Err(err) = backdrop::set_blur(hwnd, true)
+    {
+        eprintln!("no blur behind the Start screen: {err:#}");
+    }
     let generation = state.generation.fetch_add(1, Ordering::SeqCst) + 1;
     popup_guard::start(app, hwnd, generation);
     popup.emit_to(LABEL, "popup-open", &content)?;
@@ -228,8 +242,9 @@ fn show(app: &AppHandle, bar: &WebviewWindow, request: PopupRequest, state: &Pop
 const START_SIZE: (f64, f64) = (280.0, 276.0);
 const SEARCH_SIZE: (f64, f64) = (400.0, 500.0);
 
-/// Opens `kind` (`start` or `search`) on `bar`, with its left edge on the left edge of the
-/// dock (the bar window is the dock): the centre of the popup is half its width from there.
+/// Opens `kind` on `bar`: `start` is the full-screen Start screen over the bar's monitor;
+/// `search` a popup with its left edge on the left edge of the dock (the bar window is the
+/// dock): the centre of the popup is half its width from there.
 fn open_kind(
     app: &AppHandle,
     bar: &WebviewWindow,
@@ -246,7 +261,7 @@ fn open_kind(
         height,
         payload,
     };
-    show(app, bar, request, state)
+    show(app, bar, request, state, kind == "start")
 }
 
 /// The Start button of a bar.

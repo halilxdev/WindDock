@@ -1,4 +1,5 @@
 mod appbar;
+mod backdrop;
 mod audio;
 mod bluetooth;
 mod bars;
@@ -11,6 +12,7 @@ mod icons;
 mod keyhook;
 mod monitors;
 mod native_taskbar;
+mod previews;
 mod network;
 mod popup_guard;
 mod popups;
@@ -74,6 +76,8 @@ pub fn run() {
             config_issues::config_issues,
             popups::toggle_popup,
             popups::hide_popup,
+            previews::set_previews,
+            previews::clear_previews,
             window_tracker::close_window,
             shell::launch_app,
             shell::open_target,

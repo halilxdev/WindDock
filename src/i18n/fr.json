@@ -60,13 +60,12 @@
     "signout": "Fermer la session",
     "restart": "Redémarrer",
     "shutdown": "Arrêter",
-    "confirm": "Confirmer",
-    "title": "WindDock",
+    "confirm": "Confirmer",
     "options": "Options de WindDock",
     "windowsSettings": "Paramètres Windows",
-    "quit": "Quitter WindDock",
-    "power": "Alimentation",
-    "hint": "Tapez pour rechercher"
+    "quit": "Quitter WindDock",
+    "openWindows": "Fenêtres ouvertes",
+    "noWindows": "Aucune fenêtre ouverte"
   },
   "configIssues": {
     "title": "Problème de configuration",
