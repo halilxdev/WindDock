@@ -7,6 +7,7 @@ mod fullscreen;
 mod icons;
 mod keyhook;
 mod monitors;
+mod native_taskbar;
 mod network;
 mod popup_guard;
 mod popups;
@@ -25,6 +26,10 @@ use tauri::{Manager, RunEvent, WindowEvent};
 struct ConfigWatcher(#[allow(dead_code)] Mutex<RecommendedWatcher>);
 
 pub fn run() {
+    // Started as the taskbar watchdog (see `native_taskbar.rs`): no app, just wait and restore.
+    if native_taskbar::run_if_watchdog() {
+        return;
+    }
     tauri::Builder::default()
         .manage(bars::BarsState::default())
         .manage(window_tracker::WindowsState::default())
@@ -82,6 +87,8 @@ pub fn run() {
             }
         })
         .setup(|app| {
+            native_taskbar::start(app.handle());
+            native_taskbar::apply(app.handle());
             bars::reconcile(app.handle())?;
             popups::create(app.handle())?;
             fullscreen::start(app.handle());
@@ -100,7 +107,10 @@ pub fn run() {
 
             // Hot reload: any change of config.json updates the bars, no restart needed.
             let handle = app.handle().clone();
-            let watcher = config::Config::watch(app.handle(), move || bars::schedule_reconcile(&handle))?;
+            let watcher = config::Config::watch(app.handle(), move || {
+                native_taskbar::apply(&handle);
+                bars::schedule_reconcile(&handle);
+            })?;
             app.manage(ConfigWatcher(Mutex::new(watcher)));
             Ok(())
         })
@@ -113,6 +123,7 @@ pub fn run() {
                     // the bars come back with the next display change, keep running.
                     api.prevent_exit();
                 } else {
+                    native_taskbar::restore();
                     bars::unregister_all(app);
                 }
             }

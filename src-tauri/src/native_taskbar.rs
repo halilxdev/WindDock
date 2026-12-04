@@ -1,0 +1,176 @@
+//! The native Windows taskbar: hiding it (step 5) and, above all, getting it back.
+//!
+//! Hiding is `ShowWindow(SW_HIDE)` on the taskbar windows (`Shell_TrayWnd` on the primary
+//! monitor, `Shell_SecondaryTrayWnd` on the others): no registry, no injection. Because a
+//! hidden taskbar that does not come back would be a disaster, it is only hidden with the
+//! safety net in place (rule n° 1 of `AGENTS.md`):
+//! - the emergency shortcut `Ctrl+Alt+Shift+F12` restores it and quits the app;
+//! - it is restored when the app exits, and by the panic hook;
+//! - a tiny "watchdog" process (this same executable, started with `--restore-taskbar-after`)
+//!   restores it when the app dies without cleaning up (killed, crashed, `panic = "abort"`).
+
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
+
+use tauri::AppHandle;
+use windows::core::{w, PCWSTR};
+use windows::Win32::Foundation::{CloseHandle, HWND};
+use windows::Win32::System::Threading::{OpenProcess, WaitForSingleObject, INFINITE, PROCESS_SYNCHRONIZE};
+use windows::Win32::UI::Input::KeyboardAndMouse::{
+    RegisterHotKey, MOD_ALT, MOD_CONTROL, MOD_NOREPEAT, MOD_SHIFT, VK_F12,
+};
+use windows::Win32::UI::WindowsAndMessaging::{
+    FindWindowExW, GetMessageW, IsWindowVisible, ShowWindow, MSG, SW_HIDE, SW_SHOWNA, WM_HOTKEY,
+};
+
+use crate::config::Config;
+
+/// Whether the native taskbar should currently be hidden (the watcher keeps it that way).
+static WANTED_HIDDEN: AtomicBool = AtomicBool::new(false);
+
+/// Argument of the watchdog process, followed by the pid of the app to watch.
+const WATCHDOG_ARG: &str = "--restore-taskbar-after";
+/// How often the watcher checks that Windows did not show the taskbar again.
+const WATCH_INTERVAL: Duration = Duration::from_millis(500);
+
+/// Every native taskbar window (one per monitor).
+fn taskbar_windows() -> Vec<HWND> {
+    let mut found = Vec::new();
+    for class in [w!("Shell_TrayWnd"), w!("Shell_SecondaryTrayWnd")] {
+        let mut previous = None;
+        // SAFETY: FindWindowExW only reads the static class name and the handle returned by
+        // the previous iteration; a stale handle just ends the search.
+        while let Ok(hwnd) = unsafe { FindWindowExW(None, previous, class, PCWSTR::null()) } {
+            previous = Some(hwnd);
+            found.push(hwnd);
+        }
+    }
+    found
+}
+
+/// True when a native taskbar exists and is hidden by us (used to place the bars).
+pub fn is_hidden() -> bool {
+    WANTED_HIDDEN.load(Ordering::SeqCst)
+}
+
+fn hide_all() {
+    for hwnd in taskbar_windows() {
+        // SAFETY: plain window call on a handle Windows just gave us.
+        unsafe {
+            if IsWindowVisible(hwnd).as_bool() {
+                let _ = ShowWindow(hwnd, SW_HIDE);
+            }
+        }
+    }
+}
+
+/// Shows every native taskbar again. Safe to call at any time, from any thread, even twice.
+pub fn restore() {
+    WANTED_HIDDEN.store(false, Ordering::SeqCst);
+    for hwnd in taskbar_windows() {
+        // SAFETY: plain window call on a handle Windows just gave us; SW_SHOWNA shows the
+        // window without taking the focus.
+        unsafe {
+            let _ = ShowWindow(hwnd, SW_SHOWNA);
+        }
+    }
+}
+
+/// Hides or shows the native taskbar according to `config.json` (`hide_native_taskbar`, on by
+/// default). A config that cannot be read (half-edited file) changes nothing.
+pub fn apply(app: &AppHandle) {
+    let Ok(config) = Config::read(app) else { return };
+    let wanted = config.hide_native_taskbar;
+    if wanted {
+        WANTED_HIDDEN.store(true, Ordering::SeqCst);
+        hide_all();
+    } else if WANTED_HIDDEN.load(Ordering::SeqCst) {
+        restore();
+    }
+}
+
+/// Starts the safety net and the watcher. Call once at start-up, before hiding anything.
+pub fn start(app: &AppHandle) {
+    // Panic hook: restore first, then let the previous hook report the panic.
+    let previous = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        restore();
+        previous(info);
+    }));
+
+    start_watchdog();
+    start_emergency_shortcut(app);
+
+    // Explorer shows the taskbar again from time to time (restart, new monitor, Win key):
+    // keep it hidden for as long as it is wanted.
+    std::thread::spawn(|| loop {
+        std::thread::sleep(WATCH_INTERVAL);
+        if WANTED_HIDDEN.load(Ordering::SeqCst) {
+            hide_all();
+        }
+    });
+}
+
+/// `Ctrl+Alt+Shift+F12`: restore the taskbar and quit.
+fn start_emergency_shortcut(app: &AppHandle) {
+    let app = app.clone();
+    std::thread::spawn(move || {
+        // SAFETY: registers a hotkey for this thread's message queue, which it then reads.
+        let registered = unsafe {
+            RegisterHotKey(None, 1, MOD_CONTROL | MOD_ALT | MOD_SHIFT | MOD_NOREPEAT, u32::from(VK_F12.0))
+        };
+        if registered.is_err() {
+            eprintln!("cannot register the emergency shortcut (Ctrl+Alt+Shift+F12)");
+            return;
+        }
+        let mut message = MSG::default();
+        // SAFETY: standard message loop on this thread.
+        while unsafe { GetMessageW(&mut message, None, 0, 0) }.as_bool() {
+            if message.message == WM_HOTKEY {
+                restore();
+                app.exit(0);
+            }
+        }
+    });
+}
+
+/// Starts the watchdog: this same executable, detached, waiting for us to die.
+fn start_watchdog() {
+    use std::os::windows::process::CommandExt;
+    const DETACHED_PROCESS: u32 = 0x0000_0008;
+    const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
+    const CREATE_BREAKAWAY_FROM_JOB: u32 = 0x0100_0000;
+    let Ok(exe) = std::env::current_exe() else { return };
+    let spawn = |flags: u32| {
+        std::process::Command::new(&exe)
+            .arg(WATCHDOG_ARG)
+            .arg(std::process::id().to_string())
+            .creation_flags(flags)
+            .spawn()
+    };
+    // Breaking away from the job of the parent (a dev tool may kill its whole job) can be
+    // refused: then settle for a plain detached process.
+    if spawn(DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP | CREATE_BREAKAWAY_FROM_JOB).is_err() {
+        let _ = spawn(DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP);
+    }
+}
+
+/// If this process was started as the watchdog, waits for the watched process to end,
+/// restores the taskbar and returns `true` (the caller then exits instead of starting the app).
+pub fn run_if_watchdog() -> bool {
+    let mut args = std::env::args().skip(1);
+    if args.next().as_deref() != Some(WATCHDOG_ARG) {
+        return false;
+    }
+    if let Some(pid) = args.next().and_then(|text| text.parse::<u32>().ok()) {
+        // SAFETY: opens a handle to wait on, closed right after the wait.
+        unsafe {
+            if let Ok(process) = OpenProcess(PROCESS_SYNCHRONIZE, false, pid) {
+                WaitForSingleObject(process, INFINITE);
+                let _ = CloseHandle(process);
+            }
+        }
+    }
+    restore();
+    true
+}

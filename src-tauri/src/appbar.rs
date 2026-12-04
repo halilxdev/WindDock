@@ -36,6 +36,10 @@ fn appbar_data(hwnd: HWND, rc: RECT) -> APPBARDATA {
 /// Top edge of the native taskbar docked at the bottom of `monitor` (the primary
 /// monitor has `Shell_TrayWnd`, the others `Shell_SecondaryTrayWnd`), if any.
 fn native_taskbar_top(monitor: RECT) -> Option<i32> {
+    // Hidden by us: the dock goes to the bottom of the monitor.
+    if crate::native_taskbar::is_hidden() {
+        return None;
+    }
     let width = monitor.right - monitor.left;
     let height = monitor.bottom - monitor.top;
     for class in [w!("Shell_TrayWnd"), w!("Shell_SecondaryTrayWnd")] {

@@ -27,8 +27,6 @@ Source de vérité des tâches (voir `AGENTS.md`, section « Source de vérité 
 
 ## À faire
 
-- [ ] **5. Remplacer la barre native** : masquage + raccourci d'urgence + restauration
-  - Responsable : à assigner
 - [ ] **6. Réglages** : fenêtre, thèmes, import/export, rechargement à chaud ; **à y inclure** (issus du balayage i18n) : option `language` (`auto`, `fr`, `en`) dans `config.json`, et affichage traduit de l'erreur de config invalide (aujourd'hui seulement dans le terminal)
   - Responsable : à assigner
 - [ ] **Design system global** (plus tard, avant ou pendant l'étape 6) : un jeu unique de variables, tailles, espacements, rayons, ombres, animations et composants (bouton, curseur, liste, pop-up) réutilisés partout, pour que le dock, les pop-ups, le menu Démarrer et les réglages restent cohérents
@@ -54,3 +52,8 @@ Source de vérité des tâches (voir `AGENTS.md`, section « Source de vérité 
   - Responsable : Claude Code / claude-sonnet-5-5 (validé par le mainteneur, 2026-12-04)
 - [x] **4. Les bases** : bouton Démarrer, apps épinglées, horloge, i18n FR/EN (Démarrer et apps épinglées déjà faits avec la refonte du dock ; horloge faite, à droite du dock après les icônes système ; balayage de l'i18n fait le 2026-12-04, voir DECISIONS : validé par le mainteneur, 2026-12-04)
   - Responsable : Claude Code / claude-sonnet-5-5
+- [x] **5. Remplacer la barre native** : masquage + raccourci d'urgence + restauration, validé par le mainteneur (2026-12-04)
+  - Responsable : Claude Code / claude-sonnet-5-5
+  - [x] Filet de sécurité : raccourci `Ctrl+Alt+Shift+F12`, restauration à la fermeture, panic hook, processus gardien
+  - [x] Masquage de la barre native, **actif par défaut** (`"hide_native_taskbar": false` dans `config.json` pour le désactiver)
+  - [x] Tests du mainteneur : masquage, raccourci d'urgence, fin brutale, placement des docks / fenêtres maximisées : OK

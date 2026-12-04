@@ -104,10 +104,18 @@ impl MonitorConfig {
     }
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Config {
     pub monitors: HashMap<String, MonitorConfig>,
+    /// Hide the native Windows taskbar, which WinDock replaces (on by default).
+    pub hide_native_taskbar: bool,
+}
+
+impl Default for Config {
+    fn default() -> Self {
+        Self { monitors: HashMap::new(), hide_native_taskbar: true }
+    }
 }
 
 impl Config {
@@ -188,6 +196,15 @@ mod tests {
         assert_eq!(monitor.app_order, vec!["c:/apps/a.exe"]);
         assert_eq!(monitor.max_apps, 6);
         assert!(monitor.enabled, "missing fields keep their defaults");
+    }
+
+    #[test]
+    fn the_native_taskbar_is_hidden_unless_the_user_says_otherwise() {
+        assert!(Config::default().hide_native_taskbar);
+        let config: Config = serde_json::from_str("{}").expect("valid config");
+        assert!(config.hide_native_taskbar, "a missing field keeps the default");
+        let config: Config = serde_json::from_str(r#"{ "hide_native_taskbar": false }"#).expect("valid config");
+        assert!(!config.hide_native_taskbar);
     }
 
     #[test]
