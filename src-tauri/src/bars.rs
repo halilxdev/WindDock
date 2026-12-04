@@ -13,23 +13,18 @@ use windows::Win32::Foundation::RECT;
 
 use crate::config::{BarElement, BarPosition, Config, PinnedApp, WindowsScope};
 use crate::monitors::{self, MonitorInfo, Orientation};
-use crate::appbar;
+use crate::{appbar, theme};
 
 // The dock floats: a rounded bar centred on its monitor, with free space below and on the
-// sides. All sizes are logical pixels and mirror the `--bar-*` variables of
-// `src/styles/global.css`; both come from the theme at step 6. The corner radius is
+// sides. All sizes are logical pixels. The height and the corner radius come from the theme
+// (`--bar-height`, `--bar-height-portrait`, `--bar-radius`, see `theme::look`); the radius is
 // cut by the window region (see `appbar::place_window`).
-/// Height of the dock itself: a portrait monitor has less room, the dock is tighter.
-const BAR_HEIGHT_LANDSCAPE_LOGICAL: f64 = 88.0;
-const BAR_HEIGHT_PORTRAIT_LOGICAL: f64 = 68.0;
 /// Free space between the dock and the native taskbar (or the screen edge).
 const BAR_MARGIN_BOTTOM_LOGICAL: f64 = 20.0;
 /// Free space kept above the dock: maximised windows stop this far from it.
 const BAR_MARGIN_TOP_LOGICAL: f64 = 16.0;
 /// Free space kept on each side of the dock at the most.
 const BAR_SIDE_MARGIN_LOGICAL: f64 = 24.0;
-/// Corner radius of the dock (and of the popups).
-pub const BAR_RADIUS_LOGICAL: f64 = 22.0;
 /// Width before the frontend has measured its content.
 const BAR_INITIAL_WIDTH_LOGICAL: f64 = 240.0;
 
@@ -71,14 +66,15 @@ pub struct Placement {
 }
 
 fn bar_height_logical(orientation: Orientation) -> f64 {
+    let look = theme::look();
     match orientation {
-        Orientation::Landscape => BAR_HEIGHT_LANDSCAPE_LOGICAL,
-        Orientation::Portrait => BAR_HEIGHT_PORTRAIT_LOGICAL,
+        Orientation::Landscape => look.height_landscape,
+        Orientation::Portrait => look.height_portrait,
     }
 }
 
 pub fn radius_physical(scale: f64) -> i32 {
-    (BAR_RADIUS_LOGICAL * scale).round() as i32
+    (theme::look().radius * scale).round() as i32
 }
 
 /// The space a bar owns on its monitor.

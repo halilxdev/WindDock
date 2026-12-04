@@ -91,6 +91,7 @@ pub fn run() {
         .setup(|app| {
             native_taskbar::start(app.handle());
             native_taskbar::apply(app.handle());
+            theme::load_look(app.handle());
             bars::reconcile(app.handle())?;
             popups::create(app.handle())?;
             fullscreen::start(app.handle());

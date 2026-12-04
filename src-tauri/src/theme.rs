@@ -8,6 +8,7 @@
 
 use std::collections::HashMap;
 use std::path::PathBuf;
+use std::sync::Mutex;
 
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
@@ -33,6 +34,47 @@ pub struct UiSettings {
     pub theme: String,
     /// CSS custom properties of the theme (`--name` -> value).
     pub variables: HashMap<String, String>,
+}
+
+/// Sizes the backend needs from the theme: the dock window itself has this height, and the
+/// window region cuts this corner radius. Logical pixels.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Look {
+    pub height_landscape: f64,
+    pub height_portrait: f64,
+    pub radius: f64,
+}
+
+impl Default for Look {
+    /// The values of `global.css`.
+    fn default() -> Self {
+        Self { height_landscape: 88.0, height_portrait: 68.0, radius: 22.0 }
+    }
+}
+
+static LOOK: Mutex<Look> = Mutex::new(Look { height_landscape: 88.0, height_portrait: 68.0, radius: 22.0 });
+
+/// The sizes of the current theme.
+pub fn look() -> Look {
+    LOOK.lock().map(|look| *look).unwrap_or_default()
+}
+
+/// `88px` or `88` -> 88.0, kept within `min..=max` (a theme cannot make the dock unusable).
+fn pixels(variables: &HashMap<String, String>, name: &str, default: f64, min: f64, max: f64) -> f64 {
+    variables
+        .get(name)
+        .and_then(|text| text.trim().trim_end_matches("px").trim().parse::<f64>().ok())
+        .filter(|value| value.is_finite())
+        .map_or(default, |value| value.clamp(min, max))
+}
+
+fn look_from(variables: &HashMap<String, String>) -> Look {
+    let default = Look::default();
+    Look {
+        height_landscape: pixels(variables, "--bar-height", default.height_landscape, 40.0, 200.0),
+        height_portrait: pixels(variables, "--bar-height-portrait", default.height_portrait, 40.0, 200.0),
+        radius: pixels(variables, "--bar-radius", default.radius, 0.0, 60.0),
+    }
 }
 
 fn theme_path(app: &AppHandle, name: &str) -> Result<PathBuf> {
@@ -66,10 +108,23 @@ pub fn current(app: &AppHandle) -> Option<UiSettings> {
     Some(UiSettings { language: config.language, theme: config.theme, variables })
 }
 
-/// Sends the settings to every window.
+/// Takes the settings into account: the backend keeps the sizes it needs, then every window
+/// gets the settings. Call this before placing the bars again.
 pub fn broadcast(app: &AppHandle) {
     if let Some(settings) = current(app) {
+        if let Ok(mut look) = LOOK.lock() {
+            *look = look_from(&settings.variables);
+        }
         let _ = app.emit("ui-settings", settings);
+    }
+}
+
+/// Reads the sizes of the theme without telling the windows (start-up, before they exist).
+pub fn load_look(app: &AppHandle) {
+    if let Some(settings) = current(app)
+        && let Ok(mut look) = LOOK.lock()
+    {
+        *look = look_from(&settings.variables);
     }
 }
 
@@ -95,6 +150,20 @@ mod tests {
         assert!(!is_plain_name("../secret"));
         assert!(!is_plain_name("a/b"));
         assert!(!is_plain_name("a\\b"));
+    }
+
+    #[test]
+    fn the_look_comes_from_the_theme_within_limits() {
+        let mut variables = HashMap::new();
+        assert_eq!(look_from(&variables), Look::default());
+        variables.insert("--bar-height".to_string(), "96px".to_string());
+        variables.insert("--bar-radius".to_string(), " 30 ".to_string());
+        variables.insert("--bar-height-portrait".to_string(), "5px".to_string());
+        let look = look_from(&variables);
+        assert_eq!((look.height_landscape, look.radius), (96.0, 30.0));
+        assert_eq!(look.height_portrait, 40.0, "too small: raised to the minimum");
+        variables.insert("--bar-radius".to_string(), "oops".to_string());
+        assert_eq!(look_from(&variables).radius, 22.0, "not a number: the default");
     }
 
     #[test]

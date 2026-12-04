@@ -5,6 +5,7 @@
 :root {
   /* The dock floats: height/margins/radius are mirrored by src-tauri/src/bars.rs. */
   --bar-height: 88px;
+  --bar-height-portrait: 68px;
   --bar-radius: 22px;
   --bar-edge: rgb(255 255 255 / 0.18);
   --bar-tint: rgb(24 26 32);

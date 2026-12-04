@@ -30,7 +30,7 @@ Source de vérité des tâches (voir `AGENTS.md`, section « Source de vérité 
 - [ ] **6. Réglages** : fenêtre, thèmes, import/export, rechargement à chaud
   - Responsable : Claude Code / claude-sonnet-5-5
   - [x] 6a. Option `language` (`auto`, `fr`, `en`) et thèmes JSON (`themes/<nom>.json`, option `theme`), appliqués en direct : validé par le mainteneur (2026-12-04)
-  - [ ] 6a bis. `--bar-height` et `--bar-radius` pilotés par le thème (aujourd'hui aussi codés dans `bars.rs` : le Rust doit lire le thème)
+  - [x] 6a bis. `--bar-height`, `--bar-height-portrait` et `--bar-radius` pilotés par le thème (le Rust lit le thème) : validé par le mainteneur (2026-12-04)
   - [ ] 6b. Affichage traduit de l'erreur de config invalide (aujourd'hui seulement dans le terminal)
   - [ ] 6b. Fenêtre de réglages (écrans, éléments de chaque barre, langue, thème)
   - [ ] 6c. Import / export de thèmes, design system
