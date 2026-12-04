@@ -20,6 +20,7 @@ Voir « Architecture cible » dans [`AGENTS.md`](../AGENTS.md) pour ce qui reste
 | `popups.rs` | Fenêtre `popup` unique (créée cachée au démarrage) : `toggle_popup` la place au-dessus du bouton cliqué, `popup_request`, `hide_popup`. Se ferme par `ShowWindow(SW_HIDE)` |
 | `popup_guard.rs` | Thread de surveillance : clic hors du pop-up ou Échap le ferme (indépendant du focus) |
 | `native_taskbar.rs` | Barre native Windows : `apply` (masque ou restaure selon `hide_native_taskbar`), `restore` (idempotent), raccourci d'urgence `Ctrl+Alt+Shift+F12`, panic hook, re-masquage toutes les 500 ms, processus gardien (`--restore-taskbar-after <pid>`, `run_if_watchdog`) |
+| `theme.rs` | Langue et thème : lit `language` / `theme` de `config.json` et `themes/<nom>.json`, commande `ui_settings`, événement `ui-settings` (envoyé à chaque changement de config ou de thème) |
 | `shell.rs` | Démarrer (`open_start_menu`), Recherche (`open_search`), `open_target` (pages `ms-settings:`, liste blanche), `launch_app` |
 | `window_tracker.rs` | Fenêtres ouvertes : `EnumWindows` + filtres (visible, sans propriétaire, pas `WS_EX_TOOLWINDOW` sauf `WS_EX_APPWINDOW`, non « cloaked », titre non vide, pas nos fenêtres), écran de chaque fenêtre (`MonitorFromWindow`), ordre stable, mises à jour par `SetWinEventHook`. Commandes `list_windows`, `activate_window` (premier plan / réduire / restaurer), `close_window` ; événement `windows-changed`. Chaque fenêtre porte `aumid` et `exe` (identité de l'app) ; « active » = dernière fenêtre au premier plan qui n'est pas la nôtre |
 | `icons.rs` | Icône exe ou fenêtre → PNG → data URL, cache par clé. Commande `get_icon` |
@@ -49,3 +50,5 @@ Fichier : `%APPDATA%\com.winddock.app\config.json` (rechargé à chaud : toute m
 - `bar/Bar.tsx` : les éléments de la barre, séparés par des lignes verticales. `bar/sections.tsx` : Démarrer + Recherche, système (anneaux de batterie Bluetooth au-dessus des boutons Wi-Fi / Bluetooth / Volume). `bar/AppsList.tsx` + `bar/apps.ts` : regroupement des fenêtres par app, épinglées, ordre, glisser-déposer, bouton « plus ». `bar/icons.tsx` : icônes SVG. `bar/BarButton.tsx` : bouton verre.
 - `popup/` : `Popup` (reçoit le contenu demandé), `AppMenu` (clic droit), `OverflowList` (apps au-delà de `max_apps`), `StartMenu`, `SearchMenu`, `VolumePanel`, `BluetoothPanel`, `NetworkPanel` (+ `Switch`, `usePolled`).
 - `i18n/` : `fr.json`, `en.json` (langue de Windows).
+
+- `useUiSettings.ts` (appelé par `main.tsx` pour chaque fenêtre) : applique la langue (`i18n.changeLanguage`) et les variables CSS du thème sur la racine.

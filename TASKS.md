@@ -27,8 +27,13 @@ Source de vérité des tâches (voir `AGENTS.md`, section « Source de vérité 
 
 ## À faire
 
-- [ ] **6. Réglages** : fenêtre, thèmes, import/export, rechargement à chaud ; **à y inclure** (issus du balayage i18n) : option `language` (`auto`, `fr`, `en`) dans `config.json`, et affichage traduit de l'erreur de config invalide (aujourd'hui seulement dans le terminal)
-  - Responsable : à assigner
+- [ ] **6. Réglages** : fenêtre, thèmes, import/export, rechargement à chaud
+  - Responsable : Claude Code / claude-sonnet-5-5
+  - [x] 6a. Option `language` (`auto`, `fr`, `en`) et thèmes JSON (`themes/<nom>.json`, option `theme`), appliqués en direct : validé par le mainteneur (2026-12-04)
+  - [ ] 6a bis. `--bar-height` et `--bar-radius` pilotés par le thème (aujourd'hui aussi codés dans `bars.rs` : le Rust doit lire le thème)
+  - [ ] 6b. Affichage traduit de l'erreur de config invalide (aujourd'hui seulement dans le terminal)
+  - [ ] 6b. Fenêtre de réglages (écrans, éléments de chaque barre, langue, thème)
+  - [ ] 6c. Import / export de thèmes, design system
 - [ ] **Design system global** (plus tard, avant ou pendant l'étape 6) : un jeu unique de variables, tailles, espacements, rayons, ombres, animations et composants (bouton, curseur, liste, pop-up) réutilisés partout, pour que le dock, les pop-ups, le menu Démarrer et les réglages restent cohérents
   - Responsable : à assigner
 - [ ] **Animations** (plus tard, avec le design system) : à définir avec le mainteneur (liste des fenêtres, ouverture des pop-ups, apparition des icônes)

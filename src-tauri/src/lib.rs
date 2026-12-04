@@ -14,6 +14,7 @@ mod popups;
 mod radios;
 mod shell;
 mod start_menu;
+mod theme;
 mod window_tracker;
 mod winrt;
 
@@ -56,6 +57,7 @@ pub fn run() {
             audio::set_volume,
             audio::set_muted,
             popups::popup_request,
+            theme::ui_settings,
             popups::toggle_popup,
             popups::hide_popup,
             window_tracker::close_window,
@@ -109,6 +111,7 @@ pub fn run() {
             let handle = app.handle().clone();
             let watcher = config::Config::watch(app.handle(), move || {
                 native_taskbar::apply(&handle);
+                theme::broadcast(&handle);
                 bars::schedule_reconcile(&handle);
             })?;
             app.manage(ConfigWatcher(Mutex::new(watcher)));

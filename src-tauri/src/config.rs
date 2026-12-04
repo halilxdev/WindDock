@@ -110,11 +110,20 @@ pub struct Config {
     pub monitors: HashMap<String, MonitorConfig>,
     /// Hide the native Windows taskbar, which WinDock replaces (on by default).
     pub hide_native_taskbar: bool,
+    /// `auto` (the language of Windows), `fr` or `en`.
+    pub language: String,
+    /// Name of a theme of the `themes` folder (`default` = the built-in look).
+    pub theme: String,
 }
 
 impl Default for Config {
     fn default() -> Self {
-        Self { monitors: HashMap::new(), hide_native_taskbar: true }
+        Self {
+            monitors: HashMap::new(),
+            hide_native_taskbar: true,
+            language: "auto".into(),
+            theme: "default".into(),
+        }
     }
 }
 
@@ -153,7 +162,8 @@ impl Config {
         self.monitors.get(id).cloned().unwrap_or_default()
     }
 
-    /// Calls `on_change` whenever `config.json` is created, modified, replaced or deleted.
+    /// Calls `on_change` whenever `config.json` or a file of the `themes` folder is created,
+    /// modified, replaced or deleted.
     /// The returned watcher must be kept alive. Editors often save through a temporary file
     /// and a rename, so the folder is watched rather than the file itself.
     pub fn watch(app: &AppHandle, on_change: impl Fn() + Send + 'static) -> Result<RecommendedWatcher> {
@@ -165,15 +175,15 @@ impl Config {
 
         let mut watcher = notify::recommended_watcher(move |event: notify::Result<notify::Event>| {
             if let Ok(event) = event
-                && event
-                    .paths
-                    .iter()
-                    .any(|path| path.file_name() == Some(OsStr::new(FILE_NAME)))
+                && event.paths.iter().any(|path| {
+                    path.file_name() == Some(OsStr::new(FILE_NAME))
+                        || path.components().any(|part| part.as_os_str() == OsStr::new(crate::theme::THEMES_DIR))
+                })
             {
                 on_change();
             }
         })?;
-        watcher.watch(&dir, RecursiveMode::NonRecursive)?;
+        watcher.watch(&dir, RecursiveMode::Recursive)?;
         Ok(watcher)
     }
 }
@@ -196,6 +206,14 @@ mod tests {
         assert_eq!(monitor.app_order, vec!["c:/apps/a.exe"]);
         assert_eq!(monitor.max_apps, 6);
         assert!(monitor.enabled, "missing fields keep their defaults");
+    }
+
+    #[test]
+    fn language_and_theme_have_defaults() {
+        let config: Config = serde_json::from_str("{}").expect("valid config");
+        assert_eq!((config.language.as_str(), config.theme.as_str()), ("auto", "default"));
+        let config: Config = serde_json::from_str(r#"{ "language": "fr", "theme": "night" }"#).expect("valid");
+        assert_eq!((config.language.as_str(), config.theme.as_str()), ("fr", "night"));
     }
 
     #[test]

@@ -111,3 +111,12 @@ export interface StartApp {
   /** AppUserModelID: launches the app and gives its icon. */
   aumid: string;
 }
+
+/** Language and theme in force (`UiSettings` in src-tauri/src/theme.rs). */
+export interface UiSettings {
+  /** `auto` (the language of Windows), `fr` or `en`. */
+  language: "auto" | "fr" | "en";
+  theme: string;
+  /** CSS custom properties of the theme, applied over the defaults of `global.css`. */
+  variables: Record<string, string>;
+}
