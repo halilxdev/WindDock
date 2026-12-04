@@ -66,3 +66,24 @@ pub fn set_accent(hwnd: HWND, state: u32, tint: (u8, u8, u8, u8)) -> Result<()> 
     }
     Ok(())
 }
+
+/// Tint (RGBA) handed to the compositor; the CSS glass layer provides most of the colour.
+const TINT: (u8, u8, u8, u8) = (20, 20, 24, 90);
+
+/// Applies the backdrop to a bar window. It must be called AFTER the window is shown,
+/// otherwise Windows overrides it and the bar renders as a flat grey.
+///
+/// TEMPORARY: `WINDDOCK_BACKDROP` (`none`, `blur`, `acrylic`, `mica`, `legacy`)
+/// overrides the default for comparisons; it is replaced by the theme setting later.
+pub fn apply(window: &tauri::WebviewWindow) -> Result<()> {
+    use anyhow::Context;
+    let mode = std::env::var("WINDDOCK_BACKDROP").unwrap_or_default();
+    match mode.as_str() {
+        "none" => {}
+        "blur" => set_accent(window.hwnd()?, ACCENT_BLUR_BEHIND, TINT)?,
+        "mica" => window_vibrancy::apply_mica(window, Some(true)).context("mica failed")?,
+        "acrylic" => window_vibrancy::apply_acrylic(window, Some(TINT)).context("acrylic failed")?,
+        _ => set_accent(window.hwnd()?, ACCENT_ACRYLIC_BLUR_BEHIND, TINT)?,
+    }
+    Ok(())
+}

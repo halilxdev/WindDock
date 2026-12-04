@@ -12,6 +12,12 @@ Instructions, contexte, tâches et docs vivent dans des `.md` du repo. Aucune m�
 ## 2026-12-04 : l'étape finale est un Install Wizard grand public
 Le produit se livre via un assistant d'installation NSIS le plus simple possible pour les utilisateurs de Windows 11 (un `.exe`, quelques clics, installation par utilisateur sans droits admin). Ajouté comme étape 8 de la roadmap.
 
+## 2026-12-04 : les barres existantes sont remises en place après un changement d'écran
+Bug du test `Win+P` : une barre déjà existante remontait de 48 px (écart avec la barre native) et y restait, alors que les barres recréées étaient justes. Mesuré (échantillonnage 100 ms) : la barre est bien placée puis déplacée ~90 ms plus tard, quand l'ensemble des AppBar du shell change (une autre barre supprimée ou créée). Corrections : (1) `ABM_NEW` une seule fois à la création, ensuite seulement `ABM_SETPOS` (plus de `REMOVE`+`NEW` à chaque replacement) ; (2) `reconcile` supprime les barres en trop AVANT de replacer les autres ; (3) `keep_in_place` : sur `Moved`/`Resized`, si la fenêtre n'est pas sur son rectangle cible, on la remet (borné à 20 corrections / 2 s). Vérifié par mesure sur 4 bascules (PC seul, étendre, écran 2 seul, étendre).
+
+## 2026-12-04 : barre configurable écran par écran (étape 2)
+Orientation portrait : barre en bas, horizontale (option 1). Chaque barre a sa config : `enabled` et `elements`. Un écran portrait reçoit par défaut moins d'éléments. Une barre verticale sur le côté reste possible plus tard via `position`. L'étape 2 charge `config.json` au démarrage et à chaque changement d'écran ; le rechargement à chaud (`notify`) et l'assistant de réglages viennent à l'étape 6.
+
 ## 2026-12-04 : chaque tâche nomme son agent et son modèle
 `TASKS.md` porte un champ « Responsable » (`harness / modèle`) par tâche, et `docs/STATE.md` le « Dernier agent ». **Pourquoi** : plusieurs harness et modèles interviennent (Claude Code, OpenCode, autres) ; on sait qui a fait quoi, et à qui attribuer un bug ou une régression.
 

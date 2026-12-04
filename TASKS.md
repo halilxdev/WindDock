@@ -6,12 +6,10 @@ Source de vérité des tâches (voir `AGENTS.md`, section « Source de vérité 
 
 ## En cours
 
-_(rien : la prochaine étape est la 2, à démarrer)_
+_(rien : la prochaine étape est la 3)_
 
 ## À faire
 
-- [ ] **2. Une barre par écran** : orientation portrait/paysage, DPI par écran, branchement et débranchement à chaud
-  - Responsable : à assigner
 - [ ] **3. Fenêtres ouvertes** : liste, icônes, clic, mises à jour en direct
   - Responsable : à assigner
 - [ ] **4. Les bases** : bouton Démarrer, apps épinglées, horloge, i18n FR/EN
@@ -32,4 +30,6 @@ _(rien : la prochaine étape est la 2, à démarrer)_
 - [x] **1. Valider le look** : barre en verre (acrylique + couche CSS) sur l'écran principal, espace réservé par AppBar, validé par le mainteneur (2026-12-04)
   - Responsable : Claude Code / claude-sonnet-5-5
 - [x] **Documentation « le repo est la source de vérité »** : `AGENTS.md`, `CLAUDE.md`, `opencode.json`, `TASKS.md`, `docs/` (2026-12-04)
+  - Responsable : Claude Code / claude-sonnet-5-5
+- [x] **2. Une barre par écran** : une barre `bar-<id>` par écran, DPI et orientation par écran, branchement/débranchement à chaud, config par écran (`enabled`, `elements`), validé par le mainteneur (2026-12-04)
   - Responsable : Claude Code / claude-sonnet-5-5

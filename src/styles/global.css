@@ -11,6 +11,14 @@
   --bar-highlight: rgb(255 255 255 / 0.18);
   --bar-grain-opacity: 0.06;
   --icon-size: 28px;
+  --bar-padding: 12px;
+  --bar-gap: 8px;
+  --slot-bg: rgb(255 255 255 / 0.14);
+  --slot-radius: 10px;
+  /* Portrait monitors have less room: tighter values. */
+  --icon-size-portrait: 22px;
+  --bar-padding-portrait: 8px;
+  --bar-gap-portrait: 6px;
 }
 
 /* The desktop blur comes from Windows (acrylic): the page itself must be see-through. */

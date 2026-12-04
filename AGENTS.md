@@ -74,6 +74,8 @@ npm run tauri build                                 # build release + installeur
 src-tauri/src/
   lib.rs              setup Tauri, création d'une fenêtre-barre par écran
   monitors.rs         énumération des écrans, orientation, DPI, branchement à chaud (WM_DISPLAYCHANGE)
+  bars.rs             une fenêtre-barre par écran activé : création, placement, retrait, contexte envoyé au front
+  backdrop.rs         effet de fond Windows (acrylique) appliqué APRÈS l'affichage de la fenêtre
   appbar.rs           réservation d'espace par écran (SHAppBarMessage : ABM_NEW / ABM_SETPOS / ABM_REMOVE)
   window_tracker.rs   fenêtres ouvertes (EnumWindows + filtres) et événements (SetWinEventHook)
   icons.rs            icônes HICON -> PNG -> data URL, avec cache par chemin d'exe
@@ -109,9 +111,11 @@ src/
 {
   "language": "auto",
   "theme": "default",
-  "monitors": { "<monitor_id>": { "enabled": true, "position": "bottom", "align": "center" } }
+  "monitors": { "<monitor_id>": { "enabled": true, "position": "bottom", "elements": ["start", "windows", "clock"] } }
 }
 ```
+
+- **Principe : ultra personnalisable, écran par écran.** L'utilisateur choisit sur quels écrans une barre apparaît (`enabled`) et, pour chaque barre, quels éléments afficher (`elements`, dans l'ordre : `start`, `windows`, `clock`, d'autres viendront). Un écran portrait a moins de place : ses éléments par défaut sont donc plus réduits. Sans entrée de config pour un écran, on applique des valeurs par défaut selon son orientation. Un `<monitor_id>` est le nom d'écran Windows nettoyé (ex. `display1`). Tout nouvel élément ou réglage de barre doit être **par écran**, jamais global. Le futur assistant de réglages (étape 6) éditera ce même fichier.
 
 - Un thème est un JSON qui définit des variables CSS : `--bar-tint`, `--bar-opacity`, `--bar-radius`, `--bar-height`, `--bar-border`, `--icon-size`, plus le type de flou (`acrylic` | `mica` | `none`).
 - **Rechargement à chaud** avec `notify`. Si la config est invalide, garder la dernière config valide et afficher une erreur traduite.
@@ -133,7 +137,7 @@ Coche une étape uniquement quand le mainteneur l'a validée visuellement. **L'�
 
 - [x] **0. Scaffold** : Tauri 2 + React TS. ⚠️ `create-tauri-app` peut vider un dossier non vide : scaffolder dans `_tmp/` (`npm create tauri-app@latest _tmp -- --template react-ts --manager npm -y`), déplacer le contenu à la racine **sans écraser `AGENTS.md`**, puis supprimer `_tmp/`. Initialiser git.
 - [x] **1. Valider le look** : une barre en verre sur l'écran principal (acrylique + couche CSS), avec réservation de l'espace (AppBar).
-- [ ] **2. Une barre par écran** : orientation portrait/paysage, DPI par écran, branchement et débranchement à chaud.
+- [x] **2. Une barre par écran** : orientation portrait/paysage, DPI par écran, branchement et débranchement à chaud.
 - [ ] **3. Fenêtres ouvertes** : liste + icônes, clic pour mettre au premier plan ou réduire, mises à jour en direct, chaque fenêtre sur la barre de son écran.
 - [ ] **4. Les bases** : bouton Démarrer, apps épinglées, horloge (`Intl.DateTimeFormat`), i18n FR/EN complète.
 - [ ] **5. Remplacer la barre native** : masquage + raccourci d'urgence + restauration automatique (règle n° 1).

@@ -1,6 +1,22 @@
+import { useBarContext } from "./useBarContext";
 import styles from "./Bar.module.css";
 
-/** The taskbar itself. Content (start button, windows, clock) comes in later steps. */
+/**
+ * The taskbar of one monitor. Each element is a neutral placeholder until its real
+ * content exists (windows: step 3, start button and clock: step 4).
+ */
 export function Bar() {
-  return <div className={styles.bar} />;
+  const context = useBarContext();
+
+  return (
+    <div
+      className={styles.bar}
+      data-orientation={context?.orientation}
+      data-position={context?.position}
+    >
+      {context?.elements.map((element) => (
+        <div key={element} className={styles.slot} data-element={element} />
+      ))}
+    </div>
+  );
 }
