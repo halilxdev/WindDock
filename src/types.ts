@@ -19,6 +19,8 @@ export interface BarContext {
   pinned: PinnedApp[];
   app_order: string[];
   max_apps: number;
+  /** Hidden dock: shown only while the mouse touches the bottom edge of the monitor. */
+  auto_hide: boolean;
 }
 
 /** An app pinned to a bar (`PinnedApp` in src-tauri/src/config.rs). */
@@ -136,6 +138,8 @@ export interface SettingsMonitor {
   /** The main monitor, listed first: the others can follow its settings. */
   primary: boolean;
   same_as_primary: boolean;
+  /** Hidden dock: shown only while the mouse touches the bottom edge of the monitor. */
+  auto_hide: boolean;
   orientation: "landscape" | "portrait";
   width: number;
   height: number;

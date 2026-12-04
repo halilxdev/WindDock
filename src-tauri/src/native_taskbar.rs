@@ -1,7 +1,11 @@
 //! The native Windows taskbar: hiding it (step 5) and, above all, getting it back.
 //!
 //! Hiding is `ShowWindow(SW_HIDE)` on the taskbar windows (`Shell_TrayWnd` on the primary
-//! monitor, `Shell_SecondaryTrayWnd` on the others): no registry, no injection. Because a
+//! monitor, `Shell_SecondaryTrayWnd` on the others): no injection. A hidden taskbar still
+//! reserves its strip of the screen (maximised windows would stop above an empty space), so the
+//! taskbar is also switched to "automatically hide" with the official AppBar API
+//! (`ABM_SETSTATE`), which frees the strip on every monitor; Explorer stores that setting itself
+//! (see `docs/DECISIONS.md`), and it is put back like the rest. Because a
 //! hidden taskbar that does not come back would be a disaster, it is only hidden with the
 //! safety net in place (rule n° 1 of `AGENTS.md`):
 //! - the emergency shortcut `Ctrl+Alt+Shift+F12` restores it and quits the app;
@@ -19,19 +23,49 @@ use windows::Win32::System::Threading::{OpenProcess, WaitForSingleObject, INFINI
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     RegisterHotKey, MOD_ALT, MOD_CONTROL, MOD_NOREPEAT, MOD_SHIFT, VK_F12,
 };
+use windows::Win32::UI::Shell::{SHAppBarMessage, ABM_GETSTATE, ABM_SETSTATE, ABS_AUTOHIDE, APPBARDATA};
 use windows::Win32::UI::WindowsAndMessaging::{
     FindWindowExW, GetMessageW, IsWindowVisible, ShowWindow, MSG, SW_HIDE, SW_SHOWNA, WM_HOTKEY,
 };
+use windows::Win32::Foundation::LPARAM;
 
 use crate::config::Config;
 
 /// Whether the native taskbar should currently be hidden (the watcher keeps it that way).
 static WANTED_HIDDEN: AtomicBool = AtomicBool::new(false);
 
-/// Argument of the watchdog process, followed by the pid of the app to watch.
+/// Whether we switched the native taskbar to "automatically hide" (and must switch it back).
+static AUTOHIDE_CHANGED: AtomicBool = AtomicBool::new(false);
+
+/// Argument of the watchdog process, followed by the pid of the app to watch, then `1` if the
+/// taskbar was already set to "automatically hide" before the app started, else `0`.
 const WATCHDOG_ARG: &str = "--restore-taskbar-after";
-/// How often the watcher checks that Windows did not show the taskbar again.
-const WATCH_INTERVAL: Duration = Duration::from_millis(500);
+/// How often the watcher checks that Windows did not show the taskbar again. Short, because an
+/// "automatically hide" taskbar slides in when the mouse touches the bottom edge.
+const WATCH_INTERVAL: Duration = Duration::from_millis(120);
+
+/// Whether the native taskbar is set to "automatically hide" (`None`: no taskbar window).
+fn autohide_state() -> Option<bool> {
+    let tray = taskbar_windows().into_iter().next()?;
+    let mut data = APPBARDATA { cbSize: size_of::<APPBARDATA>() as u32, hWnd: tray, ..Default::default() };
+    // SAFETY: `data` is a fully initialised APPBARDATA with a correct `cbSize`, alive for the
+    // whole call; ABM_GETSTATE only reads.
+    let state = unsafe { SHAppBarMessage(ABM_GETSTATE, &mut data) } as u32;
+    Some(state & ABS_AUTOHIDE != 0)
+}
+
+/// Switches the native taskbar to or from "automatically hide" (on every monitor at once).
+fn set_autohide(on: bool) {
+    let Some(tray) = taskbar_windows().into_iter().next() else { return };
+    let mut data = APPBARDATA {
+        cbSize: size_of::<APPBARDATA>() as u32,
+        hWnd: tray,
+        lParam: LPARAM(if on { ABS_AUTOHIDE as isize } else { 0 }),
+        ..Default::default()
+    };
+    // SAFETY: same invariants as in `autohide_state`; the shell reads `lParam` as the new state.
+    unsafe { SHAppBarMessage(ABM_SETSTATE, &mut data) };
+}
 
 /// Every native taskbar window (one per monitor).
 fn taskbar_windows() -> Vec<HWND> {
@@ -67,6 +101,9 @@ fn hide_all() {
 /// Shows every native taskbar again. Safe to call at any time, from any thread, even twice.
 pub fn restore() {
     WANTED_HIDDEN.store(false, Ordering::SeqCst);
+    if AUTOHIDE_CHANGED.swap(false, Ordering::SeqCst) {
+        set_autohide(false);
+    }
     for hwnd in taskbar_windows() {
         // SAFETY: plain window call on a handle Windows just gave us; SW_SHOWNA shows the
         // window without taking the focus.
@@ -83,6 +120,11 @@ pub fn apply(app: &AppHandle) {
     let wanted = config.hide_native_taskbar;
     if wanted {
         WANTED_HIDDEN.store(true, Ordering::SeqCst);
+        // Free the strip the hidden taskbar still reserves, unless the user already had it so.
+        if !AUTOHIDE_CHANGED.load(Ordering::SeqCst) && autohide_state() == Some(false) {
+            AUTOHIDE_CHANGED.store(true, Ordering::SeqCst);
+            set_autohide(true);
+        }
         hide_all();
     } else if WANTED_HIDDEN.load(Ordering::SeqCst) {
         restore();
@@ -141,21 +183,25 @@ fn start_emergency_shortcut(app: &AppHandle) {
 /// process is created with the shell (`explorer.exe`) as its parent.
 fn start_watchdog() {
     let Ok(exe) = std::env::current_exe() else { return };
-    let command = format!("\"{}\" {WATCHDOG_ARG} {}", exe.display(), std::process::id());
+    // Whether the taskbar was already "automatically hide" before us: the watchdog must not
+    // switch it off then. Read before anything is changed.
+    let was_autohide = u8::from(autohide_state().unwrap_or(true));
+    let command = format!("\"{}\" {WATCHDOG_ARG} {} {was_autohide}", exe.display(), std::process::id());
     if let Err(err) = spawn_as_child_of_shell(&command) {
         eprintln!("cannot start the watchdog as a child of the shell ({err:#}): using a plain child");
-        spawn_plain_child(&exe);
+        spawn_plain_child(&exe, was_autohide);
     }
 }
 
 /// Fallback: a detached child of this process (it dies if the whole process tree is killed).
-fn spawn_plain_child(exe: &std::path::Path) {
+fn spawn_plain_child(exe: &std::path::Path, was_autohide: u8) {
     use std::os::windows::process::CommandExt;
     const DETACHED_PROCESS: u32 = 0x0000_0008;
     const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
     let _ = std::process::Command::new(exe)
         .arg(WATCHDOG_ARG)
         .arg(std::process::id().to_string())
+        .arg(was_autohide.to_string())
         .creation_flags(DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP)
         .spawn();
 }
@@ -259,7 +305,12 @@ pub fn run_if_watchdog() -> bool {
     if args.next().as_deref() != Some(WATCHDOG_ARG) {
         return false;
     }
-    if let Some(pid) = args.next().and_then(|text| text.parse::<u32>().ok()) {
+    let pid = args.next().and_then(|text| text.parse::<u32>().ok());
+    // The taskbar was not "automatically hide" before the app: this process puts it back so.
+    if args.next().as_deref() == Some("0") {
+        AUTOHIDE_CHANGED.store(true, Ordering::SeqCst);
+    }
+    if let Some(pid) = pid {
         // SAFETY: opens a handle to wait on, closed right after the wait.
         unsafe {
             if let Ok(process) = OpenProcess(PROCESS_SYNCHRONIZE, false, pid) {

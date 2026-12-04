@@ -3,7 +3,7 @@
   color-scheme: dark;
   display: flex;
   height: 100%;
-  background: var(--settings-bg);
+  background: var(--settings-backdrop), var(--settings-bg);
   color: var(--settings-text);
   font-size: var(--bar-font-size);
   user-select: none;
@@ -32,16 +32,14 @@
   margin: var(--settings-gap) var(--settings-nav-item-padding) 0;
   color: var(--settings-muted);
   font-size: var(--settings-small-text);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-weight: 600;
 }
 
 .navItem {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--bar-gap);
-  padding: var(--settings-field-padding);
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--settings-nav-item-padding);
   border: 0;
   border-radius: var(--settings-radius);
   background: transparent;
@@ -49,19 +47,57 @@
   font: inherit;
   text-align: left;
   cursor: default;
+  transition: background var(--motion-duration) var(--motion-spring);
 }
 
 .navItem:hover {
   background: var(--button-hover-bg);
 }
 
+/* The current page: the system blue, like the sidebar of macOS. */
 .navItem[data-active] {
   background: var(--settings-nav-active-bg);
+  color: var(--on-accent);
+}
+
+/* A coloured rounded square with a white glyph. */
+.navIcon {
+  display: grid;
+  place-items: center;
+  width: var(--settings-nav-icon-size);
+  height: var(--settings-nav-icon-size);
+  flex: none;
+  border-radius: 7px;
+  background: var(--gray);
+  color: var(--white-100);
+}
+
+.navIcon svg {
+  width: 62%;
+  height: 62%;
+}
+
+.navIcon[data-tone="blue"] { background: var(--blue); }
+.navIcon[data-tone="purple"] { background: var(--purple); }
+.navIcon[data-tone="green"] { background: var(--green); }
+.navIcon[data-tone="orange"] { background: var(--orange); }
+
+.navItem[data-active] .navIcon {
+  background: var(--white-24);
+}
+
+.navLabel {
+  flex: 1;
+  min-width: 0;
 }
 
 .navMeta {
   color: var(--settings-muted);
   font-size: var(--settings-small-text);
+}
+
+.navItem[data-active] .navMeta {
+  color: var(--white-72);
 }
 
 /* The page. Its scrollbar is a thin overlay thumb, visible only while the pointer is over it. */
@@ -100,7 +136,7 @@
 .pageTitle {
   display: flex;
   align-items: baseline;
-  gap: var(--bar-gap);
+  gap: var(--space-md);
   margin: 0 0 var(--settings-gap);
   font-size: var(--settings-title-size);
   font-weight: 600;
@@ -136,7 +172,8 @@
 
 .subTitle {
   margin: var(--settings-gap) 0 var(--bar-gap);
-  font-size: var(--bar-font-size);
+  color: var(--settings-muted);
+  font-size: var(--settings-small-text);
   font-weight: 600;
 }
 
@@ -154,7 +191,6 @@
   align-items: center;
   gap: var(--bar-gap);
   padding: var(--settings-field-padding);
-  border: 1px solid var(--field-border);
   border-radius: var(--settings-radius);
   background: var(--settings-field-bg);
 }

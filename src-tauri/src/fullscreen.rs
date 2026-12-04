@@ -4,6 +4,7 @@
 //! A short polling loop is enough here: it only reads the foreground window.
 
 use std::collections::HashSet;
+use std::sync::Mutex;
 use std::time::Duration;
 
 use tauri::{AppHandle, Manager};
@@ -17,6 +18,24 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use crate::{appbar, bars, popups};
 
 const POLL: Duration = Duration::from_millis(250);
+
+/// Labels of the bars hidden because a window covers their monitor.
+static COVERED: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+/// Whether a full-screen window covers the monitor of the bar `label`: a hidden dock must not
+/// appear over a video.
+pub fn is_covered(label: &str) -> bool {
+    COVERED.lock().map(|covered| covered.iter().any(|other| other == label)).unwrap_or(false)
+}
+
+fn set_covered(label: &str, covered: bool) {
+    if let Ok(mut list) = COVERED.lock() {
+        list.retain(|other| other != label);
+        if covered {
+            list.push(label.to_string());
+        }
+    }
+}
 
 /// Classes of the desktop and of the native taskbar: they cover a monitor but are not
 /// "full screen" in the sense we care about.
@@ -75,6 +94,10 @@ pub fn start(app: &AppHandle) {
                 let fullscreen = rect.is_some_and(|rect| covers(&rect, &geometry.monitor));
                 if fullscreen {
                     hidden.insert(label.clone());
+                    set_covered(&label, true);
+                    if bars::is_auto_hide(&app, &label) {
+                        bars::conceal(&app, &label, false);
+                    }
                     let target = app.clone();
                     let _ = app.run_on_main_thread(move || {
                         let _ = popups::hide(&target);
@@ -83,6 +106,11 @@ pub fn start(app: &AppHandle) {
                         }
                     });
                 } else if hidden.remove(&label) {
+                    set_covered(&label, false);
+                    // A hidden dock stays hidden until the mouse touches the bottom edge.
+                    if bars::is_auto_hide(&app, &label) {
+                        continue;
+                    }
                     let target = app.clone();
                     let _ = app.run_on_main_thread(move || {
                         if let Some(window) = target.get_webview_window(&label) {

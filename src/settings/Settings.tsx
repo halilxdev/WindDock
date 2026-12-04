@@ -6,6 +6,7 @@ import { Card } from "../ui/Card";
 import { Field, NumberInput, Select } from "../ui/Field";
 import { Switch } from "../ui/Switch";
 import type { BarElementName, SettingsData, SettingsMonitor } from "../types";
+import { AppearanceIcon, GeneralIcon, MonitorIcon } from "./navIcons";
 import styles from "./Settings.module.css";
 
 const ALL_ELEMENTS: BarElementName[] = ["start", "windows", "system", "clock"];
@@ -39,6 +40,7 @@ export function Settings() {
         {
           same_as_primary: monitor.same_as_primary,
           enabled: monitor.enabled,
+          auto_hide: monitor.auto_hide,
           windows_scope: monitor.windows_scope,
           elements: monitor.elements,
           max_apps: monitor.max_apps,
@@ -104,16 +106,18 @@ export function Settings() {
     <div className={styles.window}>
       <nav className={styles.sidebar} aria-label={t("settings.title")}>
         <h1 className={styles.brand}>{t("settings.title")}</h1>
-        <NavItem active={page === "general"} onClick={() => setPage("general")}>
+        <NavItem tone="gray" icon={<GeneralIcon />} active={page === "general"} onClick={() => setPage("general")}>
           {t("settings.nav.general")}
         </NavItem>
-        <NavItem active={page === "appearance"} onClick={() => setPage("appearance")}>
+        <NavItem tone="purple" icon={<AppearanceIcon />} active={page === "appearance"} onClick={() => setPage("appearance")}>
           {t("settings.nav.appearance")}
         </NavItem>
         <p className={styles.navGroup}>{t("settings.nav.monitors")}</p>
         {data.monitors.map((monitor, index) => (
           <NavItem
             key={monitor.id}
+            tone="blue"
+            icon={<MonitorIcon />}
             active={page === `monitor:${monitor.id}`}
             onClick={() => setPage(`monitor:${monitor.id}`)}
             meta={t(`settings.orientation.${monitor.orientation}`)}
@@ -187,20 +191,29 @@ export function Settings() {
   );
 }
 
+type Tone = "gray" | "blue" | "purple" | "green" | "orange";
+
 function NavItem({
   active,
+  tone,
+  icon,
   meta,
   children,
   onClick,
 }: {
   active: boolean;
+  tone: Tone;
+  icon: React.ReactNode;
   meta?: string;
   children: React.ReactNode;
   onClick: () => void;
 }) {
   return (
     <button type="button" className={styles.navItem} data-active={active || undefined} onClick={onClick}>
-      <span>{children}</span>
+      <span className={styles.navIcon} data-tone={tone}>
+        {icon}
+      </span>
+      <span className={styles.navLabel}>{children}</span>
       {meta && <span className={styles.navMeta}>{meta}</span>}
     </button>
   );
@@ -266,6 +279,14 @@ function MonitorPage({
         <p className={styles.note}>{t("settings.followsFirst")}</p>
       ) : (
         <>
+          <Field as="div" label={t("settings.autoHide")}>
+            <Switch
+              checked={monitor.auto_hide}
+              label={t("settings.autoHide")}
+              onChange={(checked) => onChange({ auto_hide: checked })}
+            />
+          </Field>
+          {monitor.auto_hide && <p className={styles.note}>{t("settings.autoHideHint")}</p>}
           <Field label={t("settings.windowsScope")}>
             <Select
               value={monitor.windows_scope}

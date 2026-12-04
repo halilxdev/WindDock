@@ -1,3 +1,5 @@
+/* A calm slider: a translucent track filled in white, and a white thumb. `--slider-fill` is a
+   colour; `--fill` is the filled share. */
 .slider {
   flex: 1;
   min-width: 0;
@@ -8,14 +10,16 @@
   cursor: default;
 }
 
+.slider:focus-visible {
+  outline: none;
+}
+
 .slider::-webkit-slider-runnable-track {
   height: var(--slider-track-height);
   border-radius: var(--slider-track-height);
-  background: linear-gradient(
-    to right,
-    var(--slider-fill) var(--fill),
-    var(--slider-track) var(--fill)
-  );
+  background:
+    linear-gradient(var(--slider-fill), var(--slider-fill)) 0 / var(--fill) 100% no-repeat,
+    var(--slider-track);
 }
 
 .slider::-webkit-slider-thumb {
@@ -24,6 +28,10 @@
   margin-top: calc((var(--slider-track-height) - var(--slider-thumb-size)) / 2);
   border-radius: 50%;
   background: var(--slider-thumb);
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
   appearance: none;
+}
+
+.slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.4), var(--focus-ring);
 }

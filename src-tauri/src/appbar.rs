@@ -2,7 +2,7 @@
 //! maximised windows stop above the bar instead of going under it.
 
 use anyhow::{bail, Result};
-use windows::Win32::Graphics::Gdi::{CreateRoundRectRgn, SetWindowRgn};
+use windows::Win32::Graphics::Gdi::SetWindowRgn;
 
 use crate::bars::Placement;
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
@@ -77,6 +77,13 @@ pub fn register(hwnd: HWND) -> Result<()> {
     Ok(())
 }
 
+/// The strip a bar occupies at the bottom of `monitor` (above the native taskbar if it is
+/// shown), without telling the shell anything: nothing is reserved.
+pub fn bottom_strip(monitor: RECT, height: i32) -> RECT {
+    let bottom = native_taskbar_top(monitor).unwrap_or(monitor.bottom);
+    RECT { left: monitor.left, top: bottom - height, right: monitor.right, bottom }
+}
+
 /// Reserves a strip at the bottom of `monitor`, just above that monitor's native
 /// taskbar, and returns the rectangle (physical pixels) the bar window must occupy.
 ///
@@ -84,13 +91,7 @@ pub fn register(hwnd: HWND) -> Result<()> {
 /// still remembers, including stale ones left by a killed instance, which pushes the
 /// bar up and leaves a gap below it.
 pub fn reserve_bottom(hwnd: HWND, monitor: RECT, height: i32) -> RECT {
-    let bottom = native_taskbar_top(monitor).unwrap_or(monitor.bottom);
-    let rc = RECT {
-        left: monitor.left,
-        top: bottom - height,
-        right: monitor.right,
-        bottom,
-    };
+    let rc = bottom_strip(monitor, height);
     let mut data = appbar_data(hwnd, rc);
     // SAFETY: same invariants as in `register`; the shell only writes inside `data.rc`.
     unsafe { SHAppBarMessage(ABM_SETPOS, &mut data) };
@@ -100,14 +101,16 @@ pub fn reserve_bottom(hwnd: HWND, monitor: RECT, height: i32) -> RECT {
     rc
 }
 
-/// Moves and resizes the bar window onto `placement`, above everything, and clips it to
-/// rounded corners of `placement.radius`.
-pub fn place_window(hwnd: HWND, placement: Placement) -> Result<()> {
+/// Moves and resizes the bar window onto `placement`, above everything. The window has no
+/// region: the page draws the rounded corners itself, anti-aliased (a region would cut them
+/// into a staircase). `show` false moves it without showing it (a hidden
+/// dock keeps its place ready, so that showing it is instant).
+pub fn place_window(hwnd: HWND, placement: Placement, show: bool) -> Result<()> {
     let rc = placement.rect;
     let (width, height) = (rc.right - rc.left, rc.bottom - rc.top);
     // SAFETY: `hwnd` is a live window owned by this process; the flags only change
-    // geometry, z-order and visibility, never activation. The region handle is handed
-    // over to the window, which frees it: we must not delete it.
+    // geometry, z-order and visibility, never activation. A null region removes any region
+    // an earlier version of the window had.
     unsafe {
         SetWindowPos(
             hwnd,
@@ -116,11 +119,9 @@ pub fn place_window(hwnd: HWND, placement: Placement) -> Result<()> {
             rc.top,
             width,
             height,
-            SWP_NOACTIVATE | SWP_SHOWWINDOW,
+            if show { SWP_NOACTIVATE | SWP_SHOWWINDOW } else { SWP_NOACTIVATE },
         )?;
-        let diameter = placement.radius * 2;
-        let region = CreateRoundRectRgn(0, 0, width + 1, height + 1, diameter, diameter);
-        SetWindowRgn(hwnd, Some(region), true);
+        SetWindowRgn(hwnd, None, true);
     }
     Ok(())
 }
@@ -181,6 +182,12 @@ pub fn guard_frame(hwnd: HWND) {
     unsafe {
         let _ = SetWindowSubclass(hwnd, Some(frame_guard), 1, 0);
     }
+}
+
+/// Whether the window is on screen (visible, whatever the state Tauri believes).
+pub fn is_shown(hwnd: HWND) -> bool {
+    // SAFETY: a plain read on a window handle; an invalid one just gives false.
+    unsafe { IsWindowVisible(hwnd).as_bool() }
 }
 
 /// Really hides a window that `place_window` showed. Tauri's own `hide()` does nothing for

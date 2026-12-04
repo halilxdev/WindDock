@@ -3,26 +3,21 @@ import type { MouseEvent, ReactElement } from "react";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { usePolled } from "../popup/usePolled";
-import type { BluetoothDevice, BluetoothState } from "../types";
+import type { BluetoothState } from "../types";
 import { BarButton } from "./BarButton";
 import {
   BluetoothIcon,
-  GamepadIcon,
-  HeadphonesIcon,
-  KeyboardIcon,
-  MouseIcon,
-  PhoneIcon,
   WarningIcon,
-  SearchIcon,
   VolumeIcon,
   WifiIcon,
   WindowsLogo,
 } from "./icons";
 import { openPopup } from "./apps";
+import { DEVICE_ICONS, batteryLevel } from "./devices";
 import styles from "./Bar.module.css";
 
-/** Start button + search. On a portrait monitor the search is only an icon. */
-export function StartSection({ compact }: { compact: boolean }) {
+/** The Start button. (Searching is done by typing in the Start popup.) */
+export function StartSection() {
   const { t } = useTranslation();
   return (
     <div className={styles.section}>
@@ -31,36 +26,12 @@ export function StartSection({ compact }: { compact: boolean }) {
           <WindowsLogo />
         </BarButton>
       </div>
-      <BarButton label={t("bar.search")} wide={!compact} onClick={() => invoke("open_search")}>
-        <SearchIcon />
-        {!compact && <span>{t("bar.search")}</span>}
-      </BarButton>
     </div>
   );
 }
 
 /** How often the battery levels of the connected Bluetooth devices are read (ms). */
 const BATTERY_POLL_MS = 30_000;
-
-const DEVICE_ICONS: Record<BluetoothDevice["kind"], () => ReactElement> = {
-  keyboard: () => <KeyboardIcon />,
-  mouse: () => <MouseIcon />,
-  headphones: () => <HeadphonesIcon />,
-  gamepad: () => <GamepadIcon />,
-  phone: () => <PhoneIcon />,
-  other: () => <BluetoothIcon />,
-};
-
-/** Battery level (percent) under which a device is "low", and under which it is "medium". */
-const BATTERY_LOW = 20;
-const BATTERY_MEDIUM = 50;
-
-/** Colour class of a battery level: `good`, `medium` or `low` (CSS variables `--battery-*-color`). */
-function batteryLevel(percent: number): "good" | "medium" | "low" {
-  if (percent <= BATTERY_LOW) return "low";
-  if (percent < BATTERY_MEDIUM) return "medium";
-  return "good";
-}
 
 interface SystemItem {
   key: string;
@@ -93,13 +64,13 @@ export function SystemSection() {
       key: `device-${device.name}`,
       label: `${device.name} : ${device.battery} %`,
       icon: DEVICE_ICONS[device.kind](),
-      onClick: panel("bluetooth", 340, 380),
+      onClick: panel("bluetooth", 300, 300),
       color: `var(--battery-${batteryLevel(device.battery ?? 0)}-color)`,
     }));
   const buttons: SystemItem[] = [
-    { key: "wifi", label: t("bar.system.wifi"), icon: <WifiIcon />, onClick: panel("network", 340, 420) },
-    { key: "bluetooth", label: t("bar.system.bluetooth"), icon: <BluetoothIcon />, onClick: panel("bluetooth", 340, 380) },
-    { key: "volume", label: t("bar.system.volume"), icon: <VolumeIcon />, onClick: panel("volume", 320, 168) },
+    { key: "wifi", label: t("bar.system.wifi"), icon: <WifiIcon />, onClick: panel("network", 300, 330) },
+    { key: "bluetooth", label: t("bar.system.bluetooth"), icon: <BluetoothIcon />, onClick: panel("bluetooth", 300, 300) },
+    { key: "volume", label: t("bar.system.volume"), icon: <VolumeIcon />, onClick: panel("volume", 280, 134) },
   ];
   const rows = devices.length > 0 ? [devices, buttons] : [buttons];
 
@@ -123,7 +94,7 @@ export function ConfigIssueButton() {
   const { t } = useTranslation();
   const open = (event: MouseEvent<HTMLElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
-    openPopup({ key: "config-issues", kind: "config-issues", anchor_x: rect.left + rect.width / 2, width: 400, height: 300, payload: null });
+    openPopup({ key: "config-issues", kind: "config-issues", anchor_x: rect.left + rect.width / 2, width: 340, height: 230, payload: null });
   };
   return (
     <div className={styles.warning}>

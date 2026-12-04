@@ -20,29 +20,19 @@
   background: transparent;
   cursor: default;
   touch-action: none;
-  transition:
-    background var(--motion-duration) var(--motion-spring),
-    transform var(--motion-duration) var(--motion-spring);
-}
-
-.app:hover {
-  background: var(--button-hover-bg);
-}
-
-.app:active {
-  transform: scale(var(--button-press-scale));
-}
-
-.app[data-active="true"] {
-  background: var(--button-active-bg);
+  /* The settling of a dropped app, and nothing else: icons animate themselves (see `.icon`). */
+  transition: transform var(--motion-duration) var(--motion-spring);
 }
 
 /* The dragged app follows the pointer, with no easing. */
 .app[data-dragging] {
   z-index: 2;
   transition: none;
-  background: var(--button-active-bg);
-  box-shadow: var(--drag-shadow);
+}
+
+.app[data-dragging] .icon {
+  transform: translateY(var(--icon-lift)) scale(var(--icon-hover-scale));
+  filter: drop-shadow(0 8px 10px rgb(0 0 0 / 0.35));
 }
 
 /* Dot under a running app; wider under the active one. */
@@ -54,12 +44,13 @@
   height: var(--indicator-height);
   border-radius: var(--indicator-height);
   background: var(--indicator-color);
-  opacity: 0.55;
+  opacity: 0.7;
   transition: width var(--motion-duration) var(--motion-spring);
 }
 
 .app[data-active="true"]::after {
   width: var(--indicator-width);
+  background: var(--indicator-active-fill);
   opacity: 1;
 }
 
@@ -72,6 +63,20 @@
   height: var(--icon-size);
   object-fit: contain;
   pointer-events: none;
+  /* The icon grows from its bottom edge under the mouse, like the macOS Dock. */
+  transform-origin: 50% 100%;
+  transition:
+    transform var(--motion-duration) var(--motion-spring),
+    filter var(--motion-duration) ease,
+    opacity var(--motion-duration) ease;
+}
+
+.app:hover .icon {
+  transform: translateY(var(--icon-lift)) scale(var(--icon-hover-scale));
+}
+
+.app:active .icon {
+  transform: scale(var(--button-press-scale));
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { BarButton } from "./BarButton";
 import { MoreIcon } from "./icons";
@@ -52,6 +52,7 @@ function AppButton({
       data-minimized={minimized}
       data-dragging={dragging || undefined}
       style={offset ? { transform: `translateX(${offset}px)` } : undefined}
+      data-key={entry.key}
       title={entry.name}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -62,6 +63,49 @@ function AppButton({
       {icon && <img className={styles.icon} src={icon} alt="" draggable={false} />}
     </button>
   );
+}
+
+/** Duration (ms) and easing of the slide of an app that makes room, or takes a place. */
+const SLIDE_MS = 260;
+const SLIDE_EASING = "cubic-bezier(0.2, 0.9, 0.25, 1.05)";
+
+/**
+ * Animates the buttons of `list` whenever their place changes (an app is dragged over them, a
+ * window opens or closes): each one starts from where it was and glides to where it is now
+ * (the "FLIP" technique). `skip` is the button the pointer is holding: it follows the pointer.
+ */
+function useSlide(list: React.RefObject<HTMLDivElement | null>, skip: string | undefined) {
+  const before = useRef<Map<string, number> | null>(null);
+
+  // Runs after every render: positions are cheap to read.
+  useLayoutEffect(() => {
+    const container = list.current;
+    if (!container) return;
+    const now = new Map<string, number>();
+    const buttons = container.querySelectorAll<HTMLElement>("[data-key]");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    buttons.forEach((button) => {
+      const key = button.dataset.key as string;
+      // `offsetLeft` ignores transforms, so a running animation does not disturb it.
+      const left = button.offsetLeft;
+      now.set(key, left);
+      if (reduce || key === skip || !before.current) return;
+      const old = before.current.get(key);
+      if (old === undefined) {
+        // A new app: it grows in.
+        button.animate(
+          [{ opacity: 0, transform: "scale(0.6)" }, { opacity: 1, transform: "scale(1)" }],
+          { duration: SLIDE_MS, easing: SLIDE_EASING },
+        );
+      } else if (Math.abs(old - left) > 1) {
+        button.animate(
+          [{ transform: `translateX(${old - left}px)` }, { transform: "translateX(0)" }],
+          { duration: SLIDE_MS, easing: SLIDE_EASING },
+        );
+      }
+    });
+    before.current = now;
+  });
 }
 
 /** The apps section: pinned and running apps, reorderable by drag and drop. */
@@ -84,6 +128,8 @@ export function AppsList({ context, windows }: { context: BarContext; windows: W
   const justDragged = useRef(false);
 
   useEffect(() => setPreview(null), [context.app_order, context.pinned]);
+  const listRef = useRef<HTMLDivElement>(null);
+  useSlide(listRef, dragging?.key);
 
   const shown = preview
     ? preview.flatMap((key) => entries.find((entry) => entry.key === key) ?? [])
@@ -149,8 +195,8 @@ export function AppsList({ context, windows }: { context: BarContext; windows: W
       key: `app-menu:${entry.key}`,
       kind: "app-menu",
       anchor_x: rect.left + rect.width / 2,
-      width: 260,
-      height: entry.windows.length > 0 ? 148 : 100,
+      width: 220,
+      height: entry.windows.length > 0 ? 142 : 98,
       payload,
     });
   };
@@ -161,14 +207,14 @@ export function AppsList({ context, windows }: { context: BarContext; windows: W
       key: "apps-overflow",
       kind: "apps-overflow",
       anchor_x: rect.left + rect.width / 2,
-      width: 320,
-      height: Math.min(rest.length, 8) * 52 + 24,
+      width: 260,
+      height: Math.min(rest.length, 8) * 40 + 16,
       payload: { entries: rest },
     });
   };
 
   return (
-    <div className={styles.list}>
+    <div ref={listRef} className={styles.list}>
       {visible.map((entry, index) => (
         <AppButton
           key={entry.key}

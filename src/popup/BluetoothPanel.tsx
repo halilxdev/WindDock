@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { BluetoothIcon, SettingsIcon } from "../bar/icons";
 import type { BluetoothState } from "../types";
 import styles from "./Popup.module.css";
+import { DEVICE_ICONS, batteryLevel } from "../bar/devices";
 import { Switch } from "../ui/Switch";
 import { usePolled } from "./usePolled";
 
@@ -21,7 +22,9 @@ export function BluetoothPanel() {
   return (
     <div className={styles.panel}>
       <div className={styles.panelTitle}>
-        <BluetoothIcon className={styles.rowGlyph} />
+        <span className={styles.tile}>
+          <BluetoothIcon />
+        </span>
         <span className={styles.titleText}>{t("bluetooth.title")}</span>
         {state?.on != null && (
           <Switch checked={state.on} label={t("bluetooth.toggle")} onChange={toggle} />
@@ -40,14 +43,20 @@ export function BluetoothPanel() {
               className={styles.deviceRow}
               data-connected={device.connected || undefined}
             >
-              <span className={styles.titleText}>{device.name}</span>
-              <span className={styles.meta}>
-                {device.connected && device.battery != null
-                  ? `${device.battery} %`
-                  : device.connected
-                    ? t("bluetooth.connected")
-                    : t("bluetooth.paired")}
+              <span className={styles.tile} data-quiet={!device.connected || undefined}>
+                {DEVICE_ICONS[device.kind]()}
               </span>
+              <span className={styles.rowText}>
+                <span className={styles.titleText}>{device.name}</span>
+                <span className={styles.sub}>
+                  {device.connected ? t("bluetooth.connected") : t("bluetooth.paired")}
+                </span>
+              </span>
+              {device.connected && device.battery != null && (
+                <span className={styles.pill} data-level={batteryLevel(device.battery)}>
+                  {device.battery} %
+                </span>
+              )}
             </div>
           ))}
       </div>

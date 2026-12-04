@@ -19,7 +19,7 @@ const FILE_NAME: &str = "config.json";
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum BarElement {
-    /// Start button + search.
+    /// The Start button.
     Start,
     /// The apps: pinned and running.
     Windows,
@@ -81,6 +81,9 @@ pub struct MonitorConfig {
     /// follows the main monitor. Never applies to the main monitor itself.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub same_as_primary: Option<bool>,
+    /// "Hidden dock": the bar reserves no space and only appears while the mouse touches the
+    /// bottom edge of its monitor. A bar that follows the main monitor copies this too.
+    pub auto_hide: bool,
 }
 
 impl Default for MonitorConfig {
@@ -94,6 +97,7 @@ impl Default for MonitorConfig {
             app_order: Vec::new(),
             max_apps: DEFAULT_MAX_APPS,
             same_as_primary: None,
+            auto_hide: false,
         }
     }
 }
@@ -182,6 +186,7 @@ impl Config {
             settings.elements = primary.elements;
             settings.windows_scope = primary.windows_scope;
             settings.max_apps = primary.max_apps;
+            settings.auto_hide = primary.auto_hide;
         }
         settings
     }
@@ -245,6 +250,7 @@ mod tests {
         let plain = config.monitor_for("plain", "main");
         assert_eq!((plain.elements, plain.max_apps), (Some(vec![BarElement::Clock]), 5));
         assert_eq!(plain.windows_scope, WindowsScope::Monitor);
+        assert!(!plain.auto_hide);
         assert_eq!(config.monitor_for("unknown", "main").max_apps, 5, "no entry: follows");
         assert_eq!(config.monitor_for("custom", "main").elements, Some(vec![BarElement::Start]));
         assert_eq!(config.monitor_for("chosen", "main").elements, Some(vec![BarElement::Clock]));

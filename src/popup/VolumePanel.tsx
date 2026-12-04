@@ -47,6 +47,7 @@ export function VolumePanel() {
   return (
     <div className={styles.panel}>
       <div className={styles.panelTitle}>
+        <span className={styles.tile}>{state.muted || state.level === 0 ? <MuteIcon /> : <VolumeIcon />}</span>
         <span className={styles.titleText}>{t("volume.title")}</span>
         <span className={styles.value}>{shown}</span>
       </div>

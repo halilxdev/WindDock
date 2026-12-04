@@ -36,23 +36,23 @@ pub struct UiSettings {
     pub variables: HashMap<String, String>,
 }
 
-/// Sizes the backend needs from the theme: the dock window itself has this height, and the
-/// window region cuts this corner radius. Logical pixels.
+/// Sizes the backend needs from the theme: the dock window itself has this height. Logical
+/// pixels. (The corner radius is drawn by the page alone: a window region would cut the corners
+/// without anti-aliasing and leave a staircase.)
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Look {
     pub height_landscape: f64,
     pub height_portrait: f64,
-    pub radius: f64,
 }
 
 impl Default for Look {
     /// The values of `global.css`.
     fn default() -> Self {
-        Self { height_landscape: 88.0, height_portrait: 68.0, radius: 22.0 }
+        Self { height_landscape: 88.0, height_portrait: 68.0 }
     }
 }
 
-static LOOK: Mutex<Look> = Mutex::new(Look { height_landscape: 88.0, height_portrait: 68.0, radius: 22.0 });
+static LOOK: Mutex<Look> = Mutex::new(Look { height_landscape: 88.0, height_portrait: 68.0 });
 
 /// The sizes of the current theme.
 pub fn look() -> Look {
@@ -73,7 +73,6 @@ fn look_from(variables: &HashMap<String, String>) -> Look {
     Look {
         height_landscape: pixels(variables, "--bar-height", default.height_landscape, 40.0, 200.0),
         height_portrait: pixels(variables, "--bar-height-portrait", default.height_portrait, 40.0, 200.0),
-        radius: pixels(variables, "--bar-radius", default.radius, 0.0, 60.0),
     }
 }
 
@@ -287,13 +286,12 @@ mod tests {
         let mut variables = HashMap::new();
         assert_eq!(look_from(&variables), Look::default());
         variables.insert("--bar-height".to_string(), "96px".to_string());
-        variables.insert("--bar-radius".to_string(), " 30 ".to_string());
         variables.insert("--bar-height-portrait".to_string(), "5px".to_string());
         let look = look_from(&variables);
-        assert_eq!((look.height_landscape, look.radius), (96.0, 30.0));
+        assert_eq!(look.height_landscape, 96.0);
         assert_eq!(look.height_portrait, 40.0, "too small: raised to the minimum");
-        variables.insert("--bar-radius".to_string(), "oops".to_string());
-        assert_eq!(look_from(&variables).radius, 22.0, "not a number: the default");
+        variables.insert("--bar-height".to_string(), "oops".to_string());
+        assert_eq!(look_from(&variables).height_landscape, 88.0, "not a number: the default");
     }
 
     #[test]

@@ -28,19 +28,28 @@
   pointer-events: none;
 }
 
-.button:hover {
-  background: var(--button-hover-bg);
+.button svg {
+  transition: transform var(--motion-duration) var(--motion-spring);
 }
 
-.button:active {
+/* The glyph grows under the mouse, like the apps. */
+.button:hover svg {
+  transform: scale(1.15);
+}
+
+.button:active svg {
   transform: scale(var(--button-press-scale));
+}
+
+.button[data-wide]:hover {
+  background: var(--button-hover-bg);
 }
 
 /* Pill with a label, used by the search field on landscape monitors. */
 .button[data-wide] {
   padding: 0 calc(var(--bar-padding) * 1.1);
   background: var(--field-bg);
-  border: 1px solid var(--field-border);
+  border: 0;
   color: var(--bar-text-muted);
 }
 

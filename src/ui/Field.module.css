@@ -1,3 +1,5 @@
+/* A row of a settings group: label on the left, control on the right. Rows of a group are
+   separated by a hairline, like the grouped lists of macOS. */
 .field {
   display: flex;
   align-items: center;
@@ -6,14 +8,29 @@
   min-height: var(--settings-row-height);
 }
 
-.control {
-  min-width: var(--settings-control-width);
-  padding: var(--settings-field-padding);
-  border: 1px solid var(--field-border);
-  border-radius: var(--settings-radius);
+.field + .field {
+  border-top: 1px solid var(--settings-border);
+}
+
+.control,
+.text {
+  border: 0;
   background: var(--settings-field-bg);
   color: inherit;
   font: inherit;
+  transition: box-shadow var(--motion-duration) var(--motion-spring);
+}
+
+.control:focus-visible,
+.text:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.control {
+  min-width: var(--settings-control-width);
+  padding: var(--settings-field-padding);
+  border-radius: var(--settings-radius);
 }
 
 .select option {
@@ -25,11 +42,13 @@
   flex: 1;
   min-width: 0;
   height: var(--popup-input-height);
-  padding: 0 10px;
-  border: 1px solid var(--bar-edge);
-  border-radius: var(--slot-radius);
-  background: var(--slider-track);
-  color: inherit;
-  font: inherit;
-  outline: none;
+  padding: 0 12px;
+  border-radius: var(--popup-row-radius);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .control,
+  .text {
+    transition: none;
+  }
 }

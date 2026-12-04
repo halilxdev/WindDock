@@ -1,7 +1,9 @@
 /* Base styles. The values (colours, sizes) are the design tokens of tokens.css. */
 /* The dock and the popups are translucent glass: the page itself must be see-through. */
 body {
-  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-family: var(--font-family);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 html,

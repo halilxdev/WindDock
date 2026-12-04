@@ -1,7 +1,6 @@
 {
   "bar": {
     "start": "Start",
-    "search": "Search",
     "apps": {
       "more": "More apps"
     },
@@ -50,7 +49,8 @@
     "wrongPassword": "Password needed or wrong",
     "failed": "Cannot connect",
     "toggle": "Turn Wi-Fi on or off",
-    "settings": "Network settings"
+    "settings": "Network settings",
+    "open": "Open"
   },
   "start": {
     "search": "Search apps",
@@ -105,7 +105,7 @@
     "maxApps": "Apps shown before the “more” button",
     "elements": "Bar elements (in order)",
     "element": {
-      "start": "Start and search",
+      "start": "Start",
       "windows": "Apps",
       "system": "Devices and quick settings",
       "clock": "Clock"
@@ -131,6 +131,8 @@
     "themeExported": "Theme exported.",
     "themeImportError": "Could not import this theme: {{error}}",
     "themeExportError": "Could not export this theme: {{error}}",
-    "themeExportDefault": "The default theme is built in: it has no file to export."
+    "themeExportDefault": "The default theme is built in: it has no file to export.",
+    "autoHide": "Hidden dock",
+    "autoHideHint": "The dock only appears when the mouse touches the bottom of the screen, and tucks away when it leaves. It reserves no space: windows use the whole screen. Never during a full-screen video or game."
   }
 }

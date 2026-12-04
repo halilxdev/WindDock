@@ -1,7 +1,6 @@
 {
   "bar": {
     "start": "Démarrer",
-    "search": "Rechercher",
     "apps": {
       "more": "Autres applications"
     },
@@ -50,7 +49,8 @@
     "wrongPassword": "Mot de passe requis ou incorrect",
     "failed": "Connexion impossible",
     "toggle": "Activer ou désactiver le Wi-Fi",
-    "settings": "Paramètres réseau"
+    "settings": "Paramètres réseau",
+    "open": "Ouvert"
   },
   "start": {
     "search": "Rechercher une application",
@@ -105,7 +105,7 @@
     "maxApps": "Apps visibles avant le bouton « plus »",
     "elements": "Éléments de la barre (dans l'ordre)",
     "element": {
-      "start": "Démarrer et recherche",
+      "start": "Démarrer",
       "windows": "Apps",
       "system": "Appareils et réglages rapides",
       "clock": "Horloge"
@@ -131,6 +131,8 @@
     "themeExported": "Thème exporté.",
     "themeImportError": "Impossible d'importer ce thème : {{error}}",
     "themeExportError": "Impossible d'exporter ce thème : {{error}}",
-    "themeExportDefault": "Le thème par défaut est intégré : il n'a pas de fichier à exporter."
+    "themeExportDefault": "Le thème par défaut est intégré : il n'a pas de fichier à exporter.",
+    "autoHide": "Dock caché",
+    "autoHideHint": "Le dock n'apparaît que lorsque la souris touche le bas de l'écran, et se range quand elle s'éloigne. Il ne réserve plus d'espace : les fenêtres prennent tout l'écran. Jamais pendant une vidéo ou un jeu en plein écran."
   }
 }

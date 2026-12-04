@@ -1,34 +1,62 @@
 .button {
   font: inherit;
   cursor: default;
+  transition:
+    background var(--motion-duration) var(--motion-spring),
+    transform var(--motion-duration) var(--motion-spring);
 }
 
+.button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* The main action: flat system blue. */
 .button[data-variant="primary"] {
   height: var(--popup-input-height);
-  padding: 0 12px;
+  padding: 0 14px;
   border: 0;
-  border-radius: var(--slot-radius);
-  background: var(--slider-fill);
-  color: var(--bar-tint);
+  border-radius: var(--popup-row-radius);
+  background: var(--accent-fill);
+  color: var(--on-accent);
   font-weight: 600;
 }
 
+.button[data-variant="primary"]:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+/* A quiet button: a light film, no outline. */
 .button[data-variant="secondary"] {
   padding: var(--settings-field-padding);
-  border: 1px solid var(--field-border);
+  border: 0;
   border-radius: var(--settings-radius);
-  background: var(--settings-field-bg);
+  background: var(--surface-field-strong);
   color: inherit;
 }
 
 .button[data-variant="secondary"]:hover:not(:disabled) {
-  background: var(--button-hover-bg);
+  background: var(--surface-pressed);
 }
 
 .button[data-size="small"] {
   min-width: var(--settings-small-button);
+  padding-inline: 0;
 }
 
 .button:disabled {
   opacity: 0.35;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+  .button:active:not(:disabled) {
+    transform: none;
+  }
 }

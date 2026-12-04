@@ -1,6 +1,6 @@
+/* A group: a soft rounded block, with no border and no shadow. */
 .card {
-  padding: var(--settings-padding);
-  border: 1px solid var(--settings-border);
-  border-radius: var(--settings-radius);
+  padding: var(--space-xs) var(--settings-gap);
+  border-radius: var(--settings-card-radius);
   background: var(--settings-card-bg);
 }

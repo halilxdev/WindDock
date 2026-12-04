@@ -5,6 +5,7 @@ mod bars;
 mod config;
 mod config_issues;
 mod file_dialog;
+mod autohide;
 mod fullscreen;
 mod icons;
 mod keyhook;
@@ -104,6 +105,7 @@ pub fn run() {
             bars::reconcile(app.handle())?;
             popups::create(app.handle())?;
             fullscreen::start(app.handle());
+            autohide::start(app.handle());
             keyhook::start(app.handle());
             // A window created hidden can keep the keyboard at start-up: give it back.
             std::thread::spawn(|| {

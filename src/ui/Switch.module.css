@@ -1,3 +1,4 @@
+/* iOS-style switch: green when on, a white knob with a soft shadow. */
 .switch {
   position: relative;
   width: var(--switch-width);
@@ -12,7 +13,12 @@
 }
 
 .switch[data-on] {
-  background: var(--slider-fill);
+  background: var(--switch-on);
+}
+
+.switch:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .knob {
@@ -23,13 +29,12 @@
   height: calc(var(--switch-height) - 4px);
   border-radius: 50%;
   background: var(--slider-thumb);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.3);
   transition: transform var(--motion-duration) var(--motion-spring);
 }
 
 .switch[data-on] .knob {
   transform: translateX(calc(var(--switch-width) - var(--switch-height)));
-  background: var(--bar-tint);
 }
 
 @media (prefers-reduced-motion: reduce) {

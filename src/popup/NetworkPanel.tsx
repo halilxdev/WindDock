@@ -68,12 +68,16 @@ export function NetworkPanel() {
   return (
     <div className={styles.panel}>
       <div className={styles.panelTitle}>
-        <ActiveIcon className={styles.rowGlyph} />
-        <span className={styles.titleText}>
-          {active ? active.name : t("network.none")}
+        <span className={styles.tile}>
+          <ActiveIcon />
         </span>
-        <span className={styles.meta}>
-          {active ? (active.kind === "ethernet" ? t("network.ethernet") : t("network.wifi")) : ""}
+        <span className={styles.rowText}>
+          <span className={styles.titleText}>{active ? active.name : t("network.none")}</span>
+          {active && (
+            <span className={styles.sub}>
+              {active.kind === "ethernet" ? t("network.ethernet") : t("network.wifi")}
+            </span>
+          )}
         </span>
       </div>
 
@@ -97,11 +101,17 @@ export function NetworkPanel() {
                 onClick={() => (network.connected ? invoke("wifi_disconnect").then(refresh) : connect(network))}
                 title={network.connected ? t("network.disconnect") : t("network.connect")}
               >
-                <span className={styles.titleText}>{network.ssid}</span>
-                <span className={styles.meta}>
-                  {network.connected ? t("network.connected") : network.secured ? t("network.secured") : ""}
-                  {" "}
-                  {"▂▃▅▇".slice(0, Math.max(1, network.signal))}
+                <span className={styles.rowText}>
+                  <span className={styles.titleText}>{network.ssid}</span>
+                  <span className={styles.sub} data-accent={network.connected || undefined}>
+                    {network.connected ? t("network.connected") : network.secured ? t("network.secured") : t("network.open")}
+                  </span>
+                </span>
+                <span className={styles.signal} data-level={Math.max(1, network.signal)} aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                  <i />
                 </span>
               </button>
               {asking === network.ssid && (

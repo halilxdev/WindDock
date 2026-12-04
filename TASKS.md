@@ -6,10 +6,10 @@ Source de vérité des tâches (voir `AGENTS.md`, section « Source de vérité 
 
 ## En cours
 
-- [ ] **Refonte du dock** (demande du mainteneur, 2026-12-04) : dock flottant en 3 parties séparées par des lignes verticales (Démarrer + Recherche, apps, système)
+- [ ] **Refonte du dock** (demande du mainteneur, 2026-12-04) : dock flottant en 3 parties séparées par des lignes verticales (Démarrer, apps, système)
   - Responsable : Claude Code / claude-sonnet-5-5
   - [x] Verre CSS sans flou Windows (retiré, voir DECISIONS), coins arrondis (22 px), marges, dock portrait plus serré, paddings réduits
-  - [x] Partie 1 : Démarrer + Recherche (icône seule en portrait)
+  - [x] Partie 1 : Démarrer (le bouton Recherche du dock a été retiré à la demande du mainteneur, 2026-12-04 : on cherche en tapant dans le pop-up Démarrer)
   - [x] Partie 2 : apps (regroupées par app), clic droit épingler/détacher/fermer, glisser-déposer, 8 max puis bouton « plus » (pop-up)
   - [x] Infrastructure de pop-ups (fenêtre partagée `popup`, ancrée au-dessus du bouton, Échap / clic ailleurs pour fermer)
   - [x] Partie 3 (widgets Claude) : **supprimée** à la demande du mainteneur (2026-12-04)
@@ -27,6 +27,9 @@ Source de vérité des tâches (voir `AGENTS.md`, section « Source de vérité 
 
 ## À faire
 
+- [ ] **Dock caché** (demande du mainteneur, 2026-12-04) : réglage par écran, le dock n'apparaît que lorsque la souris touche le bas de l'écran, jamais pendant une vidéo en plein écran : code en place (`autohide.rs`), animation d'entrée et de sortie, mise à jour immédiate depuis les réglages : **à tester par le mainteneur**
+  - Responsable : Claude Code / claude-sonnet-5-5
+
 - [ ] **6. Réglages** : fenêtre, thèmes, import/export, rechargement à chaud
   - Responsable : Claude Code / claude-sonnet-5-5
   - [x] 6a. Option `language` (`auto`, `fr`, `en`) et thèmes JSON (`themes/<nom>.json`, option `theme`), appliqués en direct : validé par le mainteneur (2026-12-04)
@@ -35,7 +38,7 @@ Source de vérité des tâches (voir `AGENTS.md`, section « Source de vérité 
   - [x] 6b. Fenêtre de réglages (langue, thème, barre native, et par écran : barre active, fenêtres affichées, apps visibles, éléments et leur ordre) : validé par le mainteneur (2026-12-04) ; barre latérale, option « différent de l'écran 1 » et défilement discret ajoutés
   - [x] 6c. Import / export de thèmes (page Apparence : boutons « Importer un thème… » et « Exporter ce thème… ») : validé par le mainteneur (2026-12-04)
   - [x] 6c bis. Design system, étape 1 « structure » : variables en trois niveaux (`src/styles/tokens.css`), composants communs (`src/ui/`), `docs/DESIGN.md` ; rendu inchangé : validé par le mainteneur (2026-12-04)
-  - [ ] 6c ter. Design system, étape 2 « refonte visuelle » : harmoniser champs, boutons et lignes de liste, resserrer les transparences (voir « ce qui n'est pas encore unifié » dans `docs/DESIGN.md`)
+  - [ ] 6c ter. Design system, étape 2 « refonte visuelle » : première direction « aurora glass » refusée ; **direction « verre à l'Apple » faite** (matière graphite, accent bleu plat, interrupteurs verts, pop-ups style Centre de contrôle, réglages style macOS) par Claude Code / claude-sonnet-5-5 le 2026-12-04, **à valider visuellement par le mainteneur** ; reste à unifier : voir « Ce qui n'est pas encore unifié » dans `docs/DESIGN.md`
   - [ ] Bouton « Create my own theme » (« Créer mon propre thème ») dans la page Apparence des réglages : créer et éditer un thème sans écrire le JSON à la main (demande du mainteneur, plus tard)
 - [ ] **Design system global** (plus tard, avant ou pendant l'étape 6) : un jeu unique de variables, tailles, espacements, rayons, ombres, animations et composants (bouton, curseur, liste, pop-up) réutilisés partout, pour que le dock, les pop-ups, le menu Démarrer et les réglages restent cohérents
   - Responsable : à assigner

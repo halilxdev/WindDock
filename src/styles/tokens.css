@@ -1,14 +1,20 @@
 /*
- * Design tokens: every colour, size, radius and duration of the interface lives here.
+ * Design tokens: every colour, size, radius, shadow and duration of the interface lives here.
  * Components only read these (never hard-coded values). See docs/DESIGN.md.
  *
  * Three layers, each one built on the previous:
- *   1. Primitives: the raw scales (spacing, radius, font size, colour ramp, motion).
- *   2. Roles: what a value is for (surface, text, border, status), whatever the component.
+ *   1. Primitives: the raw scales (spacing, radius, font size, colour ramp, shadow, motion).
+ *   2. Roles: what a value is for (surface, text, border, accent, status), whatever the component.
  *   3. Components: the knobs of one part of the interface (dock, popup, settings...).
  *
  * A theme (themes/<name>.json) overrides any of them: a role or a primitive changes every
  * component that is built on it, a component token changes only that component.
+ *
+ * Look: Apple-style glass. A neutral, calm material (no colour cast), a thin bright rim that
+ * catches the light on two opposite corners, one flat system blue for what is active, iOS-style
+ * green switches, rounded circular icon buttons. Nothing glows, nothing is a rainbow gradient.
+ * (Windows cannot blur the desktop behind a rounded window, so the material is a light
+ * translucent film over the wallpaper, lifted by its rim and a soft inner shade.)
  */
 
 /* ---------------------------------------------------------------- 1. Primitives */
@@ -19,14 +25,18 @@
   --space-md: 10px;
   --space-lg: 14px;
   --space-xl: 20px;
+  --space-2xl: 28px;
 
   /* Radius scale */
+  --radius-sm: 8px;
   --radius-md: 10px;
   --radius-lg: 14px;
   --radius-xl: 22px;
 
   /* Font size scale */
+  --font-2xs: 11px;
   --font-xs: 12px;
+  --font-sm: 13px;
   --font-md: 14px;
   --font-lg: 16px;
   --font-xl: 22px;
@@ -34,29 +44,36 @@
   /* Colour: white at several opacities (the interface is light-on-dark glass) */
   --white-03: rgb(255 255 255 / 0.03);
   --white-05: rgb(255 255 255 / 0.05);
+  --white-06: rgb(255 255 255 / 0.06);
   --white-08: rgb(255 255 255 / 0.08);
   --white-10: rgb(255 255 255 / 0.1);
-  --white-12: rgb(255 255 255 / 0.12);
+  --white-14: rgb(255 255 255 / 0.14);
   --white-18: rgb(255 255 255 / 0.18);
-  --white-20: rgb(255 255 255 / 0.2);
-  --white-22: rgb(255 255 255 / 0.22);
-  --white-28: rgb(255 255 255 / 0.28);
-  --white-30: rgb(255 255 255 / 0.3);
-  --white-45: rgb(255 255 255 / 0.45);
+  --white-24: rgb(255 255 255 / 0.24);
+  --white-35: rgb(255 255 255 / 0.35);
   --white-55: rgb(255 255 255 / 0.55);
   --white-60: rgb(255 255 255 / 0.6);
-  --white-70: rgb(255 255 255 / 0.7);
-  --white-90: rgb(255 255 255 / 0.9);
-  --white-92: rgb(255 255 255 / 0.92);
-  --white-95: rgb(255 255 255 / 0.95);
+  --white-72: rgb(255 255 255 / 0.72);
+  --white-94: rgb(255 255 255 / 0.94);
   --white-100: rgb(255 255 255);
 
-  /* Colour: the dark tones and the three status colours */
-  --ink-glass: rgb(24 26 32);
-  --ink-window: rgb(28 30 36);
-  --green: rgb(120 220 150);
-  --amber: rgb(255 200 90);
-  --red: rgb(255 110 95);
+  /* Colour: the graphite of the glass and of windows, then the system colours */
+  --ink-glass: rgb(38 38 42);
+  --ink-window: rgb(30 30 32);
+  --blue: rgb(10 132 255);
+  --green: rgb(48 209 88);
+  --orange: rgb(255 159 10);
+  --red: rgb(255 69 58);
+  --purple: rgb(191 90 242);
+  --gray: rgb(142 142 147);
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-md: 0 6px 18px rgb(0 0 0 / 0.28);
+  --shadow-lg: 0 14px 36px rgb(0 0 0 / 0.34);
+
+  /* Typography */
+  --font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
 
   /* Motion */
   --motion-duration: 180ms;
@@ -65,75 +82,96 @@
 
 /* ---------------------------------------------------------------- 2. Roles */
 :root {
+  /* Accent: the system blue, flat. (`--accent-fill` stays a role so a theme can set a gradient.) */
+  --accent: var(--blue);
+  --accent-fill: var(--accent);
+  --accent-soft: rgb(10 132 255 / 0.28);
+  --accent-glow: transparent;
+  --on-accent: var(--white-100);
+
   /* Surfaces */
   --surface-glass: var(--ink-glass); /* tint of the dock and the popups */
   --surface-window: var(--ink-window); /* opaque windows (settings) */
-  --surface-card: var(--white-05);
-  --surface-sidebar: var(--white-03);
+  --surface-card: var(--white-06);
+  --surface-sidebar: rgb(255 255 255 / 0.035);
   --surface-field: var(--white-08);
   --surface-field-strong: var(--white-10);
-  --surface-hover: var(--white-12);
-  --surface-pressed: var(--white-20);
+  --surface-hover: var(--white-10);
+  --surface-pressed: var(--white-18);
+  /* The soft light on the top of the glass: a film, not a band. */
+  --glass-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.03) 40%, transparent 100%);
+  /* No coloured bloom: the material stays neutral. */
+  --glass-bloom: linear-gradient(transparent, transparent);
 
   /* Text */
-  --text-primary: var(--white-92);
-  --text-secondary: var(--white-70);
-  --text-muted: var(--white-60);
+  --text-primary: var(--white-94);
+  --text-secondary: var(--white-72);
+  --text-muted: var(--white-55);
 
   /* Borders and lines */
-  --border-subtle: var(--white-12);
-  --border-field: var(--white-20);
+  --border-subtle: var(--white-10);
+  --border-field: var(--white-14);
   --border-edge: var(--white-18);
   --border-glass: var(--white-55);
-  --line: var(--white-22);
+  --line: var(--white-10);
+  /* The 1 px rim of the glass: it catches the light at the top-left and bottom-right corners. */
+  --ring-glass: linear-gradient(135deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.05) 30%, rgb(255 255 255 / 0.03) 60%, rgb(255 255 255 / 0.18));
+  --focus-ring: 0 0 0 2px rgb(10 132 255 / 0.6);
 
   /* Status */
   --status-good: var(--green);
-  --status-warning: var(--amber);
+  --status-warning: var(--orange);
   --status-danger: var(--red);
-  --status-good-bg: rgb(120 220 150 / 0.12);
-  --status-warning-bg: rgb(255 200 90 / 0.12);
+  --status-good-bg: rgb(48 209 88 / 0.14);
+  --status-warning-bg: rgb(255 159 10 / 0.14);
 }
 
 /* ---------------------------------------------------------------- 3. Components */
 
-/* The dock. The three first values are also read by the backend (src-tauri/src/theme.rs)
-   to size and cut the window: a theme sets them here, by these exact names. */
+/* The dock. The two heights are also read by the backend (src-tauri/src/theme.rs) to size
+   the window: a theme sets them here, by these exact names. */
 :root {
   --bar-height: 88px;
   --bar-height-portrait: 68px;
   --bar-radius: 22px;
   --bar-edge: var(--border-edge);
   --bar-tint: var(--surface-glass);
-  --bar-opacity: 0.5;
+  --bar-opacity: 0.62;
   --bar-border: var(--border-glass);
   --bar-highlight: var(--white-18);
-  --bar-grain-opacity: 0.06;
+  --bar-grain-opacity: 0.03;
   --icon-size: 40px;
   --bar-padding: 12px;
   --bar-gap: var(--space-sm);
   --section-gap: var(--space-md);
-  --separator-height: 34px;
-  --separator-color: var(--line);
+  --separator-height: 38px;
+  --separator-color: var(--white-24);
   --glyph-size: 26px;
   --bar-icon-color: var(--text-primary);
   --bar-text-muted: var(--text-secondary);
   --bar-font-size: var(--font-md);
-  --start-color: var(--white-95);
-  --slot-bg: var(--white-30);
+  --start-color: var(--white-94);
+  --slot-bg: var(--white-24);
   --slot-border: var(--white-55);
   --slot-radius: var(--radius-lg);
   --button-size: 58px;
   --button-hover-bg: var(--surface-hover);
-  --button-active-bg: var(--surface-pressed);
+  --button-active-bg: var(--white-18);
   --button-press-scale: 0.92;
-  --indicator-color: var(--white-90);
-  --indicator-width: 18px;
+  --indicator-color: var(--white-60);
+  --indicator-active-fill: var(--white-94);
+  --indicator-width: 5px;
   --indicator-dot: 5px;
-  --indicator-height: 3px;
-  --indicator-offset: 2px;
+  --indicator-height: 5px;
+  --indicator-offset: 3px;
   --minimized-opacity: 0.5;
-  --drag-shadow: 0 6px 18px rgb(0 0 0 / 0.35);
+  --drag-shadow: var(--shadow-md);
+  /* Hidden dock: how long it takes to appear, and how far it slides. */
+  --dock-duration: 320ms;
+  --dock-slide: 26px;
+  /* Hover: how much an icon grows under the mouse. */
+  --icon-hover-scale: 1.22;
+  --icon-lift: -4px;
 
   /* System section (devices, Wi-Fi, Bluetooth, volume) */
   --system-button-size: 34px;
@@ -173,28 +211,36 @@
 
 /* Popups: menus and panels above the dock */
 :root {
-  --popup-padding: var(--space-md);
-  --popup-opacity: 0.88;
-  --popup-row-height: 44px;
-  --popup-row-padding: 12px;
-  --popup-icon-size: 28px;
-  --popup-icon-button: 40px;
-  --popup-glyph-size: 22px;
-  --popup-detail-size: var(--font-xs);
-  --popup-input-height: 32px;
+  --popup-padding: 6px;
+  /* Popups carry text and controls: much more opaque than the dock, and a touch lighter. */
+  --popup-tint: rgb(44 44 49);
+  --popup-opacity: 0.97;
+  --popup-font-size: var(--font-sm);
+  --popup-row-height: 36px;
+  --popup-row-padding: 10px;
+  --popup-row-radius: var(--radius-sm);
+  --popup-icon-size: 22px;
+  --popup-icon-button: 32px;
+  --popup-glyph-size: 17px;
+  --popup-detail-size: var(--font-2xs);
+  --popup-input-height: 30px;
+  --popup-title-size: var(--font-md);
+  --popup-section-size: var(--font-2xs);
+  --popup-tile-size: 26px;
 }
 
 /* Shared controls: text fields, sliders, switches */
 :root {
   --field-bg: var(--surface-field-strong);
   --field-border: var(--border-field);
-  --slider-track-height: 6px;
+  --slider-track-height: 5px;
   --slider-thumb-size: 18px;
-  --slider-track: var(--white-22);
-  --slider-fill: var(--white-90);
+  --slider-track: var(--white-24);
+  --slider-fill: var(--white-94);
   --slider-thumb: var(--white-100);
-  --switch-width: 40px;
-  --switch-height: 22px;
+  --switch-width: 46px;
+  --switch-height: 28px;
+  --switch-on: var(--green);
 }
 
 /* Settings window */
@@ -210,25 +256,29 @@
   --settings-padding: var(--space-xl);
   --settings-gap: var(--space-lg);
   --settings-radius: var(--radius-md);
+  --settings-card-radius: var(--radius-lg);
   --settings-title-size: var(--font-xl);
   --settings-card-title-size: var(--font-lg);
-  --settings-row-height: 40px;
-  --settings-field-padding: 6px 10px;
-  --settings-control-width: 180px;
+  --settings-row-height: 44px;
+  --settings-field-padding: 6px 12px;
+  --settings-control-width: 200px;
   --settings-small-button: 32px;
   --settings-small-text: var(--font-xs);
   --settings-sidebar-bg: var(--surface-sidebar);
-  --settings-sidebar-width: 210px;
+  --settings-sidebar-width: 236px;
   --settings-nav-gap: var(--space-xs);
   --settings-nav-padding: 12px;
-  --settings-nav-item-padding: var(--space-md);
-  --settings-nav-active-bg: var(--surface-hover);
+  --settings-nav-item-padding: 8px;
+  --settings-nav-active-bg: var(--accent);
+  --settings-nav-icon-size: 24px;
+  /* A faint light from above, so the window is not a flat slab. */
+  --settings-backdrop: linear-gradient(180deg, rgb(255 255 255 / 0.035), transparent 38%);
 }
 
 /* Thin overlay scrollbar, like macOS: only visible while the pointer is over the page */
 :root {
   --scrollbar-width: 12px;
   --scrollbar-inset: 3px;
-  --scrollbar-thumb: var(--white-28);
-  --scrollbar-thumb-hover: var(--white-45);
+  --scrollbar-thumb: var(--white-24);
+  --scrollbar-thumb-hover: var(--white-35);
 }

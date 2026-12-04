@@ -1,6 +1,6 @@
 # Design system
 
-Où vivent les couleurs, tailles et composants de l'interface, et comment les faire évoluer sans casser les thèmes. **Étape « structure » faite : le rendu est identique à avant** (vérifié : les 111 anciennes variables se résolvent aux mêmes valeurs). La refonte visuelle vient ensuite.
+Où vivent les couleurs, tailles et composants de l'interface, et comment les faire évoluer sans casser les thèmes. **Structure faite, puis refonte visuelle (look « aurora glass », voir plus bas).** La refonte visuelle vient ensuite.
 
 ## Les trois niveaux de variables (`src/styles/tokens.css`)
 
@@ -12,7 +12,7 @@ Où vivent les couleurs, tailles et composants de l'interface, et comment les fa
 
 Chaque niveau s'appuie sur le précédent (`--settings-border: var(--border-subtle)`, qui vaut `--white-12`). Un thème peut surcharger n'importe quel niveau : un rôle ou une primitive change tous les composants qui s'y appuient, une variable de composant ne change que ce composant. Les noms des variables de composant n'ont pas changé : les thèmes existants continuent de marcher.
 
-**Exception à garder en tête** : `--bar-height`, `--bar-height-portrait` et `--bar-radius` sont aussi lus par le Rust (`src-tauri/src/theme.rs`) pour dimensionner et découper la fenêtre. Ils restent des valeurs littérales (pas d'alias vers une primitive) et un thème doit les écrire sous ces noms exacts.
+**Exception à garder en tête** : `--bar-height` et `--bar-height-portrait` sont aussi lus par le Rust (`src-tauri/src/theme.rs`) pour dimensionner la fenêtre du dock : ils restent des valeurs littérales dans `tokens.css`. `--bar-radius` n'est plus lu par le Rust (le rayon est dessiné par la page seule, voir `DECISIONS.md`).
 
 ## Composants communs (`src/ui/`)
 
@@ -27,10 +27,24 @@ Chaque niveau s'appuie sur le précédent (`--settings-border: var(--border-subt
 
 Règles : un composant ne lit que des variables (règle n° 5 d'`AGENTS.md`) ; un nouveau contrôle utilisé à plusieurs endroits va dans `src/ui/` (CSS Module à côté) plutôt que dans le CSS d'une fenêtre ; les textes passent par i18n (règle n° 4).
 
-## Ce qui n'est pas encore unifié (à traiter avec la refonte visuelle)
+## Le look : verre à l'Apple (direction du 2026-12-04, remplace « aurora glass »)
 
-- **Deux looks de champ** : `TextInput` (panneaux : verre, hauteur `--popup-input-height`) et `Select` / `NumberInput` (réglages : `--settings-field-bg`, bordure `--field-border`). Deux boutons aussi : `primary` (panneaux) et `secondary` (réglages).
-- **Boutons d'icône, lignes de liste et lignes d'appareil** des pop-ups (`iconButton`, `row`, `deviceRow` dans `popup/Popup.module.css`) : pas encore des composants.
-- **Plusieurs transparences de blanc proches** (0.05, 0.08, 0.10, 0.12) servent des rôles voisins : à resserrer en un jeu plus petit.
-- **Tailles de police** : 12, 14, 16, 22 px seulement ; le dock portrait a ses propres variables `-portrait` plutôt qu'une échelle à deux densités.
+Une première direction (dégradés bleu-violet, halos, lueurs) a été refusée : trop « IA 2023 ». La direction actuelle s'inspire du verre d'Apple (Liquid Glass) : calme, neutre, précis.
+
+- **Matière neutre** : un film translucide graphite, sans dominante de couleur, avec une lumière douce en haut (`--glass-sheen`) et une ombre intérieure légère en bas. Pas de halo coloré, pas de lueur, pas de dégradé arc-en-ciel. Le flou du bureau est impossible derrière une fenêtre arrondie (voir `DECISIONS.md`) : l'opacité est donc réglée pour garder le texte lisible (`--bar-opacity`, `--popup-opacity`).
+- **Bord de lumière** : un anneau de 1 px (`--ring-glass`, masque CSS) qui accroche la lumière sur deux coins opposés, en haut à gauche et en bas à droite, comme le verre d'Apple.
+- **Un accent unique, plat** : le bleu système (`--blue`, rôle `--accent`). Il marque la ligne sélectionnée d'une liste, la page courante des réglages, le bouton principal, les pastilles d'icône « actives » des pop-ups et le focus clavier. Le vert (`--switch-on`) est réservé aux interrupteurs, comme sur iOS.
+- **Dock** : icônes seules sur le verre, point blanc sous une app ouverte (comme le Dock de macOS), **aucun fond sous l'app active ni au survol**, séparateurs fins.
+- **Animations** (`--motion-*`, `--dock-*`, `--icon-*`) : l'icône sous la souris grandit depuis son bord bas (`--icon-hover-scale`, `--icon-lift`) ; les apps glissent vers leur nouvelle place quand on en déplace une ou qu'une fenêtre s'ouvre ou se ferme (technique FLIP, `useSlide` dans `AppsList.tsx`) ; un dock caché entre en montant et en s'opacifiant et sort en s'enfonçant (`--dock-duration`, `--dock-slide`). `prefers-reduced-motion` coupe les mouvements et garde le fondu. Aucune capsule ajoutée autour des icônes système.
+- **Pop-ups** (style Centre de contrôle) : pastille d'icône **ronde**, bleue quand la chose est active ou connectée, grise sinon ; deux lignes par rang (nom, détail) ; batterie en texte coloré (vert, orange, rouge) ; barres de signal Wi-Fi ; titres de section en casse normale ; curseur fin, rempli de blanc, avec un bouton rond blanc.
+- **Réglages** (style Réglages Système de macOS) : fond graphite uni, barre latérale avec des carrés d'icône colorés aux coins arrondis, page courante en bleu plein, groupes arrondis sans bordure ni ombre dont les lignes sont séparées par un filet, interrupteurs verts, boutons discrets sans contour.
+- **Les variables existantes gardent leur nom** : un thème écrit avant les refontes continue de marcher. `--accent-fill` reste un rôle séparé de `--accent` pour qu'un thème puisse y mettre un dégradé.
+
+## Ce qui n'est pas encore unifié
+
+- **Deux looks de champ** : `TextInput` (panneaux, hauteur `--popup-input-height`) et `Select` / `NumberInput` (réglages). Ils partagent maintenant l'ombre intérieure et l'anneau de focus, mais pas la hauteur ni le rayon.
+- **Boutons d'icône, lignes de liste et lignes d'appareil** des pop-ups (`iconButton`, `row`, `deviceRow`, `tile`, `pill`, `signal` dans `popup/Popup.module.css`) : pas encore des composants de `src/ui/`.
+- **Plusieurs transparences de blanc proches** : l'échelle `--white-*` compte 14 crans, à resserrer.
+- **Mode clair** : seule la variante sombre existe ; le verre clair d'Apple demanderait un jeu de rôles clair (une surcharge de `tokens.css` par thème, à étudier avec « Create my own theme »).
+- **Tailles de police** : le dock portrait a ses propres variables `-portrait` plutôt qu'une échelle à deux densités.
 - **Animations** : une seule durée et une seule courbe (`--motion-*`) ; le chantier animations est à part (voir `TASKS.md`).

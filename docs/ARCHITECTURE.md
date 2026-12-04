@@ -50,10 +50,13 @@ Fichier : `%APPDATA%\com.winddock.app\config.json` (rechargé à chaud : toute m
 ## Front (`src/`)
 
 - `main.tsx` : une seule page pour toutes les fenêtres ; le label `popup` affiche `popup/Popup`, les autres `bar/Bar`.
-- `bar/Bar.tsx` : les éléments de la barre, séparés par des lignes verticales. `bar/sections.tsx` : Démarrer + Recherche, système (anneaux de batterie Bluetooth au-dessus des boutons Wi-Fi / Bluetooth / Volume). `bar/AppsList.tsx` + `bar/apps.ts` : regroupement des fenêtres par app, épinglées, ordre, glisser-déposer, bouton « plus ». `bar/icons.tsx` : icônes SVG. `bar/BarButton.tsx` : bouton verre.
+- `bar/Bar.tsx` : les éléments de la barre, séparés par des lignes verticales. `bar/sections.tsx` : Démarrer (la recherche se fait dans le pop-up Démarrer), système (anneaux de batterie Bluetooth au-dessus des boutons Wi-Fi / Bluetooth / Volume). `bar/AppsList.tsx` + `bar/apps.ts` : regroupement des fenêtres par app, épinglées, ordre, glisser-déposer, bouton « plus ». `bar/icons.tsx` : icônes SVG. `bar/BarButton.tsx` : bouton verre.
 - `popup/` : `Popup` (reçoit le contenu demandé), `AppMenu` (clic droit), `OverflowList` (apps au-delà de `max_apps`), `StartMenu`, `SearchMenu`, `VolumePanel`, `BluetoothPanel`, `NetworkPanel` (+ `Switch`, `usePolled`).
 - `i18n/` : `fr.json`, `en.json` (langue de Windows).
 
 - `useUiSettings.ts` (appelé par `main.tsx` pour chaque fenêtre) : applique la langue (`i18n.changeLanguage`) et les variables CSS du thème sur la racine.
 - `settings/Settings.tsx` : fenêtre de réglages avec barre latérale (Général, Apparence, un écran par page) ; `main.tsx` l'affiche pour le label `settings`.
 - `styles/tokens.css` : variables de design en trois niveaux ; `styles/global.css` : styles de base. `ui/` : composants communs (`Button`, `Switch`, `Slider`, `Field`, `Card`). Voir `docs/DESIGN.md`.
+- `src/bar/devices.tsx` : icône par type d'appareil Bluetooth et niveau de batterie (`good|medium|low`), partagés par le dock et le pop-up Bluetooth.
+- `src-tauri/src/autohide.rs` : thread qui lit le curseur (50 ms) pour les écrans dont `auto_hide` est vrai : affiche le dock au contact du bord bas, le range après 450 ms hors de la zone ; ne fait rien si `fullscreen::is_covered`. `bars.rs` garde l'état (`revealed`, `registered`) : un dock caché n'est pas une AppBar et `apply_layout` le place sans l'afficher.
+- `native_taskbar.rs` : en plus du `SW_HIDE`, passe la barre native en « masquer automatiquement » (`ABM_SETSTATE`) pour libérer sa bande réservée ; l'état d'origine est transmis au gardien.

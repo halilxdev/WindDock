@@ -1,4 +1,4 @@
-/* Apple-style glass layer on top of the Windows acrylic blur. */
+/* The dock: layered translucent glass (no Windows blur behind a rounded window). */
 .bar {
   /* The window is exactly as wide as this dock: the width comes from the content (it is
      reported to the backend, see useContentWidth), the height from the window. */
@@ -11,19 +11,50 @@
   padding: 0 var(--bar-padding);
   box-sizing: border-box;
   border-radius: var(--bar-radius);
-  border: 1px solid var(--bar-edge);
+  border: 1px solid transparent;
   background:
-    linear-gradient(to bottom, var(--bar-highlight), transparent 55%),
+    var(--glass-sheen),
+    var(--glass-bloom),
     color-mix(in srgb, var(--bar-tint) calc(var(--bar-opacity) * 100%), transparent);
+  box-shadow: inset 0 -12px 22px -12px rgb(0 0 0 / 0.22);
+  transform-origin: 50% 100%;
+  transition:
+    opacity var(--dock-duration) ease,
+    transform var(--dock-duration) var(--motion-spring);
 }
 
-/* 1 px gradient edge, bright in the middle and fading to the sides. */
+/* A hidden dock that is not shown: it has sunk a little, faded out, and ignores the mouse. */
+.bar[data-hidden] {
+  opacity: 0;
+  transform: translateY(var(--dock-slide)) scale(0.94);
+  pointer-events: none;
+  /* Leaving is quicker than arriving, and without overshoot. */
+  transition:
+    opacity calc(var(--dock-duration) * 0.8) ease-in,
+    transform calc(var(--dock-duration) * 0.8) cubic-bezier(0.4, 0, 1, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar,
+  .bar[data-hidden] {
+    transition: opacity var(--dock-duration) ease;
+  }
+  .bar[data-hidden] {
+    transform: none;
+  }
+}
+
+/* The 1 px rim of the glass: it catches the light at two opposite corners. */
 .bar::before {
   content: "";
   position: absolute;
-  inset: 0 var(--bar-radius) auto var(--bar-radius);
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--bar-border), transparent);
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--ring-glass);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   pointer-events: none;
 }
 
@@ -79,7 +110,7 @@
   gap: var(--bar-gap);
 }
 
-/* Short, discreet vertical line between two sections. */
+/* Short, discreet vertical line between two sections: it fades out at both ends. */
 .separator {
   position: relative;
   z-index: 1;
@@ -88,7 +119,7 @@
   width: 1px;
   height: var(--separator-height);
   margin: 0 var(--section-gap);
-  background: var(--separator-color);
+  background: linear-gradient(180deg, transparent, var(--separator-color) 30%, var(--separator-color) 70%, transparent);
 }
 
 /* Battery levels of the connected Bluetooth devices: a ring around the device icon. */

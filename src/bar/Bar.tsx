@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import { useBarContext } from "./useBarContext";
 import { useContentWidth } from "./useContentWidth";
+import { useDockVisible } from "./useDockVisible";
 import { useWindows } from "./useWindows";
 import { AppsList } from "./AppsList";
 import { Clock } from "./Clock";
@@ -13,7 +14,7 @@ function renderElement(element: BarElement, context: BarContext, windows: Window
   const compact = context.orientation === "portrait";
   switch (element) {
     case "start":
-      return <StartSection compact={compact} />;
+      return <StartSection />;
     case "clock":
       return <Clock compact={compact} />;
     case "windows":
@@ -31,6 +32,7 @@ export function Bar() {
   const windows = useWindows();
   const barRef = useContentWidth<HTMLDivElement>();
   const issues = useConfigIssues();
+  const visible = useDockVisible(context?.auto_hide);
 
   return (
     <div
@@ -38,6 +40,7 @@ export function Bar() {
       className={styles.bar}
       data-orientation={context?.orientation}
       data-position={context?.position}
+      data-hidden={!visible || undefined}
     >
       {context?.elements.map((element, index) => (
         <Fragment key={element}>

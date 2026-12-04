@@ -125,6 +125,22 @@ pub fn hide(app: &AppHandle) -> Result<()> {
     Ok(())
 }
 
+/// Whether a popup opened from the bar `label` is on screen (a hidden dock stays while its
+/// popup is open).
+pub fn is_open_for(app: &AppHandle, label: &str) -> bool {
+    let state = app.state::<PopupState>();
+    let from_bar = state
+        .origin
+        .lock()
+        .ok()
+        .and_then(|origin| origin.as_ref().map(|(bar, _)| bar == label))
+        .unwrap_or(false);
+    let open = state.content.lock().map(|content| content.is_some()).unwrap_or(false);
+    from_bar
+        && open
+        && app.get_webview_window(LABEL).is_some_and(|popup| popup.is_visible().unwrap_or(false))
+}
+
 /// Hides the popup only if it is still the one opened as `generation`.
 pub fn hide_if(app: &AppHandle, generation: u64) -> Result<()> {
     if app.state::<PopupState>().generation() != generation {
@@ -169,7 +185,6 @@ fn show(app: &AppHandle, bar: &WebviewWindow, request: PopupRequest, state: &Pop
     let bottom = geometry.rect.top - gap;
     let placement = Placement {
         rect: RECT { left, top: bottom - height, right: left + width, bottom },
-        radius: bars::radius_physical(scale),
     };
 
     if let Ok(mut origin) = state.origin.lock() {
@@ -185,8 +200,8 @@ fn show(app: &AppHandle, bar: &WebviewWindow, request: PopupRequest, state: &Pop
 
     let hwnd = popup.hwnd()?;
     // Placed twice for the DPI change when the popup moves between monitors.
-    appbar::place_window(hwnd, placement)?;
-    appbar::place_window(hwnd, placement)?;
+    appbar::place_window(hwnd, placement, true)?;
+    appbar::place_window(hwnd, placement, true)?;
     let generation = state.generation.fetch_add(1, Ordering::SeqCst) + 1;
     popup_guard::start(app, hwnd, generation);
     popup.emit_to(LABEL, "popup-open", &content)?;
@@ -210,8 +225,8 @@ fn show(app: &AppHandle, bar: &WebviewWindow, request: PopupRequest, state: &Pop
 }
 
 /// Size of the Start and Search popups, in logical pixels.
-const START_SIZE: (f64, f64) = (340.0, 430.0);
-const SEARCH_SIZE: (f64, f64) = (460.0, 620.0);
+const START_SIZE: (f64, f64) = (280.0, 276.0);
+const SEARCH_SIZE: (f64, f64) = (400.0, 500.0);
 
 /// Opens `kind` (`start` or `search`) on `bar`, with its left edge on the left edge of the
 /// dock (the bar window is the dock): the centre of the popup is half its width from there.

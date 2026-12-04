@@ -26,6 +26,8 @@ pub struct SettingsMonitor {
     /// This bar follows the main monitor's settings (always false for the main monitor).
     pub same_as_primary: bool,
     pub enabled: bool,
+    /// Hidden dock: the bar only shows while the mouse touches the bottom edge of the monitor.
+    pub auto_hide: bool,
     pub windows_scope: WindowsScope,
     /// What the bar shows now (the user's choice, or the defaults).
     pub elements: Vec<BarElement>,
@@ -56,6 +58,7 @@ pub struct SettingsPatch {
 pub struct MonitorPatch {
     pub same_as_primary: bool,
     pub enabled: bool,
+    pub auto_hide: bool,
     pub windows_scope: WindowsScope,
     pub elements: Vec<BarElement>,
     pub max_apps: usize,
@@ -79,6 +82,7 @@ fn read(app: &AppHandle) -> Result<SettingsData> {
                 width: monitor.width,
                 height: monitor.height,
                 enabled: settings.enabled,
+                auto_hide: settings.auto_hide,
                 windows_scope: settings.windows_scope,
                 elements: settings.elements_or_default(monitor.orientation),
                 max_apps: settings.max_apps,
@@ -110,6 +114,7 @@ fn merge(config: &mut Config, patch: SettingsPatch, primary_id: &str) {
                 continue;
             }
         }
+        entry.auto_hide = edited.auto_hide;
         entry.windows_scope = edited.windows_scope;
         entry.max_apps = edited.max_apps.clamp(1, 30);
         let mut elements = Vec::new();
@@ -165,7 +170,7 @@ mod tests {
 
     fn patch(elements: Vec<BarElement>, same_as_primary: bool) -> SettingsPatch {
         let monitor =
-            MonitorPatch { same_as_primary, enabled: false, windows_scope: WindowsScope::Monitor, elements, max_apps: 99 };
+            MonitorPatch { same_as_primary, enabled: false, auto_hide: true, windows_scope: WindowsScope::Monitor, elements, max_apps: 99 };
         SettingsPatch {
             language: "en".into(),
             theme: "night".into(),

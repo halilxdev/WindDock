@@ -1,17 +1,33 @@
-/* The popup window is the panel itself: tint and edge from here (no blur for now). */
+/* The popup window is the panel itself: glass like the dock, a little more opaque. */
 .popup {
   position: fixed;
   inset: 0;
   box-sizing: border-box;
   padding: var(--popup-padding);
   border-radius: var(--bar-radius);
-  border: 1px solid var(--bar-edge);
+  border: 1px solid transparent;
   background:
-    linear-gradient(to bottom, var(--bar-highlight), transparent 45%),
-    color-mix(in srgb, var(--bar-tint) calc(var(--popup-opacity) * 100%), transparent);
+    var(--glass-sheen),
+    var(--glass-bloom),
+    color-mix(in srgb, var(--popup-tint) calc(var(--popup-opacity) * 100%), transparent);
+  box-shadow: inset 0 -14px 26px -14px rgb(0 0 0 / 0.24);
   color: var(--bar-icon-color);
-  font-size: var(--bar-font-size);
+  font-size: var(--popup-font-size);
   overflow: hidden;
+}
+
+/* The 1 px rim of the glass, as on the dock. */
+.popup::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--ring-glass);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
 }
 
 .menu,
@@ -33,7 +49,7 @@
   gap: var(--bar-gap);
   padding: 6px var(--popup-row-padding) 10px;
   margin-bottom: 4px;
-  border-bottom: 1px solid var(--separator-color);
+  border-bottom: 1px solid var(--line);
 }
 
 .titleIcon,
@@ -54,6 +70,7 @@
 
 .row,
 .appRow {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: var(--bar-gap);
@@ -71,9 +88,14 @@
 }
 
 .row:hover,
-.appRow:hover,
-.appRow[data-selected] {
+.appRow:hover {
   background: var(--button-hover-bg);
+}
+
+/* The selected row (keyboard or pointer): the system blue, like a Spotlight result. */
+.appRow[data-selected] {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -93,16 +115,102 @@
 
 .panelTitle {
   display: flex;
-  align-items: baseline;
-  gap: var(--bar-gap);
-  padding: 6px var(--popup-row-padding) 4px;
+  align-items: center;
+  gap: var(--space-md);
+  padding: 6px var(--popup-row-padding) 8px;
+  font-size: var(--popup-title-size);
   font-weight: 600;
 }
 
 .value {
-  color: var(--bar-icon-color);
-  opacity: 0.7;
+  color: var(--text-secondary);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+/* The round icon button at the start of a title or a row, like those of Control Center:
+   blue when the thing is on, grey when it is not. */
+.tile {
+  display: grid;
+  place-items: center;
+  width: var(--popup-tile-size);
+  height: var(--popup-tile-size);
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+}
+
+.tile[data-quiet] {
+  background: var(--white-14);
+  color: var(--text-secondary);
+}
+
+.tile svg {
+  width: calc(var(--popup-tile-size) * 0.6);
+  height: calc(var(--popup-tile-size) * 0.6);
+}
+
+/* Two lines in a row: the name, and a quieter detail under it. */
+.rowText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sub {
+  color: var(--text-muted);
+  font-size: var(--popup-detail-size);
+  line-height: 1.25;
+}
+
+.sub[data-accent] {
+  color: var(--accent);
+}
+
+/* Battery percentage: plain text, coloured by level. */
+.pill {
+  flex: none;
+  color: var(--text-secondary);
+  font-size: var(--popup-detail-size);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pill[data-level="medium"] {
+  color: var(--status-warning);
+}
+
+.pill[data-level="low"] {
+  color: var(--status-danger);
+}
+
+/* Signal strength: four bars, lit up to the level. */
+.signal {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  flex: none;
+  height: 14px;
+}
+
+.signal i {
+  width: 3px;
+  border-radius: 1px;
+  background: var(--white-24);
+}
+
+.signal i:nth-child(1) { height: 5px; }
+.signal i:nth-child(2) { height: 8px; }
+.signal i:nth-child(3) { height: 11px; }
+.signal i:nth-child(4) { height: 14px; }
+
+.signal[data-level="1"] i:nth-child(-n + 1),
+.signal[data-level="2"] i:nth-child(-n + 2),
+.signal[data-level="3"] i:nth-child(-n + 3),
+.signal[data-level="4"] i:nth-child(-n + 4) {
+  background: var(--text-primary);
 }
 
 .sliderRow {
@@ -132,6 +240,10 @@
   background: var(--button-hover-bg);
 }
 
+.iconButton:active {
+  background: var(--surface-pressed);
+}
+
 .iconButton svg,
 .rowGlyph {
   width: var(--popup-glyph-size);
@@ -154,12 +266,15 @@
   display: flex;
   align-items: center;
   gap: var(--bar-gap);
-  padding: 4px var(--popup-row-padding);
+  padding: 8px var(--popup-row-padding) 6px;
+  color: var(--text-secondary);
+  font-size: var(--popup-section-size);
   font-weight: 600;
-  border-top: 1px solid var(--separator-color);
+  border-top: 1px solid var(--line);
 }
 
 .deviceRow {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: var(--bar-gap);
@@ -173,11 +288,13 @@
   font: inherit;
   text-align: left;
   cursor: default;
-  opacity: 0.6;
+  opacity: 0.62;
+  transition: background var(--motion-duration) var(--motion-spring);
 }
 
 button.deviceRow:hover {
   background: var(--button-hover-bg);
+  opacity: 0.9;
 }
 
 .deviceRow[data-connected] {
@@ -186,7 +303,7 @@ button.deviceRow:hover {
 
 .meta {
   flex: none;
-  opacity: 0.75;
+  color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -204,7 +321,7 @@ button.deviceRow:hover {
 }
 
 .footerRow {
-  border-top: 1px solid var(--separator-color);
+  border-top: 1px solid var(--line);
   padding-top: 4px;
 }
 
@@ -229,9 +346,18 @@ button.deviceRow:hover {
   height: var(--popup-input-height);
   margin: 4px var(--popup-row-padding) 6px;
   padding: 0 12px;
-  border: 1px solid var(--bar-edge);
-  border-radius: var(--slot-radius);
-  background: var(--slider-track);
+  border: 1px solid var(--field-border);
+  border-radius: var(--popup-row-radius);
+  background: var(--surface-field);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.25);
+  transition:
+    border-color var(--motion-duration) var(--motion-spring),
+    box-shadow var(--motion-duration) var(--motion-spring);
+}
+
+.searchBox:focus-within {
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
 }
 
 .searchInput {
@@ -255,7 +381,7 @@ button.deviceRow:hover {
   justify-content: flex-end;
   gap: 2px;
   padding-top: 6px;
-  border-top: 1px solid var(--separator-color);
+  border-top: 1px solid var(--line);
 }
 
 .powerRow .meta {
@@ -264,8 +390,8 @@ button.deviceRow:hover {
 }
 
 .iconButton[data-armed] {
-  background: var(--slider-fill);
-  color: var(--bar-tint);
+  background: var(--status-danger);
+  color: var(--on-accent);
 }
 
 .powerRow {
