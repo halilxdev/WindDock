@@ -124,7 +124,7 @@ src/
 ## Règles non négociables
 
 1. **Sécurité de la barre native** : ne jamais masquer la barre native sans **(a)** un raccourci global d'urgence (`Ctrl+Alt+Shift+F12`) qui la restaure et quitte l'app, et **(b)** une restauration automatique à la fermeture ET en cas de panic (panic hook). Avant l'étape 5, on ne la masque pas du tout.
-2. **Pas de** modification du registre, d'injection dans `explorer.exe` ni de droits administrateur.
+2. **Pas d'**injection dans `explorer.exe`, **pas de** droits administrateur, **pas de** modification de `HKLM`. Le registre n'est touché que dans `HKCU` (la partie de l'utilisateur), et seulement si les trois conditions sont réunies : la valeur est **documentée** dans `docs/DECISIONS.md` (clé, valeur, pourquoi), **annulable** (restaurée à la fermeture de l'app, ou à la désinstallation pour l'option de démarrage), et **nécessaire** (aucune autre solution sans registre). Valeur autorisée d'office : l'option « lancer au démarrage de Windows » (étape 8, clé `Run` de `HKCU`). Toute autre valeur : le signaler au mainteneur avant de l'écrire.
 3. **`unsafe`** : seulement dans les modules Win32, et chaque bloc a un commentaire `// SAFETY:` qui justifie pourquoi c'est sûr.
 4. **Aucun texte affiché en dur** : tout passe par i18n, avec des clés du type `bar.start` ou `settings.theme.blur`. Chaque nouvelle clé s'ajoute **dans `fr.json` et `en.json` en même temps**.
 5. **Aucune couleur ni dimension en dur** dans les composants : tout passe par les variables CSS du thème.
@@ -143,7 +143,7 @@ Coche une étape uniquement quand le mainteneur l'a validée visuellement. **L'�
 - [ ] **5. Remplacer la barre native** : masquage + raccourci d'urgence + restauration automatique (règle n° 1).
 - [ ] **6. Réglages** : fenêtre de réglages, thèmes, import/export, rechargement à chaud.
 - [ ] **7. Bonus** : lecteur média, masquage auto en plein écran (jeux, fait : `fullscreen.rs`, à valider), aperçus au survol (`DwmRegisterThumbnail`), zone de notification en dernier.
-- [ ] **8. Install Wizard (étape finale du produit)** : assistant d'installation Windows 11 (NSIS) pensé pour le grand public, le plus simple possible : un seul `.exe` à télécharger, un double-clic, quelques écrans (langue FR/EN, dossier, option « lancer au démarrage de Windows »), raccourci créé, désinstallation propre, lancement à la fin. Sans droits administrateur (installation par utilisateur), sans modifier le registre de façon intrusive. Publié dans les Releases GitHub.
+- [ ] **8. Install Wizard (étape finale du produit)** : assistant d'installation Windows 11 (NSIS) pensé pour le grand public, le plus simple possible : un seul `.exe` à télécharger, un double-clic, quelques écrans (langue FR/EN, dossier, option « lancer au démarrage de Windows »), raccourci créé, désinstallation propre, lancement à la fin. Sans droits administrateur (installation par utilisateur), registre limité à `HKCU` (règle n° 2). Publié dans les Releases GitHub.
 
 ## Façon de travailler (économie de tokens)
 

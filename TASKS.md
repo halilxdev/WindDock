@@ -27,7 +27,7 @@ Source de vérité des tâches (voir `AGENTS.md`, section « Source de vérité 
 
 ## À faire
 
-- [ ] **4. Les bases** : bouton Démarrer, apps épinglées, horloge, i18n FR/EN (Démarrer et apps épinglées déjà faits avec la refonte du dock ; reste l'horloge et la fin de l'i18n)
+- [ ] **4. Les bases** : bouton Démarrer, apps épinglées, horloge, i18n FR/EN (Démarrer et apps épinglées déjà faits avec la refonte du dock ; horloge faite, à droite du dock après les icônes système, code en place, à tester ; reste la fin de l'i18n)
   - Responsable : à assigner
 - [ ] **5. Remplacer la barre native** : masquage + raccourci d'urgence + restauration
   - Responsable : à assigner

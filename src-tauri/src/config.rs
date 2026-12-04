@@ -25,6 +25,7 @@ pub enum BarElement {
     Windows,
     /// Bluetooth battery rings above the Wi-Fi, Bluetooth and volume buttons.
     System,
+    /// The time and date.
     Clock,
 }
 
@@ -97,7 +98,7 @@ impl MonitorConfig {
     pub fn elements_or_default(&self, orientation: Orientation) -> Vec<BarElement> {
         self.elements.clone().unwrap_or_else(|| match orientation {
             Orientation::Landscape | Orientation::Portrait => {
-                vec![BarElement::Start, BarElement::Windows, BarElement::System]
+                vec![BarElement::Start, BarElement::Windows, BarElement::System, BarElement::Clock]
             }
         })
     }
@@ -194,6 +195,6 @@ mod tests {
         let monitor = Config::default().monitor("display9");
         assert!(monitor.enabled && monitor.pinned.is_empty() && monitor.max_apps == 8);
         let landscape = monitor.elements_or_default(Orientation::Landscape);
-        assert!(landscape.contains(&BarElement::System) && !landscape.contains(&BarElement::Clock));
+        assert!(landscape.contains(&BarElement::System) && landscape.contains(&BarElement::Clock));
     }
 }

@@ -33,7 +33,7 @@ npm run tauri build
 
 ## Sécurité
 
-WindDock ne modifie pas le registre, n'injecte rien dans `explorer.exe` et n'exige pas de droits administrateur. Masquer la barre native ne sera livré qu'avec un raccourci d'urgence et une restauration automatique.
+WindDock n'injecte rien dans `explorer.exe`, n'exige pas de droits administrateur et ne touche pas à `HKLM`. Le registre n'est modifié que dans la partie de l'utilisateur (`HKCU`), pour des réglages documentés et annulables (par exemple l'option « lancer au démarrage de Windows »). Masquer la barre native ne sera livré qu'avec un raccourci d'urgence et une restauration automatique.
 
 ## Licence
 

@@ -25,10 +25,14 @@
   --system-button-size: 34px;
   --system-glyph-size: 20px;
   --system-gap: 4px;
+  --system-row-gap: 2px;
+  --system-row-height: 26px;
   --system-solo-button-size: 48px;
   --system-solo-glyph-size: 28px;
   --start-button-size: 60px;
   --start-glyph-size: 40px;
+  --clock-time-size: 18px;
+  --clock-date-size: 12px;
   --battery-good-color: rgb(120 220 150);
   --battery-medium-color: rgb(255 200 90);
   --battery-low-color: rgb(255 110 95);
@@ -75,10 +79,12 @@
   --bar-gap-portrait: 5px;
   --system-button-size-portrait: 28px;
   --system-glyph-size-portrait: 18px;
+  --system-row-height-portrait: 24px;
   --system-solo-button-size-portrait: 40px;
   --system-solo-glyph-size-portrait: 24px;
   --start-button-size-portrait: 48px;
   --start-glyph-size-portrait: 32px;
+  --clock-time-size-portrait: 15px;
 }
 
 /* The desktop blur comes from Windows (acrylic): the page itself must be see-through. */

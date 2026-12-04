@@ -33,7 +33,7 @@ npm run tauri build
 
 ## Safety
 
-WindDock does not modify the registry, does not inject into `explorer.exe`, and does not require administrator rights. Hiding the native taskbar will only ship with an emergency shortcut and automatic restoration.
+WindDock does not inject into `explorer.exe`, does not require administrator rights and does not touch `HKLM`. The registry is only modified in the user's own part (`HKCU`), for documented and reversible settings (for example the "start with Windows" option). Hiding the native taskbar will only ship with an emergency shortcut and automatic restoration.
 
 ## License
 

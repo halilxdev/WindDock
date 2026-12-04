@@ -47,10 +47,12 @@
   --section-gap: var(--section-gap-portrait);
   --system-button-size: var(--system-button-size-portrait);
   --system-glyph-size: var(--system-glyph-size-portrait);
+  --system-row-height: var(--system-row-height-portrait);
   --system-solo-button-size: var(--system-solo-button-size-portrait);
   --system-solo-glyph-size: var(--system-solo-glyph-size-portrait);
   --start-button-size: var(--start-button-size-portrait);
   --start-glyph-size: var(--start-glyph-size-portrait);
+  --clock-time-size: var(--clock-time-size-portrait);
 }
 
 /* Placeholders for the bar elements. */
@@ -66,9 +68,6 @@
   box-sizing: border-box;
 }
 
-.slot[data-element="clock"] {
-  width: calc(var(--icon-size) * 2.5);
-}
 
 /* A group of buttons of the dock. */
 .section {
@@ -101,9 +100,15 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: var(--system-gap);
+  gap: var(--system-row-gap);
   --button-size: var(--system-button-size);
   --glyph-size: var(--system-glyph-size);
+}
+
+/* Two rows: the buttons are less tall, so that the two rows of glyphs sit close together
+   and the whole block is centred in the dock. */
+.systemGrid:not([data-solo]) button {
+  height: var(--system-row-height);
 }
 
 /* No Bluetooth device: only the three buttons, larger and centred. */
@@ -124,4 +129,33 @@
   align-items: center;
   justify-content: flex-end;
   gap: var(--system-gap);
+}
+
+/* The clock: time, and the date under it. */
+.clock {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* Same space between the text and the dock edge as between the separator and the text:
+     separator margin + gap, minus what the dock already keeps on its side. */
+  padding: 0 calc(var(--section-gap) + var(--bar-gap) - var(--bar-padding)) 0 0;
+  color: var(--bar-icon-color);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.clockTime {
+  font-size: var(--clock-time-size);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.clockDate {
+  font-size: var(--clock-date-size);
+  color: var(--bar-text-muted);
+  line-height: 1.15;
 }

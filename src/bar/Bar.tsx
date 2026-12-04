@@ -3,14 +3,18 @@ import { useBarContext } from "./useBarContext";
 import { useContentWidth } from "./useContentWidth";
 import { useWindows } from "./useWindows";
 import { AppsList } from "./AppsList";
+import { Clock } from "./Clock";
 import { StartSection, SystemSection } from "./sections";
 import type { BarContext, BarElement, WindowInfo } from "../types";
 import styles from "./Bar.module.css";
 
 function renderElement(element: BarElement, context: BarContext, windows: WindowInfo[]) {
+  const compact = context.orientation === "portrait";
   switch (element) {
     case "start":
-      return <StartSection compact={context.orientation === "portrait"} />;
+      return <StartSection compact={compact} />;
+    case "clock":
+      return <Clock compact={compact} />;
     case "windows":
       return <AppsList context={context} windows={windows} />;
     case "system":
@@ -36,7 +40,7 @@ export function Bar() {
       {context?.elements.map((element, index) => (
         <Fragment key={element}>
           {index > 0 && <div className={styles.separator} />}
-          {renderElement(element, context, windows)}
+          {context && renderElement(element, context, windows)}
         </Fragment>
       ))}
     </div>

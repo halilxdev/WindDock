@@ -170,3 +170,20 @@ hwnd:N`.
 - Le hook clavier (`keyhook.rs`) ouvre bien notre pop-up Démarrer au relâchement de la touche Windows, **mais le menu Démarrer natif s'ouvre aussi** (mesuré sur Windows 11 build 26300, avec les trois versions décrites plus haut). Retenir la touche dans le hook ne l'empêche pas, et la touche « vide » tapée à l'appui n'est pas prouvée efficace (le test de variantes était faux : le menu natif était déjà au premier plan avant chaque appui).
 - Piste testée puis abandonnée : déplacer ou redimensionner le menu natif avec `SetWindowPos`. Le rectangle de la fenêtre change, l'affichage non (interface dessinée par Windows). La modification du registre est exclue (règle n° 2).
 - **Décision du mainteneur** : on laisse ça de côté et on committe en l'état pour montrer l'avancement. Le bouton Démarrer du dock fonctionne normalement. À reprendre plus tard : retirer le hook, ou le remplacer par un autre raccourci (ex. `Alt+Espace`), ou chercher une autre technique.
+
+## 2026-12-04 : horloge (étape 4)
+- **Place** (demande du mainteneur, après un premier essai juste après la recherche) : tout à **droite du dock**, juste après les icônes système, comme dernière section avec son séparateur. Défauts : `start`, `windows`, `system`, `clock` (paysage et portrait). L'ordre de `elements` dans `config.json` reste libre par écran, et retirer `clock` la cache sur cet écran.
+- **Contenu** : l'heure (`HH:mm`) et dessous la date courte (« ven. 4 déc. »), via `Intl.DateTimeFormat` dans la langue de l'interface (langue de Windows, FR ou EN). Sur un écran portrait : l'heure seule, plus petite, pour gagner de la place. Mise à jour pile à chaque changement de minute (`Clock.tsx`), sans minuteur à la seconde.
+- Variables : `--clock-time-size`, `--clock-date-size` (et `--clock-time-size-portrait`).
+- Un `config.json` qui liste explicitement `elements` sans `clock` ne montrera pas l'horloge : l'ajouter à la liste.
+
+- **Espace vertical des deux rangées système réduit** (demande du mainteneur) : les boutons font 26 px de haut (24 px en portrait) quand il y a deux rangées, avec 2 px entre les rangées (`--system-row-height`, `--system-row-gap`), pour que les deux lignes d'icônes soient proches et le bloc centré verticalement. L'écart horizontal reste `--system-gap`. Seule rangée (sans appareil) : boutons inchangés.
+
+- **Espace autour de l'horloge** (demande du mainteneur) : l'horloge n'a plus de marge à gauche, et sa marge à droite est calculée (`--section-gap + --bar-gap - --bar-padding`) pour que l'espace entre le texte et le bord du dock soit le même qu'entre le séparateur et le texte.
+
+## 2026-12-04 : règle n° 2 assouplie (registre limité à `HKCU`)
+- **Décision du mainteneur** : « pas de modification du registre » devient « registre autorisé dans `HKCU` seulement, jamais `HKLM` ». Restent interdits : l'injection dans `explorer.exe` (antivirus, plantages du bureau, casse à chaque mise à jour de Windows) et les droits administrateur (confirmation à l'installation, impossible sur un PC verrouillé, une app élevée gère mal les fenêtres normales).
+- **Conditions pour écrire une valeur** : (1) documentée ici (clé, valeur, pourquoi), (2) annulable (restaurée à la fermeture de l'app ; pour l'option de démarrage, retirée à la désinstallation), (3) nécessaire, sans autre solution sans registre.
+- **Pourquoi** : le but est un produit grand public, un double-clic, sans droits administrateur. L'étape 8 prévoit déjà l'option « lancer au démarrage de Windows », qui est une valeur `Run` dans `HKCU` : l'ancienne règle la contredisait. L'assouplissement ne change rien d'autre à l'existant.
+- **Pistes que cela ouvre (rien n'est fait)** : l'option de démarrage (étape 8) ; masquer la barre native proprement (étape 5, avec restauration) ; peut-être régler le menu natif ou la touche Windows (à tester, par exemple une stratégie `NoWinKeys` qui désactive aussi Win+E, Win+D…, donc à n'utiliser qu'avec un remplacement de ces raccourcis). Chaque valeur utilisée devra être listée ici avant d'être écrite.
+- **Valeurs écrites à ce jour** : aucune.
