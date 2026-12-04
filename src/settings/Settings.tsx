@@ -1,7 +1,10 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Switch } from "../popup/Switch";
+import { Button } from "../ui/Button";
+import { Card } from "../ui/Card";
+import { Field, NumberInput, Select } from "../ui/Field";
+import { Switch } from "../ui/Switch";
 import type { BarElementName, SettingsData, SettingsMonitor } from "../types";
 import styles from "./Settings.module.css";
 
@@ -126,57 +129,48 @@ export function Settings() {
 
         {page === "general" && (
           <Page title={t("settings.nav.general")}>
-            <label className={styles.field}>
-              <span>{t("settings.language")}</span>
-              <select value={data.language} onChange={(event) => change({ ...data, language: event.target.value })}>
+            <Field label={t("settings.language")}>
+              <Select value={data.language} onChange={(event) => change({ ...data, language: event.target.value })}>
                 {LANGUAGES.map((language) => (
                   <option key={language} value={language}>
                     {t(`settings.languages.${language}`)}
                   </option>
                 ))}
-              </select>
-            </label>
-            <div className={styles.field}>
-              <span>{t("settings.hideNativeTaskbar")}</span>
+              </Select>
+            </Field>
+            <Field as="div" label={t("settings.hideNativeTaskbar")}>
               <Switch
                 checked={data.hide_native_taskbar}
                 label={t("settings.hideNativeTaskbar")}
                 onChange={(checked) => change({ ...data, hide_native_taskbar: checked })}
               />
-            </div>
+            </Field>
             <div className={styles.actions}>
-              <button type="button" className={styles.button} onClick={() => void invoke("open_config_folder")}>
-                {t("settings.openFolder")}
-              </button>
+              <Button onClick={() => void invoke("open_config_folder")}>{t("settings.openFolder")}</Button>
             </div>
           </Page>
         )}
 
         {page === "appearance" && (
           <Page title={t("settings.nav.appearance")}>
-            <label className={styles.field}>
-              <span>{t("settings.theme")}</span>
-              <select value={data.theme} onChange={(event) => change({ ...data, theme: event.target.value })}>
+            <Field label={t("settings.theme")}>
+              <Select value={data.theme} onChange={(event) => change({ ...data, theme: event.target.value })}>
                 {data.themes.map((theme) => (
                   <option key={theme} value={theme}>
                     {theme === "default" ? t("settings.defaultTheme") : theme}
                   </option>
                 ))}
-              </select>
-            </label>
+              </Select>
+            </Field>
             <div className={styles.actions}>
-              <button type="button" className={styles.button} onClick={() => void importTheme()}>
-                {t("settings.themeImport")}
-              </button>
-              <button
-                type="button"
-                className={styles.button}
+              <Button onClick={() => void importTheme()}>{t("settings.themeImport")}</Button>
+              <Button
                 disabled={data.theme === "default"}
                 title={data.theme === "default" ? t("settings.themeExportDefault") : undefined}
                 onClick={() => void exportTheme()}
               >
                 {t("settings.themeExport")}
-              </button>
+              </Button>
             </div>
           </Page>
         )}
@@ -219,7 +213,7 @@ function Page({ title, meta, children }: { title: string; meta?: string; childre
         {title}
         {meta && <span className={styles.meta}>{meta}</span>}
       </h2>
-      <div className={styles.card}>{children}</div>
+      <Card>{children}</Card>
     </section>
   );
 }
@@ -250,85 +244,77 @@ function MonitorPage({
 
   return (
     <Page title={title} meta={monitor.primary ? `${meta} · ${t("settings.primary")}` : meta}>
-      <div className={styles.field}>
-        <span>{t("settings.barEnabled")}</span>
+      <Field as="div" label={t("settings.barEnabled")}>
         <Switch
           checked={monitor.enabled}
           label={t("settings.barEnabled")}
           onChange={(checked) => onChange({ enabled: checked })}
         />
-      </div>
+      </Field>
 
       {!monitor.primary && (
-        <div className={styles.field}>
-          <span>{t("settings.differentFromFirst")}</span>
+        <Field as="div" label={t("settings.differentFromFirst")}>
           <Switch
             checked={!monitor.same_as_primary}
             label={t("settings.differentFromFirst")}
             onChange={(different) => onChange({ same_as_primary: !different })}
           />
-        </div>
+        </Field>
       )}
 
       {monitor.same_as_primary ? (
         <p className={styles.note}>{t("settings.followsFirst")}</p>
       ) : (
         <>
-          <label className={styles.field}>
-            <span>{t("settings.windowsScope")}</span>
-            <select
+          <Field label={t("settings.windowsScope")}>
+            <Select
               value={monitor.windows_scope}
               onChange={(event) => onChange({ windows_scope: event.target.value as SettingsMonitor["windows_scope"] })}
             >
               <option value="all">{t("settings.scope.all")}</option>
               <option value="monitor">{t("settings.scope.monitor")}</option>
-            </select>
-          </label>
-          <label className={styles.field}>
-            <span>{t("settings.maxApps")}</span>
-            <input
-              type="number"
+            </Select>
+          </Field>
+          <Field label={t("settings.maxApps")}>
+            <NumberInput
               min={1}
               max={30}
               value={monitor.max_apps}
               onChange={(event) => onChange({ max_apps: Math.min(30, Math.max(1, Number(event.target.value) || 1)) })}
             />
-          </label>
+          </Field>
 
           <h3 className={styles.subTitle}>{t("settings.elements")}</h3>
           <ul className={styles.list}>
             {shown.map((element, index) => (
               <li key={element} className={styles.item}>
                 <span className={styles.itemName}>{t(`settings.element.${element}`)}</span>
-                <button
-                  type="button"
-                  className={styles.small}
+                <Button
+                  size="small"
                   disabled={index === 0}
                   aria-label={t("settings.moveUp")}
                   title={t("settings.moveUp")}
                   onClick={() => move(index, -1)}
                 >
                   ↑
-                </button>
-                <button
-                  type="button"
-                  className={styles.small}
+                </Button>
+                <Button
+                  size="small"
                   disabled={index === shown.length - 1}
                   aria-label={t("settings.moveDown")}
                   title={t("settings.moveDown")}
                   onClick={() => move(index, 1)}
                 >
                   ↓
-                </button>
-                <button
-                  type="button"
-                  className={styles.small}
+                </Button>
+                <Button
+                  size="small"
                   aria-label={t("settings.remove")}
                   title={t("settings.remove")}
                   onClick={() => onChange({ elements: shown.filter((other) => other !== element) })}
                 >
                   ✕
-                </button>
+                </Button>
               </li>
             ))}
             {shown.length === 0 && <li className={styles.empty}>{t("settings.noElement")}</li>}
@@ -336,14 +322,9 @@ function MonitorPage({
           {hidden.length > 0 && (
             <div className={styles.add}>
               {hidden.map((element) => (
-                <button
-                  key={element}
-                  type="button"
-                  className={styles.button}
-                  onClick={() => onChange({ elements: [...shown, element] })}
-                >
+                <Button key={element} onClick={() => onChange({ elements: [...shown, element] })}>
                   + {t(`settings.element.${element}`)}
-                </button>
+                </Button>
               ))}
             </div>
           )}

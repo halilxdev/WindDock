@@ -1,4 +1,4 @@
-import styles from "./Popup.module.css";
+import styles from "./Switch.module.css";
 
 /** On/off switch. */
 export function Switch({
@@ -24,7 +24,7 @@ export function Switch({
       data-on={checked || undefined}
       onClick={() => onChange(!checked)}
     >
-      <span className={styles.switchKnob} />
+      <span className={styles.knob} />
     </button>
   );
 }

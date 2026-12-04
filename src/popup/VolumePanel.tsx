@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MuteIcon, SettingsIcon, VolumeIcon } from "../bar/icons";
 import type { VolumeState } from "../types";
+import { Slider } from "../ui/Slider";
 import styles from "./Popup.module.css";
 
 /** How often the panel re-reads the volume, to follow changes made elsewhere. */
@@ -59,18 +60,13 @@ export function VolumePanel() {
         >
           {state.muted || state.level === 0 ? <MuteIcon /> : <VolumeIcon />}
         </button>
-        <input
-          className={styles.slider}
-          type="range"
-          min={0}
-          max={100}
+        <Slider
           value={shown}
-          style={{ "--fill": `${shown}%` } as React.CSSProperties}
-          aria-label={t("volume.title")}
+          label={t("volume.title")}
           onPointerDown={() => (dragging.current = true)}
           onPointerUp={() => (dragging.current = false)}
           onPointerCancel={() => (dragging.current = false)}
-          onChange={(event) => setLevel(Number(event.target.value))}
+          onChange={setLevel}
         />
       </div>
       <button

@@ -56,3 +56,4 @@ Fichier : `%APPDATA%\com.winddock.app\config.json` (rechargé à chaud : toute m
 
 - `useUiSettings.ts` (appelé par `main.tsx` pour chaque fenêtre) : applique la langue (`i18n.changeLanguage`) et les variables CSS du thème sur la racine.
 - `settings/Settings.tsx` : fenêtre de réglages avec barre latérale (Général, Apparence, un écran par page) ; `main.tsx` l'affiche pour le label `settings`.
+- `styles/tokens.css` : variables de design en trois niveaux ; `styles/global.css` : styles de base. `ui/` : composants communs (`Button`, `Switch`, `Slider`, `Field`, `Card`). Voir `docs/DESIGN.md`.

@@ -34,7 +34,8 @@ Source de vérité des tâches (voir `AGENTS.md`, section « Source de vérité 
   - [x] 6b. Affichage traduit de l'erreur de config ou de thème invalide (bouton d'avertissement sur le dock + pop-up) : validé par le mainteneur (2026-12-04)
   - [x] 6b. Fenêtre de réglages (langue, thème, barre native, et par écran : barre active, fenêtres affichées, apps visibles, éléments et leur ordre) : validé par le mainteneur (2026-12-04) ; barre latérale, option « différent de l'écran 1 » et défilement discret ajoutés
   - [x] 6c. Import / export de thèmes (page Apparence : boutons « Importer un thème… » et « Exporter ce thème… ») : validé par le mainteneur (2026-12-04)
-  - [ ] 6c bis. Design system
+  - [x] 6c bis. Design system, étape 1 « structure » : variables en trois niveaux (`src/styles/tokens.css`), composants communs (`src/ui/`), `docs/DESIGN.md` ; rendu inchangé : validé par le mainteneur (2026-12-04)
+  - [ ] 6c ter. Design system, étape 2 « refonte visuelle » : harmoniser champs, boutons et lignes de liste, resserrer les transparences (voir « ce qui n'est pas encore unifié » dans `docs/DESIGN.md`)
   - [ ] Bouton « Create my own theme » (« Créer mon propre thème ») dans la page Apparence des réglages : créer et éditer un thème sans écrire le JSON à la main (demande du mainteneur, plus tard)
 - [ ] **Design system global** (plus tard, avant ou pendant l'étape 6) : un jeu unique de variables, tailles, espacements, rayons, ombres, animations et composants (bouton, curseur, liste, pop-up) réutilisés partout, pour que le dock, les pop-ups, le menu Démarrer et les réglages restent cohérents
   - Responsable : à assigner

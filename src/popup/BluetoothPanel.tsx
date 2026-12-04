@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { BluetoothIcon, SettingsIcon } from "../bar/icons";
 import type { BluetoothState } from "../types";
 import styles from "./Popup.module.css";
-import { Switch } from "./Switch";
+import { Switch } from "../ui/Switch";
 import { usePolled } from "./usePolled";
 
 /** Bluetooth: radio switch and paired devices, with the battery of those that are connected. */

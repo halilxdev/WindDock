@@ -129,13 +129,6 @@
   color: var(--battery-good-color);
 }
 
-.card {
-  padding: var(--settings-padding);
-  border: 1px solid var(--settings-border);
-  border-radius: var(--settings-radius);
-  background: var(--settings-card-bg);
-}
-
 .note {
   margin: var(--bar-gap) 0 0;
   color: var(--settings-muted);
@@ -145,30 +138,6 @@
   margin: var(--settings-gap) 0 var(--bar-gap);
   font-size: var(--bar-font-size);
   font-weight: 600;
-}
-
-.field {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--settings-gap);
-  min-height: var(--settings-row-height);
-}
-
-.field select,
-.field input {
-  min-width: var(--settings-control-width);
-  padding: var(--settings-field-padding);
-  border: 1px solid var(--field-border);
-  border-radius: var(--settings-radius);
-  background: var(--settings-field-bg);
-  color: inherit;
-  font: inherit;
-}
-
-.field select option {
-  background: var(--settings-bg);
-  color: var(--settings-text);
 }
 
 .list {
@@ -204,32 +173,4 @@
   flex-wrap: wrap;
   gap: var(--bar-gap);
   margin-top: var(--settings-gap);
-}
-
-.button,
-.small {
-  padding: var(--settings-field-padding);
-  border: 1px solid var(--field-border);
-  border-radius: var(--settings-radius);
-  background: var(--settings-field-bg);
-  color: inherit;
-  font: inherit;
-  cursor: default;
-}
-
-.small {
-  min-width: var(--settings-small-button);
-}
-
-.button:hover:not(:disabled),
-.small:hover:not(:disabled) {
-  background: var(--button-hover-bg);
-}
-
-.button:disabled {
-  opacity: 0.35;
-}
-
-.small:disabled {
-  opacity: 0.35;
 }

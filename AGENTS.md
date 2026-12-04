@@ -29,6 +29,7 @@ Tout ce qui est durable (instructions, contexte, décisions, tâches, docs) vit 
 | `docs/STATE.md` | État courant : étape en cours, ce qui marche, blocages, prochaine action (court, réécrit à chaque session) |
 | `docs/DECISIONS.md` | Journal des décisions (date, décision, pourquoi), on n'efface pas, on ajoute |
 | `docs/ARCHITECTURE.md` | Architecture réelle du code, une fois qu'il existe |
+| `docs/DESIGN.md` | Design system : variables en trois niveaux, composants communs, ce qui reste à unifier |
 
 Ces fichiers sont publics : mêmes règles de confidentialité que ci-dessous.
 

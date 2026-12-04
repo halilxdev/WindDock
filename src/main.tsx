@@ -4,6 +4,7 @@ import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { Bar } from "./bar/Bar";
 import { Popup } from "./popup/Popup";
 import { Settings } from "./settings/Settings";
+import "./styles/tokens.css";
 import "./styles/global.css";
 import "./i18n";
 import { useUiSettings } from "./useUiSettings";

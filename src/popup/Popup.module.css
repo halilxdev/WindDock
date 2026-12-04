@@ -139,43 +139,13 @@
   flex: none;
 }
 
-.slider {
-  flex: 1;
-  min-width: 0;
-  height: var(--slider-thumb-size);
-  margin: 0;
-  background: transparent;
-  appearance: none;
-  cursor: default;
-}
-
-.slider::-webkit-slider-runnable-track {
-  height: var(--slider-track-height);
-  border-radius: var(--slider-track-height);
-  background: linear-gradient(
-    to right,
-    var(--slider-fill) var(--fill),
-    var(--slider-track) var(--fill)
-  );
-}
-
-.slider::-webkit-slider-thumb {
-  width: var(--slider-thumb-size);
-  height: var(--slider-thumb-size);
-  margin-top: calc((var(--slider-track-height) - var(--slider-thumb-size)) / 2);
-  border-radius: 50%;
-  background: var(--slider-thumb);
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
-  appearance: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .iconButton {
     transition: none;
   }
 }
 
-/* Switch, device and network rows, password field */
+/* Device and network rows, password field */
 .panelTitle .rowGlyph {
   align-self: center;
 }
@@ -187,40 +157,6 @@
   padding: 4px var(--popup-row-padding);
   font-weight: 600;
   border-top: 1px solid var(--separator-color);
-}
-
-.switch {
-  position: relative;
-  width: var(--switch-width);
-  height: var(--switch-height);
-  flex: none;
-  padding: 0;
-  border: 0;
-  border-radius: var(--switch-height);
-  background: var(--slider-track);
-  cursor: default;
-  transition: background var(--motion-duration) var(--motion-spring);
-}
-
-.switch[data-on] {
-  background: var(--slider-fill);
-}
-
-.switchKnob {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: calc(var(--switch-height) - 4px);
-  height: calc(var(--switch-height) - 4px);
-  border-radius: 50%;
-  background: var(--slider-thumb);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
-  transition: transform var(--motion-duration) var(--motion-spring);
-}
-
-.switch[data-on] .switchKnob {
-  transform: translateX(calc(var(--switch-width) - var(--switch-height)));
-  background: var(--bar-tint);
 }
 
 .deviceRow {
@@ -267,41 +203,9 @@ button.deviceRow:hover {
   padding: 4px var(--popup-row-padding) 8px;
 }
 
-.input {
-  flex: 1;
-  min-width: 0;
-  height: var(--popup-input-height);
-  padding: 0 10px;
-  border: 1px solid var(--bar-edge);
-  border-radius: var(--slot-radius);
-  background: var(--slider-track);
-  color: inherit;
-  font: inherit;
-  outline: none;
-}
-
-.smallButton {
-  height: var(--popup-input-height);
-  padding: 0 12px;
-  border: 0;
-  border-radius: var(--slot-radius);
-  background: var(--slider-fill);
-  color: var(--bar-tint);
-  font: inherit;
-  font-weight: 600;
-  cursor: default;
-}
-
 .footerRow {
   border-top: 1px solid var(--separator-color);
   padding-top: 4px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .switch,
-  .switchKnob {
-    transition: none;
-  }
 }
 
 .panel > .list {

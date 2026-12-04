@@ -1,0 +1,29 @@
+.slider {
+  flex: 1;
+  min-width: 0;
+  height: var(--slider-thumb-size);
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  cursor: default;
+}
+
+.slider::-webkit-slider-runnable-track {
+  height: var(--slider-track-height);
+  border-radius: var(--slider-track-height);
+  background: linear-gradient(
+    to right,
+    var(--slider-fill) var(--fill),
+    var(--slider-track) var(--fill)
+  );
+}
+
+.slider::-webkit-slider-thumb {
+  width: var(--slider-thumb-size);
+  height: var(--slider-thumb-size);
+  margin-top: calc((var(--slider-track-height) - var(--slider-thumb-size)) / 2);
+  border-radius: 50%;
+  background: var(--slider-thumb);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+  appearance: none;
+}

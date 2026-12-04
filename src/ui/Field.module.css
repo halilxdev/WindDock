@@ -1,0 +1,35 @@
+.field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--settings-gap);
+  min-height: var(--settings-row-height);
+}
+
+.control {
+  min-width: var(--settings-control-width);
+  padding: var(--settings-field-padding);
+  border: 1px solid var(--field-border);
+  border-radius: var(--settings-radius);
+  background: var(--settings-field-bg);
+  color: inherit;
+  font: inherit;
+}
+
+.select option {
+  background: var(--settings-bg);
+  color: var(--settings-text);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  height: var(--popup-input-height);
+  padding: 0 10px;
+  border: 1px solid var(--bar-edge);
+  border-radius: var(--slot-radius);
+  background: var(--slider-track);
+  color: inherit;
+  font: inherit;
+  outline: none;
+}

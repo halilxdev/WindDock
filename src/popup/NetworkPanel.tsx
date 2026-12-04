@@ -4,7 +4,9 @@ import { useTranslation } from "react-i18next";
 import { EthernetIcon, SettingsIcon, WifiIcon } from "../bar/icons";
 import type { NetworkState, WifiNetwork } from "../types";
 import styles from "./Popup.module.css";
-import { Switch } from "./Switch";
+import { Button } from "../ui/Button";
+import { TextInput } from "../ui/Field";
+import { Switch } from "../ui/Switch";
 import { usePolled } from "./usePolled";
 
 /** Network: the active connection (Wi-Fi or Ethernet) and the Wi-Fi networks around. */
@@ -110,8 +112,7 @@ export function NetworkPanel() {
                     void connect(network, password);
                   }}
                 >
-                  <input
-                    className={styles.input}
+                  <TextInput
                     type="password"
                     autoFocus
                     value={password}
@@ -119,9 +120,9 @@ export function NetworkPanel() {
                     aria-label={t("network.password")}
                     onChange={(event) => setPassword(event.target.value)}
                   />
-                  <button type="submit" className={styles.smallButton}>
+                  <Button type="submit" variant="primary">
                     {t("network.connect")}
-                  </button>
+                  </Button>
                 </form>
               )}
             </div>

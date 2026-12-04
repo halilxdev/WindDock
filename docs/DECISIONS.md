@@ -255,3 +255,10 @@ hwnd:N`.
 - **Un fichier importé vient de l'extérieur, donc il est filtré** : 256 Ko au plus, JSON valide, seules les variables qui commencent par `--` sont gardées, valeurs de 200 caractères au plus, et toute valeur qui contient `url(` ou `@import` est écartée (rien ne charge de ressource distante). Au moins une variable utilisable, 400 au plus. Le fichier est réécrit proprement (`{ "variables": { … } }`), les autres champs sont perdus.
 - **Nom** : celui du fichier, réduit aux lettres, chiffres, `-`, `_` et espace (40 caractères au plus) ; jamais `default` (devient `imported`) ; si le nom existe déjà, on ajoute ` 2`, ` 3`… sans jamais écraser un thème.
 - Reste de la 6c : le design system et le bouton « Create my own theme ».
+
+## 2026-12-04 : design system, étape 1 « structure », rendu inchangé
+- **Choix du mainteneur** : structure d'abord, look inchangé, puis refonte visuelle sur une base saine.
+- **Audit** : les CSS respectaient déjà la règle n° 5 (aucune couleur ni dimension en dur hors deux ombres), mais les 111 variables formaient une liste plate et chaque fenêtre avait ses propres boutons, champs, interrupteurs et curseurs.
+- **Fait** : `src/styles/tokens.css` (primitives, rôles, composants ; `global.css` ne garde que les styles de base) et `src/ui/` (`Button`, `Switch`, `Slider`, `Field`, `Select`, `NumberInput`, `TextInput`, `Card`). Le CSS déplacé est repris tel quel : `Switch` et `Slider` quittent `popup/Popup.module.css`, le bouton plein et le champ de mot de passe de `NetworkPanel`, les boutons et champs des réglages passent par `Button` / `Field`. Documenté dans `docs/DESIGN.md`.
+- **Garantie de non-régression** : un script a résolu toutes les chaînes `var()` du nouveau fichier et vérifié que chacune des 111 anciennes variables garde exactement sa valeur ; aucune variable utilisée n'est indéfinie ; `tsc` et le build de Vite passent ; le dock rendu est identique à l'œil. Les pop-ups et les réglages restent à vérifier par le mainteneur.
+- **Piège gardé** : `--bar-height`, `--bar-height-portrait` et `--bar-radius` restent littéraux, car le Rust les lit par ces noms dans les thèmes.

@@ -1,0 +1,234 @@
+/*
+ * Design tokens: every colour, size, radius and duration of the interface lives here.
+ * Components only read these (never hard-coded values). See docs/DESIGN.md.
+ *
+ * Three layers, each one built on the previous:
+ *   1. Primitives: the raw scales (spacing, radius, font size, colour ramp, motion).
+ *   2. Roles: what a value is for (surface, text, border, status), whatever the component.
+ *   3. Components: the knobs of one part of the interface (dock, popup, settings...).
+ *
+ * A theme (themes/<name>.json) overrides any of them: a role or a primitive changes every
+ * component that is built on it, a component token changes only that component.
+ */
+
+/* ---------------------------------------------------------------- 1. Primitives */
+:root {
+  /* Spacing scale */
+  --space-xs: 2px;
+  --space-sm: 6px;
+  --space-md: 10px;
+  --space-lg: 14px;
+  --space-xl: 20px;
+
+  /* Radius scale */
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 22px;
+
+  /* Font size scale */
+  --font-xs: 12px;
+  --font-md: 14px;
+  --font-lg: 16px;
+  --font-xl: 22px;
+
+  /* Colour: white at several opacities (the interface is light-on-dark glass) */
+  --white-03: rgb(255 255 255 / 0.03);
+  --white-05: rgb(255 255 255 / 0.05);
+  --white-08: rgb(255 255 255 / 0.08);
+  --white-10: rgb(255 255 255 / 0.1);
+  --white-12: rgb(255 255 255 / 0.12);
+  --white-18: rgb(255 255 255 / 0.18);
+  --white-20: rgb(255 255 255 / 0.2);
+  --white-22: rgb(255 255 255 / 0.22);
+  --white-28: rgb(255 255 255 / 0.28);
+  --white-30: rgb(255 255 255 / 0.3);
+  --white-45: rgb(255 255 255 / 0.45);
+  --white-55: rgb(255 255 255 / 0.55);
+  --white-60: rgb(255 255 255 / 0.6);
+  --white-70: rgb(255 255 255 / 0.7);
+  --white-90: rgb(255 255 255 / 0.9);
+  --white-92: rgb(255 255 255 / 0.92);
+  --white-95: rgb(255 255 255 / 0.95);
+  --white-100: rgb(255 255 255);
+
+  /* Colour: the dark tones and the three status colours */
+  --ink-glass: rgb(24 26 32);
+  --ink-window: rgb(28 30 36);
+  --green: rgb(120 220 150);
+  --amber: rgb(255 200 90);
+  --red: rgb(255 110 95);
+
+  /* Motion */
+  --motion-duration: 180ms;
+  --motion-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ---------------------------------------------------------------- 2. Roles */
+:root {
+  /* Surfaces */
+  --surface-glass: var(--ink-glass); /* tint of the dock and the popups */
+  --surface-window: var(--ink-window); /* opaque windows (settings) */
+  --surface-card: var(--white-05);
+  --surface-sidebar: var(--white-03);
+  --surface-field: var(--white-08);
+  --surface-field-strong: var(--white-10);
+  --surface-hover: var(--white-12);
+  --surface-pressed: var(--white-20);
+
+  /* Text */
+  --text-primary: var(--white-92);
+  --text-secondary: var(--white-70);
+  --text-muted: var(--white-60);
+
+  /* Borders and lines */
+  --border-subtle: var(--white-12);
+  --border-field: var(--white-20);
+  --border-edge: var(--white-18);
+  --border-glass: var(--white-55);
+  --line: var(--white-22);
+
+  /* Status */
+  --status-good: var(--green);
+  --status-warning: var(--amber);
+  --status-danger: var(--red);
+  --status-good-bg: rgb(120 220 150 / 0.12);
+  --status-warning-bg: rgb(255 200 90 / 0.12);
+}
+
+/* ---------------------------------------------------------------- 3. Components */
+
+/* The dock. The three first values are also read by the backend (src-tauri/src/theme.rs)
+   to size and cut the window: a theme sets them here, by these exact names. */
+:root {
+  --bar-height: 88px;
+  --bar-height-portrait: 68px;
+  --bar-radius: 22px;
+  --bar-edge: var(--border-edge);
+  --bar-tint: var(--surface-glass);
+  --bar-opacity: 0.5;
+  --bar-border: var(--border-glass);
+  --bar-highlight: var(--white-18);
+  --bar-grain-opacity: 0.06;
+  --icon-size: 40px;
+  --bar-padding: 12px;
+  --bar-gap: var(--space-sm);
+  --section-gap: var(--space-md);
+  --separator-height: 34px;
+  --separator-color: var(--line);
+  --glyph-size: 26px;
+  --bar-icon-color: var(--text-primary);
+  --bar-text-muted: var(--text-secondary);
+  --bar-font-size: var(--font-md);
+  --start-color: var(--white-95);
+  --slot-bg: var(--white-30);
+  --slot-border: var(--white-55);
+  --slot-radius: var(--radius-lg);
+  --button-size: 58px;
+  --button-hover-bg: var(--surface-hover);
+  --button-active-bg: var(--surface-pressed);
+  --button-press-scale: 0.92;
+  --indicator-color: var(--white-90);
+  --indicator-width: 18px;
+  --indicator-dot: 5px;
+  --indicator-height: 3px;
+  --indicator-offset: 2px;
+  --minimized-opacity: 0.5;
+  --drag-shadow: 0 6px 18px rgb(0 0 0 / 0.35);
+
+  /* System section (devices, Wi-Fi, Bluetooth, volume) */
+  --system-button-size: 34px;
+  --system-glyph-size: 20px;
+  --system-gap: 4px;
+  --system-row-gap: var(--space-xs);
+  --system-row-height: 26px;
+  --system-solo-button-size: 48px;
+  --system-solo-glyph-size: 28px;
+  --battery-good-color: var(--status-good);
+  --battery-medium-color: var(--status-warning);
+  --battery-low-color: var(--status-danger);
+  --warning-color: var(--status-warning);
+
+  /* Start button and clock */
+  --start-button-size: 60px;
+  --start-glyph-size: 40px;
+  --clock-time-size: 18px;
+  --clock-date-size: var(--font-xs);
+
+  /* A dock on a portrait monitor has less room: tighter values */
+  --glyph-size-portrait: 22px;
+  --section-gap-portrait: 6px;
+  --icon-size-portrait: 32px;
+  --button-size-portrait: 46px;
+  --bar-padding-portrait: 8px;
+  --bar-gap-portrait: 5px;
+  --system-button-size-portrait: 28px;
+  --system-glyph-size-portrait: 18px;
+  --system-row-height-portrait: 24px;
+  --system-solo-button-size-portrait: 40px;
+  --system-solo-glyph-size-portrait: 24px;
+  --start-button-size-portrait: 48px;
+  --start-glyph-size-portrait: 32px;
+  --clock-time-size-portrait: 15px;
+}
+
+/* Popups: menus and panels above the dock */
+:root {
+  --popup-padding: var(--space-md);
+  --popup-opacity: 0.88;
+  --popup-row-height: 44px;
+  --popup-row-padding: 12px;
+  --popup-icon-size: 28px;
+  --popup-icon-button: 40px;
+  --popup-glyph-size: 22px;
+  --popup-detail-size: var(--font-xs);
+  --popup-input-height: 32px;
+}
+
+/* Shared controls: text fields, sliders, switches */
+:root {
+  --field-bg: var(--surface-field-strong);
+  --field-border: var(--border-field);
+  --slider-track-height: 6px;
+  --slider-thumb-size: 18px;
+  --slider-track: var(--white-22);
+  --slider-fill: var(--white-90);
+  --slider-thumb: var(--white-100);
+  --switch-width: 40px;
+  --switch-height: 22px;
+}
+
+/* Settings window */
+:root {
+  --settings-bg: var(--surface-window);
+  --settings-card-bg: var(--surface-card);
+  --settings-field-bg: var(--surface-field);
+  --settings-error-bg: var(--status-warning-bg);
+  --settings-notice-bg: var(--status-good-bg);
+  --settings-border: var(--border-subtle);
+  --settings-text: var(--text-primary);
+  --settings-muted: var(--text-muted);
+  --settings-padding: var(--space-xl);
+  --settings-gap: var(--space-lg);
+  --settings-radius: var(--radius-md);
+  --settings-title-size: var(--font-xl);
+  --settings-card-title-size: var(--font-lg);
+  --settings-row-height: 40px;
+  --settings-field-padding: 6px 10px;
+  --settings-control-width: 180px;
+  --settings-small-button: 32px;
+  --settings-small-text: var(--font-xs);
+  --settings-sidebar-bg: var(--surface-sidebar);
+  --settings-sidebar-width: 210px;
+  --settings-nav-gap: var(--space-xs);
+  --settings-nav-padding: 12px;
+  --settings-nav-item-padding: var(--space-md);
+  --settings-nav-active-bg: var(--surface-hover);
+}
+
+/* Thin overlay scrollbar, like macOS: only visible while the pointer is over the page */
+:root {
+  --scrollbar-width: 12px;
+  --scrollbar-inset: 3px;
+  --scrollbar-thumb: var(--white-28);
+  --scrollbar-thumb-hover: var(--white-45);
+}
