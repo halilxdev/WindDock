@@ -13,4 +13,7 @@ void i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 });
 
+// The page declares its language (screen readers, hyphenation, date pickers).
+document.documentElement.lang = language;
+
 export default i18n;

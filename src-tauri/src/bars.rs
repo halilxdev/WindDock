@@ -160,6 +160,7 @@ fn monitor_rect(m: &MonitorInfo) -> RECT {
 
 fn create_window(app: &AppHandle, label: &str) -> Result<WebviewWindow> {
     Ok(WebviewWindowBuilder::new(app, label, WebviewUrl::default())
+        .title("WindDock")
         .decorations(false)
         .transparent(true)
         .skip_taskbar(true)

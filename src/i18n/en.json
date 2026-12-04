@@ -3,8 +3,7 @@
     "start": "Start",
     "search": "Search",
     "apps": {
-      "more": "More apps",
-      "none": "No apps"
+      "more": "More apps"
     },
     "system": {
       "wifi": "Wi-Fi",
@@ -26,7 +25,6 @@
   },
   "bluetooth": {
     "title": "Bluetooth",
-    "on": "On",
     "off": "Off",
     "unavailable": "No Bluetooth radio",
     "connected": "Connected",
@@ -36,7 +34,6 @@
     "toggle": "Turn Bluetooth on or off"
   },
   "network": {
-    "title": "Network",
     "ethernet": "Ethernet",
     "wifi": "Wi-Fi",
     "none": "Not connected",
@@ -51,7 +48,6 @@
     "disconnect": "Disconnect",
     "wrongPassword": "Password needed or wrong",
     "failed": "Cannot connect",
-    "rescan": "Refresh",
     "toggle": "Turn Wi-Fi on or off",
     "settings": "Network settings"
   },

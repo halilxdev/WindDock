@@ -67,6 +67,7 @@ impl PopupState {
 /// Creates the hidden popup window. Must run on the main thread (start-up).
 pub fn create(app: &AppHandle) -> Result<()> {
     let window = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::default())
+        .title("WindDock")
         .decorations(false)
         .transparent(true)
         .skip_taskbar(true)
