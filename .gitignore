@@ -1,0 +1,51 @@
+# Rust / Tauri
+/src-tauri/target/
+/src-tauri/gen/
+**/*.rs.bk
+
+# Node
+node_modules/
+dist/
+dist-ssr/
+*.local
+npm-debug.log*
+
+# Secrets and signing keys (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.cer
+*.crt
+*.keystore
+*.tauri-key*
+tauri-signing*
+secrets/
+credentials*
+
+# Local user data and machine-specific files
+config.json
+*.log
+*.dump
+*.sqlite*
+_tmp/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors and local agent settings
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+.claude/
+CLAUDE.local.md
+.codex/
+
+# Private screenshots and notes
+screenshots-private/
+private/
+notes-perso*
