@@ -248,3 +248,10 @@ hwnd:N`.
 
 ## 2026-12-04 : bouton « Create my own theme » (plus tard)
 - Demande du mainteneur : un bouton « Create my own theme » (« Créer mon propre thème ») dans la page Apparence des réglages, pour créer et modifier un thème sans éditer le JSON. À faire avec l'import/export (6c) et le design system ; pas commencé.
+
+## 2026-12-04 : étape 6c, import et export de thèmes
+- **Où** : page Apparence des réglages. « Importer un thème… » ouvre la boîte « Ouvrir » standard de Windows, vérifie le fichier, l'ajoute au dossier `themes` et l'active. « Exporter ce thème… » ouvre « Enregistrer sous » et y copie le fichier du thème en cours (désactivé pour `default`, qui est intégré et n'a pas de fichier).
+- **Boîtes de dialogue sans nouvelle crate** : appels Win32 `GetOpenFileNameW` / `GetSaveFileNameW` dans `file_dialog.rs` (`unsafe` confiné, `// SAFETY:`), appelés depuis des commandes **asynchrones** (la boîte bloque jusqu'à la réponse). Les textes (titre, filtre) viennent du frontend, donc traduits. Features Windows ajoutées : `Win32_UI_Controls` et `Win32_UI_Controls_Dialogs`. L'alternative était `tauri-plugin-dialog` (une dépendance de plus, rejetée).
+- **Un fichier importé vient de l'extérieur, donc il est filtré** : 256 Ko au plus, JSON valide, seules les variables qui commencent par `--` sont gardées, valeurs de 200 caractères au plus, et toute valeur qui contient `url(` ou `@import` est écartée (rien ne charge de ressource distante). Au moins une variable utilisable, 400 au plus. Le fichier est réécrit proprement (`{ "variables": { … } }`), les autres champs sont perdus.
+- **Nom** : celui du fichier, réduit aux lettres, chiffres, `-`, `_` et espace (40 caractères au plus) ; jamais `default` (devient `imported`) ; si le nom existe déjà, on ajoute ` 2`, ` 3`… sans jamais écraser un thème.
+- Reste de la 6c : le design system et le bouton « Create my own theme ».

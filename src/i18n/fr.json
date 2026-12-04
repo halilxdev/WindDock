@@ -121,6 +121,16 @@
     },
     "primary": "principal",
     "differentFromFirst": "Je veux qu'il soit différent de l'écran 1",
-    "followsFirst": "Cette barre reprend les réglages de l'écran 1 (éléments, fenêtres affichées, apps visibles)."
+    "followsFirst": "Cette barre reprend les réglages de l'écran 1 (éléments, fenêtres affichées, apps visibles).",
+    "themeImport": "Importer un thème…",
+    "themeExport": "Exporter ce thème…",
+    "themeImportTitle": "Importer un thème WindDock",
+    "themeExportTitle": "Exporter le thème",
+    "themeFilter": "Thème WindDock (*.json)",
+    "themeImported": "Thème « {{name}} » importé et activé.",
+    "themeExported": "Thème exporté.",
+    "themeImportError": "Impossible d'importer ce thème : {{error}}",
+    "themeExportError": "Impossible d'exporter ce thème : {{error}}",
+    "themeExportDefault": "Le thème par défaut est intégré : il n'a pas de fichier à exporter."
   }
 }

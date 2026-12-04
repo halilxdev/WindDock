@@ -4,6 +4,7 @@ mod bluetooth;
 mod bars;
 mod config;
 mod config_issues;
+mod file_dialog;
 mod fullscreen;
 mod icons;
 mod keyhook;
@@ -60,6 +61,8 @@ pub fn run() {
             audio::set_muted,
             popups::popup_request,
             theme::ui_settings,
+            theme::import_theme,
+            theme::export_theme,
             settings::get_settings,
             settings::save_settings,
             settings::open_settings,

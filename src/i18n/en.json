@@ -121,6 +121,16 @@
     },
     "primary": "main",
     "differentFromFirst": "I want it to be different from monitor 1",
-    "followsFirst": "This bar uses the settings of monitor 1 (elements, windows listed, apps shown)."
+    "followsFirst": "This bar uses the settings of monitor 1 (elements, windows listed, apps shown).",
+    "themeImport": "Import a theme…",
+    "themeExport": "Export this theme…",
+    "themeImportTitle": "Import a WindDock theme",
+    "themeExportTitle": "Export the theme",
+    "themeFilter": "WindDock theme (*.json)",
+    "themeImported": "Theme “{{name}}” imported and applied.",
+    "themeExported": "Theme exported.",
+    "themeImportError": "Could not import this theme: {{error}}",
+    "themeExportError": "Could not export this theme: {{error}}",
+    "themeExportDefault": "The default theme is built in: it has no file to export."
   }
 }

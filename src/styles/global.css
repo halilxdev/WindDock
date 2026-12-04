@@ -43,6 +43,7 @@
   --settings-card-bg: rgb(255 255 255 / 0.05);
   --settings-field-bg: rgb(255 255 255 / 0.08);
   --settings-error-bg: rgb(255 200 90 / 0.12);
+  --settings-notice-bg: rgb(120 220 150 / 0.12);
   --settings-border: rgb(255 255 255 / 0.12);
   --settings-text: rgb(255 255 255 / 0.92);
   --settings-muted: rgb(255 255 255 / 0.6);

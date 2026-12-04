@@ -12,7 +12,7 @@ use std::sync::Mutex;
 
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
 
 use crate::config::Config;
 
@@ -123,6 +123,104 @@ fn load_variables(app: &AppHandle, name: &str) -> Result<HashMap<String, String>
     Ok(file.variables.into_iter().filter(|(key, _)| key.starts_with("--")).collect())
 }
 
+/// Largest theme file accepted (an imported file is untrusted input).
+const MAX_THEME_BYTES: usize = 256 * 1024;
+const MAX_VARIABLES: usize = 400;
+const MAX_VALUE_CHARS: usize = 200;
+
+/// Reads an imported theme: only CSS custom properties with short plain values. A value that
+/// loads something (`url(`, `@import`) is refused, since the file comes from outside.
+fn parse_imported(text: &str) -> Result<HashMap<String, String>> {
+    anyhow::ensure!(text.len() <= MAX_THEME_BYTES, "the theme file is too big");
+    let file: ThemeFile = serde_json::from_str(text).context("not a valid theme file")?;
+    let variables: HashMap<String, String> = file
+        .variables
+        .into_iter()
+        .filter(|(key, value)| {
+            let lower = value.to_ascii_lowercase();
+            key.starts_with("--")
+                && value.chars().count() <= MAX_VALUE_CHARS
+                && !lower.contains("url(")
+                && !lower.contains("@import")
+        })
+        .collect();
+    anyhow::ensure!(!variables.is_empty(), "the theme has no usable variable");
+    anyhow::ensure!(variables.len() <= MAX_VARIABLES, "the theme has too many variables");
+    Ok(variables)
+}
+
+/// A free theme name built from a file name: plain characters only, never `default`, never
+/// the name of an existing theme.
+fn free_name(app: &AppHandle, wanted: &str) -> String {
+    let cleaned: String = wanted
+        .chars()
+        .map(|c| if c.is_alphanumeric() || matches!(c, '-' | '_' | ' ') { c } else { '-' })
+        .collect();
+    let base = match cleaned.trim() {
+        "" | "default" => "imported".to_string(),
+        name => name.chars().take(40).collect(),
+    };
+    let taken = list(app);
+    let mut name = base.clone();
+    let mut number = 2;
+    while taken.contains(&name) || name == "default" {
+        name = format!("{base} {number}");
+        number += 1;
+    }
+    name
+}
+
+/// Asks for a theme file, checks it and adds it to the `themes` folder. Returns the name it
+/// got, or `None` when the user cancelled the dialog.
+#[tauri::command]
+pub async fn import_theme(
+    app: AppHandle,
+    window: WebviewWindow,
+    title: String,
+    filter_label: String,
+) -> Result<Option<String>, String> {
+    let owner = window.hwnd().map_err(|err| err.to_string())?;
+    let Some(path) = crate::file_dialog::pick_open(owner, &title, &filter_label) else { return Ok(None) };
+    let import = || -> Result<String> {
+        let text = std::fs::read_to_string(&path).context("cannot read the file")?;
+        let variables = parse_imported(&text)?;
+        let stem = path.file_stem().and_then(|stem| stem.to_str()).unwrap_or("imported");
+        let name = free_name(&app, stem);
+        let target = theme_path(&app, &name)?;
+        if let Some(dir) = target.parent() {
+            std::fs::create_dir_all(dir).context("cannot create the themes folder")?;
+        }
+        let file = serde_json::json!({ "variables": variables });
+        std::fs::write(&target, serde_json::to_string_pretty(&file)?).context("cannot save the theme")?;
+        Ok(name)
+    };
+    import().map(Some).map_err(|err| format!("{err:#}"))
+}
+
+/// Asks where to save a copy of the theme `name`. Returns false when the user cancelled.
+#[tauri::command]
+pub async fn export_theme(
+    app: AppHandle,
+    window: WebviewWindow,
+    name: String,
+    title: String,
+    filter_label: String,
+) -> Result<bool, String> {
+    if name == "default" || !is_plain_name(&name) {
+        return Err("this theme cannot be exported".into());
+    }
+    let source = theme_path(&app, &name).map_err(|err| format!("{err:#}"))?;
+    if !source.is_file() {
+        return Err("the theme file does not exist".into());
+    }
+    let owner = window.hwnd().map_err(|err| err.to_string())?;
+    let Some(target) = crate::file_dialog::pick_save(owner, &title, &filter_label, &format!("{name}.json")) else {
+        return Ok(false);
+    };
+    std::fs::copy(&source, &target).map_err(|err| format!("cannot save the file: {err}"))?;
+    Ok(true)
+}
+
 /// The settings now in force. An invalid config or theme keeps the previous look (`None`).
 pub fn current(app: &AppHandle) -> Option<UiSettings> {
     let config = Config::read(app).ok()?;
@@ -196,6 +294,19 @@ mod tests {
         assert_eq!(look.height_portrait, 40.0, "too small: raised to the minimum");
         variables.insert("--bar-radius".to_string(), "oops".to_string());
         assert_eq!(look_from(&variables).radius, 22.0, "not a number: the default");
+    }
+
+    #[test]
+    fn an_imported_theme_keeps_only_safe_variables() {
+        let text = r##"{ "variables": { "--bar-tint": "rgb(1 2 3)", "color": "red",
+            "--logo": "URL(https://example.com/a.png)", "--ok": "0.4" } }"##;
+        let variables = parse_imported(text).expect("valid");
+        let mut keys: Vec<_> = variables.keys().map(String::as_str).collect();
+        keys.sort_unstable();
+        assert_eq!(keys, ["--bar-tint", "--ok"]);
+        assert!(parse_imported("{}").is_err(), "no variable");
+        assert!(parse_imported("not json").is_err());
+        assert!(parse_imported(&" ".repeat(MAX_THEME_BYTES + 1)).is_err(), "too big");
     }
 
     #[test]

@@ -17,6 +17,7 @@ export function Settings() {
   const [data, setData] = useState<SettingsData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState<Page>("general");
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     invoke<SettingsData>("get_settings")
@@ -28,6 +29,7 @@ export function Settings() {
   const change = useCallback((next: SettingsData) => {
     setData(next);
     setError(null);
+    setNotice(null);
     const monitors = Object.fromEntries(
       next.monitors.map((monitor) => [
         monitor.id,
@@ -47,8 +49,8 @@ export function Settings() {
         hide_native_taskbar: next.hide_native_taskbar,
         monitors,
       },
-    }).catch((err) => setError(String(err)));
-  }, []);
+    }).catch((err) => setError(t("settings.saveError", { error: String(err) })));
+  }, [t]);
 
   if (!data) {
     return <div className={styles.window}>{error && <p className={styles.error}>{error}</p>}</div>;
@@ -59,6 +61,38 @@ export function Settings() {
       ...data,
       monitors: data.monitors.map((monitor) => (monitor.id === id ? { ...monitor, ...patch } : monitor)),
     });
+
+  /** Imports a theme file, then switches to it. */
+  const importTheme = async () => {
+    try {
+      const name = await invoke<string | null>("import_theme", {
+        title: t("settings.themeImportTitle"),
+        filterLabel: t("settings.themeFilter"),
+      });
+      if (name === null) return;
+      const fresh = await invoke<SettingsData>("get_settings");
+      change({ ...fresh, theme: name });
+      setNotice(t("settings.themeImported", { name }));
+    } catch (err) {
+      setNotice(null);
+      setError(t("settings.themeImportError", { error: String(err) }));
+    }
+  };
+
+  /** Saves a copy of the theme in use, where the user chooses. */
+  const exportTheme = async () => {
+    try {
+      const saved = await invoke<boolean>("export_theme", {
+        name: data.theme,
+        title: t("settings.themeExportTitle"),
+        filterLabel: t("settings.themeFilter"),
+      });
+      if (saved) setNotice(t("settings.themeExported"));
+    } catch (err) {
+      setNotice(null);
+      setError(t("settings.themeExportError", { error: String(err) }));
+    }
+  };
 
   const monitorIndex = data.monitors.findIndex((monitor) => page === `monitor:${monitor.id}`);
   const current = monitorIndex >= 0 ? data.monitors[monitorIndex] : null;
@@ -87,7 +121,8 @@ export function Settings() {
       </nav>
 
       <main className={styles.content}>
-        {error && <p className={styles.error}>{t("settings.saveError", { error })}</p>}
+        {error && <p className={styles.error}>{error}</p>}
+        {notice && <p className={styles.notice}>{notice}</p>}
 
         {page === "general" && (
           <Page title={t("settings.nav.general")}>
@@ -129,6 +164,20 @@ export function Settings() {
                 ))}
               </select>
             </label>
+            <div className={styles.actions}>
+              <button type="button" className={styles.button} onClick={() => void importTheme()}>
+                {t("settings.themeImport")}
+              </button>
+              <button
+                type="button"
+                className={styles.button}
+                disabled={data.theme === "default"}
+                title={data.theme === "default" ? t("settings.themeExportDefault") : undefined}
+                onClick={() => void exportTheme()}
+              >
+                {t("settings.themeExport")}
+              </button>
+            </div>
           </Page>
         )}
 

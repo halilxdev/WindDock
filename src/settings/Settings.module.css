@@ -121,6 +121,14 @@
   user-select: text;
 }
 
+.notice {
+  margin: 0 0 var(--settings-gap);
+  padding: var(--settings-field-padding);
+  border-radius: var(--settings-radius);
+  background: var(--settings-notice-bg);
+  color: var(--battery-good-color);
+}
+
 .card {
   padding: var(--settings-padding);
   border: 1px solid var(--settings-border);
@@ -213,9 +221,13 @@
   min-width: var(--settings-small-button);
 }
 
-.button:hover,
+.button:hover:not(:disabled),
 .small:hover:not(:disabled) {
   background: var(--button-hover-bg);
+}
+
+.button:disabled {
+  opacity: 0.35;
 }
 
 .small:disabled {
