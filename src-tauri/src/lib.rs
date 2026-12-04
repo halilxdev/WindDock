@@ -35,6 +35,10 @@ pub fn run() {
     if native_taskbar::run_if_watchdog() {
         return;
     }
+    // Started as the Windows key helper (see `keyhook.rs`): only the keyboard hook.
+    if keyhook::run_if_helper() {
+        return;
+    }
     tauri::Builder::default()
         .manage(bars::BarsState::default())
         .manage(window_tracker::WindowsState::default())

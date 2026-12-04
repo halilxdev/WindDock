@@ -287,6 +287,11 @@ pub fn popup_switch(
 pub fn open_start_from_keyboard(app: &AppHandle) {
     let Some(label) = bars::bar_under_cursor(app) else { return };
     let Some(bar) = app.get_webview_window(&label) else { return };
+    // A hidden dock comes up under its Start popup (it stays while the popup is open), except
+    // over a full-screen window.
+    if bars::is_auto_hide(app, &label) && !bars::is_revealed(app, &label) && !crate::fullscreen::is_covered(&label) {
+        bars::reveal(app, &label);
+    }
     let state = app.state::<PopupState>();
     if let Err(err) = open_kind(app, &bar, "start", serde_json::Value::Null, &state) {
         eprintln!("cannot open the Start popup: {err:#}");

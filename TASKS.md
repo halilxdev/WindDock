@@ -19,8 +19,10 @@ Source de vérité des tâches (voir `AGENTS.md`, section « Source de vérité 
   - [x] Pop-up Wi-Fi / Ethernet (connexion active, interrupteur Wi-Fi, liste des réseaux, connexion avec mot de passe), validé par le mainteneur
   - [x] Pourcentage de batterie de chaque appareil Bluetooth connecté : affiché dans le pop-up Bluetooth et dans le dock (au-dessus des boutons système) : icône du type d'appareil (clavier, souris, casque, manette, téléphone) colorée selon la batterie (vert, orange sous 50 %, rouge à 20 % ou moins), même taille que les boutons système, relue toutes les 30 s : code en place, à tester par le mainteneur
   - [x] Menu Démarrer maison : recherche, apps A à Z, alimentation, validé par le mainteneur
-  - [x] Deux pop-ups distincts : Démarrer (options de base : alimentation, paramètres Windows, WinDock) et Recherche (apps) ; touche Windows = Démarrer (**limite connue : le menu natif s'ouvre aussi**, voir DECISIONS) ; taper un caractère dans Démarrer bascule sur Recherche ; aligné à gauche du dock ; bouton Réglages retiré du dock : code en place, à tester par le mainteneur
+  - [x] Deux pop-ups distincts : Démarrer (options de base : alimentation, paramètres Windows, WinDock) et Recherche (apps) ; touche Windows = Démarrer (le menu natif s'ouvrait aussi : **corrigé le 2026-12-04**, voir ci-dessous) ; taper un caractère dans Démarrer bascule sur Recherche ; aligné à gauche du dock ; bouton Réglages retiré du dock : code en place, à tester par le mainteneur
   - [x] Fenêtre d'options de WindDock : le bouton « Options de WindDock » du menu Démarrer ouvre la fenêtre de réglages (étape 6)
+  - [ ] **Touche Windows : seul le menu WindDock s'ouvre** (le menu natif ne s'ouvre plus, même au deuxième appui) : cause trouvée et corrigée, hook déplacé dans un processus auxiliaire (`--key-helper`), vérifié par touches simulées (0 ouverture du menu natif sur 20 appuis, raccourcis Win+R intacts) ; **à valider par le mainteneur avec son vrai clavier**
+    - Responsable : Claude Code / claude-opus-5-5
   - [ ] Menu Démarrer : apps épinglées / récentes, catégories, design final
   - [ ] Flou arrondi du dock (Windows.UI.Composition) : à étudier plus tard, aucun flou Windows pour l'instant
   - [x] Test visuel du mainteneur : épinglage / détachement, glisser-déposer, bouton « plus » validés (2026-12-04)

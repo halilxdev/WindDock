@@ -14,7 +14,7 @@ Voir « Architecture cible » dans [`AGENTS.md`](../AGENTS.md) pour ce qui reste
 | `bluetooth.rs` | Radio Bluetooth, appareils associés (connecté, batterie) via SetupAPI |
 | `network.rs` | Connexion active, réseaux Wi-Fi, connexion / déconnexion |
 | `radios.rs`, `winrt.rs` | Radios Windows (on / off) ; `blocking` exécute un appel bloquant hors du thread principal |
-| `keyhook.rs` | Hook clavier : la touche Windows seule ouvre le pop-up Démarrer de WindDock |
+| `keyhook.rs` | Touche Windows seule = pop-up Démarrer de WindDock. Le hook clavier tourne dans un processus auxiliaire (ce même exécutable lancé avec `--key-helper <pid>`, sans fenêtre, qui quitte avec l'app) ; il prévient l'app par un événement nommé `Local\WindDock.WindowsKey.<pid>` |
 | `start_menu.rs` | Menu Démarrer : liste des apps (AppsFolder, thread STA), actions d'alimentation (liste fixe) |
 | `audio.rs` | Volume maître du périphérique de lecture par défaut (Core Audio) : `get_volume`, `set_volume`, `set_muted` |
 | `popups.rs` | Fenêtre `popup` unique (créée cachée au démarrage) : `toggle_popup` la place au-dessus du bouton cliqué, `popup_request`, `hide_popup`. Se ferme par `ShowWindow(SW_HIDE)` |
