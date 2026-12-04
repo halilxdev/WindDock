@@ -11,8 +11,9 @@ use windows::Win32::UI::Shell::{
     ABM_SETPOS, APPBARDATA,
 };
 use windows::core::{w, PCWSTR};
+use windows::Win32::System::Threading::{AttachThreadInput, GetCurrentThreadId};
 use windows::Win32::UI::WindowsAndMessaging::{
-    FindWindowExW, GetWindowLongPtrW, GetWindowRect, SetWindowLongPtrW, SetWindowPos, ShowWindow, GWL_EXSTYLE, GWL_STYLE,
+    FindWindowExW, GetForegroundWindow, IsWindowVisible, GetWindowLongPtrW, GetWindowRect, GetWindowThreadProcessId, SetForegroundWindow, SetWindowLongPtrW, SetWindowPos, ShowWindow, GWL_EXSTYLE, GWL_STYLE,
     HWND_TOPMOST, SW_HIDE, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER,
     SWP_SHOWWINDOW, WM_NCACTIVATE, WM_NCPAINT, WM_USER, WS_CAPTION, WS_EX_NOACTIVATE, WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_SYSMENU,
     WS_THICKFRAME,
@@ -184,6 +185,60 @@ pub fn hide_window(hwnd: HWND) {
     // SAFETY: `hwnd` is a live window of this process; SW_HIDE only changes its visibility.
     unsafe {
         let _ = ShowWindow(hwnd, SW_HIDE);
+    }
+}
+
+/// Called when one of our windows has just been hidden: if it was the foreground window, a
+/// hidden window keeps the keyboard (nothing receives what the user types, and Windows no
+/// longer lets keyboard hooks see the keys), so the focus goes back to `previous` (the app the
+/// user was in), or to the taskbar.
+pub fn give_back_foreground(hidden: HWND, previous: HWND) {
+    // SAFETY: plain focus calls on window handles; an invalid handle just makes them fail.
+    unsafe {
+        if GetForegroundWindow() != hidden {
+            return;
+        }
+        let target = if !previous.0.is_null() && IsWindowVisible(previous).as_bool() {
+            previous
+        } else {
+            FindWindowExW(None, None, w!("Shell_TrayWnd"), PCWSTR::null()).unwrap_or_default()
+        };
+        if !target.0.is_null() {
+            let _ = SetForegroundWindow(target);
+        }
+    }
+}
+
+/// At start-up a window of ours that is still hidden can hold the foreground. Gives it back.
+pub fn release_hidden_foreground(previous: HWND) {
+    // SAFETY: reads the foreground window and its visibility; no pointer is kept.
+    let front = unsafe { GetForegroundWindow() };
+    // SAFETY: same.
+    let hidden = unsafe { !front.0.is_null() && !IsWindowVisible(front).as_bool() };
+    if hidden && crate::window_tracker::process_id(front) == std::process::id() {
+        give_back_foreground(front, previous);
+    }
+}
+
+/// Gives the keyboard focus to `hwnd` even though another program is in front. Windows only
+/// lets the foreground program do that, so we briefly share its input queue.
+pub fn force_foreground(hwnd: HWND) {
+    // SAFETY: plain focus calls on live windows; the input queues attached below are
+    // detached again before returning.
+    unsafe {
+        let front = GetForegroundWindow();
+        if front == hwnd {
+            return;
+        }
+        let front_thread = GetWindowThreadProcessId(front, None);
+        let this_thread = GetCurrentThreadId();
+        let attached = front_thread != 0
+            && front_thread != this_thread
+            && AttachThreadInput(this_thread, front_thread, true).as_bool();
+        let _ = SetForegroundWindow(hwnd);
+        if attached {
+            let _ = AttachThreadInput(this_thread, front_thread, false);
+        }
     }
 }
 

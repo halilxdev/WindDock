@@ -60,19 +60,6 @@ export const SettingsIcon = (p: SVGProps<SVGSVGElement>) => (
   </Icon>
 );
 
-export const ChatIcon = (p: SVGProps<SVGSVGElement>) => (
-  <Icon {...p}>
-    <path d="M4 5h16v11H9.5L4 20V5z" />
-  </Icon>
-);
-
-/** A starburst, in the spirit of the Claude mark. */
-export const SparkIcon = (p: SVGProps<SVGSVGElement>) => (
-  <Icon {...p}>
-    <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4" />
-  </Icon>
-);
-
 export const MoreIcon = (p: SVGProps<SVGSVGElement>) => (
   <Icon {...p}>
     <circle cx="5.5" cy="12" r="1.3" fill="currentColor" />
@@ -94,3 +81,71 @@ export const EthernetIcon = (p: SVGProps<SVGSVGElement>) => (
     <path d="M8 15v3M12 15v3M16 15v3M6 18h12M8 9v2M12 9v2M16 9v2" />
   </Icon>
 );
+
+export const LockIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <rect x="5" y="11" width="14" height="9" rx="2" />
+    <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+  </Icon>
+);
+
+export const SleepIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
+  </Icon>
+);
+
+export const SignOutIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9" />
+  </Icon>
+);
+
+export const RestartIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5" />
+  </Icon>
+);
+
+export const PowerIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="M12 3v8M7 6.5a7.5 7.5 0 1 0 10 0" />
+  </Icon>
+);
+
+export const KeyboardIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <rect x="2.5" y="6.5" width="19" height="11" rx="2" />
+    <path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M7 14h10" />
+  </Icon>
+);
+
+export const MouseIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <rect x="6.5" y="3" width="11" height="18" rx="5.5" />
+    <path d="M12 3v6" />
+  </Icon>
+);
+
+export const HeadphonesIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="M4 15v-3a8 8 0 0 1 16 0v3" />
+    <rect x="3" y="14" width="4" height="6" rx="1.5" />
+    <rect x="17" y="14" width="4" height="6" rx="1.5" />
+  </Icon>
+);
+
+export const GamepadIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="M7 7h10a4 4 0 0 1 4 4l-.8 5a2.5 2.5 0 0 1-4.2 1.3L14 15h-4l-2 2.3A2.5 2.5 0 0 1 3.8 16L3 11a4 4 0 0 1 4-4z" />
+    <path d="M8 10v3M6.5 11.5h3M15.5 10.5h.01M17.5 12.5h.01" />
+  </Icon>
+);
+
+export const PhoneIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <rect x="7" y="2.5" width="10" height="19" rx="2.5" />
+    <path d="M11 18.5h2" />
+  </Icon>
+);
+

@@ -94,7 +94,7 @@ fn is_cloaked(hwnd: HWND) -> bool {
 static LAST_FOREGROUND: AtomicIsize = AtomicIsize::new(0);
 
 /// The active app window (see `LAST_FOREGROUND`), or a null handle if there is none.
-fn foreground_app() -> HWND {
+pub fn foreground_app() -> HWND {
     // SAFETY: reads the foreground window; GetAncestor tolerates any handle.
     let root = unsafe {
         let fg = GetForegroundWindow();
@@ -107,7 +107,7 @@ fn foreground_app() -> HWND {
     HWND(LAST_FOREGROUND.load(Ordering::Relaxed) as *mut c_void)
 }
 
-fn process_id(hwnd: HWND) -> u32 {
+pub fn process_id(hwnd: HWND) -> u32 {
     let mut pid = 0u32;
     // SAFETY: `pid` is a writable u32.
     unsafe { GetWindowThreadProcessId(hwnd, Some(&mut pid)) };

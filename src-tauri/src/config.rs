@@ -23,9 +23,7 @@ pub enum BarElement {
     Start,
     /// The apps: pinned and running.
     Windows,
-    /// Widgets: Claude and friends.
-    Widgets,
-    /// Bluetooth battery levels, Wi-Fi, Bluetooth, volume, settings.
+    /// Bluetooth battery rings above the Wi-Fi, Bluetooth and volume buttons.
     System,
     Clock,
 }
@@ -95,17 +93,10 @@ impl Default for MonitorConfig {
 
 impl MonitorConfig {
     /// Elements to display: the user's choice, otherwise the defaults for the orientation.
-    /// A portrait monitor has less room: no widgets section by default. The user trims or
-    /// extends the list per monitor in `config.json`.
+    /// The user trims or extends the list per monitor in `config.json`.
     pub fn elements_or_default(&self, orientation: Orientation) -> Vec<BarElement> {
         self.elements.clone().unwrap_or_else(|| match orientation {
-            Orientation::Landscape => vec![
-                BarElement::Start,
-                BarElement::Windows,
-                BarElement::Widgets,
-                BarElement::System,
-            ],
-            Orientation::Portrait => {
+            Orientation::Landscape | Orientation::Portrait => {
                 vec![BarElement::Start, BarElement::Windows, BarElement::System]
             }
         })
@@ -203,7 +194,6 @@ mod tests {
         let monitor = Config::default().monitor("display9");
         assert!(monitor.enabled && monitor.pinned.is_empty() && monitor.max_apps == 8);
         let landscape = monitor.elements_or_default(Orientation::Landscape);
-        let portrait = monitor.elements_or_default(Orientation::Portrait);
-        assert!(landscape.contains(&BarElement::Widgets) && !portrait.contains(&BarElement::Widgets));
+        assert!(landscape.contains(&BarElement::System) && !landscape.contains(&BarElement::Clock));
     }
 }

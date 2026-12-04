@@ -6,14 +6,10 @@
       "more": "Autres applications",
       "none": "Aucune application"
     },
-    "widgets": {
-      "claudeChat": "Nouvelle conversation avec Claude"
-    },
     "system": {
       "wifi": "Wi-Fi",
       "bluetooth": "Bluetooth",
-      "volume": "Volume",
-      "settings": "Réglages"
+      "volume": "Volume"
     }
   },
   "volume": {
@@ -58,5 +54,21 @@
     "rescan": "Actualiser",
     "toggle": "Activer ou désactiver le Wi-Fi",
     "settings": "Paramètres réseau"
+  },
+  "start": {
+    "search": "Rechercher une application",
+    "empty": "Aucune application trouvée",
+    "lock": "Verrouiller",
+    "sleep": "Mettre en veille",
+    "signout": "Fermer la session",
+    "restart": "Redémarrer",
+    "shutdown": "Arrêter",
+    "confirm": "Confirmer",
+    "title": "WindDock",
+    "options": "Options de WindDock",
+    "windowsSettings": "Paramètres Windows",
+    "quit": "Quitter WindDock",
+    "power": "Alimentation",
+    "hint": "Tapez pour rechercher"
   }
 }

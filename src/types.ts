@@ -5,7 +5,7 @@ export type Orientation = "landscape" | "portrait";
 export type BarPosition = "bottom";
 
 /** Items a bar can show (`BarElement` in src-tauri/src/config.rs). */
-export type BarElement = "start" | "windows" | "widgets" | "system" | "clock";
+export type BarElement = "start" | "windows" | "system" | "clock";
 export type WindowsScope = "all" | "monitor";
 
 /** What a bar needs to lay itself out (`BarContext` in src-tauri/src/bars.rs). */
@@ -44,7 +44,7 @@ export interface WindowInfo {
 export interface PopupRequest {
   /** Asking again for the same key closes the popup. */
   key: string;
-  kind: "app-menu" | "apps-overflow" | "volume" | "bluetooth" | "network";
+  kind: "app-menu" | "apps-overflow" | "volume" | "bluetooth" | "network" | "start" | "search";
   /** Horizontal centre of the clicked button, in CSS pixels from the left of its bar. */
   anchor_x: number;
   width: number;
@@ -73,6 +73,7 @@ export interface BluetoothDevice {
   connected: boolean;
   /** 0 to 100, when the device reports it. */
   battery: number | null;
+  kind: "keyboard" | "mouse" | "headphones" | "gamepad" | "phone" | "other";
 }
 
 export interface BluetoothState {
@@ -102,4 +103,11 @@ export interface NetworkState {
   /** `null`: no Wi-Fi adapter. */
   wifi_on: boolean | null;
   networks: WifiNetwork[];
+}
+
+/** An installed app of our Start menu (`StartApp` in src-tauri/src/start_menu.rs). */
+export interface StartApp {
+  name: string;
+  /** AppUserModelID: launches the app and gives its icon. */
+  aumid: string;
 }

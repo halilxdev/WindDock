@@ -1,13 +1,18 @@
 import { invoke } from "@tauri-apps/api/core";
-import type { MouseEvent } from "react";
+import type { MouseEvent, ReactElement } from "react";
+import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
+import { usePolled } from "../popup/usePolled";
+import type { BluetoothDevice, BluetoothState } from "../types";
 import { BarButton } from "./BarButton";
 import {
   BluetoothIcon,
-  ChatIcon,
+  GamepadIcon,
+  HeadphonesIcon,
+  KeyboardIcon,
+  MouseIcon,
+  PhoneIcon,
   SearchIcon,
-  SettingsIcon,
-  SparkIcon,
   VolumeIcon,
   WifiIcon,
   WindowsLogo,
@@ -20,9 +25,11 @@ export function StartSection({ compact }: { compact: boolean }) {
   const { t } = useTranslation();
   return (
     <div className={styles.section}>
-      <BarButton label={t("bar.start")} onClick={() => invoke("open_start_menu")}>
-        <WindowsLogo />
-      </BarButton>
+      <div className={styles.startLogo}>
+        <BarButton label={t("bar.start")} onClick={() => invoke("open_start")}>
+          <WindowsLogo />
+        </BarButton>
+      </div>
       <BarButton label={t("bar.search")} wide={!compact} onClick={() => invoke("open_search")}>
         <SearchIcon />
         {!compact && <span>{t("bar.search")}</span>}
@@ -31,50 +38,81 @@ export function StartSection({ compact }: { compact: boolean }) {
   );
 }
 
-/** Widgets: start a conversation with Claude (more widgets will come). */
-export function WidgetsSection() {
-  const { t } = useTranslation();
-  return (
-    <div className={styles.section}>
-      <BarButton
-        label={t("bar.widgets.claudeChat")}
-        onClick={() => invoke("open_target", { target: "https://claude.ai/new" })}
-      >
-        <SparkIcon />
-      </BarButton>
-      <BarButton
-        label={t("bar.widgets.claudeChat")}
-        onClick={() => invoke("open_target", { target: "https://claude.ai/new" })}
-      >
-        <ChatIcon />
-      </BarButton>
-    </div>
-  );
+/** How often the battery levels of the connected Bluetooth devices are read (ms). */
+const BATTERY_POLL_MS = 30_000;
+
+const DEVICE_ICONS: Record<BluetoothDevice["kind"], () => ReactElement> = {
+  keyboard: () => <KeyboardIcon />,
+  mouse: () => <MouseIcon />,
+  headphones: () => <HeadphonesIcon />,
+  gamepad: () => <GamepadIcon />,
+  phone: () => <PhoneIcon />,
+  other: () => <BluetoothIcon />,
+};
+
+/** Battery level (percent) under which a device is "low", and under which it is "medium". */
+const BATTERY_LOW = 20;
+const BATTERY_MEDIUM = 50;
+
+/** Colour class of a battery level: `good`, `medium` or `low` (CSS variables `--battery-*-color`). */
+function batteryLevel(percent: number): "good" | "medium" | "low" {
+  if (percent <= BATTERY_LOW) return "low";
+  if (percent < BATTERY_MEDIUM) return "medium";
+  return "good";
 }
 
-/** Wi-Fi, Bluetooth, volume, settings. They open the matching Windows Settings page. */
+interface SystemItem {
+  key: string;
+  label: string;
+  icon: ReactElement;
+  onClick: (event: MouseEvent<HTMLElement>) => void;
+  /** A colour from the theme (CSS variable), when the icon is not the default one. */
+  color?: string;
+}
+
+/**
+ * The system section. Top row: the connected Bluetooth devices (coloured by battery level),
+ * when there are some. Bottom row: Wi-Fi, Bluetooth, volume. The rows never mix; all the icons
+ * have the same size and the same gap. With no device, only the buttons remain, centred and
+ * larger.
+ */
 export function SystemSection() {
   const { t } = useTranslation();
-  const open = (target: string) => () => invoke("open_target", { target });
+  const load = useCallback(() => invoke<BluetoothState>("bluetooth_state"), []);
+  const [bluetooth] = usePolled(load, BATTERY_POLL_MS);
   /** Opens a popup above the clicked button. */
   const panel = (kind: "volume" | "bluetooth" | "network", width: number, height: number) => (event: MouseEvent<HTMLElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
     openPopup({ key: kind, kind, anchor_x: rect.left + rect.width / 2, width, height, payload: null });
   };
+
+  const devices: SystemItem[] = (bluetooth?.devices ?? [])
+    .filter((device) => device.connected && device.battery != null)
+    .map((device) => ({
+      key: `device-${device.name}`,
+      label: `${device.name} : ${device.battery} %`,
+      icon: DEVICE_ICONS[device.kind](),
+      onClick: panel("bluetooth", 340, 380),
+      color: `var(--battery-${batteryLevel(device.battery ?? 0)}-color)`,
+    }));
+  const buttons: SystemItem[] = [
+    { key: "wifi", label: t("bar.system.wifi"), icon: <WifiIcon />, onClick: panel("network", 340, 420) },
+    { key: "bluetooth", label: t("bar.system.bluetooth"), icon: <BluetoothIcon />, onClick: panel("bluetooth", 340, 380) },
+    { key: "volume", label: t("bar.system.volume"), icon: <VolumeIcon />, onClick: panel("volume", 320, 168) },
+  ];
+  const rows = devices.length > 0 ? [devices, buttons] : [buttons];
+
   return (
-    <div className={styles.section}>
-      <BarButton label={t("bar.system.wifi")} onClick={panel("network", 340, 420)}>
-        <WifiIcon />
-      </BarButton>
-      <BarButton label={t("bar.system.bluetooth")} onClick={panel("bluetooth", 340, 380)}>
-        <BluetoothIcon />
-      </BarButton>
-      <BarButton label={t("bar.system.volume")} onClick={panel("volume", 320, 168)}>
-        <VolumeIcon />
-      </BarButton>
-      <BarButton label={t("bar.system.settings")} onClick={open("ms-settings:")}>
-        <SettingsIcon />
-      </BarButton>
+    <div className={styles.systemGrid} data-solo={devices.length === 0 || undefined}>
+      {rows.map((row) => (
+        <div key={row[0]?.key} className={styles.systemRow}>
+          {row.map((item) => (
+            <BarButton key={item.key} label={item.label} onClick={item.onClick} style={item.color ? { color: item.color } : undefined}>
+              {item.icon}
+            </BarButton>
+          ))}
+        </div>
+      ))}
     </div>
   );
 }

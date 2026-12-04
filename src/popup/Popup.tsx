@@ -5,19 +5,26 @@ import type { AppMenuPayload, OverflowPayload } from "../bar/apps";
 import type { PopupContent } from "../types";
 import { AppMenu } from "./AppMenu";
 import { OverflowList } from "./OverflowList";
+import { SearchMenu } from "./SearchMenu";
+import { StartMenu } from "./StartMenu";
 import { BluetoothPanel } from "./BluetoothPanel";
 import { NetworkPanel } from "./NetworkPanel";
 import { VolumePanel } from "./VolumePanel";
 import styles from "./Popup.module.css";
 
 /** Content of the shared popup window: asked once, then kept in sync by events. */
-function usePopupContent(): PopupContent | null {
+function usePopupContent(): { content: PopupContent | null; opened: number } {
   const [content, setContent] = useState<PopupContent | null>(null);
+  // Counts the opens: a panel is remounted (search text, scroll...) at each of them.
+  const [opened, setOpened] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     const unlisten = getCurrentWebviewWindow().listen<PopupContent>("popup-open", (event) =>
-      setContent(event.payload),
+      {
+        setContent(event.payload);
+        setOpened((count) => count + 1);
+      },
     );
     invoke<PopupContent | null>("popup_request").then((initial) => {
       if (!cancelled && initial) setContent((current) => current ?? initial);
@@ -28,12 +35,12 @@ function usePopupContent(): PopupContent | null {
     };
   }, []);
 
-  return content;
+  return { content, opened };
 }
 
 /** The popup window: a glass panel whose content depends on what was requested. */
 export function Popup() {
-  const content = usePopupContent();
+  const { content, opened } = usePopupContent();
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -44,8 +51,12 @@ export function Popup() {
   }, []);
 
   return (
-    <div className={styles.popup} onContextMenu={(event) => event.preventDefault()}>
+    <div key={opened} className={styles.popup} onContextMenu={(event) => event.preventDefault()}>
       {content?.kind === "app-menu" && <AppMenu payload={content.payload as AppMenuPayload} />}
+      {content?.kind === "start" && <StartMenu />}
+      {content?.kind === "search" && (
+        <SearchMenu initialQuery={(content.payload as { query?: string } | null)?.query ?? ""} />
+      )}
       {content?.kind === "volume" && <VolumePanel />}
       {content?.kind === "bluetooth" && <BluetoothPanel />}
       {content?.kind === "network" && <NetworkPanel />}

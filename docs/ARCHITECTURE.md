@@ -14,10 +14,12 @@ Voir « Architecture cible » dans [`AGENTS.md`](../AGENTS.md) pour ce qui reste
 | `bluetooth.rs` | Radio Bluetooth, appareils associés (connecté, batterie) via SetupAPI |
 | `network.rs` | Connexion active, réseaux Wi-Fi, connexion / déconnexion |
 | `radios.rs`, `winrt.rs` | Radios Windows (on / off) ; `blocking` exécute un appel bloquant hors du thread principal |
+| `keyhook.rs` | Hook clavier : la touche Windows seule ouvre le pop-up Démarrer de WindDock |
+| `start_menu.rs` | Menu Démarrer : liste des apps (AppsFolder, thread STA), actions d'alimentation (liste fixe) |
 | `audio.rs` | Volume maître du périphérique de lecture par défaut (Core Audio) : `get_volume`, `set_volume`, `set_muted` |
 | `popups.rs` | Fenêtre `popup` unique (créée cachée au démarrage) : `toggle_popup` la place au-dessus du bouton cliqué, `popup_request`, `hide_popup`. Se ferme par `ShowWindow(SW_HIDE)` |
 | `popup_guard.rs` | Thread de surveillance : clic hors du pop-up ou Échap le ferme (indépendant du focus) |
-| `shell.rs` | Démarrer (`open_start_menu`), Recherche (`open_search`), `open_target` (pages `ms-settings:` et claude.ai, liste blanche), `launch_app` |
+| `shell.rs` | Démarrer (`open_start_menu`), Recherche (`open_search`), `open_target` (pages `ms-settings:`, liste blanche), `launch_app` |
 | `window_tracker.rs` | Fenêtres ouvertes : `EnumWindows` + filtres (visible, sans propriétaire, pas `WS_EX_TOOLWINDOW` sauf `WS_EX_APPWINDOW`, non « cloaked », titre non vide, pas nos fenêtres), écran de chaque fenêtre (`MonitorFromWindow`), ordre stable, mises à jour par `SetWinEventHook`. Commandes `list_windows`, `activate_window` (premier plan / réduire / restaurer), `close_window` ; événement `windows-changed`. Chaque fenêtre porte `aumid` et `exe` (identité de l'app) ; « active » = dernière fenêtre au premier plan qui n'est pas la nôtre |
 | `icons.rs` | Icône exe ou fenêtre → PNG → data URL, cache par clé. Commande `get_icon` |
 | `config.rs` | `config.json` : par écran `enabled`, `position`, `windows_scope`, `elements`, `pinned`, `app_order`, `max_apps`. `Config::write` (utilisé par `set_apps`) (défauts selon l'orientation). `Config::read` (fichier absent = défauts, invalide = erreur) et `Config::watch` (veille du dossier avec `notify`) |
@@ -43,6 +45,6 @@ Fichier : `%APPDATA%\com.winddock.app\config.json` (rechargé à chaud : toute m
 ## Front (`src/`)
 
 - `main.tsx` : une seule page pour toutes les fenêtres ; le label `popup` affiche `popup/Popup`, les autres `bar/Bar`.
-- `bar/Bar.tsx` : les éléments de la barre, séparés par des lignes verticales. `bar/sections.tsx` : Démarrer + Recherche, widgets, système. `bar/AppsList.tsx` + `bar/apps.ts` : regroupement des fenêtres par app, épinglées, ordre, glisser-déposer, bouton « plus ». `bar/icons.tsx` : icônes SVG. `bar/BarButton.tsx` : bouton verre.
-- `popup/` : `Popup` (reçoit le contenu demandé), `AppMenu` (clic droit), `OverflowList` (apps au-delà de `max_apps`), `VolumePanel`, `BluetoothPanel`, `NetworkPanel` (+ `Switch`, `usePolled`).
+- `bar/Bar.tsx` : les éléments de la barre, séparés par des lignes verticales. `bar/sections.tsx` : Démarrer + Recherche, système (anneaux de batterie Bluetooth au-dessus des boutons Wi-Fi / Bluetooth / Volume). `bar/AppsList.tsx` + `bar/apps.ts` : regroupement des fenêtres par app, épinglées, ordre, glisser-déposer, bouton « plus ». `bar/icons.tsx` : icônes SVG. `bar/BarButton.tsx` : bouton verre.
+- `popup/` : `Popup` (reçoit le contenu demandé), `AppMenu` (clic droit), `OverflowList` (apps au-delà de `max_apps`), `StartMenu`, `SearchMenu`, `VolumePanel`, `BluetoothPanel`, `NetworkPanel` (+ `Switch`, `usePolled`).
 - `i18n/` : `fr.json`, `en.json` (langue de Windows).

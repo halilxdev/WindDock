@@ -3,7 +3,7 @@ import { useBarContext } from "./useBarContext";
 import { useContentWidth } from "./useContentWidth";
 import { useWindows } from "./useWindows";
 import { AppsList } from "./AppsList";
-import { StartSection, SystemSection, WidgetsSection } from "./sections";
+import { StartSection, SystemSection } from "./sections";
 import type { BarContext, BarElement, WindowInfo } from "../types";
 import styles from "./Bar.module.css";
 
@@ -13,8 +13,6 @@ function renderElement(element: BarElement, context: BarContext, windows: Window
       return <StartSection compact={context.orientation === "portrait"} />;
     case "windows":
       return <AppsList context={context} windows={windows} />;
-    case "widgets":
-      return <WidgetsSection />;
     case "system":
       return <SystemSection />;
     default:

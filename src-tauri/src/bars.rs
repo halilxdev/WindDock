@@ -417,6 +417,32 @@ pub fn show_bar(app: &AppHandle, window: &WebviewWindow) -> Result<()> {
     apply_layout(app, window)
 }
 
+/// Label of the bar on the monitor the mouse cursor is on (any bar if there is no match).
+pub fn bar_under_cursor(app: &AppHandle) -> Option<String> {
+    use windows::Win32::Foundation::POINT;
+    use windows::Win32::UI::WindowsAndMessaging::GetCursorPos;
+    let mut point = POINT::default();
+    // SAFETY: `point` is a valid out-pointer for the duration of the call.
+    let known = unsafe { GetCursorPos(&mut point).is_ok() };
+    let mut fallback = None;
+    for (label, _) in app.webview_windows() {
+        if !is_bar(&label) {
+            continue;
+        }
+        if known
+            && let Some(geometry) = geometry(app, &label)
+            && point.x >= geometry.monitor.left
+            && point.x < geometry.monitor.right
+            && point.y >= geometry.monitor.top
+            && point.y < geometry.monitor.bottom
+        {
+            return Some(label);
+        }
+        fallback.get_or_insert(label);
+    }
+    fallback
+}
+
 pub fn is_bar(label: &str) -> bool {
     label.starts_with(LABEL_PREFIX)
 }

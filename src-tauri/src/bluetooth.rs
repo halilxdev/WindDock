@@ -28,6 +28,8 @@ pub struct BluetoothDevice {
     pub connected: bool,
     /// 0 to 100, when the device reports it.
     pub battery: Option<u8>,
+    /// `keyboard`, `mouse`, `headphones`, `gamepad`, `phone` or `other`.
+    pub kind: &'static str,
 }
 
 /// Mirrored by `BluetoothState` in `src/types.ts`.
@@ -45,6 +47,8 @@ const fn key(fmtid: u128, pid: u32) -> DEVPROPKEY {
 const FRIENDLY_NAME: DEVPROPKEY = key(0xa45c254e_df1c_4efd_8020_67d146a850e0, 14);
 const CONTAINER_ID: DEVPROPKEY = key(0x8c7ed206_3f8a_4827_b3ab_ae9e1faefc6c, 2);
 const IS_CONNECTED: DEVPROPKEY = key(0x83da6326_97a6_4088_9453_a1923f573b29, 15);
+/// Bluetooth "class of device" (classic devices only): a 24-bit number.
+const CLASS_OF_DEVICE: DEVPROPKEY = key(0x2bd67d8b_8beb_48d5_87e0_6cda3428040a, 4);
 const BATTERY: DEVPROPKEY = key(0x104ea319_6ee2_4701_bd47_8ddbf425bbe5, 2);
 
 /// Raw bytes of a device property, if the device has it.
@@ -83,6 +87,7 @@ struct Gathered {
     name: Option<String>,
     connected: bool,
     battery: Option<u8>,
+    class: Option<u32>,
 }
 
 /// Walks the devices of one enumerator (`BTHENUM`: classic, `BTHLE`: Low Energy).
@@ -110,10 +115,51 @@ fn gather(enumerator: PCWSTR, found: &mut HashMap<Vec<u8>, Gathered>) {
             let id = instance_id(set, &data).to_uppercase();
             if id.starts_with("BTHENUM\\DEV_") || id.starts_with("BTHLE\\DEV_") {
                 entry.name = property(set, &data, &FRIENDLY_NAME).map(|bytes| text(&bytes));
+                entry.class = property(set, &data, &CLASS_OF_DEVICE)
+                    .and_then(|bytes| bytes.first_chunk::<4>().map(|raw| u32::from_le_bytes(*raw)));
                 entry.connected = property(set, &data, &IS_CONNECTED).is_some_and(|bytes| bytes.first() == Some(&0xFF) || bytes.first() == Some(&1));
             }
         }
         let _ = SetupDiDestroyDeviceInfoList(set);
+    }
+}
+
+/// What the device is: from its class of device when it has one (classic devices), otherwise
+/// from its name (Low Energy devices have no class).
+fn kind_of(class: Option<u32>, name: &str) -> &'static str {
+    if let Some(class) = class {
+        let major = (class >> 8) & 0x1F;
+        let minor = (class >> 2) & 0x3F;
+        match major {
+            2 => return "phone",
+            4 => return "headphones",
+            // Peripheral: bits 4-5 of the minor class tell keyboard / pointing device.
+            5 => match (minor >> 4) & 0x3 {
+                1 | 3 => return "keyboard",
+                2 => return "mouse",
+                _ => {
+                    if matches!(minor & 0xF, 1 | 2) {
+                        return "gamepad";
+                    }
+                }
+            },
+            _ => {}
+        }
+    }
+    let name = name.to_lowercase();
+    let has = |words: &[&str]| words.iter().any(|word| name.contains(word));
+    if has(&["keys", "keyboard", "clavier"]) {
+        "keyboard"
+    } else if has(&["mouse", "anywhere", "master", "souris", "trackpad"]) {
+        "mouse"
+    } else if has(&["controller", "gamepad", "manette", "joy-con"]) {
+        "gamepad"
+    } else if has(&["buds", "headphone", "headset", "airpods", "anc", "casque", "ecouteur", "écouteur"]) {
+        "headphones"
+    } else if has(&["iphone", "phone", "pixel", "galaxy"]) {
+        "phone"
+    } else {
+        "other"
     }
 }
 
@@ -124,8 +170,10 @@ fn devices() -> Vec<BluetoothDevice> {
     let mut list: Vec<BluetoothDevice> = found
         .into_values()
         .filter_map(|gathered| {
+            let name = gathered.name.filter(|name| !name.is_empty())?;
             Some(BluetoothDevice {
-                name: gathered.name.filter(|name| !name.is_empty())?,
+                kind: kind_of(gathered.class, &name),
+                name,
                 connected: gathered.connected,
                 battery: gathered.battery,
             })
@@ -147,4 +195,24 @@ pub async fn bluetooth_state() -> Result<BluetoothState, String> {
 #[tauri::command]
 pub async fn set_bluetooth(on: bool) -> Result<(), String> {
     winrt::blocking(move || radios::set_on(RadioKind::Bluetooth, on)).await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::kind_of;
+
+    #[test]
+    fn the_class_of_device_wins_over_the_name() {
+        assert_eq!(kind_of(Some(0x240404), "Some Headset"), "headphones");
+        assert_eq!(kind_of(Some(0x2508), "Some Controller"), "gamepad");
+        assert_eq!(kind_of(Some(0x2540), "Whatever"), "keyboard");
+        assert_eq!(kind_of(Some(0x2580), "Whatever"), "mouse");
+    }
+
+    #[test]
+    fn low_energy_devices_are_recognised_by_name() {
+        assert_eq!(kind_of(None, "Wireless Keyboard"), "keyboard");
+        assert_eq!(kind_of(None, "Wireless Mouse"), "mouse");
+        assert_eq!(kind_of(None, "Some Gizmo"), "other");
+    }
 }

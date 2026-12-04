@@ -5,12 +5,14 @@ mod bars;
 mod config;
 mod fullscreen;
 mod icons;
+mod keyhook;
 mod monitors;
 mod network;
 mod popup_guard;
 mod popups;
 mod radios;
 mod shell;
+mod start_menu;
 mod window_tracker;
 mod winrt;
 
@@ -38,6 +40,13 @@ pub fn run() {
             network::set_wifi,
             network::wifi_disconnect,
             network::wifi_connect,
+            start_menu::list_start_apps,
+            start_menu::power_action,
+            start_menu::open_config_folder,
+            start_menu::quit_app,
+            popups::open_start,
+            popups::open_search,
+            popups::popup_switch,
             audio::get_volume,
             audio::set_volume,
             audio::set_muted,
@@ -46,8 +55,6 @@ pub fn run() {
             popups::hide_popup,
             window_tracker::close_window,
             shell::launch_app,
-            shell::open_start_menu,
-            shell::open_search,
             shell::open_target,
             window_tracker::list_windows,
             window_tracker::activate_window,
@@ -78,6 +85,14 @@ pub fn run() {
             bars::reconcile(app.handle())?;
             popups::create(app.handle())?;
             fullscreen::start(app.handle());
+            keyhook::start(app.handle());
+            // A window created hidden can keep the keyboard at start-up: give it back.
+            std::thread::spawn(|| {
+                for _ in 0..5 {
+                    std::thread::sleep(std::time::Duration::from_millis(600));
+                    appbar::release_hidden_foreground(window_tracker::foreground_app());
+                }
+            });
             let handle = app.handle().clone();
             monitors::watch_display_changes(move || bars::schedule_reconcile(&handle))?;
 

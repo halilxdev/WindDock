@@ -71,7 +71,8 @@
 }
 
 .row:hover,
-.appRow:hover {
+.appRow:hover,
+.appRow[data-selected] {
   background: var(--button-hover-bg);
 }
 
@@ -307,4 +308,63 @@ button.deviceRow:hover {
   flex: 1;
   height: auto;
   min-height: 0;
+}
+
+/* Start menu */
+.iconSlot {
+  display: inline-block;
+  width: var(--popup-icon-size);
+  height: var(--popup-icon-size);
+  flex: none;
+}
+
+.searchBox {
+  display: flex;
+  align-items: center;
+  gap: var(--bar-gap);
+  height: var(--popup-input-height);
+  margin: 4px var(--popup-row-padding) 6px;
+  padding: 0 12px;
+  border: 1px solid var(--bar-edge);
+  border-radius: var(--slot-radius);
+  background: var(--slider-track);
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+
+.searchInput::placeholder {
+  color: inherit;
+  opacity: 0.6;
+}
+
+.powerRow {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  padding-top: 6px;
+  border-top: 1px solid var(--separator-color);
+}
+
+.powerRow .meta {
+  flex: 1;
+  padding-left: var(--popup-row-padding);
+}
+
+.iconButton[data-armed] {
+  background: var(--slider-fill);
+  color: var(--bar-tint);
+}
+
+.powerRow {
+  border-top: 0;
+  padding: 0 var(--popup-row-padding);
 }

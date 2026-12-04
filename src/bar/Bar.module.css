@@ -45,6 +45,12 @@
   --bar-gap: var(--bar-gap-portrait);
   --glyph-size: var(--glyph-size-portrait);
   --section-gap: var(--section-gap-portrait);
+  --system-button-size: var(--system-button-size-portrait);
+  --system-glyph-size: var(--system-glyph-size-portrait);
+  --system-solo-button-size: var(--system-solo-button-size-portrait);
+  --system-solo-glyph-size: var(--system-solo-glyph-size-portrait);
+  --start-button-size: var(--start-button-size-portrait);
+  --start-glyph-size: var(--start-glyph-size-portrait);
 }
 
 /* Placeholders for the bar elements. */
@@ -84,4 +90,38 @@
   height: var(--separator-height);
   margin: 0 var(--section-gap);
   background: var(--separator-color);
+}
+
+/* Battery levels of the connected Bluetooth devices: a ring around the device icon. */
+/* The system section: two rows of same-size icons, aligned to the right, one gap everywhere. */
+.systemGrid {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--system-gap);
+  --button-size: var(--system-button-size);
+  --glyph-size: var(--system-glyph-size);
+}
+
+/* No Bluetooth device: only the three buttons, larger and centred. */
+.systemGrid[data-solo] {
+  --button-size: var(--system-solo-button-size);
+  --glyph-size: var(--system-solo-glyph-size);
+}
+
+/* The Start button is the biggest icon of the dock. */
+.startLogo {
+  display: contents;
+  --button-size: var(--start-button-size);
+  --glyph-size: var(--start-glyph-size);
+}
+
+.systemRow {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--system-gap);
 }

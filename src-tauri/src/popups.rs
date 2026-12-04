@@ -53,6 +53,9 @@ pub struct PopupState {
     last_hide: Mutex<Option<(String, Instant)>>,
     /// Changes at every open and close: tells the click-away watcher it is out of date.
     generation: AtomicU64,
+    /// Label of the bar that opened the current popup, and the popup's horizontal anchor, so
+    /// that the popup can switch to another content in the same place.
+    origin: Mutex<Option<(String, f64)>>,
 }
 
 impl PopupState {
@@ -114,7 +117,9 @@ pub fn hide(app: &AppHandle) -> Result<()> {
         *content = None;
     }
     if let Some(popup) = app.get_webview_window(LABEL) {
-        appbar::hide_window(popup.hwnd()?);
+        let hwnd = popup.hwnd()?;
+        appbar::hide_window(hwnd);
+        appbar::give_back_foreground(hwnd, crate::window_tracker::foreground_app());
     }
     Ok(())
 }
@@ -166,6 +171,9 @@ fn show(app: &AppHandle, bar: &WebviewWindow, request: PopupRequest, state: &Pop
         radius: bars::radius_physical(scale),
     };
 
+    if let Ok(mut origin) = state.origin.lock() {
+        *origin = Some((bar.label().to_string(), request.anchor_x));
+    }
     let content = PopupContent {
         key: request.key,
         kind: request.kind,
@@ -191,8 +199,80 @@ fn show(app: &AppHandle, bar: &WebviewWindow, request: PopupRequest, state: &Pop
         let _ = handle.run_on_main_thread(move || {
             if let Some(popup) = target.get_webview_window(LABEL) {
                 let _ = popup.set_focus();
+                if let Ok(hwnd) = popup.hwnd() {
+                    appbar::force_foreground(hwnd);
+                }
             }
         });
     });
     Ok(())
+}
+
+/// Size of the Start and Search popups, in logical pixels.
+const START_SIZE: (f64, f64) = (340.0, 430.0);
+const SEARCH_SIZE: (f64, f64) = (460.0, 620.0);
+
+/// Opens `kind` (`start` or `search`) on `bar`, with its left edge on the left edge of the
+/// dock (the bar window is the dock): the centre of the popup is half its width from there.
+fn open_kind(
+    app: &AppHandle,
+    bar: &WebviewWindow,
+    kind: &str,
+    payload: serde_json::Value,
+    state: &PopupState,
+) -> Result<()> {
+    let (width, height) = if kind == "search" { SEARCH_SIZE } else { START_SIZE };
+    let request = PopupRequest {
+        key: kind.to_string(),
+        kind: kind.to_string(),
+        anchor_x: width / 2.0,
+        width,
+        height,
+        payload,
+    };
+    show(app, bar, request, state)
+}
+
+/// The Start button of a bar.
+#[tauri::command]
+pub fn open_start(app: AppHandle, window: WebviewWindow, state: tauri::State<'_, PopupState>) -> Result<(), String> {
+    open_kind(&app, &window, "start", serde_json::Value::Null, &state).map_err(|err| format!("{err:#}"))
+}
+
+/// The Search button of a bar.
+#[tauri::command]
+pub fn open_search(app: AppHandle, window: WebviewWindow, state: tauri::State<'_, PopupState>) -> Result<(), String> {
+    open_kind(&app, &window, "search", serde_json::json!({ "query": "" }), &state)
+        .map_err(|err| format!("{err:#}"))
+}
+
+/// Typing in the Start popup switches it to Search, in the same place, starting with `query`.
+#[tauri::command]
+pub fn popup_switch(
+    app: AppHandle,
+    kind: String,
+    query: String,
+    state: tauri::State<'_, PopupState>,
+) -> Result<(), String> {
+    let label = state
+        .origin
+        .lock()
+        .map_err(|_| "popup state poisoned".to_string())?
+        .as_ref()
+        .map(|(label, _)| label.clone())
+        .ok_or("no popup is open")?;
+    let bar = app.get_webview_window(&label).ok_or("the bar is gone")?;
+    open_kind(&app, &bar, &kind, serde_json::json!({ "query": query }), &state)
+        .map_err(|err| format!("{err:#}"))
+}
+
+/// The Windows key (see `keyhook.rs`): opens the Start popup on the bar of the monitor the
+/// mouse is on, or closes it.
+pub fn open_start_from_keyboard(app: &AppHandle) {
+    let Some(label) = bars::bar_under_cursor(app) else { return };
+    let Some(bar) = app.get_webview_window(&label) else { return };
+    let state = app.state::<PopupState>();
+    if let Err(err) = open_kind(app, &bar, "start", serde_json::Value::Null, &state) {
+        eprintln!("cannot open the Start popup: {err:#}");
+    }
 }

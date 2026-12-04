@@ -8,21 +8,23 @@ Source de vérité des tâches (voir `AGENTS.md`, section « Source de vérité 
 
 - [ ] **3. Fenêtres ouvertes** : liste + icônes, clic pour mettre au premier plan ou réduire, mises à jour en direct, chaque fenêtre sur la barre de son écran
   - Responsable : Claude Code / claude-sonnet-5-5 (code en place, en attente du test visuel)
-- [ ] **Refonte du dock** (demande du mainteneur, 2026-12-04) : dock flottant en 4 parties séparées par des lignes verticales
+- [ ] **Refonte du dock** (demande du mainteneur, 2026-12-04) : dock flottant en 3 parties séparées par des lignes verticales (Démarrer + Recherche, apps, système)
   - Responsable : Claude Code / claude-sonnet-5-5
   - [x] Verre CSS sans flou Windows (retiré, voir DECISIONS), coins arrondis (22 px), marges, dock portrait plus serré, paddings réduits
   - [x] Partie 1 : Démarrer + Recherche (icône seule en portrait)
   - [x] Partie 2 : apps (regroupées par app), clic droit épingler/détacher/fermer, glisser-déposer, 8 max puis bouton « plus » (pop-up)
   - [x] Infrastructure de pop-ups (fenêtre partagée `popup`, ancrée au-dessus du bouton, Échap / clic ailleurs pour fermer)
-  - [x] Partie 3 (widgets) : bouton Claude (nouvelle conversation, ouvre claude.ai) ; **à faire** : usage Claude (voir DECISIONS)
-  - [x] Partie 4 (système) : boutons Wi-Fi, Bluetooth, Volume, Réglages qui ouvrent la page Windows correspondante ; **à faire** : vrais pop-ups
+  - [x] Partie 3 (widgets Claude) : **supprimée** à la demande du mainteneur (2026-12-04)
+  - [x] Partie système : boutons Wi-Fi, Bluetooth, Volume (pop-ups faits ; le bouton Réglages a été retiré)
   - [x] Pop-up Volume (curseur + muet, Core Audio), validé par le mainteneur : **ordre voulu : Volume, puis Bluetooth, puis Wi-Fi / Ethernet**
   - [x] Pop-up Bluetooth (interrupteur, appareils associés, batterie des appareils connectés), validé par le mainteneur
   - [x] Pop-up Wi-Fi / Ethernet (connexion active, interrupteur Wi-Fi, liste des réseaux, connexion avec mot de passe), validé par le mainteneur
-  - [x] Pourcentage de batterie de chaque appareil Bluetooth connecté : affiché dans le pop-up Bluetooth ; **reste** : l'afficher aussi dans le dock (partie 4)
-  - [ ] Menu Démarrer maison (liste des apps, recherche, alimentation), ouvert au-dessus du bouton (voir DECISIONS)
+  - [x] Pourcentage de batterie de chaque appareil Bluetooth connecté : affiché dans le pop-up Bluetooth et dans le dock (au-dessus des boutons système) : icône du type d'appareil (clavier, souris, casque, manette, téléphone) colorée selon la batterie (vert, orange sous 50 %, rouge à 20 % ou moins), même taille que les boutons système, relue toutes les 30 s : code en place, à tester par le mainteneur
+  - [x] Menu Démarrer maison : recherche, apps A à Z, alimentation, validé par le mainteneur
+  - [x] Deux pop-ups distincts : Démarrer (options de base : alimentation, paramètres Windows, WinDock) et Recherche (apps) ; touche Windows = Démarrer (**limite connue : le menu natif s'ouvre aussi**, voir DECISIONS) ; taper un caractère dans Démarrer bascule sur Recherche ; aligné à gauche du dock ; bouton Réglages retiré du dock : code en place, à tester par le mainteneur
+  - [ ] Fenêtre d'options de WindDock (étape 6) : le bouton « Options de WindDock » ouvre pour l'instant le dossier de config
+  - [ ] Menu Démarrer : apps épinglées / récentes, catégories, design final
   - [ ] Flou arrondi du dock (Windows.UI.Composition) : à étudier plus tard, aucun flou Windows pour l'instant
-  - [ ] Widget « usage Claude » et autres widgets
   - [ ] Test visuel du mainteneur : pop-ups (Échap, clic ailleurs), épinglage, glisser-déposer, bouton « plus » avec plus de 8 apps
 
 ## À faire
