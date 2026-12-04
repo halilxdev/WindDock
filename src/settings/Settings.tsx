@@ -3,10 +3,11 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/Button";
 import { Card } from "../ui/Card";
-import { Field, NumberInput, Select } from "../ui/Field";
+import { Field, NumberInput, Select, TextInput } from "../ui/Field";
 import { Switch } from "../ui/Switch";
 import type { BarElementName, SettingsData, SettingsMonitor } from "../types";
 import { AppearanceIcon, GeneralIcon, MonitorIcon } from "./navIcons";
+import { ThemeEditor, currentLook } from "./ThemeEditor";
 import styles from "./Settings.module.css";
 
 const ALL_ELEMENTS: BarElementName[] = ["start", "windows", "system", "clock"];
@@ -22,6 +23,10 @@ export function Settings() {
   const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState<Page>("general");
   const [notice, setNotice] = useState<string | null>(null);
+  // Theme creation: asking for the name, then the editor of the theme in use.
+  const [naming, setNaming] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [editing, setEditing] = useState(false);
 
   useEffect(() => {
     invoke<SettingsData>("get_settings")
@@ -81,6 +86,37 @@ export function Settings() {
     } catch (err) {
       setNotice(null);
       setError(t("settings.themeImportError", { error: String(err) }));
+    }
+  };
+
+  /** Creates a theme from the look in force, switches to it and opens its editor. */
+  const createTheme = async () => {
+    try {
+      const name = await invoke<string>("create_theme", {
+        name: newName.trim() || t("settings.themeDefaultName"),
+        variables: currentLook(),
+      });
+      const fresh = await invoke<SettingsData>("get_settings");
+      change({ ...fresh, theme: name });
+      setNaming(false);
+      setNewName("");
+      setEditing(true);
+    } catch (err) {
+      setNotice(null);
+      setError(t("settings.themeCreateError", { error: String(err) }));
+    }
+  };
+
+  /** Deletes the theme in use and goes back to the built-in look. */
+  const deleteTheme = async () => {
+    try {
+      await invoke("delete_theme", { name: data.theme });
+      const fresh = await invoke<SettingsData>("get_settings");
+      change({ ...fresh, theme: "default" });
+      setEditing(false);
+    } catch (err) {
+      setNotice(null);
+      setError(t("settings.themeDeleteError", { error: String(err) }));
     }
   };
 
@@ -158,7 +194,13 @@ export function Settings() {
         {page === "appearance" && (
           <Page title={t("settings.nav.appearance")}>
             <Field label={t("settings.theme")}>
-              <Select value={data.theme} onChange={(event) => change({ ...data, theme: event.target.value })}>
+              <Select
+                value={data.theme}
+                onChange={(event) => {
+                  setEditing(false);
+                  change({ ...data, theme: event.target.value });
+                }}
+              >
                 {data.themes.map((theme) => (
                   <option key={theme} value={theme}>
                     {theme === "default" ? t("settings.defaultTheme") : theme}
@@ -175,7 +217,35 @@ export function Settings() {
               >
                 {t("settings.themeExport")}
               </Button>
+              <Button onClick={() => setNaming(true)}>{t("settings.themeCreate")}</Button>
+              <Button
+                disabled={data.theme === "default"}
+                title={data.theme === "default" ? t("settings.themeEditDefault") : undefined}
+                onClick={() => setEditing(!editing)}
+              >
+                {editing ? t("settings.themeEditDone") : t("settings.themeEdit")}
+              </Button>
             </div>
+            {naming && (
+              <div className={styles.actions}>
+                <TextInput
+                  autoFocus
+                  value={newName}
+                  maxLength={40}
+                  placeholder={t("settings.themeDefaultName")}
+                  aria-label={t("settings.themeName")}
+                  onChange={(event) => setNewName(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") void createTheme();
+                  }}
+                />
+                <Button onClick={() => void createTheme()}>{t("settings.themeCreateConfirm")}</Button>
+                <Button onClick={() => setNaming(false)}>{t("settings.cancel")}</Button>
+              </div>
+            )}
+            {editing && data.theme !== "default" && (
+              <ThemeEditor name={data.theme} onDelete={() => void deleteTheme()} />
+            )}
           </Page>
         )}
 

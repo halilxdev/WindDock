@@ -6,13 +6,13 @@ Source de vérité des tâches (voir `AGENTS.md`, section « Source de vérité 
 
 ## En cours
 
-- [ ] **Démarrer en trois parties** (demande du mainteneur, 2026-12-04) : recherche au clavier en haut ; fenêtres ouvertes au milieu, tuiles calculées pour toutes tenir, plus petites quand il y en a beaucoup ; applis épinglées de l'écran et les plus utilisées en bas (comptage `usage.rs`) : code en place, **à tester par le mainteneur** ; ajouts : croix pour fermer une fenêtre depuis sa tuile (une fenêtre qui demande d'enregistrer est montrée), liste des fenêtres en direct ; corrigé : blocage d'environ 1 s à la première lettre tapée (`get_icon` tournait sur le fil principal) ; tuiles qui débordaient de leur colonne (titre long) ; nombre d'onglets sur les tuiles (`tabs.rs`, affiché à partir de 2)
+- [x] **Démarrer en trois parties** (demande du mainteneur, 2026-12-04) : recherche au clavier en haut ; fenêtres ouvertes au milieu, tuiles calculées pour toutes tenir, plus petites quand il y en a beaucoup ; applis épinglées de l'écran et les plus utilisées en bas (comptage `usage.rs`) : code en place, validé par le mainteneur (2026-12-04) ; ajouts : croix pour fermer une fenêtre depuis sa tuile (une fenêtre qui demande d'enregistrer est montrée), liste des fenêtres en direct ; corrigé : blocage d'environ 1 s à la première lettre tapée (`get_icon` tournait sur le fil principal) ; tuiles qui débordaient de leur colonne (titre long) ; nombre d'onglets sur les tuiles (`tabs.rs`, affiché à partir de 2)
   - Responsable : Claude Code / claude-opus-5-5
 
-- [ ] **Recherche du Démarrer plus complète** (signalé par le mainteneur, 2026-12-04) : elle trouve aussi les programmes installés sans raccourci Démarrer (ex. VS Code, lus en lecture seule dans le registre « Applications installées »), et elle cherche dans les mots, les initiales (« gcc » -> GIGABYTE Control Center) et le nom de l'exe, avec un tri par pertinence : code en place, **à tester par le mainteneur**
+- [x] **Recherche du Démarrer plus complète** (signalé par le mainteneur, 2026-12-04) : elle trouve aussi les programmes installés sans raccourci Démarrer (ex. VS Code, lus en lecture seule dans le registre « Applications installées »), et elle cherche dans les mots, les initiales (« gcc » -> GIGABYTE Control Center) et le nom de l'exe, avec un tri par pertinence : code en place, validé par le mainteneur (2026-12-04)
   - Responsable : Claude Code / claude-opus-5-5
 
-- [ ] **Dock déplaçable horizontalement** (demande du mainteneur, 2026-12-04) : les séparateurs verticaux du dock servent de poignée (curseur `grab`), le dock suit la souris, s'aimante au centre quand on l'approche du milieu (petite animation), reste où on le dépose sinon, et sa position est mémorisée par écran (`dock_offset` dans `config.json`) ; pendant le glissement, un cadre discret (fenêtre `dock-target`) marque la place du dock centré : code en place et compilé, **à tester par le mainteneur**
+- [x] **Dock déplaçable horizontalement** (demande du mainteneur, 2026-12-04) : les séparateurs verticaux du dock servent de poignée (curseur `grab`), le dock suit la souris, s'aimante au centre quand on l'approche du milieu (petite animation), reste où on le dépose sinon, et sa position est mémorisée par écran (`dock_offset` dans `config.json`) ; pendant le glissement, un cadre discret (fenêtre `dock-target`) marque la place du dock centré : code en place et compilé, validé par le mainteneur (2026-12-04)
   - Responsable : OpenCode / DeepSeek V4.1 Flash Free
 
 - [ ] **Refonte du dock** (demande du mainteneur, 2026-12-04) : dock flottant en 3 parties séparées par des lignes verticales (Démarrer, apps, système)
@@ -30,15 +30,16 @@ Source de vérité des tâches (voir `AGENTS.md`, section « Source de vérité 
   - [x] Menu Démarrer maison : recherche, apps A à Z, alimentation, validé par le mainteneur
   - [x] Deux pop-ups distincts : Démarrer (options de base : alimentation, paramètres Windows, WinDock) et Recherche (apps) ; touche Windows = Démarrer (le menu natif s'ouvrait aussi : **corrigé le 2026-12-04**, voir ci-dessous) ; taper un caractère dans Démarrer bascule sur Recherche ; aligné à gauche du dock ; bouton Réglages retiré du dock : code en place, à tester par le mainteneur
   - [x] Fenêtre d'options de WindDock : le bouton « Options de WindDock » du menu Démarrer ouvre la fenêtre de réglages (étape 6)
-  - [ ] **Touche Windows : seul le menu WindDock s'ouvre** (le menu natif ne s'ouvre plus, même au deuxième appui) : cause trouvée et corrigée, hook déplacé dans un processus auxiliaire (`--key-helper`), vérifié par touches simulées (0 ouverture du menu natif sur 20 appuis, raccourcis Win+R intacts) ; **à valider par le mainteneur avec son vrai clavier**
+  - [x] **Touche Windows : seul le menu WindDock s'ouvre** (le menu natif ne s'ouvre plus, même au deuxième appui) : cause trouvée et corrigée, hook déplacé dans un processus auxiliaire (`--key-helper`), vérifié par touches simulées (0 ouverture du menu natif sur 20 appuis, raccourcis Win+R intacts) ; **à valider par le mainteneur avec son vrai clavier** — **validé par le mainteneur (2026-12-04)**
     - Responsable : Claude Code / claude-opus-5-5
-  - [ ] Menu Démarrer : apps épinglées / récentes, catégories, design final
+  - [x] Menu Démarrer : apps épinglées et plus utilisées (fait, validé)
+  - [ ] Menu Démarrer : catégories (à préciser avec le mainteneur : catégories de quoi ?)
   - [ ] Flou arrondi du dock (Windows.UI.Composition) : à étudier plus tard, aucun flou Windows pour l'instant
   - [x] Test visuel du mainteneur : épinglage / détachement, glisser-déposer, bouton « plus » validés (2026-12-04)
 
 ## À faire
 
-- [ ] **Dock caché** (demande du mainteneur, 2026-12-04) : réglage par écran, le dock n'apparaît que lorsque la souris touche le bas de l'écran, jamais pendant une vidéo en plein écran : code en place (`autohide.rs`), animation d'entrée et de sortie, mise à jour immédiate depuis les réglages : **à tester par le mainteneur**
+- [x] **Dock caché** (demande du mainteneur, 2026-12-04) : réglage par écran, le dock n'apparaît que lorsque la souris touche le bas de l'écran, jamais pendant une vidéo en plein écran : code en place (`autohide.rs`), animation d'entrée et de sortie, mise à jour immédiate depuis les réglages : validé par le mainteneur (2026-12-04)
   - Responsable : Claude Code / claude-sonnet-5-5
 
 - [ ] **6. Réglages** : fenêtre, thèmes, import/export, rechargement à chaud
@@ -49,13 +50,13 @@ Source de vérité des tâches (voir `AGENTS.md`, section « Source de vérité 
   - [x] 6b. Fenêtre de réglages (langue, thème, barre native, et par écran : barre active, fenêtres affichées, apps visibles, éléments et leur ordre) : validé par le mainteneur (2026-12-04) ; barre latérale, option « différent de l'écran 1 » et défilement discret ajoutés
   - [x] 6c. Import / export de thèmes (page Apparence : boutons « Importer un thème… » et « Exporter ce thème… ») : validé par le mainteneur (2026-12-04)
   - [x] 6c bis. Design system, étape 1 « structure » : variables en trois niveaux (`src/styles/tokens.css`), composants communs (`src/ui/`), `docs/DESIGN.md` ; rendu inchangé : validé par le mainteneur (2026-12-04)
-  - [ ] 6c ter. Design system, étape 2 « refonte visuelle » : première direction « aurora glass » refusée ; **direction « verre à l'Apple » faite** (matière graphite, accent bleu plat, interrupteurs verts, pop-ups style Centre de contrôle, réglages style macOS) par Claude Code / claude-sonnet-5-5 le 2026-12-04, **à valider visuellement par le mainteneur** ; reste à unifier : voir « Ce qui n'est pas encore unifié » dans `docs/DESIGN.md`
-  - [ ] Bouton « Create my own theme » (« Créer mon propre thème ») dans la page Apparence des réglages : créer et éditer un thème sans écrire le JSON à la main (demande du mainteneur, plus tard)
+  - [x] 6c ter. Design system, étape 2 « refonte visuelle » : première direction « aurora glass » refusée ; **direction « verre à l'Apple » faite** (matière graphite, accent bleu plat, interrupteurs verts, pop-ups style Centre de contrôle, réglages style macOS) par Claude Code / claude-sonnet-5-5 le 2026-12-04, **à valider visuellement par le mainteneur** ; reste à unifier : voir « Ce qui n'est pas encore unifié » dans `docs/DESIGN.md` — **validé par le mainteneur (2026-12-04)**
+  - [ ] Bouton « Créer mon propre thème » (page Apparence) : nom, puis éditeur (teinte du verre, opacité, arrondi, hauteurs, tailles d'icônes) qui enregistre tout seul et se voit en direct sur le dock ; modifier et supprimer un thème de l'utilisateur (`theme.rs`, `ThemeEditor.tsx`) : code en place, **à tester par le mainteneur** (Claude Code / claude-sonnet-5-5)
 - [ ] **Design system global** (plus tard, avant ou pendant l'étape 6) : un jeu unique de variables, tailles, espacements, rayons, ombres, animations et composants (bouton, curseur, liste, pop-up) réutilisés partout, pour que le dock, les pop-ups, le menu Démarrer et les réglages restent cohérents
   - Responsable : à assigner
 - [ ] **Animations** (plus tard, avec le design system) : à définir avec le mainteneur (liste des fenêtres, ouverture des pop-ups, apparition des icônes)
   - Responsable : à assigner
-- [ ] **Menu Démarrer plein écran** (demande du mainteneur, 2026-12-04) : écran plein écran sur le moniteur du dock, flou Windows derrière, miniatures vivantes des fenêtres ouvertes, recherche intégrée en haut, actions et alimentation en bas. Code fait, vérifié par captures sur l'écran paysage ; **à valider par le mainteneur** (écran portrait, clic sur une tuile, rendu)
+- [x] **Menu Démarrer plein écran** (demande du mainteneur, 2026-12-04) : écran plein écran sur le moniteur du dock, flou Windows derrière, miniatures vivantes des fenêtres ouvertes, recherche intégrée en haut, actions et alimentation en bas. Code fait, vérifié par captures sur l'écran paysage ; **à valider par le mainteneur** (écran portrait, clic sur une tuile, rendu) — **validé par le mainteneur (2026-12-04)**
   - Responsable : Claude Code / claude-opus-5-5
 - [ ] **Organiseur intelligent d'applications multi-écrans** (idée du mainteneur, **pas maintenant**) : ranger et placer automatiquement les fenêtres selon les écrans (paysage, portrait). Rien n'est commencé et rien ne doit l'être avant la fin des étapes en cours.
   - Responsable : à assigner

@@ -31,12 +31,38 @@ const FREQUENT_COUNT = 8;
 /** Lower-case file name of an exe path, or "". */
 const exeFile = (path: string) => (/\.exe$/i.test(path) ? (path.split(/[\\/]/).pop() ?? "").toLowerCase() : "");
 
-/** Display name of an app: from the Start menu list when it is there, else from its exe. */
-function appName(apps: StartApp[], aumid: string, exe: string): string {
+/** Folder of an exe path, lower case, or "". */
+const exeFolder = (path: string) => (exeFile(path) ? path.toLowerCase().slice(0, path.lastIndexOf("\\")) : "");
+
+/**
+ * The Start menu entry of an app we only know by one of its windows. A helper process (the
+ * "steamwebhelper.exe" that draws Steam's window) is no entry of its own: it lives in a folder
+ * under the real app's, so the entry whose folder is the closest ancestor is the app.
+ */
+function findStartApp(apps: StartApp[], aumid: string, exe: string): StartApp | undefined {
   const file = exeFile(exe);
-  const hit =
+  const direct =
     (aumid && apps.find((app) => app.aumid === aumid)) ||
     (file && apps.find((app) => exeFile(app.exe || app.aumid) === file));
+  if (direct) return direct;
+  const own = exe.toLowerCase();
+  let best: StartApp | undefined;
+  let bestLength = 0;
+  for (const app of apps) {
+    const folder = exeFolder(app.exe || app.aumid);
+    // Never the Windows folder: everything in it would look like part of one of its apps.
+    if (!folder || /^[a-z]:\\windows(\\|$)/.test(folder) || !own.startsWith(`${folder}\\`)) continue;
+    if (folder.length > bestLength) {
+      best = app;
+      bestLength = folder.length;
+    }
+  }
+  return best;
+}
+
+/** Display name of an app: from the Start menu list when it is there, else from its exe. */
+function appName(apps: StartApp[], aumid: string, exe: string): string {
+  const hit = findStartApp(apps, aumid, exe);
   return hit ? hit.name : exe ? exeStem(exe) : aumid;
 }
 
@@ -226,11 +252,22 @@ export function StartScreen({ payload }: { payload: StartPayload | null }) {
   }, []);
 
   const pinned = useMemo(() => payload?.pinned ?? [], [payload]);
-  // The most used apps that are not pinned already.
+  // The most used apps that are not pinned already. Each is shown as its Start menu entry when
+  // there is one (name, icon, launch), and two windows of the same app make one button.
   const frequent = useMemo(() => {
-    const pinnedKeys = new Set(pinned.map((app) => appKey(app.aumid, app.exe)));
-    return usage.filter((app) => !pinnedKeys.has(appKey(app.aumid, app.exe))).slice(0, FREQUENT_COUNT);
-  }, [pinned, usage]);
+    const seen = new Set(pinned.map((app) => appKey(app.aumid, app.exe)));
+    const shown: { name: string; aumid: string; exe: string }[] = [];
+    for (const used of usage) {
+      const start = findStartApp(apps, used.aumid, used.exe);
+      const aumid = start ? start.aumid : used.aumid;
+      const exe = start ? start.exe : used.exe;
+      const key = appKey(aumid, exe);
+      if (seen.has(key) || seen.has(appKey(used.aumid, used.exe))) continue;
+      seen.add(key);
+      shown.push({ name: start ? start.name : appName(apps, used.aumid, used.exe), aumid, exe });
+    }
+    return shown.slice(0, FREQUENT_COUNT);
+  }, [pinned, usage, apps]);
 
   const onQueryChange = useCallback((query: string) => setSearching(query.trim() !== ""), []);
 
@@ -331,7 +368,7 @@ export function StartScreen({ payload }: { payload: StartPayload | null }) {
                 {frequent.map((app) => (
                   <AppShortcut
                     key={appKey(app.aumid, app.exe)}
-                    name={appName(apps, app.aumid, app.exe)}
+                    name={app.name}
                     aumid={app.aumid}
                     exe={app.exe}
                     windows={windows}

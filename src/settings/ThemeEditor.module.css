@@ -1,0 +1,35 @@
+.editor {
+  margin-top: var(--settings-gap);
+  border-top: 1px solid var(--settings-border);
+}
+
+.slider {
+  display: flex;
+  align-items: center;
+  gap: var(--bar-gap);
+  width: var(--settings-control-width);
+}
+
+.value {
+  min-width: 3ch;
+  text-align: right;
+  color: var(--settings-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hint {
+  margin: var(--bar-gap) 0 0;
+  color: var(--settings-muted);
+}
+
+.error {
+  margin: var(--bar-gap) 0 0;
+  color: var(--warning-color);
+  user-select: text;
+}
+
+.actions {
+  display: flex;
+  gap: var(--bar-gap);
+  margin-top: var(--settings-gap);
+}

@@ -1,8 +1,10 @@
 # État courant
 
-_Dernière mise à jour : 2026-12-04 · Dernier agent : Claude Code / claude-opus-5-5 (avant : OpenCode / DeepSeek V4.1 Flash Free)_
+_Dernière mise à jour : 2026-12-04 · Dernier agent : Claude Code / claude-sonnet-5-5 (avant : Claude Code / claude-opus-5-5)_
 
-- **Démarrer en trois parties (2026-12-04, à tester par le mainteneur)** : recherche ; fenêtres ouvertes en grille adaptative (`useFitGrid` dans `StartScreen.tsx`) ; épinglées + plus utilisées (`usage.rs`, qui part de zéro et se remplit à l'usage). Non vérifié : rendu avec 1, 6 et 15 fenêtres, écran portrait.
+- **Validé par le mainteneur (2026-12-04)** : Démarrer en trois parties, recherche élargie, touche Windows, dock déplaçable, dock caché, design « verre à l'Apple », Démarrer plein écran.
+- **Créateur de thèmes (2026-12-04, à tester par le mainteneur)** : page Apparence, bouton « Créer mon propre thème » : éditeur (teinte, opacité, arrondi, hauteurs, icônes) à enregistrement automatique, visible en direct ; modifier / supprimer. Les applis comptées par `usage.rs` sont rattachées à leur entrée du Démarrer (Steam au lieu de « steamwebhelper »).
+- **Démarrer en trois parties (validé)** : recherche ; fenêtres ouvertes en grille adaptative (`useFitGrid` dans `StartScreen.tsx`) ; épinglées + plus utilisées (`usage.rs`, qui part de zéro et se remplit à l'usage). Non vérifié : rendu avec 1, 6 et 15 fenêtres, écran portrait.
 - **Recherche du Démarrer (2026-12-04, à tester par le mainteneur)** : ajoute les programmes installés sans raccourci Démarrer (`start_menu.rs`, registre en lecture seule) et cherche dans les mots, les initiales et le nom de l'exe (`SearchMenu.tsx`). Les outils en ligne de commande (gcc de MinGW, git…) ne sont volontairement pas listés. Le code Rust est désormais formaté avec `cargo fmt`.
 
 - **Étapes validées** : 0 (scaffold), 1 (look verre), 2 (une barre par écran), 3 (fenêtres ouvertes : validée le 2026-12-04, avec le dock refondu : épinglage, glisser-déposer et bouton « plus » testés), 4 (les bases : Démarrer, apps épinglées, horloge, i18n FR/EN : validée le 2026-12-04), 5 (remplacer la barre native : validée le 2026-12-04, masquée par défaut).

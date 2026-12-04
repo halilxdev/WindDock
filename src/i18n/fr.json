@@ -61,11 +61,9 @@
     "restart": "Redémarrer",
     "shutdown": "Arrêter",
     "confirm": "Confirmer",
-
     "options": "Options de WindDock",
     "windowsSettings": "Paramètres Windows",
     "quit": "Quitter WindDock",
-
     "openWindows": "Fenêtres ouvertes",
     "noWindows": "Aucune fenêtre ouverte",
     "pinned": "Épinglées",
@@ -138,6 +136,29 @@
     "themeExportError": "Impossible d'exporter ce thème : {{error}}",
     "themeExportDefault": "Le thème par défaut est intégré : il n'a pas de fichier à exporter.",
     "autoHide": "Dock caché",
-    "autoHideHint": "Le dock n'apparaît que lorsque la souris touche le bas de l'écran, et se range quand elle s'éloigne. Il ne réserve plus d'espace : les fenêtres prennent tout l'écran. Jamais pendant une vidéo ou un jeu en plein écran."
+    "autoHideHint": "Le dock n'apparaît que lorsque la souris touche le bas de l'écran, et se range quand elle s'éloigne. Il ne réserve plus d'espace : les fenêtres prennent tout l'écran. Jamais pendant une vidéo ou un jeu en plein écran.",
+    "themeCreate": "Créer mon propre thème…",
+    "themeEdit": "Modifier ce thème",
+    "themeEditDone": "Terminé",
+    "themeEditDefault": "Le thème par défaut est intégré : crée ton thème pour le personnaliser.",
+    "themeName": "Nom du thème",
+    "themeDefaultName": "Mon thème",
+    "themeCreateConfirm": "Créer",
+    "cancel": "Annuler",
+    "themeCreateError": "Impossible de créer ce thème : {{error}}",
+    "themeDeleteError": "Impossible de supprimer ce thème : {{error}}",
+    "editor": {
+      "tint": "Teinte du verre",
+      "opacity": "Opacité du verre",
+      "radius": "Arrondi des coins",
+      "height": "Hauteur du dock",
+      "heightPortrait": "Hauteur du dock (écran portrait)",
+      "iconSize": "Taille des icônes",
+      "iconSizePortrait": "Taille des icônes (écran portrait)",
+      "autosaved": "Les changements sont enregistrés automatiquement et visibles tout de suite sur le dock.",
+      "delete": "Supprimer ce thème",
+      "deleteConfirm": "Confirmer la suppression",
+      "saveError": "Impossible d'enregistrer le thème : {{error}}"
+    }
   }
 }

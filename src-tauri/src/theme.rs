@@ -174,8 +174,12 @@ const MAX_VALUE_CHARS: usize = 200;
 fn parse_imported(text: &str) -> Result<HashMap<String, String>> {
     anyhow::ensure!(text.len() <= MAX_THEME_BYTES, "the theme file is too big");
     let file: ThemeFile = serde_json::from_str(text).context("not a valid theme file")?;
-    let variables: HashMap<String, String> = file
-        .variables
+    safe_variables(file.variables)
+}
+
+/// Keeps the safe variables of a theme (from a file or from the editor) and checks the count.
+fn safe_variables(variables: HashMap<String, String>) -> Result<HashMap<String, String>> {
+    let variables: HashMap<String, String> = variables
         .into_iter()
         .filter(|(key, value)| {
             let lower = value.to_ascii_lowercase();
@@ -191,6 +195,70 @@ fn parse_imported(text: &str) -> Result<HashMap<String, String>> {
         "the theme has too many variables"
     );
     Ok(variables)
+}
+
+fn write_theme(app: &AppHandle, name: &str, variables: &HashMap<String, String>) -> Result<()> {
+    let target = theme_path(app, name)?;
+    if let Some(dir) = target.parent() {
+        std::fs::create_dir_all(dir).context("cannot create the themes folder")?;
+    }
+    let file = serde_json::json!({ "variables": variables });
+    std::fs::write(&target, serde_json::to_string_pretty(&file)?).context("cannot save the theme")
+}
+
+/// The variables of a theme, for the editor (`default` has none: it is the built-in look).
+#[tauri::command]
+pub fn theme_variables(app: AppHandle, name: String) -> Result<HashMap<String, String>, String> {
+    load_variables(&app, &name).map_err(|err| format!("{err:#}"))
+}
+
+/// Creates a theme from the editor. The name is made free (`My theme 2` if taken); returns the
+/// name it got.
+#[tauri::command]
+pub fn create_theme(
+    app: AppHandle,
+    name: String,
+    variables: HashMap<String, String>,
+) -> Result<String, String> {
+    let create = || -> Result<String> {
+        let variables = safe_variables(variables)?;
+        let name = free_name(&app, &name);
+        write_theme(&app, &name, &variables)?;
+        Ok(name)
+    };
+    create().map_err(|err| format!("{err:#}"))
+}
+
+/// Saves the editor's variables into an existing theme of the user (never `default`).
+#[tauri::command]
+pub fn save_theme(
+    app: AppHandle,
+    name: String,
+    variables: HashMap<String, String>,
+) -> Result<(), String> {
+    let save = || -> Result<()> {
+        anyhow::ensure!(
+            name != "default" && is_plain_name(&name),
+            "this theme cannot be edited"
+        );
+        anyhow::ensure!(
+            theme_path(&app, &name)?.is_file(),
+            "the theme does not exist"
+        );
+        write_theme(&app, &name, &safe_variables(variables)?)
+    };
+    save().map_err(|err| format!("{err:#}"))
+}
+
+/// Deletes a theme of the user (never `default`). A config that still names it falls back to
+/// the built-in look.
+#[tauri::command]
+pub fn delete_theme(app: AppHandle, name: String) -> Result<(), String> {
+    if name == "default" || !is_plain_name(&name) {
+        return Err("this theme cannot be deleted".into());
+    }
+    let path = theme_path(&app, &name).map_err(|err| format!("{err:#}"))?;
+    std::fs::remove_file(path).map_err(|err| format!("cannot delete the theme: {err}"))
 }
 
 /// A free theme name built from a file name: plain characters only, never `default`, never
@@ -241,13 +309,7 @@ pub async fn import_theme(
             .and_then(|stem| stem.to_str())
             .unwrap_or("imported");
         let name = free_name(&app, stem);
-        let target = theme_path(&app, &name)?;
-        if let Some(dir) = target.parent() {
-            std::fs::create_dir_all(dir).context("cannot create the themes folder")?;
-        }
-        let file = serde_json::json!({ "variables": variables });
-        std::fs::write(&target, serde_json::to_string_pretty(&file)?)
-            .context("cannot save the theme")?;
+        write_theme(&app, &name, &variables)?;
         Ok(name)
     };
     import().map(Some).map_err(|err| format!("{err:#}"))
@@ -378,6 +440,21 @@ mod tests {
             parse_imported(&" ".repeat(MAX_THEME_BYTES + 1)).is_err(),
             "too big"
         );
+    }
+
+    #[test]
+    fn the_editor_variables_are_checked_like_imported_ones() {
+        let mut variables = HashMap::new();
+        variables.insert("--bar-radius".to_string(), "30px".to_string());
+        variables.insert(
+            "--bar-tint".to_string(),
+            "url(https://example.com/x)".to_string(),
+        );
+        variables.insert("color".to_string(), "red".to_string());
+        let safe = safe_variables(variables).expect("one variable is safe");
+        assert_eq!(safe.len(), 1);
+        assert!(safe.contains_key("--bar-radius"));
+        assert!(safe_variables(HashMap::new()).is_err(), "nothing to save");
     }
 
     #[test]

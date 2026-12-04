@@ -61,11 +61,9 @@
     "restart": "Restart",
     "shutdown": "Shut down",
     "confirm": "Confirm",
-
     "options": "WindDock options",
     "windowsSettings": "Windows settings",
     "quit": "Quit WindDock",
-
     "openWindows": "Open windows",
     "noWindows": "No open windows",
     "pinned": "Pinned",
@@ -138,6 +136,29 @@
     "themeExportError": "Could not export this theme: {{error}}",
     "themeExportDefault": "The default theme is built in: it has no file to export.",
     "autoHide": "Hidden dock",
-    "autoHideHint": "The dock only appears when the mouse touches the bottom of the screen, and tucks away when it leaves. It reserves no space: windows use the whole screen. Never during a full-screen video or game."
+    "autoHideHint": "The dock only appears when the mouse touches the bottom of the screen, and tucks away when it leaves. It reserves no space: windows use the whole screen. Never during a full-screen video or game.",
+    "themeCreate": "Create my own theme…",
+    "themeEdit": "Edit this theme",
+    "themeEditDone": "Done",
+    "themeEditDefault": "The default theme is built in: create your own theme to customise it.",
+    "themeName": "Theme name",
+    "themeDefaultName": "My theme",
+    "themeCreateConfirm": "Create",
+    "cancel": "Cancel",
+    "themeCreateError": "Cannot create this theme: {{error}}",
+    "themeDeleteError": "Cannot delete this theme: {{error}}",
+    "editor": {
+      "tint": "Glass tint",
+      "opacity": "Glass opacity",
+      "radius": "Corner radius",
+      "height": "Dock height",
+      "heightPortrait": "Dock height (portrait screen)",
+      "iconSize": "Icon size",
+      "iconSizePortrait": "Icon size (portrait screen)",
+      "autosaved": "Changes are saved automatically and show on the dock right away.",
+      "delete": "Delete this theme",
+      "deleteConfirm": "Confirm deletion",
+      "saveError": "Cannot save the theme: {{error}}"
+    }
   }
 }

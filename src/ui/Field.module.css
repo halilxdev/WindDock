@@ -52,3 +52,27 @@
     transition: none;
   }
 }
+
+/* The native colour picker, trimmed to a swatch. */
+.color {
+  width: var(--settings-control-width);
+  height: var(--settings-row-height);
+  padding: 0;
+  border: 0;
+  border-radius: var(--settings-radius);
+  background: var(--settings-field-bg);
+}
+
+.color:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.color::-webkit-color-swatch-wrapper {
+  padding: var(--space-xs);
+}
+
+.color::-webkit-color-swatch {
+  border: 0;
+  border-radius: var(--settings-radius);
+}

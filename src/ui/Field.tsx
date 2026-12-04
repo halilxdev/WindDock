@@ -22,6 +22,11 @@ export function NumberInput({ className, ...rest }: Omit<InputHTMLAttributes<HTM
   return <input {...rest} className={cx(styles.control, className)} type="number" />;
 }
 
+/** Colour picker (the value is a `#rrggbb` string). */
+export function ColorInput({ className, ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, "type">) {
+  return <input {...rest} className={cx(styles.color, className)} type="color" />;
+}
+
 /** Single-line text field of a panel (a password, a search). */
 export function TextInput({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...rest} className={cx(styles.text, className)} />;

@@ -1,0 +1,134 @@
+import { invoke } from "@tauri-apps/api/core";
+import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Button } from "../ui/Button";
+import { ColorInput, Field } from "../ui/Field";
+import { Slider } from "../ui/Slider";
+import styles from "./ThemeEditor.module.css";
+
+/** The colour of the glass. */
+const TINT = "--bar-tint";
+
+/** The sizes and the opacity a theme can change here (the theme file may hold any variable). */
+const NUMBERS = [
+  { key: "--bar-opacity", label: "opacity", min: 0.2, max: 1, step: 0.01, unit: "" },
+  { key: "--bar-radius", label: "radius", min: 0, max: 40, step: 1, unit: "px" },
+  { key: "--bar-height", label: "height", min: 56, max: 140, step: 1, unit: "px" },
+  { key: "--bar-height-portrait", label: "heightPortrait", min: 48, max: 120, step: 1, unit: "px" },
+  { key: "--icon-size", label: "iconSize", min: 24, max: 64, step: 1, unit: "px" },
+  { key: "--icon-size-portrait", label: "iconSizePortrait", min: 20, max: 56, step: 1, unit: "px" },
+] as const;
+
+/** Wait this long after the last change before saving (the dock follows each save). */
+const SAVE_DELAY_MS = 250;
+
+type Values = Record<string, string>;
+
+/** The look in force right now, as the variables the editor handles. */
+export function currentLook(): Values {
+  const style = getComputedStyle(document.documentElement);
+  const values: Values = {};
+  for (const key of [TINT, ...NUMBERS.map((field) => field.key)]) {
+    values[key] = style.getPropertyValue(key).trim();
+  }
+  return values;
+}
+
+/** `#rrggbb` of a CSS colour written as `#rgb`, `#rrggbb`, `rgb(r g b)` or `rgba(r, g, b, a)`. */
+function toHex(color: string): string {
+  const long = /^#([0-9a-f]{6})$/i.exec(color);
+  if (long) return `#${long[1].toLowerCase()}`;
+  const short = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(color);
+  if (short) return `#${short[1]}${short[1]}${short[2]}${short[2]}${short[3]}${short[3]}`.toLowerCase();
+  const rgb = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/i.exec(color);
+  if (rgb) return `#${[1, 2, 3].map((i) => Math.round(Number(rgb[i])).toString(16).padStart(2, "0")).join("")}`;
+  // Not a colour we can read (a gradient...): the picker starts on black.
+  return "#000000";
+}
+
+/** `#rrggbb` -> `rgb(r g b)`. */
+function toRgb(hex: string): string {
+  const [r, g, b] = [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
+  return `rgb(${r} ${g} ${b})`;
+}
+
+/**
+ * Edits a theme of the user: the glass colour, its opacity, the corners, the sizes. Every
+ * change is saved on its own and the dock follows at once (the theme files are watched).
+ */
+export function ThemeEditor({ name, onDelete }: { name: string; onDelete: () => void }) {
+  const { t } = useTranslation();
+  const [values, setValues] = useState<Values | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  // False until the user changes something: loading the file must not save it back.
+  const edited = useRef(false);
+
+  useEffect(() => {
+    edited.current = false;
+    setValues(null);
+    // What the file says, over what is in force (the file may not hold every variable).
+    invoke<Values>("theme_variables", { name })
+      .then((saved) => setValues({ ...currentLook(), ...saved }))
+      .catch((err) => setError(String(err)));
+  }, [name]);
+
+  useEffect(() => {
+    if (!values || !edited.current) return;
+    const timer = globalThis.setTimeout(() => {
+      invoke("save_theme", { name, variables: values })
+        .then(() => setError(null))
+        .catch((err) => setError(t("settings.editor.saveError", { error: String(err) })));
+    }, SAVE_DELAY_MS);
+    return () => globalThis.clearTimeout(timer);
+  }, [values, name, t]);
+
+  if (!values) return error ? <p className={styles.error}>{error}</p> : null;
+
+  const set = (key: string, value: string) => {
+    edited.current = true;
+    setValues({ ...values, [key]: value });
+  };
+
+  return (
+    <div className={styles.editor}>
+      <Field label={t("settings.editor.tint")}>
+        <ColorInput
+          value={toHex(values[TINT] ?? "")}
+          aria-label={t("settings.editor.tint")}
+          onChange={(event) => set(TINT, toRgb(event.target.value))}
+        />
+      </Field>
+      {NUMBERS.map(({ key, label, min, max, step, unit }) => {
+        const value = parseFloat(values[key] ?? "");
+        return (
+          <Field key={key} as="div" label={t(`settings.editor.${label}`)}>
+            <div className={styles.slider}>
+              <Slider
+                value={Number.isFinite(value) ? value : min}
+                min={min}
+                max={max}
+                step={step}
+                label={t(`settings.editor.${label}`)}
+                onChange={(next) => set(key, `${next}${unit}`)}
+              />
+              <span className={styles.value}>{Number.isFinite(value) ? value : ""}</span>
+            </div>
+          </Field>
+        );
+      })}
+      {error && <p className={styles.error}>{error}</p>}
+      <p className={styles.hint}>{t("settings.editor.autosaved")}</p>
+      <div className={styles.actions}>
+        <Button
+          onClick={() => {
+            if (!confirmDelete) setConfirmDelete(true);
+            else onDelete();
+          }}
+        >
+          {confirmDelete ? t("settings.editor.deleteConfirm") : t("settings.editor.delete")}
+        </Button>
+      </div>
+    </div>
+  );
+}
