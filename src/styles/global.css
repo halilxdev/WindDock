@@ -1,0 +1,25 @@
+/*
+ * Default theme variables. Components only read these (never hard-coded values).
+ * They will move to src/themes/*.json and be applied at runtime at step 6.
+ */
+:root {
+  --bar-height: 48px;
+  --bar-radius: 0px;
+  --bar-tint: rgb(24 26 32);
+  --bar-opacity: 0.35;
+  --bar-border: rgb(255 255 255 / 0.55);
+  --bar-highlight: rgb(255 255 255 / 0.18);
+  --bar-grain-opacity: 0.06;
+  --icon-size: 28px;
+}
+
+/* The desktop blur comes from Windows (acrylic): the page itself must be see-through. */
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+}
