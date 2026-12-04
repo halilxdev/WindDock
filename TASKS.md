@@ -6,6 +6,9 @@ Source de vérité des tâches (voir `AGENTS.md`, section « Source de vérité 
 
 ## En cours
 
+- [ ] **Recherche du Démarrer plus complète** (signalé par le mainteneur, 2026-12-04) : elle trouve aussi les programmes installés sans raccourci Démarrer (ex. VS Code, lus en lecture seule dans le registre « Applications installées »), et elle cherche dans les mots, les initiales (« gcc » -> GIGABYTE Control Center) et le nom de l'exe, avec un tri par pertinence : code en place, **à tester par le mainteneur**
+  - Responsable : Claude Code / claude-opus-5-5
+
 - [ ] **Dock déplaçable horizontalement** (demande du mainteneur, 2026-12-04) : les séparateurs verticaux du dock servent de poignée (curseur `grab`), le dock suit la souris, s'aimante au centre quand on l'approche du milieu (petite animation), reste où on le dépose sinon, et sa position est mémorisée par écran (`dock_offset` dans `config.json`) ; pendant le glissement, un cadre discret (fenêtre `dock-target`) marque la place du dock centré : code en place et compilé, **à tester par le mainteneur**
   - Responsable : OpenCode / DeepSeek V4.1 Flash Free
 

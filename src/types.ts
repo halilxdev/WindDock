@@ -119,8 +119,10 @@ export interface NetworkState {
 /** An installed app of our Start menu (`StartApp` in src-tauri/src/start_menu.rs). */
 export interface StartApp {
   name: string;
-  /** AppUserModelID: launches the app and gives its icon. */
+  /** AppUserModelID: launches the app and gives its icon. Empty for an installed program. */
   aumid: string;
+  /** Executable of an app found only among the installed programs (else empty). */
+  exe: string;
 }
 
 /** Language and theme in force (`UiSettings` in src-tauri/src/theme.rs). */

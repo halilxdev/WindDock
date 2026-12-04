@@ -1,6 +1,8 @@
 # État courant
 
-_Dernière mise à jour : 2026-12-04 · Dernier agent : OpenCode / DeepSeek V4.1 Flash Free (avant : Claude Code / claude-opus-5-5)_
+_Dernière mise à jour : 2026-12-04 · Dernier agent : Claude Code / claude-opus-5-5 (avant : OpenCode / DeepSeek V4.1 Flash Free)_
+
+- **Recherche du Démarrer (2026-12-04, à tester par le mainteneur)** : ajoute les programmes installés sans raccourci Démarrer (`start_menu.rs`, registre en lecture seule) et cherche dans les mots, les initiales et le nom de l'exe (`SearchMenu.tsx`). Les outils en ligne de commande (gcc de MinGW, git…) ne sont volontairement pas listés. Le code Rust est désormais formaté avec `cargo fmt`.
 
 - **Étapes validées** : 0 (scaffold), 1 (look verre), 2 (une barre par écran), 3 (fenêtres ouvertes : validée le 2026-12-04, avec le dock refondu : épinglage, glisser-déposer et bouton « plus » testés), 4 (les bases : Démarrer, apps épinglées, horloge, i18n FR/EN : validée le 2026-12-04), 5 (remplacer la barre native : validée le 2026-12-04, masquée par défaut).
 - **Ce qui existe** : une barre `bar-<id>` par écran activé, chacune collée en bas de son écran juste au-dessus de la barre native de cet écran, 48 px logiques (selon le DPI de l'écran). Config par écran (`enabled`, `elements`) ; un écran portrait reçoit par défaut moins d'éléments. Branchement/débranchement à chaud via `WM_DISPLAYCHANGE`. Les éléments sont des emplacements neutres (contenu réel aux étapes 3 et 4). Détails : `docs/ARCHITECTURE.md`.

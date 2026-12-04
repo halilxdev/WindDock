@@ -6,6 +6,28 @@ import type { StartApp } from "../types";
 import { LazyIcon } from "./LazyIcon";
 import styles from "./Popup.module.css";
 
+/** Lower case, without accents ("Paramètres" -> "parametres"). */
+const fold = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+
+/**
+ * How well `app` matches `needle` (folded), lower is better, null if not at all. Like Windows
+ * search: the name, its words, its initials ("gcc" -> GIGABYTE Control Center) and the name of
+ * its executable (`LaunchGCC.exe`).
+ */
+function matchRank(app: StartApp, needle: string): number | null {
+  const name = fold(app.name);
+  const words = name.split(/[\s\-_.()]+/).filter(Boolean);
+  const initials = words.map((word) => word[0]).join("");
+  const path = app.exe || app.aumid;
+  const exe = /\.exe$/i.test(path) ? fold(path.split(/[\\/]/).pop() ?? "").replace(/\.exe$/, "") : "";
+  if (name.startsWith(needle)) return 0;
+  if (words.some((word) => word.startsWith(needle))) return 1;
+  if (initials.startsWith(needle)) return 2;
+  if (exe && (exe.startsWith(needle) || exe.includes(needle))) return 3;
+  if (name.includes(needle)) return 4;
+  return null;
+}
+
 /**
  * Search: type to filter the installed apps. On its own in a popup, or `embedded` at the top of
  * the Start screen, where the results only show once something is typed (`onQueryChange` tells
@@ -46,8 +68,14 @@ export function SearchMenu({
   }, []);
 
   const shown = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    return needle ? apps.filter((app) => app.name.toLowerCase().includes(needle)) : apps;
+    const needle = fold(query.trim());
+    if (!needle) return apps;
+    // Best matches first; the A to Z order stays within a rank (stable sort).
+    return apps
+      .map((app) => ({ app, rank: matchRank(app, needle) }))
+      .filter((hit): hit is { app: StartApp; rank: number } => hit.rank !== null)
+      .sort((a, b) => a.rank - b.rank)
+      .map((hit) => hit.app);
   }, [apps, query]);
 
   // A new search starts on the first result.
@@ -63,7 +91,7 @@ export function SearchMenu({
   }, [selected, shown]);
 
   const launch = (app: StartApp) => {
-    void invoke("launch_app", { aumid: app.aumid, exe: "" });
+    void invoke("launch_app", { aumid: app.aumid, exe: app.exe });
     void invoke("hide_popup");
   };
 
@@ -95,7 +123,7 @@ export function SearchMenu({
         {shown.length === 0 && apps.length > 0 && <p className={styles.note}>{t("start.empty")}</p>}
         {shown.map((app, index) => (
           <button
-            key={app.aumid}
+            key={app.aumid || app.exe}
             type="button"
             tabIndex={-1}
             className={styles.appRow}
@@ -103,7 +131,7 @@ export function SearchMenu({
             onClick={() => launch(app)}
             onMouseMove={() => setSelected(index)}
           >
-            <LazyIcon iconKey={`${app.aumid}\n\n`} />
+            <LazyIcon iconKey={`${app.aumid}\n${app.exe}\n`} />
             <span className={styles.titleText}>{app.name}</span>
           </button>
         ))}

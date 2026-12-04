@@ -61,6 +61,7 @@ Tout se fait sous **Windows 11 natif** (pas WSL) : les API Win32 ne se testent q
 npm install                                         # dépendances front
 npm run tauri dev                                   # lancer l'app en dev (c'est le mainteneur qui le lance, dans son terminal)
 cd src-tauri && cargo check --message-format short  # vérif Rust rapide
+cd src-tauri && cargo fmt                           # formatage Rust (à lancer avant chaque commit)
 cd src-tauri && cargo clippy --message-format short -- -D warnings
 cd src-tauri && cargo test -q
 npx tsc --noEmit --pretty false                     # vérif TypeScript
