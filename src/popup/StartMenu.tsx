@@ -53,7 +53,7 @@ export function StartMenu() {
         type="button"
         className={styles.row}
         onClick={() => {
-          void invoke("open_config_folder");
+          void invoke("open_settings");
           void close();
         }}
       >

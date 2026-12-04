@@ -77,6 +77,28 @@ fn look_from(variables: &HashMap<String, String>) -> Look {
     }
 }
 
+/// `default`, then the names of the `themes` folder (files `<name>.json` with a plain name).
+pub fn list(app: &AppHandle) -> Vec<String> {
+    let mut names = Vec::new();
+    if let Ok(dir) = app.path().app_config_dir()
+        && let Ok(entries) = std::fs::read_dir(dir.join(THEMES_DIR))
+    {
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.extension().is_some_and(|ext| ext == "json")
+                && let Some(name) = path.file_stem().and_then(|stem| stem.to_str())
+                && is_plain_name(name)
+                && name != "default"
+            {
+                names.push(name.to_string());
+            }
+        }
+    }
+    names.sort();
+    names.insert(0, "default".to_string());
+    names
+}
+
 fn theme_path(app: &AppHandle, name: &str) -> Result<PathBuf> {
     Ok(app.path().app_config_dir()?.join(THEMES_DIR).join(format!("{name}.json")))
 }

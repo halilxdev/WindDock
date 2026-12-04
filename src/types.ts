@@ -127,3 +127,28 @@ export interface ConfigIssue {
   /** Technical detail, not translated. */
   message: string;
 }
+
+/** What the settings window edits (`SettingsData` in src-tauri/src/settings.rs). */
+export type BarElementName = "start" | "windows" | "system" | "clock";
+
+export interface SettingsMonitor {
+  id: string;
+  /** The main monitor, listed first: the others can follow its settings. */
+  primary: boolean;
+  same_as_primary: boolean;
+  orientation: "landscape" | "portrait";
+  width: number;
+  height: number;
+  enabled: boolean;
+  windows_scope: "all" | "monitor";
+  elements: BarElementName[];
+  max_apps: number;
+}
+
+export interface SettingsData {
+  language: string;
+  theme: string;
+  hide_native_taskbar: boolean;
+  themes: string[];
+  monitors: SettingsMonitor[];
+}

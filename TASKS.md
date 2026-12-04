@@ -20,7 +20,7 @@ Source de vérité des tâches (voir `AGENTS.md`, section « Source de vérité 
   - [x] Pourcentage de batterie de chaque appareil Bluetooth connecté : affiché dans le pop-up Bluetooth et dans le dock (au-dessus des boutons système) : icône du type d'appareil (clavier, souris, casque, manette, téléphone) colorée selon la batterie (vert, orange sous 50 %, rouge à 20 % ou moins), même taille que les boutons système, relue toutes les 30 s : code en place, à tester par le mainteneur
   - [x] Menu Démarrer maison : recherche, apps A à Z, alimentation, validé par le mainteneur
   - [x] Deux pop-ups distincts : Démarrer (options de base : alimentation, paramètres Windows, WinDock) et Recherche (apps) ; touche Windows = Démarrer (**limite connue : le menu natif s'ouvre aussi**, voir DECISIONS) ; taper un caractère dans Démarrer bascule sur Recherche ; aligné à gauche du dock ; bouton Réglages retiré du dock : code en place, à tester par le mainteneur
-  - [ ] Fenêtre d'options de WindDock (étape 6) : le bouton « Options de WindDock » ouvre pour l'instant le dossier de config
+  - [x] Fenêtre d'options de WindDock : le bouton « Options de WindDock » du menu Démarrer ouvre la fenêtre de réglages (étape 6)
   - [ ] Menu Démarrer : apps épinglées / récentes, catégories, design final
   - [ ] Flou arrondi du dock (Windows.UI.Composition) : à étudier plus tard, aucun flou Windows pour l'instant
   - [x] Test visuel du mainteneur : épinglage / détachement, glisser-déposer, bouton « plus » validés (2026-12-04)
@@ -32,8 +32,9 @@ Source de vérité des tâches (voir `AGENTS.md`, section « Source de vérité 
   - [x] 6a. Option `language` (`auto`, `fr`, `en`) et thèmes JSON (`themes/<nom>.json`, option `theme`), appliqués en direct : validé par le mainteneur (2026-12-04)
   - [x] 6a bis. `--bar-height`, `--bar-height-portrait` et `--bar-radius` pilotés par le thème (le Rust lit le thème) : validé par le mainteneur (2026-12-04)
   - [x] 6b. Affichage traduit de l'erreur de config ou de thème invalide (bouton d'avertissement sur le dock + pop-up) : validé par le mainteneur (2026-12-04)
-  - [ ] 6b. Fenêtre de réglages (écrans, éléments de chaque barre, langue, thème)
+  - [x] 6b. Fenêtre de réglages (langue, thème, barre native, et par écran : barre active, fenêtres affichées, apps visibles, éléments et leur ordre) : validé par le mainteneur (2026-12-04) ; barre latérale, option « différent de l'écran 1 » et défilement discret ajoutés
   - [ ] 6c. Import / export de thèmes, design system
+  - [ ] Bouton « Create my own theme » (« Créer mon propre thème ») dans la page Apparence des réglages : créer et éditer un thème sans écrire le JSON à la main (demande du mainteneur, plus tard)
 - [ ] **Design system global** (plus tard, avant ou pendant l'étape 6) : un jeu unique de variables, tailles, espacements, rayons, ombres, animations et composants (bouton, curseur, liste, pop-up) réutilisés partout, pour que le dock, les pop-ups, le menu Démarrer et les réglages restent cohérents
   - Responsable : à assigner
 - [ ] **Animations** (plus tard, avec le design system) : à définir avec le mainteneur (liste des fenêtres, ouverture des pop-ups, apparition des icônes)

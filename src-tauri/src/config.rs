@@ -76,6 +76,11 @@ pub struct MonitorConfig {
     pub app_order: Vec<String>,
     /// How many apps the bar shows before the "more" button.
     pub max_apps: usize,
+    /// The bar copies the elements, windows scope and app count of the main monitor's bar.
+    /// `None` = decided by the file: a monitor with its own `elements` keeps them, any other
+    /// follows the main monitor. Never applies to the main monitor itself.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub same_as_primary: Option<bool>,
 }
 
 impl Default for MonitorConfig {
@@ -88,11 +93,17 @@ impl Default for MonitorConfig {
             pinned: Vec::new(),
             app_order: Vec::new(),
             max_apps: DEFAULT_MAX_APPS,
+            same_as_primary: None,
         }
     }
 }
 
 impl MonitorConfig {
+    /// Whether this bar follows the main monitor's bar (see `same_as_primary`).
+    pub fn mirrors_primary(&self) -> bool {
+        self.same_as_primary.unwrap_or(self.elements.is_none())
+    }
+
     /// Elements to display: the user's choice, otherwise the defaults for the orientation.
     /// The user trims or extends the list per monitor in `config.json`.
     pub fn elements_or_default(&self, orientation: Orientation) -> Vec<BarElement> {
@@ -162,6 +173,19 @@ impl Config {
         self.monitors.get(id).cloned().unwrap_or_default()
     }
 
+    /// The settings a monitor's bar really uses: its own, except that a bar which follows the
+    /// main monitor takes that monitor's elements, windows scope and app count.
+    pub fn monitor_for(&self, id: &str, primary_id: &str) -> MonitorConfig {
+        let mut settings = self.monitor(id);
+        if id != primary_id && settings.mirrors_primary() {
+            let primary = self.monitor(primary_id);
+            settings.elements = primary.elements;
+            settings.windows_scope = primary.windows_scope;
+            settings.max_apps = primary.max_apps;
+        }
+        settings
+    }
+
     /// Calls `on_change` whenever `config.json` or a file of the `themes` folder is created,
     /// modified, replaced or deleted.
     /// The returned watcher must be kept alive. Editors often save through a temporary file
@@ -206,6 +230,25 @@ mod tests {
         assert_eq!(monitor.app_order, vec!["c:/apps/a.exe"]);
         assert_eq!(monitor.max_apps, 6);
         assert!(monitor.enabled, "missing fields keep their defaults");
+    }
+
+    #[test]
+    fn a_bar_follows_the_main_monitor_unless_it_has_its_own_elements() {
+        let config: Config = serde_json::from_str(
+            r#"{ "monitors": {
+                "main": { "elements": ["clock"], "max_apps": 5, "windows_scope": "monitor" },
+                "plain": { "enabled": true },
+                "custom": { "elements": ["start"] },
+                "chosen": { "elements": ["start"], "same_as_primary": true } } }"#,
+        )
+        .expect("valid config");
+        let plain = config.monitor_for("plain", "main");
+        assert_eq!((plain.elements, plain.max_apps), (Some(vec![BarElement::Clock]), 5));
+        assert_eq!(plain.windows_scope, WindowsScope::Monitor);
+        assert_eq!(config.monitor_for("unknown", "main").max_apps, 5, "no entry: follows");
+        assert_eq!(config.monitor_for("custom", "main").elements, Some(vec![BarElement::Start]));
+        assert_eq!(config.monitor_for("chosen", "main").elements, Some(vec![BarElement::Clock]));
+        assert_eq!(config.monitor_for("main", "main").max_apps, 5, "the main monitor never follows");
     }
 
     #[test]

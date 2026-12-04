@@ -77,5 +77,50 @@
       "config": "config.json",
       "theme": "Thème"
     }
+  },
+  "settings": {
+    "title": "Réglages de WindDock",
+    "saveError": "Impossible d'enregistrer : {{error}}",
+    "language": "Langue",
+    "languages": {
+      "auto": "Automatique (langue de Windows)",
+      "fr": "Français",
+      "en": "English"
+    },
+    "theme": "Thème",
+    "defaultTheme": "Par défaut",
+    "hideNativeTaskbar": "Masquer la barre des tâches de Windows",
+    "openFolder": "Ouvrir le dossier de configuration",
+    "monitor": "Écran {{number}}",
+    "orientation": {
+      "landscape": "Paysage",
+      "portrait": "Portrait"
+    },
+    "barEnabled": "Afficher une barre sur cet écran",
+    "windowsScope": "Fenêtres affichées",
+    "scope": {
+      "all": "Toutes les fenêtres",
+      "monitor": "Seulement celles de cet écran"
+    },
+    "maxApps": "Apps visibles avant le bouton « plus »",
+    "elements": "Éléments de la barre (dans l'ordre)",
+    "element": {
+      "start": "Démarrer et recherche",
+      "windows": "Apps",
+      "system": "Appareils et réglages rapides",
+      "clock": "Horloge"
+    },
+    "moveUp": "Monter",
+    "moveDown": "Descendre",
+    "remove": "Retirer",
+    "noElement": "Aucun élément : la barre sera vide.",
+    "nav": {
+      "general": "Général",
+      "appearance": "Apparence",
+      "monitors": "Écrans"
+    },
+    "primary": "principal",
+    "differentFromFirst": "Je veux qu'il soit différent de l'écran 1",
+    "followsFirst": "Cette barre reprend les réglages de l'écran 1 (éléments, fenêtres affichées, apps visibles)."
   }
 }

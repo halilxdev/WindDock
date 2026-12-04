@@ -13,6 +13,7 @@ mod network;
 mod popup_guard;
 mod popups;
 mod radios;
+mod settings;
 mod shell;
 mod start_menu;
 mod theme;
@@ -59,6 +60,9 @@ pub fn run() {
             audio::set_muted,
             popups::popup_request,
             theme::ui_settings,
+            settings::get_settings,
+            settings::save_settings,
+            settings::open_settings,
             config_issues::config_issues,
             popups::toggle_popup,
             popups::hide_popup,

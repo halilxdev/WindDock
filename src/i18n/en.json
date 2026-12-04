@@ -77,5 +77,50 @@
       "config": "config.json",
       "theme": "Theme"
     }
+  },
+  "settings": {
+    "title": "WindDock settings",
+    "saveError": "Could not save: {{error}}",
+    "language": "Language",
+    "languages": {
+      "auto": "Automatic (Windows language)",
+      "fr": "Français",
+      "en": "English"
+    },
+    "theme": "Theme",
+    "defaultTheme": "Default",
+    "hideNativeTaskbar": "Hide the Windows taskbar",
+    "openFolder": "Open the configuration folder",
+    "monitor": "Monitor {{number}}",
+    "orientation": {
+      "landscape": "Landscape",
+      "portrait": "Portrait"
+    },
+    "barEnabled": "Show a bar on this monitor",
+    "windowsScope": "Windows listed",
+    "scope": {
+      "all": "All windows",
+      "monitor": "Only the ones on this monitor"
+    },
+    "maxApps": "Apps shown before the “more” button",
+    "elements": "Bar elements (in order)",
+    "element": {
+      "start": "Start and search",
+      "windows": "Apps",
+      "system": "Devices and quick settings",
+      "clock": "Clock"
+    },
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "remove": "Remove",
+    "noElement": "No element: the bar will be empty.",
+    "nav": {
+      "general": "General",
+      "appearance": "Appearance",
+      "monitors": "Monitors"
+    },
+    "primary": "main",
+    "differentFromFirst": "I want it to be different from monitor 1",
+    "followsFirst": "This bar uses the settings of monitor 1 (elements, windows listed, apps shown)."
   }
 }

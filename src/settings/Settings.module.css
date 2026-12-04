@@ -1,0 +1,223 @@
+.window {
+  /* Native controls (the drop-down list of a select, number arrows) follow the dark look. */
+  color-scheme: dark;
+  display: flex;
+  height: 100%;
+  background: var(--settings-bg);
+  color: var(--settings-text);
+  font-size: var(--bar-font-size);
+  user-select: none;
+}
+
+/* Sidebar: moves between the pages. */
+.sidebar {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--settings-nav-gap);
+  box-sizing: border-box;
+  width: var(--settings-sidebar-width);
+  padding: var(--settings-padding) var(--settings-nav-padding);
+  border-right: 1px solid var(--settings-border);
+  background: var(--settings-sidebar-bg);
+}
+
+.brand {
+  margin: 0 var(--settings-nav-item-padding) var(--settings-gap);
+  font-size: var(--settings-card-title-size);
+  font-weight: 600;
+}
+
+.navGroup {
+  margin: var(--settings-gap) var(--settings-nav-item-padding) 0;
+  color: var(--settings-muted);
+  font-size: var(--settings-small-text);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.navItem {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--bar-gap);
+  padding: var(--settings-field-padding);
+  border: 0;
+  border-radius: var(--settings-radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+
+.navItem:hover {
+  background: var(--button-hover-bg);
+}
+
+.navItem[data-active] {
+  background: var(--settings-nav-active-bg);
+}
+
+.navMeta {
+  color: var(--settings-muted);
+  font-size: var(--settings-small-text);
+}
+
+/* The page. Its scrollbar is a thin overlay thumb, visible only while the pointer is over it. */
+.content {
+  flex: 1;
+  box-sizing: border-box;
+  min-width: 0;
+  overflow-y: auto;
+  padding: var(--settings-padding);
+}
+
+.content::-webkit-scrollbar {
+  width: var(--scrollbar-width);
+}
+
+.content::-webkit-scrollbar-track,
+.content::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.content::-webkit-scrollbar-thumb {
+  border: var(--scrollbar-inset) solid transparent;
+  border-radius: var(--scrollbar-width);
+  background-color: transparent;
+  background-clip: padding-box;
+}
+
+.content:hover::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+}
+
+.content::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+.pageTitle {
+  display: flex;
+  align-items: baseline;
+  gap: var(--bar-gap);
+  margin: 0 0 var(--settings-gap);
+  font-size: var(--settings-title-size);
+  font-weight: 600;
+}
+
+.meta {
+  color: var(--settings-muted);
+  font-size: var(--bar-font-size);
+  font-weight: 400;
+}
+
+.error {
+  margin: 0 0 var(--settings-gap);
+  padding: var(--settings-field-padding);
+  border-radius: var(--settings-radius);
+  background: var(--settings-error-bg);
+  color: var(--warning-color);
+  user-select: text;
+}
+
+.card {
+  padding: var(--settings-padding);
+  border: 1px solid var(--settings-border);
+  border-radius: var(--settings-radius);
+  background: var(--settings-card-bg);
+}
+
+.note {
+  margin: var(--bar-gap) 0 0;
+  color: var(--settings-muted);
+}
+
+.subTitle {
+  margin: var(--settings-gap) 0 var(--bar-gap);
+  font-size: var(--bar-font-size);
+  font-weight: 600;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--settings-gap);
+  min-height: var(--settings-row-height);
+}
+
+.field select,
+.field input {
+  min-width: var(--settings-control-width);
+  padding: var(--settings-field-padding);
+  border: 1px solid var(--field-border);
+  border-radius: var(--settings-radius);
+  background: var(--settings-field-bg);
+  color: inherit;
+  font: inherit;
+}
+
+.field select option {
+  background: var(--settings-bg);
+  color: var(--settings-text);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bar-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--bar-gap);
+  padding: var(--settings-field-padding);
+  border: 1px solid var(--field-border);
+  border-radius: var(--settings-radius);
+  background: var(--settings-field-bg);
+}
+
+.itemName {
+  flex: 1;
+}
+
+.empty {
+  color: var(--settings-muted);
+}
+
+.add,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bar-gap);
+  margin-top: var(--settings-gap);
+}
+
+.button,
+.small {
+  padding: var(--settings-field-padding);
+  border: 1px solid var(--field-border);
+  border-radius: var(--settings-radius);
+  background: var(--settings-field-bg);
+  color: inherit;
+  font: inherit;
+  cursor: default;
+}
+
+.small {
+  min-width: var(--settings-small-button);
+}
+
+.button:hover,
+.small:hover:not(:disabled) {
+  background: var(--button-hover-bg);
+}
+
+.small:disabled {
+  opacity: 0.35;
+}

@@ -22,6 +22,7 @@ Voir « Architecture cible » dans [`AGENTS.md`](../AGENTS.md) pour ce qui reste
 | `native_taskbar.rs` | Barre native Windows : `apply` (masque ou restaure selon `hide_native_taskbar`), `restore` (idempotent), raccourci d'urgence `Ctrl+Alt+Shift+F12`, panic hook, re-masquage toutes les 500 ms, processus gardien (`--restore-taskbar-after <pid>`, `run_if_watchdog`) |
 | `theme.rs` | Langue et thème : lit `language` / `theme` de `config.json` et `themes/<nom>.json`, commande `ui_settings`, événement `ui-settings` (envoyé à chaque changement de config ou de thème) |
 | `config_issues.rs` | Problèmes de `config.json` / du thème : `report` (enregistre ou efface), commande `config_issues`, événement `config-issues` ; le dock affiche un bouton d'avertissement tant qu'il y en a |
+| `settings.rs` | Fenêtre de réglages : `open_settings` (crée ou ramène la fenêtre `settings`), `get_settings`, `save_settings` (fusionne les champs édités dans une lecture fraîche de `config.json`) |
 | `shell.rs` | Démarrer (`open_start_menu`), Recherche (`open_search`), `open_target` (pages `ms-settings:`, liste blanche), `launch_app` |
 | `window_tracker.rs` | Fenêtres ouvertes : `EnumWindows` + filtres (visible, sans propriétaire, pas `WS_EX_TOOLWINDOW` sauf `WS_EX_APPWINDOW`, non « cloaked », titre non vide, pas nos fenêtres), écran de chaque fenêtre (`MonitorFromWindow`), ordre stable, mises à jour par `SetWinEventHook`. Commandes `list_windows`, `activate_window` (premier plan / réduire / restaurer), `close_window` ; événement `windows-changed`. Chaque fenêtre porte `aumid` et `exe` (identité de l'app) ; « active » = dernière fenêtre au premier plan qui n'est pas la nôtre |
 | `icons.rs` | Icône exe ou fenêtre → PNG → data URL, cache par clé. Commande `get_icon` |
@@ -53,3 +54,4 @@ Fichier : `%APPDATA%\com.winddock.app\config.json` (rechargé à chaud : toute m
 - `i18n/` : `fr.json`, `en.json` (langue de Windows).
 
 - `useUiSettings.ts` (appelé par `main.tsx` pour chaque fenêtre) : applique la langue (`i18n.changeLanguage`) et les variables CSS du thème sur la racine.
+- `settings/Settings.tsx` : fenêtre de réglages avec barre latérale (Général, Apparence, un écran par page) ; `main.tsx` l'affiche pour le label `settings`.

@@ -38,6 +38,35 @@
   --battery-medium-color: rgb(255 200 90);
   --battery-low-color: rgb(255 110 95);
   --warning-color: rgb(255 200 90);
+  /* Settings window: a normal opaque window. */
+  --settings-bg: rgb(28 30 36);
+  --settings-card-bg: rgb(255 255 255 / 0.05);
+  --settings-field-bg: rgb(255 255 255 / 0.08);
+  --settings-error-bg: rgb(255 200 90 / 0.12);
+  --settings-border: rgb(255 255 255 / 0.12);
+  --settings-text: rgb(255 255 255 / 0.92);
+  --settings-muted: rgb(255 255 255 / 0.6);
+  --settings-padding: 20px;
+  --settings-gap: 14px;
+  --settings-radius: 10px;
+  --settings-title-size: 22px;
+  --settings-card-title-size: 16px;
+  --settings-row-height: 40px;
+  --settings-field-padding: 6px 10px;
+  --settings-control-width: 180px;
+  --settings-small-button: 32px;
+  --settings-small-text: 12px;
+  --settings-sidebar-bg: rgb(255 255 255 / 0.03);
+  --settings-sidebar-width: 210px;
+  --settings-nav-gap: 2px;
+  --settings-nav-padding: 12px;
+  --settings-nav-item-padding: 10px;
+  --settings-nav-active-bg: rgb(255 255 255 / 0.12);
+  /* Thin overlay scrollbar, like macOS: only visible while the pointer is over the page. */
+  --scrollbar-width: 12px;
+  --scrollbar-inset: 3px;
+  --scrollbar-thumb: rgb(255 255 255 / 0.28);
+  --scrollbar-thumb-hover: rgb(255 255 255 / 0.45);
   --field-bg: rgb(255 255 255 / 0.1);
   --field-border: rgb(255 255 255 / 0.2);
   --start-color: rgb(255 255 255 / 0.95);

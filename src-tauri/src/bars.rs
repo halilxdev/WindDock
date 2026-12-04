@@ -270,8 +270,10 @@ pub fn reconcile(app: &AppHandle) -> Result<()> {
     };
 
     let mut wanted = Vec::new();
-    for monitor in monitors::list(app)? {
-        let settings = config.monitor(&monitor.id);
+    let monitor_list = monitors::list(app)?;
+    let primary_id = monitors::primary_id(&monitor_list).unwrap_or_default();
+    for monitor in monitor_list {
+        let settings = config.monitor_for(&monitor.id, &primary_id);
         if !settings.enabled {
             continue;
         }

@@ -72,6 +72,16 @@ pub fn list(app: &AppHandle) -> Result<Vec<MonitorInfo>> {
         .collect())
 }
 
+/// The main monitor: the one at the origin of the desktop (Windows puts the primary monitor
+/// there), otherwise the first of the list.
+pub fn primary_id(monitors: &[MonitorInfo]) -> Option<String> {
+    monitors
+        .iter()
+        .find(|monitor| monitor.x == 0 && monitor.y == 0)
+        .or_else(|| monitors.first())
+        .map(|monitor| monitor.id.clone())
+}
+
 type DisplayChangeCallback = Box<dyn Fn() + Send + Sync>;
 static ON_DISPLAY_CHANGE: OnceLock<DisplayChangeCallback> = OnceLock::new();
 
