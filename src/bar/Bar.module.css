@@ -110,7 +110,9 @@
   gap: var(--bar-gap);
 }
 
-/* Short, discreet vertical line between two sections: it fades out at both ends. */
+/* Short, discreet vertical line between two sections: it fades out at both ends. The line is
+   also the grip that slides the dock along the bottom of the monitor, hence the wider invisible
+   area around it (the line itself stays 1px). */
 .separator {
   position: relative;
   z-index: 1;
@@ -120,6 +122,24 @@
   height: var(--separator-height);
   margin: 0 var(--section-gap);
   background: linear-gradient(180deg, transparent, var(--separator-color) 30%, var(--separator-color) 70%, transparent);
+  cursor: grab;
+  touch-action: none;
+}
+
+.separator::after {
+  content: "";
+  position: absolute;
+  inset: 0 calc(var(--separator-grab-width) / -2);
+}
+
+.separator:hover {
+  background: linear-gradient(180deg, transparent, var(--separator-hover-color) 30%, var(--separator-hover-color) 70%, transparent);
+}
+
+/* While the dock follows the mouse, every part of it shows the grabbed cursor. */
+.bar[data-dragging] .separator,
+.bar[data-dragging] .separator::after {
+  cursor: grabbing;
 }
 
 /* Battery levels of the connected Bluetooth devices: a ring around the device icon. */

@@ -84,6 +84,15 @@ pub struct MonitorConfig {
     /// "Hidden dock": the bar reserves no space and only appears while the mouse touches the
     /// bottom edge of its monitor. A bar that follows the main monitor copies this too.
     pub auto_hide: bool,
+    /// Where the dock sits horizontally: offset in logical pixels from the centred place
+    /// (positive = right), set by dragging it. `0` = centred, which is the default.
+    #[serde(skip_serializing_if = "offset_is_centred")]
+    pub dock_offset: f64,
+}
+
+/// Keeps `dock_offset` out of the file while the dock is centred (the usual case).
+fn offset_is_centred(offset: &f64) -> bool {
+    offset.abs() < 0.5
 }
 
 impl Default for MonitorConfig {
@@ -98,6 +107,7 @@ impl Default for MonitorConfig {
             max_apps: DEFAULT_MAX_APPS,
             same_as_primary: None,
             auto_hide: false,
+            dock_offset: 0.0,
         }
     }
 }
@@ -255,6 +265,21 @@ mod tests {
         assert_eq!(config.monitor_for("custom", "main").elements, Some(vec![BarElement::Start]));
         assert_eq!(config.monitor_for("chosen", "main").elements, Some(vec![BarElement::Clock]));
         assert_eq!(config.monitor_for("main", "main").max_apps, 5, "the main monitor never follows");
+    }
+
+    #[test]
+    fn the_dock_place_is_remembered_and_stays_out_of_the_file_when_centred() {
+        let text = r#"{ "monitors": { "display1": { "dock_offset": -120.5 } } }"#;
+        let config: Config = serde_json::from_str(text).expect("valid config");
+        let written = serde_json::to_string(&config).expect("serialises");
+        let again: Config = serde_json::from_str(&written).expect("valid");
+        assert_eq!(again.monitor("display1").dock_offset, -120.5);
+        assert!(written.contains("dock_offset"));
+
+        // Centred (the usual case) is the default, and is not written to the file.
+        assert_eq!(Config::default().monitor("display9").dock_offset, 0.0);
+        let centred = serde_json::to_string(&Config::default()).expect("serialises");
+        assert!(!centred.contains("dock_offset"));
     }
 
     #[test]

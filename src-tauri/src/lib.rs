@@ -49,6 +49,7 @@ pub fn run() {
             bars::bar_context,
             bars::set_bar_width,
             bars::set_apps,
+            bars::start_dock_drag,
             bluetooth::bluetooth_state,
             bluetooth::set_bluetooth,
             network::network_state,

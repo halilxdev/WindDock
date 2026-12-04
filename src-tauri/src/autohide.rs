@@ -87,7 +87,10 @@ pub fn start(app: &AppHandle) {
                     right: geometry.rect.right + margin,
                     bottom: geometry.monitor.bottom,
                 };
-                if contains(&zone, point) || popups::is_open_for(&app, &label) {
+                if contains(&zone, point)
+                    || popups::is_open_for(&app, &label)
+                    || bars::is_dragging(&label)
+                {
                     away.remove(&label);
                 } else if away.entry(label.clone()).or_insert_with(Instant::now).elapsed() >= HIDE_DELAY {
                     away.remove(&label);

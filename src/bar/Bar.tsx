@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import { useBarContext } from "./useBarContext";
 import { useContentWidth } from "./useContentWidth";
+import { useDockDrag } from "./useDockDrag";
 import { useDockVisible } from "./useDockVisible";
 import { useWindows } from "./useWindows";
 import { AppsList } from "./AppsList";
@@ -33,6 +34,20 @@ export function Bar() {
   const barRef = useContentWidth<HTMLDivElement>();
   const issues = useConfigIssues();
   const visible = useDockVisible(context?.auto_hide);
+  const drag = useDockDrag();
+
+  /** A separator doubles as the grip that slides the dock along the bottom of its monitor. */
+  const separator = (key: string) => (
+    <div
+      key={key}
+      className={styles.separator}
+      onPointerDown={(event) => {
+        if (event.button !== 0) return;
+        event.preventDefault();
+        drag.start();
+      }}
+    />
+  );
 
   return (
     <div
@@ -41,16 +56,17 @@ export function Bar() {
       data-orientation={context?.orientation}
       data-position={context?.position}
       data-hidden={!visible || undefined}
+      data-dragging={drag.dragging || undefined}
     >
       {context?.elements.map((element, index) => (
         <Fragment key={element}>
-          {index > 0 && <div className={styles.separator} />}
+          {index > 0 && separator(`before-${element}`)}
           {context && renderElement(element, context, windows)}
         </Fragment>
       ))}
       {issues.length > 0 && (
         <>
-          <div className={styles.separator} />
+          {separator("before-issues")}
           <ConfigIssueButton />
         </>
       )}

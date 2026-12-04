@@ -2,14 +2,16 @@
 //! (monitor facts + user config) sent to each bar's frontend.
 
 use std::collections::{HashMap, HashSet};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
-use windows::Win32::Foundation::RECT;
+use windows::Win32::Foundation::{POINT, RECT};
+use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
+use windows::Win32::UI::WindowsAndMessaging::GetCursorPos;
 
 use crate::config::{BarElement, BarPosition, Config, PinnedApp, WindowsScope};
 use crate::monitors::{self, MonitorInfo, Orientation};
@@ -26,6 +28,26 @@ const BAR_MARGIN_TOP_LOGICAL: f64 = 16.0;
 const BAR_SIDE_MARGIN_LOGICAL: f64 = 24.0;
 /// Width before the frontend has measured its content.
 const BAR_INITIAL_WIDTH_LOGICAL: f64 = 240.0;
+/// How close to the centred place (logical pixels) the dock starts to magnetise to the middle.
+const MAGNET_LOGICAL: f64 = 40.0;
+/// Interval between two frames of a drag, in milliseconds.
+const DRAG_FRAME_MS: u64 = 8;
+/// Time constant of the eased motion while dragging, in seconds.
+const DRAG_TAU: f64 = 0.045;
+/// Time constant of the last few pixels when the dock settles, in seconds.
+const SETTLE_TAU: f64 = 0.03;
+/// Upper bound of the settle animation, in milliseconds.
+const SETTLE_MAX_MS: u64 = 400;
+
+/// Incremented by every drag: a drag loop stops as soon as another one starts.
+static DRAG_GENERATION: AtomicU64 = AtomicU64::new(0);
+/// Label of the dock being dragged right now: a hidden dock must not slide away meanwhile.
+static DRAGGING: Mutex<Option<String>> = Mutex::new(None);
+
+/// Whether the dock `label` is being dragged by the mouse.
+pub fn is_dragging(label: &str) -> bool {
+    DRAGGING.lock().map(|dragging| dragging.as_deref() == Some(label)).unwrap_or(false)
+}
 
 const LABEL_PREFIX: &str = "bar-";
 
@@ -84,6 +106,9 @@ struct Layout {
     strip: RECT,
     /// Hidden dock: nothing is reserved, and the bar shows only while revealed.
     auto_hide: bool,
+    /// Horizontal place of the dock, in logical pixels from the centred place (see
+    /// `MonitorConfig::dock_offset`). Kept here so a width change does not lose it.
+    offset: f64,
 }
 
 /// Where a bar is on screen, for placing popups next to it.
@@ -249,7 +274,13 @@ fn create_window(app: &AppHandle, label: &str) -> Result<WebviewWindow> {
 
 /// Reserves the strip for `window` on its monitor (unless it is a hidden dock, which reserves
 /// nothing), then places the dock inside it.
-fn dock(app: &AppHandle, window: &WebviewWindow, monitor: &MonitorInfo, auto_hide: bool) -> Result<()> {
+fn dock(
+    app: &AppHandle,
+    window: &WebviewWindow,
+    monitor: &MonitorInfo,
+    auto_hide: bool,
+    offset: f64,
+) -> Result<()> {
     let hwnd = window.hwnd()?;
     let label = window.label().to_string();
     appbar::strip_frame(hwnd);
@@ -277,14 +308,55 @@ fn dock(app: &AppHandle, window: &WebviewWindow, monitor: &MonitorInfo, auto_hid
         appbar::reserve_bottom(hwnd, monitor_rect(monitor), strip_height)
     };
     if let Ok(mut layouts) = app.state::<BarsState>().layouts.lock() {
-        layouts.insert(label, Layout { monitor: monitor.clone(), strip, auto_hide });
+        layouts.insert(label, Layout { monitor: monitor.clone(), strip, auto_hide, offset });
     }
     apply_layout(app, window)
 }
 
-/// Computes the dock rectangle (centred, as wide as its content, inside the strip) and
-/// moves the window there. Placed twice: moving a window to a monitor with another DPI
-/// makes Windows resize it, the second pass fixes that.
+/// Size and horizontal limits of a dock, in physical pixels.
+#[derive(Debug, Clone, Copy)]
+struct DockMetrics {
+    width: i32,
+    height: i32,
+    /// Left edge when the dock is exactly centred on its monitor.
+    centred: i32,
+    /// Leftmost and rightmost places the dock may take (the side margin stays free).
+    left_min: i32,
+    left_max: i32,
+}
+
+fn dock_metrics(layout: &Layout, logical_width: f64) -> DockMetrics {
+    let scale = layout.monitor.scale_factor;
+    let monitor_width = layout.monitor.width as i32;
+    let max_width = monitor_width - (2.0 * BAR_SIDE_MARGIN_LOGICAL * scale).round() as i32;
+    let width = ((logical_width * scale).round() as i32).clamp(1, max_width.max(1));
+    let height = (bar_height_logical(layout.monitor.orientation) * scale).round() as i32;
+    let margin = (BAR_SIDE_MARGIN_LOGICAL * scale).round() as i32;
+    let left_min = layout.monitor.x + margin;
+    let left_max = (layout.monitor.x + monitor_width - width - margin).max(left_min);
+    let centred = (layout.monitor.x + (monitor_width - width) / 2).clamp(left_min, left_max);
+    DockMetrics { width, height, centred, left_min, left_max }
+}
+
+/// The dock rectangle when its left edge is at `left` (clamped to the monitor).
+fn dock_rect_at(layout: &Layout, logical_width: f64, left: i32) -> RECT {
+    let metrics = dock_metrics(layout, logical_width);
+    let left = left.clamp(metrics.left_min, metrics.left_max);
+    let bottom = layout.strip.bottom
+        - (BAR_MARGIN_BOTTOM_LOGICAL * layout.monitor.scale_factor).round() as i32;
+    RECT { left, top: bottom - metrics.height, right: left + metrics.width, bottom }
+}
+
+/// The dock rectangle for a horizontal offset (logical pixels from the centred place).
+fn dock_rect(layout: &Layout, logical_width: f64, offset: f64) -> RECT {
+    let metrics = dock_metrics(layout, logical_width);
+    let shift = (offset * layout.monitor.scale_factor).round() as i32;
+    dock_rect_at(layout, logical_width, metrics.centred + shift)
+}
+
+/// Computes the dock rectangle (as wide as its content, at its remembered place) and moves
+/// the window there. Placed twice: moving a window to a monitor with another DPI makes
+/// Windows resize it, the second pass fixes that.
 fn apply_layout(app: &AppHandle, window: &WebviewWindow) -> Result<()> {
     let state = app.state::<BarsState>();
     let label = window.label().to_string();
@@ -303,16 +375,7 @@ fn apply_layout(app: &AppHandle, window: &WebviewWindow) -> Result<()> {
         .copied()
         .unwrap_or(BAR_INITIAL_WIDTH_LOGICAL);
 
-    let scale = layout.monitor.scale_factor;
-    let monitor_width = layout.monitor.width as i32;
-    let max_width = monitor_width - (2.0 * BAR_SIDE_MARGIN_LOGICAL * scale).round() as i32;
-    let width = ((logical_width * scale).round() as i32).clamp(1, max_width.max(1));
-    let height = (bar_height_logical(layout.monitor.orientation) * scale).round() as i32;
-    let left = layout.monitor.x + (monitor_width - width) / 2;
-    let bottom = layout.strip.bottom - (BAR_MARGIN_BOTTOM_LOGICAL * scale).round() as i32;
-    let placement = Placement {
-        rect: RECT { left, top: bottom - height, right: left + width, bottom },
-    };
+    let placement = Placement { rect: dock_rect(&layout, logical_width, layout.offset) };
 
     // The target is recorded first: `keep_in_place` compares against it while we move.
     if let Ok(mut targets) = state.targets.lock() {
@@ -327,6 +390,196 @@ fn apply_layout(app: &AppHandle, window: &WebviewWindow) -> Result<()> {
     if !show && appbar::is_shown(hwnd) {
         conceal(app, window.label(), true);
     }
+    Ok(())
+}
+
+/// The dock being dragged by the mouse.
+struct Drag {
+    app: AppHandle,
+    window: WebviewWindow,
+    layout: Layout,
+    /// Content width of the dock, in logical pixels: it does not change during a drag.
+    logical_width: f64,
+}
+
+impl Drag {
+    /// Physical left edge of the dock when it is exactly centred on its monitor.
+    fn centred(&self) -> i32 {
+        dock_metrics(&self.layout, self.logical_width).centred
+    }
+
+    /// Leftmost and rightmost left edges the dock may take (the side margin stays free).
+    fn limits(&self) -> (i32, i32) {
+        let metrics = dock_metrics(&self.layout, self.logical_width);
+        (metrics.left_min, metrics.left_max)
+    }
+
+    /// Puts the left edge of the dock at `left` (physical pixels) and records the new target,
+    /// so `keep_in_place` does not pull it back to the old place.
+    fn place(&self, left: i32) {
+        let rect = dock_rect_at(&self.layout, self.logical_width, left);
+        if let Ok(mut targets) = self.app.state::<BarsState>().targets.lock() {
+            targets.insert(self.window.label().to_string(), Placement { rect });
+        }
+        if let Ok(hwnd) = self.window.hwnd() {
+            let _ = appbar::place_window(hwnd, Placement { rect }, true);
+        }
+    }
+}
+
+/// Follows the mouse until the left button is released, then eases the dock to its final place
+/// (it sticks to the middle when dropped near it). Returns the horizontal offset it ended on,
+/// in logical pixels from the centred place.
+///
+/// The window is moved from this thread, not by the page: the dock slides under the pointer, so
+/// the webview's own coordinates would drift away from the cursor.
+fn drag_loop(drag: &Drag, generation: u64, grab_cursor: i32, start_left: i32) -> Option<f64> {
+    let scale = drag.layout.monitor.scale_factor;
+    // Distance between the cursor and the left edge of the dock when the mouse grabbed it.
+    let grab = grab_cursor - start_left;
+    let (left_min, left_max) = drag.limits();
+    let centred = drag.centred();
+    let magnet = (MAGNET_LOGICAL * scale).round() as i32;
+
+    // Left edge of the dock: where it should go, and where it is (fractional, so the easing
+    // really converges instead of stalling on a rounded pixel).
+    let mut target = f64::from(start_left);
+    let mut shown = f64::from(start_left);
+    let mut placed = i32::MIN;
+    // Hysteresis: once the dock sticks to the middle it stays until the pointer really leaves.
+    let mut magnetised = (start_left - centred).abs() <= magnet;
+    let mut released: Option<Instant> = None;
+    let mut last = Instant::now();
+
+    loop {
+        let left = shown.round() as i32;
+        if placed != left {
+            drag.place(left);
+            placed = left;
+        }
+        std::thread::sleep(Duration::from_millis(DRAG_FRAME_MS));
+        if DRAG_GENERATION.load(Ordering::SeqCst) != generation {
+            return None;
+        }
+        let Some(cursor) = cursor_x() else { break };
+        let dt = last.elapsed().as_secs_f64().min(0.1);
+        last = Instant::now();
+
+        let held = left_button_down();
+        if held {
+            released = None;
+            let wanted = (cursor - grab).clamp(left_min, left_max);
+            let distance = (wanted - centred).abs();
+            magnetised = if magnetised { distance <= magnet * 2 } else { distance <= magnet };
+            target = f64::from(if magnetised { centred } else { wanted });
+        } else if released.is_none() {
+            released = Some(Instant::now());
+        }
+
+        let tau = if held { DRAG_TAU } else { SETTLE_TAU };
+        let step = 1.0 - (-dt / tau).exp();
+        shown += (target - shown) * step;
+        if !held && (target - shown).abs() < 0.5 {
+            shown = target;
+        }
+
+        let settled = (target - shown).abs() < 0.5;
+        let timed_out =
+            released.is_some_and(|at| at.elapsed() > Duration::from_millis(SETTLE_MAX_MS));
+        if !held && (settled || timed_out) {
+            break;
+        }
+    }
+    drag.place(shown.round() as i32);
+    Some((shown - f64::from(centred)) / scale)
+}
+
+/// Reads the horizontal position of the mouse cursor, in physical pixels.
+fn cursor_x() -> Option<i32> {
+    let mut point = POINT::default();
+    // SAFETY: `point` is a valid out-pointer for the duration of the call.
+    unsafe { GetCursorPos(&mut point).ok()? };
+    Some(point.x)
+}
+
+/// Whether the left mouse button is held down right now.
+fn left_button_down() -> bool {
+    // SAFETY: a plain read of the state of one key; the high bit tells it is pressed.
+    unsafe { GetAsyncKeyState(VK_LBUTTON.0 as i32) < 0 }
+}
+
+/// Remembers where the dock of `monitor_id` was dropped, in `config.json`. A file that does not
+/// parse is left untouched: the dock then keeps its place for this session only.
+fn save_dock_offset(app: &AppHandle, monitor_id: &str, offset: f64) {
+    let mut config = match Config::read(app) {
+        Ok(config) => config,
+        Err(err) => {
+            eprintln!("cannot remember the dock position: {err:#}");
+            return;
+        }
+    };
+    let offset = if offset.abs() < 0.5 { 0.0 } else { offset };
+    let entry = config.monitors.entry(monitor_id.to_string()).or_default();
+    if (entry.dock_offset - offset).abs() < 0.5 {
+        return;
+    }
+    entry.dock_offset = offset;
+    if let Err(err) = config.write(app) {
+        eprintln!("cannot remember the dock position: {err:#}");
+    }
+}
+
+/// Called when the pointer goes down on a separator: the dock follows the mouse until the
+/// button is released, then stays where it was dropped (or slides to the middle).
+#[tauri::command]
+pub fn start_dock_drag(app: AppHandle, window: WebviewWindow) -> Result<(), String> {
+    let label = window.label().to_string();
+    let state = app.state::<BarsState>();
+    let layout = state
+        .layouts
+        .lock()
+        .map_err(|_| "bars state poisoned".to_string())?
+        .get(&label)
+        .cloned()
+        .ok_or_else(|| format!("no layout for {label}"))?;
+    // A dock that is not on screen cannot be grabbed.
+    if layout.auto_hide && !is_revealed(&app, &label) {
+        return Ok(());
+    }
+    let Some(start_left) = window.outer_position().ok().map(|position| position.x) else {
+        return Err("cannot read the dock position".into());
+    };
+    let Some(grab_cursor) = cursor_x() else {
+        return Ok(());
+    };
+    let logical_width = state
+        .widths
+        .lock()
+        .map_err(|_| "bars state poisoned".to_string())?
+        .get(&label)
+        .copied()
+        .unwrap_or(BAR_INITIAL_WIDTH_LOGICAL);
+
+    let generation = DRAG_GENERATION.fetch_add(1, Ordering::SeqCst) + 1;
+    if let Ok(mut dragging) = DRAGGING.lock() {
+        *dragging = Some(label.clone());
+    }
+    let monitor_id = layout.monitor.id.clone();
+    let drag = Drag { app: app.clone(), window: window.clone(), layout, logical_width };
+    std::thread::spawn(move || {
+        let offset = drag_loop(&drag, generation, grab_cursor, start_left);
+        if let Ok(mut dragging) = DRAGGING.lock() {
+            *dragging = None;
+        }
+        let _ = drag.app.emit_to(label.as_str(), "dock-drag-end", ());
+        let Some(offset) = offset else { return };
+        if let Ok(mut layouts) = drag.app.state::<BarsState>().layouts.lock()
+            && let Some(entry) = layouts.get_mut(&label)
+        {
+            entry.offset = offset;
+        }
+        save_dock_offset(&drag.app, &monitor_id, offset);
+    });
     Ok(())
 }
 
@@ -391,7 +644,13 @@ pub fn reconcile(app: &AppHandle) -> Result<()> {
             max_apps: settings.max_apps,
             auto_hide: settings.auto_hide,
         };
-        wanted.push((format!("{LABEL_PREFIX}{}", monitor.id), monitor, context, settings.auto_hide));
+        wanted.push((
+            format!("{LABEL_PREFIX}{}", monitor.id),
+            monitor,
+            context,
+            settings.auto_hide,
+            settings.dock_offset,
+        ));
     }
     let wanted_labels: HashSet<&str> = wanted.iter().map(|(label, ..)| label.as_str()).collect();
 
@@ -420,7 +679,7 @@ pub fn reconcile(app: &AppHandle) -> Result<()> {
         }
     }
 
-    for (label, monitor, context, auto_hide) in &wanted {
+    for (label, monitor, context, auto_hide, offset) in &wanted {
         state
             .contexts
             .lock()
@@ -429,7 +688,7 @@ pub fn reconcile(app: &AppHandle) -> Result<()> {
 
         match app.get_webview_window(label) {
             Some(window) => {
-                dock(app, &window, monitor, *auto_hide)?;
+                dock(app, &window, monitor, *auto_hide, *offset)?;
                 // `emit_to`, not `emit`: a plain emit reaches every bar and the last one wins.
                 window.emit_to(label.as_str(), "bar-context", context)?;
             }
@@ -438,7 +697,7 @@ pub fn reconcile(app: &AppHandle) -> Result<()> {
                     .with_context(|| format!("cannot create {label}"))?;
                 appbar::guard_frame(window.hwnd()?);
                 appbar::make_non_activating(window.hwnd()?);
-                dock(app, &window, monitor, *auto_hide)?;
+                dock(app, &window, monitor, *auto_hide, *offset)?;
             }
         }
     }

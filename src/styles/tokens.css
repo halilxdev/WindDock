@@ -146,6 +146,8 @@
   --section-gap: var(--space-md);
   --separator-height: 38px;
   --separator-color: var(--white-24);
+  --separator-hover-color: var(--white-55);
+  --separator-grab-width: 16px;
   --glyph-size: 26px;
   --bar-icon-color: var(--text-primary);
   --bar-text-muted: var(--text-secondary);
