@@ -60,12 +60,18 @@
     "signout": "Fermer la session",
     "restart": "Redémarrer",
     "shutdown": "Arrêter",
-    "confirm": "Confirmer",
+    "confirm": "Confirmer",
+
     "options": "Options de WindDock",
     "windowsSettings": "Paramètres Windows",
-    "quit": "Quitter WindDock",
+    "quit": "Quitter WindDock",
+
     "openWindows": "Fenêtres ouvertes",
-    "noWindows": "Aucune fenêtre ouverte"
+    "noWindows": "Aucune fenêtre ouverte",
+    "pinned": "Épinglées",
+    "frequent": "Les plus utilisées",
+    "tabs_one": "{{count}} onglet",
+    "tabs_other": "{{count}} onglets"
   },
   "configIssues": {
     "title": "Problème de configuration",

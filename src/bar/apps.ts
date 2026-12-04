@@ -17,7 +17,7 @@ export function appKey(aumid: string, exe: string): string {
   return exe ? exe.toLowerCase() : aumid;
 }
 
-function exeStem(exe: string): string {
+export function exeStem(exe: string): string {
   const file = exe.split("\\").pop() ?? exe;
   // "WindowsTerminal" -> "Windows Terminal"
   return file.replace(/\.exe$/i, "").replace(/([a-z])([A-Z])/g, "$1 $2");

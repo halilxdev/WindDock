@@ -258,6 +258,16 @@ pub fn set_apps(
     Ok(())
 }
 
+/// The apps pinned on a bar (empty if the bar is unknown).
+pub fn pinned_apps(app: &AppHandle, label: &str) -> Vec<crate::config::PinnedApp> {
+    app.state::<BarsState>()
+        .contexts
+        .lock()
+        .ok()
+        .and_then(|contexts| contexts.get(label).map(|context| context.pinned.clone()))
+        .unwrap_or_default()
+}
+
 /// Frontend asks for its own context at start-up (events only cover later changes).
 #[tauri::command]
 pub fn bar_context(

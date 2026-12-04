@@ -16,7 +16,9 @@ Voir « Architecture cible » dans [`AGENTS.md`](../AGENTS.md) pour ce qui reste
 | `network.rs` | Connexion active, réseaux Wi-Fi, connexion / déconnexion |
 | `radios.rs`, `winrt.rs` | Radios Windows (on / off) ; `blocking` exécute un appel bloquant hors du thread principal |
 | `keyhook.rs` | Touche Windows seule = pop-up Démarrer de WindDock. Le hook clavier tourne dans un processus auxiliaire (ce même exécutable lancé avec `--key-helper <pid>`, sans fenêtre, qui quitte avec l'app) ; il prévient l'app par un événement nommé `Local\WindDock.WindowsKey.<pid>` |
-| `start_menu.rs` | Menu Démarrer : liste des apps (AppsFolder, thread STA), actions d'alimentation (liste fixe) |
+| `start_menu.rs` | Menu Démarrer : liste des apps (AppsFolder, thread STA, plus les programmes installés sans raccourci, registre en lecture seule), actions d'alimentation (liste fixe) |
+| `tabs.rs` | Nombre d'onglets d'une fenêtre (navigateurs, Explorateur, Terminal, Bloc-notes) par UI Automation, sur un fil à part, sans jamais lire le contenu des pages ; commande `window_tabs` |
+| `usage.rs` | Applis les plus utilisées : compte une ouverture quand une appli obtient sa première fenêtre (appelé par `window_tracker`), `usage.json` à côté de `config.json`, commande `frequent_apps` |
 | `audio.rs` | Volume maître du périphérique de lecture par défaut (Core Audio) : `get_volume`, `set_volume`, `set_muted` |
 | `popups.rs` | Fenêtre `popup` unique (créée cachée au démarrage) : `toggle_popup` la place au-dessus du bouton cliqué, `popup_request`, `hide_popup`. Se ferme par `ShowWindow(SW_HIDE)` |
 | `popup_guard.rs` | Thread de surveillance : clic hors du pop-up ou Échap le ferme (indépendant du focus) |

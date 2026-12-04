@@ -43,6 +43,82 @@
   display: none;
 }
 
+/* Pinned and most used apps, side by side under the windows. */
+.apps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--start-gap);
+  width: min(100%, var(--start-content-width));
+}
+
+.apps[hidden] {
+  display: none;
+}
+
+.appGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--start-tile-radius);
+  background: var(--start-tile-bg);
+}
+
+.shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-sm);
+}
+
+.shortcut {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  width: var(--start-shortcut-width);
+  padding: var(--space-sm) var(--space-xs);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: default;
+  transition:
+    background var(--motion-duration) ease,
+    transform var(--motion-duration) var(--motion-spring);
+}
+
+.shortcut:hover {
+  background: var(--start-tile-hover);
+  transform: translateY(calc(var(--space-xs) * -1));
+}
+
+.shortcut:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shortcut:hover {
+    transform: none;
+  }
+}
+
+.shortcutIcon {
+  width: var(--start-shortcut-icon);
+  height: var(--start-shortcut-icon);
+}
+
+.shortcutName {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: var(--start-title-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .sectionTitle {
   margin: 0;
   text-align: center;
@@ -57,17 +133,73 @@
   color: var(--text-muted);
 }
 
+/* Columns and tile width are computed to fit every window in the box (`useFitGrid`). */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--start-tile-min), var(--start-tile-max)));
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: repeat(var(--fit-columns), var(--fit-width));
   justify-content: center;
+  /* "safe": if the tiles were ever taller than the box, they start at its top instead of
+     spilling over the title above. */
+  align-content: safe center;
   gap: var(--start-gap);
-  align-content: start;
+}
+
+/* Holds a tile and its close button (a button cannot hold another one). */
+.tileHolder {
+  position: relative;
+  display: grid;
+  /* A grid item is never narrower than its content by default: a long title would widen
+     the tile past its column (and its preview, kept in proportion, past its row). */
+  min-width: 0;
+}
+
+/* In the footer, right: the preview is drawn over the page, nothing can go on top of it. */
+.closeWindow {
+  position: absolute;
+  right: var(--start-tile-padding);
+  bottom: var(--start-tile-padding);
+  display: grid;
+  place-items: center;
+  width: var(--start-icon-size);
+  height: var(--start-icon-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--surface-hover);
+  color: inherit;
+  cursor: default;
+  opacity: 0;
+  transition:
+    opacity var(--motion-duration) ease,
+    background var(--motion-duration) ease;
+}
+
+.tileHolder:hover .closeWindow,
+.closeWindow:focus-visible {
+  opacity: 1;
+}
+
+.closeWindow:hover {
+  background: var(--status-danger);
+  color: var(--on-accent);
+}
+
+.closeWindow:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.closeWindow svg {
+  width: 70%;
+  height: 70%;
 }
 
 .tile {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   gap: var(--space-sm);
   padding: var(--start-tile-padding);
   border: 0;
@@ -97,7 +229,7 @@
 .preview {
   display: grid;
   place-items: center;
-  height: var(--start-preview-height);
+  aspect-ratio: var(--start-preview-ratio);
   border-radius: var(--start-preview-radius);
   background: var(--start-preview-bg);
 }
@@ -113,12 +245,26 @@
   align-items: center;
   gap: var(--space-sm);
   min-width: 0;
+  /* Room for the close button. */
+  padding-right: calc(var(--start-icon-size) + var(--space-sm));
 }
 
 .icon {
   flex: none;
   width: var(--start-icon-size);
   height: var(--start-icon-size);
+}
+
+/* "14 onglets": a discreet pill after the title. */
+.tabCount {
+  flex: none;
+  margin-left: auto;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: var(--surface-hover);
+  color: var(--text-secondary);
+  font-size: var(--start-title-size);
+  white-space: nowrap;
 }
 
 .tileTitle {

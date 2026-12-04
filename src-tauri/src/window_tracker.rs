@@ -69,7 +69,7 @@ const IGNORED_CLASSES: [&str; 4] = [
     "Shell_SecondaryTrayWnd",
 ];
 
-fn hwnd_from_id(id: i64) -> HWND {
+pub(crate) fn hwnd_from_id(id: i64) -> HWND {
     HWND(id as isize as *mut c_void)
 }
 
@@ -125,7 +125,7 @@ pub fn process_id(hwnd: HWND) -> u32 {
 
 /// The taskbar rules: visible, unowned, not a tool window (unless it asks to appear),
 /// not cloaked (other virtual desktop, hidden UWP host), titled, and not one of ours.
-fn is_taskbar_window(hwnd: HWND) -> bool {
+pub(crate) fn is_taskbar_window(hwnd: HWND) -> bool {
     // SAFETY: these calls only read properties of the handle; an invalid handle makes
     // them fail, which we treat as "not a taskbar window".
     unsafe {
@@ -324,9 +324,14 @@ pub fn list_windows(app: AppHandle) -> Vec<WindowInfo> {
 }
 
 /// Click on a taskbar button: bring the window forward; minimise it if it already is
-/// the active one; restore it if it was minimised.
+/// the active one (unless `toggle` is false, as from the Start screen, where a click only
+/// brings forward); restore it if it was minimised.
 #[tauri::command]
-pub fn activate_window(id: i64, _state: State<'_, WindowsState>) -> Result<(), String> {
+pub fn activate_window(
+    id: i64,
+    toggle: Option<bool>,
+    _state: State<'_, WindowsState>,
+) -> Result<(), String> {
     let hwnd = hwnd_from_id(id);
     // Only windows we list may be driven: the id comes from the frontend.
     if !is_taskbar_window(hwnd) {
@@ -337,7 +342,7 @@ pub fn activate_window(id: i64, _state: State<'_, WindowsState>) -> Result<(), S
         if IsIconic(hwnd).as_bool() {
             let _ = ShowWindow(hwnd, SW_RESTORE);
             let _ = SetForegroundWindow(hwnd);
-        } else if foreground_app() == hwnd {
+        } else if toggle.unwrap_or(true) && foreground_app() == hwnd {
             let _ = ShowWindow(hwnd, SW_MINIMIZE);
         } else {
             let _ = SetForegroundWindow(hwnd);
@@ -402,6 +407,7 @@ fn schedule_refresh(app: &AppHandle) {
             .unwrap_or_default();
         match snapshot(&app) {
             Ok(list) if list != previous => {
+                crate::usage::record_new_apps(&app, &previous, &list);
                 let _ = app.emit("windows-changed", &list);
             }
             Ok(_) => {}

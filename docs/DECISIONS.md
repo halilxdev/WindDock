@@ -371,3 +371,10 @@ hwnd:N`.
 - **Ordre d'affichage** : une fenêtre qu'on vient d'afficher passe au-dessus des autres fenêtres « toujours au premier plan » ; le dock est donc replacé juste après (`drag.place`), sinon le cadre resterait dessiné par-dessus.
 - **Style** : trait de 1 px en pointillés à 18 % de blanc, remplissage à 3 %, même rayon que le dock (`--bar-radius`, donc il suit le thème). Variables `--dock-target-border` et `--dock-target-fill`. Le label `dock-target` est ajouté à `capabilities/default.json` (la page appelle `ui_settings` pour recevoir le thème).
 - **Coût** : une webview de plus, cachée en dehors des glissements (aucune nouvelle dépendance). C'était le prix d'un rendu propre et anti-aliasé : une fenêtre Win32 dessinée en GDI aurait donné un trait moins net que le reste du dock.
+
+## 2026-12-04 · Écran Démarrer en trois parties, et comptage des applis utilisées
+
+- **Décision** : le Démarrer a trois parties : la recherche en haut, les fenêtres ouvertes au milieu, les applis épinglées (celles de l'écran) et les plus utilisées en bas. Les tuiles des fenêtres sont calculées pour toutes tenir sans défilement, le plus grand possible (`useFitGrid`) : les aperçus sont dessinés par Windows à des places fixes, un défilement les décalerait.
+- **Les plus utilisées : comptées par WindDock** (`usage.rs`, `usage.json`). Une appli compte une ouverture quand elle obtient sa première fenêtre, quel que soit le moyen de lancement.
+- **Pourquoi pas les données de Windows** : le compteur de Windows (clé `UserAssist` de HKCU) n'est pas documenté et ses noms sont chiffrés en ROT13. Notre comptage part de zéro, mais il est fiable, documenté et ne touche pas au registre.
+- **Confidentialité** : `usage.json` ne contient que l'identité des applis (chemin de l'exe ou AppUserModelID), un nombre et une date. Il reste sur le PC, comme `config.json`.

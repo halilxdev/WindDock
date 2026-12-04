@@ -2,7 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { useEffect, useState } from "react";
 import type { AppMenuPayload, OverflowPayload } from "../bar/apps";
-import type { PopupContent } from "../types";
+import type { PopupContent, StartPayload } from "../types";
 import { AppMenu } from "./AppMenu";
 import { OverflowList } from "./OverflowList";
 import { SearchMenu } from "./SearchMenu";
@@ -59,7 +59,7 @@ export function Popup() {
       onContextMenu={(event) => event.preventDefault()}
     >
       {content?.kind === "app-menu" && <AppMenu payload={content.payload as AppMenuPayload} />}
-      {content?.kind === "start" && <StartScreen />}
+      {content?.kind === "start" && <StartScreen payload={content.payload as StartPayload | null} />}
       {content?.kind === "search" && (
         <SearchMenu initialQuery={(content.payload as { query?: string } | null)?.query ?? ""} />
       )}

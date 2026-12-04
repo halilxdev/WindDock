@@ -6,6 +6,9 @@ Source de vérité des tâches (voir `AGENTS.md`, section « Source de vérité 
 
 ## En cours
 
+- [ ] **Démarrer en trois parties** (demande du mainteneur, 2026-12-04) : recherche au clavier en haut ; fenêtres ouvertes au milieu, tuiles calculées pour toutes tenir, plus petites quand il y en a beaucoup ; applis épinglées de l'écran et les plus utilisées en bas (comptage `usage.rs`) : code en place, **à tester par le mainteneur** ; ajouts : croix pour fermer une fenêtre depuis sa tuile (une fenêtre qui demande d'enregistrer est montrée), liste des fenêtres en direct ; corrigé : blocage d'environ 1 s à la première lettre tapée (`get_icon` tournait sur le fil principal) ; tuiles qui débordaient de leur colonne (titre long) ; nombre d'onglets sur les tuiles (`tabs.rs`, affiché à partir de 2)
+  - Responsable : Claude Code / claude-opus-5-5
+
 - [ ] **Recherche du Démarrer plus complète** (signalé par le mainteneur, 2026-12-04) : elle trouve aussi les programmes installés sans raccourci Démarrer (ex. VS Code, lus en lecture seule dans le registre « Applications installées »), et elle cherche dans les mots, les initiales (« gcc » -> GIGABYTE Control Center) et le nom de l'exe, avec un tri par pertinence : code en place, **à tester par le mainteneur**
   - Responsable : Claude Code / claude-opus-5-5
 

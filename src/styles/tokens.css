@@ -244,9 +244,11 @@
   --start-search-width: 560px;
   --start-results-height: 420px;
   --start-section-size: var(--font-sm);
-  --start-tile-min: 300px;
   --start-tile-max: 400px;
-  --start-preview-height: 210px;
+  /* Width / height of a window preview. */
+  --start-preview-ratio: 1.6;
+  --start-shortcut-width: 88px;
+  --start-shortcut-icon: 40px;
   --start-tile-padding: var(--space-md);
   --start-tile-radius: var(--radius-xl);
   --start-tile-bg: var(--white-06);

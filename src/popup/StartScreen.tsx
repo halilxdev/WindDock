@@ -1,10 +1,12 @@
 import { invoke } from "@tauri-apps/api/core";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { MouseEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties, MouseEvent, RefObject } from "react";
+import { listen } from "@tauri-apps/api/event";
 import { useTranslation } from "react-i18next";
-import { LockIcon, PowerIcon, RestartIcon, SettingsIcon, SignOutIcon, SleepIcon } from "../bar/icons";
+import { CloseIcon, LockIcon, PowerIcon, RestartIcon, SettingsIcon, SignOutIcon, SleepIcon } from "../bar/icons";
 import { useIcon } from "../bar/useIcon";
-import type { PreviewSlot, WindowInfo } from "../types";
+import { appKey, exeStem } from "../bar/apps";
+import type { AppUsage, PreviewSlot, StartApp, StartPayload, WindowInfo } from "../types";
 import { SearchMenu } from "./SearchMenu";
 import styles from "./StartScreen.module.css";
 
@@ -20,37 +22,155 @@ const POWER: { action: PowerAction; Icon: typeof LockIcon; confirm: boolean }[] 
 
 const close = () => invoke("hide_popup");
 
-/** One open window: its live preview (drawn by Windows in the reserved box), icon and title. */
-function WindowTile({ window: info, box }: { window: WindowInfo; box: (node: HTMLDivElement | null) => void }) {
-  const icon = useIcon(info.icon_key);
+/** A window that is still there this long after being asked to close is asking something. */
+const CLOSE_CHECK_MS = 1500;
+
+/** How many "most used" apps are shown. */
+const FREQUENT_COUNT = 8;
+
+/** Lower-case file name of an exe path, or "". */
+const exeFile = (path: string) => (/\.exe$/i.test(path) ? (path.split(/[\\/]/).pop() ?? "").toLowerCase() : "");
+
+/** Display name of an app: from the Start menu list when it is there, else from its exe. */
+function appName(apps: StartApp[], aumid: string, exe: string): string {
+  const file = exeFile(exe);
+  const hit =
+    (aumid && apps.find((app) => app.aumid === aumid)) ||
+    (file && apps.find((app) => exeFile(app.exe || app.aumid) === file));
+  return hit ? hit.name : exe ? exeStem(exe) : aumid;
+}
+
+/**
+ * Columns and tile width so that `count` tiles fill the grid box as large as possible,
+ * without ever scrolling (the previews are drawn by Windows at fixed places). The tile chrome
+ * (padding, title) is measured on a rendered tile; ratio and maximum come from the theme.
+ */
+function useFitGrid(grid: RefObject<HTMLDivElement | null>, count: number) {
+  const [fit, setFit] = useState({ columns: 1, width: 0 });
+  useLayoutEffect(() => {
+    const node = grid.current;
+    if (!node || count === 0) return;
+    const measure = () => {
+      const style = getComputedStyle(node);
+      const gap = parseFloat(style.columnGap) || 0;
+      const ratio = parseFloat(style.getPropertyValue("--start-preview-ratio")) || 1;
+      const max = parseFloat(style.getPropertyValue("--start-tile-max")) || Infinity;
+      const tile = node.querySelector<HTMLElement>("[data-tile]");
+      const preview = tile?.querySelector<HTMLElement>("[data-preview]");
+      const chrome = tile && preview ? tile.offsetHeight - preview.offsetHeight : 0;
+      const { width, height } = node.getBoundingClientRect();
+      let best = { columns: 1, width: 0 };
+      for (let columns = 1; columns <= count; columns++) {
+        const rows = Math.ceil(count / columns);
+        const byWidth = (width - gap * (columns - 1)) / columns;
+        const byHeight = ((height - gap * (rows - 1)) / rows - chrome) * ratio;
+        const tileWidth = Math.min(byWidth, byHeight, max);
+        if (tileWidth > best.width) best = { columns, width: tileWidth };
+      }
+      const next = { columns: best.columns, width: Math.max(Math.floor(best.width), 0) };
+      setFit((current) => (current.columns === next.columns && current.width === next.width ? current : next));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [grid, count]);
+  return fit;
+}
+
+/** A pinned or frequently used app: its icon and name; opens its window, or launches it. */
+function AppShortcut({
+  name,
+  aumid,
+  exe,
+  windows,
+}: {
+  name: string;
+  aumid: string;
+  exe: string;
+  windows: WindowInfo[];
+}) {
+  const icon = useIcon(`${aumid}\n${exe}\n`);
+  const open = () => {
+    const key = appKey(aumid, exe);
+    const window = windows.find((info) => appKey(info.aumid, info.exe) === key);
+    const done = window
+      ? invoke("activate_window", { id: window.id, toggle: false })
+      : invoke("launch_app", { aumid, exe });
+    void done.finally(close);
+  };
   return (
-    <button
-      type="button"
-      className={styles.tile}
-      data-active={info.active || undefined}
-      title={info.title}
-      onClick={() => {
-        void invoke("activate_window", { id: info.id }).finally(close);
-      }}
-    >
-      {/* A minimised window has nothing to show: its icon stands in for the preview. */}
-      <div ref={info.minimized ? undefined : box} className={styles.preview}>
-        {info.minimized && icon && <img className={styles.bigIcon} src={icon} alt="" draggable={false} />}
-      </div>
-      <div className={styles.tileFooter}>
-        {icon && <img className={styles.icon} src={icon} alt="" draggable={false} />}
-        <span className={styles.tileTitle}>{info.title}</span>
-      </div>
+    <button type="button" className={styles.shortcut} title={name} onClick={open}>
+      {icon ? <img className={styles.shortcutIcon} src={icon} alt="" draggable={false} /> : <span className={styles.shortcutIcon} />}
+      <span className={styles.shortcutName}>{name}</span>
     </button>
   );
 }
 
 /**
- * The Start screen: full screen over one monitor, the blurred desktop behind. Search at the
- * top (typing filters the apps), the open windows with live previews in the middle, WinDock
- * and power actions at the bottom. A click on the empty background closes it.
+ * One open window: its live preview (drawn by Windows in the reserved box), icon, title and a
+ * close button. The close button sits in the footer: Windows draws the preview over the page,
+ * so nothing can be shown on top of it.
  */
-export function StartScreen() {
+function WindowTile({
+  window: info,
+  box,
+  tabs,
+  onClose,
+}: {
+  window: WindowInfo;
+  box: (node: HTMLDivElement | null) => void;
+  /** Number of tabs, when the window has a tab strip. */
+  tabs: number | undefined;
+  onClose: (id: number) => void;
+}) {
+  const { t } = useTranslation();
+  const icon = useIcon(info.icon_key);
+  return (
+    <div className={styles.tileHolder}>
+      <button
+        type="button"
+        className={styles.tile}
+        data-tile
+        data-active={info.active || undefined}
+        title={info.title}
+        onClick={() => {
+          void invoke("activate_window", { id: info.id, toggle: false }).finally(close);
+        }}
+      >
+        {/* A minimised window has nothing to show: its icon stands in for the preview. */}
+        <div ref={info.minimized ? undefined : box} className={styles.preview} data-preview>
+          {info.minimized && icon && <img className={styles.bigIcon} src={icon} alt="" draggable={false} />}
+        </div>
+        <div className={styles.tileFooter}>
+          {icon && <img className={styles.icon} src={icon} alt="" draggable={false} />}
+          <span className={styles.tileTitle}>{info.title}</span>
+          {/* One tab says nothing more than the window itself. */}
+          {tabs !== undefined && tabs > 1 && (
+            <span className={styles.tabCount}>{t("start.tabs", { count: tabs })}</span>
+          )}
+        </div>
+      </button>
+      <button
+        type="button"
+        className={styles.closeWindow}
+        title={t("menu.close")}
+        aria-label={t("menu.close")}
+        onClick={() => onClose(info.id)}
+      >
+        <CloseIcon />
+      </button>
+    </div>
+  );
+}
+
+/**
+ * The Start screen: full screen over one monitor, the blurred desktop behind. Three parts:
+ * the search at the top (typing filters the apps and hides the rest), the open windows with
+ * live previews in the middle (sized to fit them all), the pinned and most used apps below.
+ * WinDock and power actions at the very bottom. A click on the empty background closes it.
+ */
+export function StartScreen({ payload }: { payload: StartPayload | null }) {
   const { t } = useTranslation();
   const [windows, setWindows] = useState<WindowInfo[]>([]);
   const [searching, setSearching] = useState(false);
@@ -58,11 +178,59 @@ export function StartScreen() {
   const [pending, setPending] = useState<PowerAction | null>(null);
   const boxes = useRef(new Map<number, HTMLDivElement>());
   const grid = useRef<HTMLDivElement>(null);
+  const [apps, setApps] = useState<StartApp[]>([]);
+  const [usage, setUsage] = useState<AppUsage[]>([]);
+  const fit = useFitGrid(grid, windows.length);
+  // Tab counts by window id, read in the background (UI Automation, `tabs.rs`).
+  const [tabs, setTabs] = useState<Record<number, number>>({});
+  const asked = useRef(new Set<number>());
 
   useEffect(() => {
     invoke<WindowInfo[]>("list_windows").then(setWindows).catch(() => setWindows([]));
-    return () => void invoke("clear_previews");
+    invoke<StartApp[]>("list_start_apps").then(setApps).catch(() => setApps([]));
+    invoke<AppUsage[]>("frequent_apps", { limit: FREQUENT_COUNT * 2 })
+      .then(setUsage)
+      .catch(() => setUsage([]));
+    // Live: a window that opens or closes meanwhile shows up here too.
+    const unlisten = listen<WindowInfo[]>("windows-changed", (event) => setWindows(event.payload));
+    return () => {
+      void unlisten.then((off) => off());
+      void invoke("clear_previews");
+    };
   }, []);
+
+  useEffect(() => {
+    for (const info of windows) {
+      if (asked.current.has(info.id)) continue;
+      asked.current.add(info.id);
+      void invoke<number | null>("window_tabs", { id: info.id }).then((count) => {
+        if (count) setTabs((current) => ({ ...current, [info.id]: count }));
+      });
+    }
+  }, [windows]);
+
+  /**
+   * Asks a window to close and drops its tile at once. If it is still there a moment later,
+   * it is asking something (save the document?): show it, the Start screen would hide it.
+   */
+  const closeWindow = useCallback((id: number) => {
+    setWindows((list) => list.filter((info) => info.id !== id));
+    void invoke("close_window", { id });
+    globalThis.setTimeout(() => {
+      void invoke<WindowInfo[]>("list_windows").then((list) => {
+        if (list.some((info) => info.id === id)) {
+          void invoke("activate_window", { id, toggle: false }).finally(close);
+        }
+      });
+    }, CLOSE_CHECK_MS);
+  }, []);
+
+  const pinned = useMemo(() => payload?.pinned ?? [], [payload]);
+  // The most used apps that are not pinned already.
+  const frequent = useMemo(() => {
+    const pinnedKeys = new Set(pinned.map((app) => appKey(app.aumid, app.exe)));
+    return usage.filter((app) => !pinnedKeys.has(appKey(app.aumid, app.exe))).slice(0, FREQUENT_COUNT);
+  }, [pinned, usage]);
 
   const onQueryChange = useCallback((query: string) => setSearching(query.trim() !== ""), []);
 
@@ -90,7 +258,7 @@ export function StartScreen() {
       observer.disconnect();
       window.removeEventListener("resize", syncPreviews);
     };
-  }, [syncPreviews, windows]);
+  }, [syncPreviews, windows, fit]);
 
   const box = (id: number) => (node: HTMLDivElement | null) => {
     if (node) boxes.current.set(id, node);
@@ -114,18 +282,66 @@ export function StartScreen() {
   return (
     <div className={styles.screen} onClick={dismiss}>
       <div className={styles.search}>
-        <SearchMenu initialQuery="" embedded onQueryChange={onQueryChange} />
+        <SearchMenu initialQuery="" embedded onQueryChange={onQueryChange} apps={apps} />
       </div>
 
       <section className={styles.windows} onClick={dismiss} hidden={searching}>
         <h2 className={styles.sectionTitle}>{t("start.openWindows")}</h2>
         {windows.length === 0 && <p className={styles.empty}>{t("start.noWindows")}</p>}
-        <div ref={grid} className={styles.grid} onClick={dismiss}>
+        <div
+          ref={grid}
+          className={styles.grid}
+          style={{ "--fit-columns": fit.columns, "--fit-width": `${fit.width}px` } as CSSProperties}
+          onClick={dismiss}
+        >
           {windows.map((info) => (
-            <WindowTile key={info.id} window={info} box={box(info.id)} />
+            <WindowTile
+              key={info.id}
+              window={info}
+              box={box(info.id)}
+              tabs={tabs[info.id]}
+              onClose={closeWindow}
+            />
           ))}
         </div>
       </section>
+
+      {(pinned.length > 0 || frequent.length > 0) && (
+        <section className={styles.apps} onClick={dismiss} hidden={searching}>
+          {pinned.length > 0 && (
+            <div className={styles.appGroup}>
+              <h2 className={styles.sectionTitle}>{t("start.pinned")}</h2>
+              <div className={styles.shortcuts}>
+                {pinned.map((app) => (
+                  <AppShortcut
+                    key={appKey(app.aumid, app.exe)}
+                    name={app.name || appName(apps, app.aumid, app.exe)}
+                    aumid={app.aumid}
+                    exe={app.exe}
+                    windows={windows}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+          {frequent.length > 0 && (
+            <div className={styles.appGroup}>
+              <h2 className={styles.sectionTitle}>{t("start.frequent")}</h2>
+              <div className={styles.shortcuts}>
+                {frequent.map((app) => (
+                  <AppShortcut
+                    key={appKey(app.aumid, app.exe)}
+                    name={appName(apps, app.aumid, app.exe)}
+                    aumid={app.aumid}
+                    exe={app.exe}
+                    windows={windows}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
 
       <footer className={styles.actions} onClick={dismiss}>
         <button

@@ -21,7 +21,9 @@ mod radios;
 mod settings;
 mod shell;
 mod start_menu;
+mod tabs;
 mod theme;
+mod usage;
 mod window_tracker;
 mod winrt;
 
@@ -46,6 +48,7 @@ pub fn run() {
         .manage(bars::BarsState::default())
         .manage(window_tracker::WindowsState::default())
         .manage(popups::PopupState::default())
+        .manage(usage::UsageState::default())
         .invoke_handler(tauri::generate_handler![
             bars::bar_context,
             bars::set_bar_width,
@@ -59,6 +62,8 @@ pub fn run() {
             network::wifi_disconnect,
             network::wifi_connect,
             start_menu::list_start_apps,
+            usage::frequent_apps,
+            tabs::window_tabs,
             start_menu::power_action,
             start_menu::open_config_folder,
             start_menu::quit_app,

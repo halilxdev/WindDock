@@ -37,21 +37,26 @@ export function SearchMenu({
   initialQuery,
   embedded = false,
   onQueryChange,
+  apps: givenApps,
 }: {
   initialQuery: string;
   embedded?: boolean;
   onQueryChange?: (query: string) => void;
+  /** The installed apps, when the parent already has them. */
+  apps?: StartApp[];
 }) {
   const { t } = useTranslation();
-  const [apps, setApps] = useState<StartApp[]>([]);
+  const [loadedApps, setApps] = useState<StartApp[]>([]);
+  const apps = givenApps ?? loadedApps;
   const [query, setQuery] = useState(initialQuery);
   const [selected, setSelected] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (givenApps) return;
     invoke<StartApp[]>("list_start_apps").then(setApps).catch(() => setApps([]));
-  }, []);
+  }, [givenApps]);
 
   // The window gets the keyboard a moment after it opens: take the focus whenever it does,
   // with the cursor after the text that was already typed.

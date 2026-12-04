@@ -60,12 +60,18 @@
     "signout": "Sign out",
     "restart": "Restart",
     "shutdown": "Shut down",
-    "confirm": "Confirm",
+    "confirm": "Confirm",
+
     "options": "WindDock options",
     "windowsSettings": "Windows settings",
-    "quit": "Quit WindDock",
+    "quit": "Quit WindDock",
+
     "openWindows": "Open windows",
-    "noWindows": "No open windows"
+    "noWindows": "No open windows",
+    "pinned": "Pinned",
+    "frequent": "Most used",
+    "tabs_one": "{{count}} tab",
+    "tabs_other": "{{count}} tabs"
   },
   "configIssues": {
     "title": "Configuration problem",

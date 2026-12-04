@@ -116,6 +116,20 @@ export interface NetworkState {
   networks: WifiNetwork[];
 }
 
+/** How often an app was opened (`AppUsage` in src-tauri/src/usage.rs). */
+export interface AppUsage {
+  aumid: string;
+  exe: string;
+  count: number;
+  /** Last opening, in seconds since 1970. */
+  last: number;
+}
+
+/** Payload of the `start` popup: the apps pinned on the monitor it opened on. */
+export interface StartPayload {
+  pinned: PinnedApp[];
+}
+
 /** An installed app of our Start menu (`StartApp` in src-tauri/src/start_menu.rs). */
 export interface StartApp {
   name: string;

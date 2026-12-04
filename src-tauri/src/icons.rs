@@ -5,6 +5,7 @@
 
 use std::collections::HashMap;
 use std::ffi::c_void;
+use std::sync::mpsc::{self, Sender};
 use std::sync::{Mutex, OnceLock};
 
 use windows::Win32::Foundation::{HWND, LPARAM, SIZE, WPARAM};
@@ -270,8 +271,48 @@ fn cache() -> &'static Mutex<HashMap<String, Option<String>>> {
 ///
 /// A key is `<AppUserModelID>\n<exe path>\n<hwnd:N or empty>`; each part that exists is
 /// tried in that order. The Store apps (Calculator, Sticky Notes...) only have the first.
+/// Async: extracted on the icon thread, never on the main thread.
 #[tauri::command]
-pub fn get_icon(key: String) -> Option<String> {
+pub async fn get_icon(key: String) -> Option<String> {
+    if let Ok(cache) = cache().lock()
+        && let Some(hit) = cache.get(&key)
+    {
+        return hit.clone();
+    }
+    let (reply, answer) = mpsc::channel();
+    icon_thread()?.send((key, reply)).ok()?;
+    tauri::async_runtime::spawn_blocking(move || answer.recv().ok().flatten())
+        .await
+        .ok()
+        .flatten()
+}
+
+/// A request to the icon thread: the key, and where to send the answer.
+type IconJob = (String, Sender<Option<String>>);
+
+/// The thread that extracts the icons, one after the other. Extracting can take tens of
+/// milliseconds per icon: in a synchronous command, it ran on the main thread and froze
+/// every window (a search listing a dozen apps at once stalled for about a second).
+fn icon_thread() -> Option<&'static Sender<IconJob>> {
+    static THREAD: OnceLock<Option<Sender<IconJob>>> = OnceLock::new();
+    THREAD
+        .get_or_init(|| {
+            let (sender, receiver) = mpsc::channel::<IconJob>();
+            std::thread::Builder::new()
+                .name("icons".into())
+                .spawn(move || {
+                    for (key, reply) in receiver {
+                        let _ = reply.send(compute_icon(key));
+                    }
+                })
+                .ok()
+                .map(|_| sender)
+        })
+        .as_ref()
+}
+
+fn compute_icon(key: String) -> Option<String> {
+    // Asked twice before the first answer: the second request finds it here.
     if let Ok(cache) = cache().lock()
         && let Some(hit) = cache.get(&key)
     {

@@ -292,6 +292,11 @@ fn open_kind(
     show(app, bar, request, state, kind == "start")
 }
 
+/// What the Start screen needs from its bar: the apps pinned on this monitor.
+fn start_payload(app: &AppHandle, bar: &WebviewWindow) -> serde_json::Value {
+    serde_json::json!({ "pinned": bars::pinned_apps(app, bar.label()) })
+}
+
 /// The Start button of a bar.
 #[tauri::command]
 pub fn open_start(
@@ -299,7 +304,7 @@ pub fn open_start(
     window: WebviewWindow,
     state: tauri::State<'_, PopupState>,
 ) -> Result<(), String> {
-    open_kind(&app, &window, "start", serde_json::Value::Null, &state)
+    open_kind(&app, &window, "start", start_payload(&app, &window), &state)
         .map_err(|err| format!("{err:#}"))
 }
 
@@ -364,7 +369,7 @@ pub fn open_start_from_keyboard(app: &AppHandle) {
         bars::reveal(app, &label);
     }
     let state = app.state::<PopupState>();
-    if let Err(err) = open_kind(app, &bar, "start", serde_json::Value::Null, &state) {
+    if let Err(err) = open_kind(app, &bar, "start", start_payload(app, &bar), &state) {
         eprintln!("cannot open the Start popup: {err:#}");
     }
 }
