@@ -18,6 +18,40 @@ function Icon({ children, ...props }: SVGProps<SVGSVGElement>) {
   );
 }
 
+export const PreviousIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="M6 5v14" />
+    <path d="M18 6l-9 6 9 6z" />
+  </Icon>
+);
+
+export const NextIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="M18 5v14" />
+    <path d="M6 6l9 6-9 6z" />
+  </Icon>
+);
+
+export const PlayIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="M8 5l11 7-11 7z" />
+  </Icon>
+);
+
+export const PauseIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="M9 5v14M15 5v14" />
+  </Icon>
+);
+
+export const MusicIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="M9 18V6l10-2v12" />
+    <circle cx="7" cy="18" r="2.5" />
+    <circle cx="17" cy="16" r="2.5" />
+  </Icon>
+);
+
 export const CloseIcon = (p: SVGProps<SVGSVGElement>) => (
   <Icon {...p}>
     <path d="M7 7l10 10M17 7L7 17" />

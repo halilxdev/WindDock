@@ -197,24 +197,21 @@
 }
 
 .tile {
+  --card-pad: var(--start-tile-padding);
+  /* The glass under the thumbnail: the gap and the footer. */
+  --card-bottom: calc(var(--start-tile-padding) + var(--space-sm) + var(--start-footer-height));
+  --card-radius: var(--start-tile-radius);
   display: flex;
   flex-direction: column;
   min-width: 0;
   gap: var(--space-sm);
   padding: var(--start-tile-padding);
   border: 0;
-  border-radius: var(--start-tile-radius);
-  background: var(--start-tile-bg);
+  background: none;
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: default;
-  /* No transform on hover: the preview drawn by Windows would not follow it. */
-  transition: background var(--motion-duration) ease;
-}
-
-.tile:hover {
-  background: var(--start-tile-hover);
 }
 
 .tile[data-active] {
@@ -230,8 +227,6 @@
   display: grid;
   place-items: center;
   aspect-ratio: var(--start-preview-ratio);
-  border-radius: var(--start-preview-radius);
-  background: var(--start-preview-bg);
 }
 
 .bigIcon {
@@ -245,6 +240,7 @@
   align-items: center;
   gap: var(--space-sm);
   min-width: 0;
+  height: var(--start-footer-height);
   /* Room for the close button. */
   padding-right: calc(var(--start-icon-size) + var(--space-sm));
 }

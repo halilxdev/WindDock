@@ -9,6 +9,13 @@
       "bluetooth": "Bluetooth",
       "volume": "Volume"
     },
+    "media": {
+      "none": "Nothing is playing",
+      "previous": "Previous",
+      "next": "Next",
+      "play": "Play",
+      "pause": "Pause"
+    },
     "configIssue": "Configuration problem: see the details"
   },
   "volume": {
@@ -111,6 +118,7 @@
       "start": "Start",
       "windows": "Apps",
       "system": "Devices and quick settings",
+      "media": "Media player",
       "clock": "Clock"
     },
     "moveUp": "Move up",

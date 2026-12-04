@@ -10,7 +10,7 @@ import { AppearanceIcon, GeneralIcon, MonitorIcon } from "./navIcons";
 import { ThemeEditor, currentLook } from "./ThemeEditor";
 import styles from "./Settings.module.css";
 
-const ALL_ELEMENTS: BarElementName[] = ["start", "windows", "system", "clock"];
+const ALL_ELEMENTS: BarElementName[] = ["start", "windows", "system", "media", "clock"];
 const LANGUAGES = ["auto", "fr", "en"];
 
 /** A page of the sidebar: `general`, `appearance`, or `monitor:<id>`. */

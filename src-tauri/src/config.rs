@@ -25,6 +25,8 @@ pub enum BarElement {
     Windows,
     /// Bluetooth battery rings above the Wi-Fi, Bluetooth and volume buttons.
     System,
+    /// The media player: what plays now (cover, title, artist) and previous / play / next.
+    Media,
     /// The time and date.
     Clock,
 }
@@ -126,6 +128,7 @@ impl MonitorConfig {
                 vec![
                     BarElement::Start,
                     BarElement::Windows,
+                    BarElement::Media,
                     BarElement::System,
                     BarElement::Clock,
                 ]

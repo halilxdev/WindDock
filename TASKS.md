@@ -33,7 +33,7 @@ Source de vérité des tâches (voir `AGENTS.md`, section « Source de vérité 
   - [x] **Touche Windows : seul le menu WindDock s'ouvre** (le menu natif ne s'ouvre plus, même au deuxième appui) : cause trouvée et corrigée, hook déplacé dans un processus auxiliaire (`--key-helper`), vérifié par touches simulées (0 ouverture du menu natif sur 20 appuis, raccourcis Win+R intacts) ; **à valider par le mainteneur avec son vrai clavier** — **validé par le mainteneur (2026-12-04)**
     - Responsable : Claude Code / claude-opus-5-5
   - [x] Menu Démarrer : apps épinglées et plus utilisées (fait, validé)
-  - [ ] Menu Démarrer : catégories (à préciser avec le mainteneur : catégories de quoi ?)
+  - [x] Menu Démarrer : catégories : abandonné (décision du mainteneur, pas de catégories)
   - [ ] Flou arrondi du dock (Windows.UI.Composition) : à étudier plus tard, aucun flou Windows pour l'instant
   - [x] Test visuel du mainteneur : épinglage / détachement, glisser-déposer, bouton « plus » validés (2026-12-04)
 
@@ -63,6 +63,7 @@ Source de vérité des tâches (voir `AGENTS.md`, section « Source de vérité 
 - [ ] **Zone de notification (icônes de la barre native)** : **abandonnée pour l'instant** (décision du mainteneur, 2026-12-04). La flèche qui ouvrait le panneau « icônes cachées » de Windows a été retirée : elle n'était pas fiable une fois la barre native cachée. Mesures et pistes dans `docs/DECISIONS.md`, à reprendre à l'étape 7
   - Responsable : à assigner
 - [ ] **7. Bonus** : lecteur média, plein écran, aperçus, zone de notification
+  - [ ] Lecteur média (élément `media`, `media.rs`), aperçus au survol des applis du dock (`hover_preview.rs`), clic droit natif désactivé : code en place, **à tester par le mainteneur** (Claude Code / claude-sonnet-5-5) ; aperçus corrigés (cartes de verre avec un trou pour la miniature) ; lecteur média actif par défaut, 3e position, absent si rien ne joue
   - Responsable : à assigner
 - [ ] **8. Install Wizard** : assistant d'installation NSIS grand public
   - Responsable : à assigner

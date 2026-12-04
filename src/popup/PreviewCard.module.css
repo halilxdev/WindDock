@@ -1,0 +1,54 @@
+/* A glass card around a window thumbnail, for the Start screen and the hover preview.
+
+   The glass has a hole where the thumbnail goes (the mask of `.card::before`).
+
+   The tile sets: `--card-pad` (glass frame at the top and the sides), `--card-bottom` (glass under
+   the thumbnail: the footer), `--card-radius` (the card). */
+.card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--card-radius);
+  transition: filter var(--motion-duration) ease;
+}
+
+.card:hover {
+  filter: brightness(1.15);
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  box-sizing: border-box;
+  padding: var(--card-pad) var(--card-pad) var(--card-bottom);
+  border-radius: inherit;
+  background:
+    var(--glass-sheen),
+    var(--glass-bloom),
+    color-mix(in srgb, var(--popup-tint) calc(var(--popup-opacity) * 100%), transparent);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+/* A minimised window has no thumbnail: its icon sits on solid glass. */
+.card[data-solid]::before {
+  -webkit-mask: none;
+  mask: none;
+}
+
+/* The box of the thumbnail: only its place matters, the page reads it to tell Windows where to
+   draw. The thumbnail is drawn by Windows ABOVE the page, always as a plain rectangle: the page
+   cannot round its corners (tested: a solid fill here stays hidden). */
+.screen {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}

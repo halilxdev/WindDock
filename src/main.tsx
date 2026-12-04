@@ -3,12 +3,17 @@ import ReactDOM from "react-dom/client";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { Bar } from "./bar/Bar";
 import { DockTarget } from "./bar/DockTarget";
+import { HoverPreview } from "./popup/HoverPreview";
 import { Popup } from "./popup/Popup";
 import { Settings } from "./settings/Settings";
 import "./styles/tokens.css";
 import "./styles/global.css";
 import "./i18n";
 import { useUiSettings } from "./useUiSettings";
+
+// No native (browser) context menu anywhere: WindDock draws its own menus. Copy and paste keep
+// working with the keyboard.
+document.addEventListener("contextmenu", (event) => event.preventDefault());
 
 // One page for every window: the settings window, the shared popup panel, the frame that marks
 // the middle of the monitor, or a bar.
@@ -19,6 +24,7 @@ function App() {
   useUiSettings();
   if (label === "settings") return <Settings />;
   if (label === "dock-target") return <DockTarget />;
+  if (label === "hover-preview") return <HoverPreview />;
   return label === "popup" ? <Popup /> : <Bar />;
 }
 

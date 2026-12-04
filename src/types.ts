@@ -5,7 +5,7 @@ export type Orientation = "landscape" | "portrait";
 export type BarPosition = "bottom";
 
 /** Items a bar can show (`BarElement` in src-tauri/src/config.rs). */
-export type BarElement = "start" | "windows" | "system" | "clock";
+export type BarElement = "start" | "windows" | "system" | "media" | "clock";
 export type WindowsScope = "all" | "monitor";
 
 /** What a bar needs to lay itself out (`BarContext` in src-tauri/src/bars.rs). */
@@ -49,6 +49,8 @@ export interface PreviewSlot {
   y: number;
   width: number;
   height: number;
+  /** How much the window is zoomed in the box (1 = the whole window, cropped to the box). */
+  zoom: number;
 }
 
 /** A popup request sent by a bar button (`PopupRequest` in src-tauri/src/popups.rs). */
@@ -156,7 +158,7 @@ export interface ConfigIssue {
 }
 
 /** What the settings window edits (`SettingsData` in src-tauri/src/settings.rs). */
-export type BarElementName = "start" | "windows" | "system" | "clock";
+export type BarElementName = "start" | "windows" | "system" | "media" | "clock";
 
 export interface SettingsMonitor {
   id: string;
@@ -180,4 +182,34 @@ export interface SettingsData {
   hide_native_taskbar: boolean;
   themes: string[];
   monitors: SettingsMonitor[];
+}
+
+/** What a dock app asks of the hover preview (`HoverRequest` in src-tauri/src/hover_preview.rs). */
+export interface HoverRequest {
+  key: string;
+  anchor_x: number;
+  button_width: number;
+  width: number;
+  height: number;
+}
+
+/** What the hover preview shows (`HoverContent` in src-tauri/src/hover_preview.rs). */
+export interface HoverContent {
+  key: string;
+  monitor_id: string;
+}
+
+/** What plays now (`MediaState` in src-tauri/src/media.rs). */
+export interface MediaState {
+  available: boolean;
+  /** Changes with the title, the artist or the app. */
+  track: string;
+  title: string;
+  artist: string;
+  playing: boolean;
+  can_previous: boolean;
+  can_next: boolean;
+  can_toggle: boolean;
+  /** Data URL of the cover, sent only when the track changed. */
+  cover: string | null;
 }

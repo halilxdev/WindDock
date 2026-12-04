@@ -23,6 +23,58 @@
     transform var(--dock-duration) var(--motion-spring);
 }
 
+/* A part of the dock that comes and goes (the media player): it opens to its width and fades in,
+   or closes and fades out, and the dock follows (its window is resized as the content changes).
+   `0fr` -> `1fr` animates a width that is only known once laid out. The negative margin takes
+   back the gap the dock leaves between its children. */
+.collapse {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  margin-left: 0;
+  opacity: 1;
+  transform: scale(1);
+  transform-origin: 0 50%;
+  transition:
+    grid-template-columns var(--dock-duration) var(--collapse-ease),
+    margin-left var(--dock-duration) var(--collapse-ease),
+    opacity var(--dock-duration) ease,
+    transform var(--dock-duration) var(--collapse-ease),
+    visibility 0s;
+}
+
+.collapse[data-collapsed] {
+  grid-template-columns: 0fr;
+  margin-left: calc(var(--bar-gap) * -1);
+  opacity: 0;
+  transform: scale(0.85);
+  /* Out of reach (focus, mouse) once it has closed. */
+  visibility: hidden;
+  transition:
+    grid-template-columns var(--dock-duration) var(--collapse-ease),
+    margin-left var(--dock-duration) var(--collapse-ease),
+    opacity calc(var(--dock-duration) * 0.7) ease,
+    transform var(--dock-duration) var(--collapse-ease),
+    visibility 0s var(--dock-duration);
+}
+
+/* Only the width is clipped: the hover lift of the buttons may rise above. */
+.collapseInner {
+  display: flex;
+  align-items: center;
+  gap: var(--bar-gap);
+  min-width: 0;
+  overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collapse,
+  .collapse[data-collapsed] {
+    transform: none;
+    transition: none;
+  }
+}
+
 /* A hidden dock that is not shown: it has sunk a little, faded out, and ignores the mouse. */
 .bar[data-hidden] {
   opacity: 0;

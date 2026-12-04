@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { BarButton } from "./BarButton";
 import { MoreIcon } from "./icons";
 import { buildApps, clickApp, openPopup, type AppEntry, type AppMenuPayload } from "./apps";
+import { useHoverPreview } from "./useHoverPreview";
 import { useIcon } from "./useIcon";
 import type { BarContext, WindowInfo } from "../types";
 import styles from "./AppsList.module.css";
@@ -40,6 +41,7 @@ function AppButton({
   onContextMenu: (event: React.MouseEvent<HTMLButtonElement>) => void;
 }) {
   const icon = useIcon(entry.iconKey);
+  const hover = useHoverPreview(entry.key, entry.windows.length, !dragging);
   const active = entry.windows.some((window) => window.active);
   const minimized = entry.windows.length > 0 && entry.windows.every((window) => window.minimized);
 
@@ -53,8 +55,17 @@ function AppButton({
       data-dragging={dragging || undefined}
       style={offset ? { transform: `translateX(${offset}px)` } : undefined}
       data-key={entry.key}
-      title={entry.name}
-      onPointerDown={onPointerDown}
+      // A running app shows its preview instead of a tooltip, which would cover it.
+      title={entry.windows.length === 0 ? entry.name : undefined}
+      aria-label={entry.name}
+      onPointerEnter={hover.onPointerEnter}
+      onPointerLeave={hover.onPointerLeave}
+      onPointerDown={(event) => {
+        // A press is a click or a drag: the preview gets out of the way.
+        hover.onPointerLeave();
+        void invoke("hide_hover_preview");
+        onPointerDown(event);
+      }}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onClick={onClick}

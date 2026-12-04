@@ -1,0 +1,142 @@
+/* The window has no background of its own: each window of the app is a glass card.
+   Windows draws the thumbnails on the window itself, UNDER the page: a card is a glass frame
+   with a hole where its thumbnail goes (see `.tile::before`), nothing may paint over it. */
+.panel {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  padding: var(--hover-padding);
+  color: var(--bar-icon-color);
+  font-size: var(--popup-font-size);
+  overflow: hidden;
+  animation: appear var(--motion-duration) var(--motion-spring);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--hover-max-columns), var(--hover-tile-width));
+  grid-auto-rows: calc(var(--hover-card-padding) + var(--hover-preview-height) + var(--hover-footer-height));
+  justify-content: start;
+  gap: var(--hover-tile-gap);
+}
+
+/* Holds a tile and its close button (a button cannot hold another one). */
+.holder {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+
+.tile {
+  --card-pad: var(--hover-card-padding);
+  --card-bottom: var(--hover-footer-height);
+  --card-radius: var(--hover-card-radius);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--hover-card-padding) var(--hover-card-padding) 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+
+.tile[data-active] {
+  box-shadow: inset 0 0 0 1px var(--border-edge);
+}
+
+.tile:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.preview {
+  display: grid;
+  place-items: center;
+  height: var(--hover-preview-height);
+}
+
+.bigIcon {
+  width: var(--start-big-icon-size);
+  height: var(--start-big-icon-size);
+  opacity: var(--minimized-opacity);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+  height: var(--hover-footer-height);
+  padding: 0 var(--space-sm);
+  /* Room for the close button. */
+  padding-right: calc(var(--popup-icon-size) + var(--space-md));
+}
+
+.icon {
+  flex: none;
+  width: var(--popup-icon-size);
+  height: var(--popup-icon-size);
+}
+
+.title {
+  overflow: hidden;
+  font-size: var(--popup-font-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* In the footer, right: the thumbnail is drawn over the page, nothing can go on top of it. */
+.close {
+  position: absolute;
+  right: var(--space-sm);
+  bottom: calc((var(--hover-footer-height) - var(--popup-icon-size)) / 2);
+  display: grid;
+  place-items: center;
+  width: var(--popup-icon-size);
+  height: var(--popup-icon-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--surface-hover);
+  color: inherit;
+  cursor: default;
+  opacity: 0;
+  transition:
+    opacity var(--motion-duration) ease,
+    background var(--motion-duration) ease;
+}
+
+.holder:hover .close,
+.close:focus-visible {
+  opacity: 1;
+}
+
+.close:hover {
+  background: var(--status-danger);
+  color: var(--on-accent);
+}
+
+.close:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.close svg {
+  width: 70%;
+  height: 70%;
+}

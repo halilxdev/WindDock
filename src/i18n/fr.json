@@ -9,6 +9,13 @@
       "bluetooth": "Bluetooth",
       "volume": "Volume"
     },
+    "media": {
+      "none": "Aucun média en lecture",
+      "previous": "Précédent",
+      "next": "Suivant",
+      "play": "Lecture",
+      "pause": "Pause"
+    },
     "configIssue": "Problème de configuration : voir les détails"
   },
   "volume": {
@@ -111,6 +118,7 @@
       "start": "Démarrer",
       "windows": "Apps",
       "system": "Appareils et réglages rapides",
+      "media": "Lecteur média",
       "clock": "Horloge"
     },
     "moveUp": "Monter",

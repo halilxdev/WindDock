@@ -9,8 +9,10 @@ mod config_issues;
 mod dock_target;
 mod file_dialog;
 mod fullscreen;
+mod hover_preview;
 mod icons;
 mod keyhook;
+mod media;
 mod monitors;
 mod native_taskbar;
 mod network;
@@ -49,6 +51,7 @@ pub fn run() {
         .manage(window_tracker::WindowsState::default())
         .manage(popups::PopupState::default())
         .manage(usage::UsageState::default())
+        .manage(hover_preview::HoverState::default())
         .invoke_handler(tauri::generate_handler![
             bars::bar_context,
             bars::set_bar_width,
@@ -63,6 +66,8 @@ pub fn run() {
             network::wifi_connect,
             start_menu::list_start_apps,
             usage::frequent_apps,
+            media::media_state,
+            media::media_control,
             tabs::window_tabs,
             start_menu::power_action,
             start_menu::open_config_folder,
@@ -89,6 +94,9 @@ pub fn run() {
             popups::hide_popup,
             previews::set_previews,
             previews::clear_previews,
+            hover_preview::hover_request,
+            hover_preview::show_hover_preview,
+            hover_preview::hide_hover_preview,
             window_tracker::close_window,
             shell::launch_app,
             shell::open_target,
@@ -124,6 +132,7 @@ pub fn run() {
             bars::reconcile(app.handle())?;
             popups::create(app.handle())?;
             dock_target::create(app.handle())?;
+            hover_preview::create(app.handle())?;
             fullscreen::start(app.handle());
             autohide::start(app.handle());
             keyhook::start(app.handle());

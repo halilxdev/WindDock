@@ -109,7 +109,7 @@ pub fn hide_popup(app: AppHandle) -> Result<(), String> {
 }
 
 pub fn hide(app: &AppHandle) -> Result<()> {
-    previews::clear();
+    previews::clear_for(previews::POPUP);
     let state = app.state::<PopupState>();
     state.generation.fetch_add(1, Ordering::SeqCst);
     if let Ok(mut content) = state.content.lock() {
@@ -230,7 +230,7 @@ fn show(
     let hwnd = popup.hwnd()?;
     // The blur is only for the full-screen Start screen (a rectangle): a small rounded popup
     // would show it as a square around its corners.
-    previews::clear();
+    previews::clear_for(previews::POPUP);
     if !full_screen {
         let _ = backdrop::set_blur(hwnd, false);
     }

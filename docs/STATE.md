@@ -2,6 +2,7 @@
 
 _Dernière mise à jour : 2026-12-04 · Dernier agent : Claude Code / claude-sonnet-5-5 (avant : Claude Code / claude-opus-5-5)_
 
+- **Étape 7 en cours (2026-12-04, à tester par le mainteneur)** : lecteur média (`media` dans les éléments, à ajouter dans les réglages), aperçu au survol des applis du dock (fenêtre `hover-preview`), clic droit natif désactivé partout.
 - **Validé par le mainteneur (2026-12-04)** : Démarrer en trois parties, recherche élargie, touche Windows, dock déplaçable, dock caché, design « verre à l'Apple », Démarrer plein écran.
 - **Créateur de thèmes (2026-12-04, à tester par le mainteneur)** : page Apparence, bouton « Créer mon propre thème » : éditeur (teinte, opacité, arrondi, hauteurs, icônes) à enregistrement automatique, visible en direct ; modifier / supprimer. Les applis comptées par `usage.rs` sont rattachées à leur entrée du Démarrer (Steam au lieu de « steamwebhelper »).
 - **Démarrer en trois parties (validé)** : recherche ; fenêtres ouvertes en grille adaptative (`useFitGrid` dans `StartScreen.tsx`) ; épinglées + plus utilisées (`usage.rs`, qui part de zéro et se remplit à l'usage). Non vérifié : rendu avec 1, 6 et 15 fenêtres, écran portrait.

@@ -8,6 +8,9 @@ import { useIcon } from "../bar/useIcon";
 import { appKey, exeStem } from "../bar/apps";
 import type { AppUsage, PreviewSlot, StartApp, StartPayload, WindowInfo } from "../types";
 import { SearchMenu } from "./SearchMenu";
+import { cx } from "../ui/cx";
+import { previewZoom } from "./previewZoom";
+import card from "./PreviewCard.module.css";
 import styles from "./StartScreen.module.css";
 
 type PowerAction = "lock" | "sleep" | "signout" | "restart" | "shutdown";
@@ -156,8 +159,9 @@ function WindowTile({
     <div className={styles.tileHolder}>
       <button
         type="button"
-        className={styles.tile}
+        className={cx(card.card, styles.tile)}
         data-tile
+        data-solid={info.minimized || undefined}
         data-active={info.active || undefined}
         title={info.title}
         onClick={() => {
@@ -165,7 +169,7 @@ function WindowTile({
         }}
       >
         {/* A minimised window has nothing to show: its icon stands in for the preview. */}
-        <div ref={info.minimized ? undefined : box} className={styles.preview} data-preview>
+        <div ref={info.minimized ? undefined : box} className={cx(card.screen, styles.preview)} data-preview>
           {info.minimized && icon && <img className={styles.bigIcon} src={icon} alt="" draggable={false} />}
         </div>
         <div className={styles.tileFooter}>
@@ -278,7 +282,7 @@ export function StartScreen({ payload }: { payload: StartPayload | null }) {
       for (const [id, node] of boxes.current) {
         const rect = node.getBoundingClientRect();
         if (rect.width > 0 && rect.height > 0) {
-          slots.push({ id, x: rect.left, y: rect.top, width: rect.width, height: rect.height });
+          slots.push({ id, x: rect.left, y: rect.top, width: rect.width, height: rect.height, zoom: previewZoom(node) });
         }
       }
     }
