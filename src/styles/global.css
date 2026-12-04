@@ -37,6 +37,7 @@
   --battery-good-color: rgb(120 220 150);
   --battery-medium-color: rgb(255 200 90);
   --battery-low-color: rgb(255 110 95);
+  --warning-color: rgb(255 200 90);
   --field-bg: rgb(255 255 255 / 0.1);
   --field-border: rgb(255 255 255 / 0.2);
   --start-color: rgb(255 255 255 / 0.95);
@@ -59,6 +60,7 @@
   --popup-icon-size: 28px;
   --popup-icon-button: 40px;
   --popup-glyph-size: 22px;
+  --popup-detail-size: 12px;
   --slider-track-height: 6px;
   --slider-thumb-size: 18px;
   --slider-track: rgb(255 255 255 / 0.22);

@@ -12,6 +12,7 @@ import {
   KeyboardIcon,
   MouseIcon,
   PhoneIcon,
+  WarningIcon,
   SearchIcon,
   VolumeIcon,
   WifiIcon,
@@ -113,6 +114,22 @@ export function SystemSection() {
           ))}
         </div>
       ))}
+    </div>
+  );
+}
+
+/** Warning button, shown only while `config.json` or the theme has a problem. */
+export function ConfigIssueButton() {
+  const { t } = useTranslation();
+  const open = (event: MouseEvent<HTMLElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    openPopup({ key: "config-issues", kind: "config-issues", anchor_x: rect.left + rect.width / 2, width: 400, height: 300, payload: null });
+  };
+  return (
+    <div className={styles.warning}>
+      <BarButton label={t("bar.configIssue")} onClick={open}>
+        <WarningIcon />
+      </BarButton>
     </div>
   );
 }

@@ -104,7 +104,17 @@ fn load_variables(app: &AppHandle, name: &str) -> Result<HashMap<String, String>
 /// The settings now in force. An invalid config or theme keeps the previous look (`None`).
 pub fn current(app: &AppHandle) -> Option<UiSettings> {
     let config = Config::read(app).ok()?;
-    let variables = load_variables(app, &config.theme).ok()?;
+    let variables = match load_variables(app, &config.theme) {
+        Ok(variables) => {
+            crate::config_issues::report(app, "theme", None);
+            variables
+        }
+        Err(err) => {
+            eprintln!("{err:#}: keeping the previous theme");
+            crate::config_issues::report(app, "theme", Some(format!("{err:#}")));
+            return None;
+        }
+    };
     Some(UiSettings { language: config.language, theme: config.theme, variables })
 }
 

@@ -9,7 +9,8 @@
       "wifi": "Wi-Fi",
       "bluetooth": "Bluetooth",
       "volume": "Volume"
-    }
+    },
+    "configIssue": "Problème de configuration : voir les détails"
   },
   "volume": {
     "title": "Volume",
@@ -66,5 +67,15 @@
     "quit": "Quitter WindDock",
     "power": "Alimentation",
     "hint": "Tapez pour rechercher"
+  },
+  "configIssues": {
+    "title": "Problème de configuration",
+    "hint": "WindDock garde la dernière configuration valide tant que le fichier n'est pas corrigé.",
+    "fixed": "Le problème est corrigé.",
+    "open": "Ouvrir le dossier de configuration",
+    "source": {
+      "config": "config.json",
+      "theme": "Thème"
+    }
   }
 }

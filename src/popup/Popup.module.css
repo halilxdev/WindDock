@@ -368,3 +368,22 @@ button.deviceRow:hover {
   border-top: 0;
   padding: 0 var(--popup-row-padding);
 }
+
+/* A problem of the configuration: where, and the technical detail. */
+.issue {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px var(--popup-row-padding);
+}
+
+.issueSource {
+  font-weight: 600;
+}
+
+.issueMessage {
+  opacity: 0.7;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: var(--popup-detail-size);
+  overflow-wrap: anywhere;
+}

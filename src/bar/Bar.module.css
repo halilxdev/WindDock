@@ -159,3 +159,15 @@
   color: var(--bar-text-muted);
   line-height: 1.15;
 }
+
+/* Warning button: the problem of the configuration, in the warning colour. */
+.warning {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  color: var(--warning-color);
+}
+
+.warning button {
+  color: var(--warning-color);
+}

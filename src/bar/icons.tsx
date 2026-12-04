@@ -149,3 +149,10 @@ export const PhoneIcon = (p: SVGProps<SVGSVGElement>) => (
   </Icon>
 );
 
+
+export const WarningIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="M12 4l9 16H3L12 4z" />
+    <path d="M12 10v4M12 17h.01" />
+  </Icon>
+);

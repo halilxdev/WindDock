@@ -31,7 +31,7 @@ Source de vérité des tâches (voir `AGENTS.md`, section « Source de vérité 
   - Responsable : Claude Code / claude-sonnet-5-5
   - [x] 6a. Option `language` (`auto`, `fr`, `en`) et thèmes JSON (`themes/<nom>.json`, option `theme`), appliqués en direct : validé par le mainteneur (2026-12-04)
   - [x] 6a bis. `--bar-height`, `--bar-height-portrait` et `--bar-radius` pilotés par le thème (le Rust lit le thème) : validé par le mainteneur (2026-12-04)
-  - [ ] 6b. Affichage traduit de l'erreur de config invalide (aujourd'hui seulement dans le terminal)
+  - [x] 6b. Affichage traduit de l'erreur de config ou de thème invalide (bouton d'avertissement sur le dock + pop-up) : validé par le mainteneur (2026-12-04)
   - [ ] 6b. Fenêtre de réglages (écrans, éléments de chaque barre, langue, thème)
   - [ ] 6c. Import / export de thèmes, design system
 - [ ] **Design system global** (plus tard, avant ou pendant l'étape 6) : un jeu unique de variables, tailles, espacements, rayons, ombres, animations et composants (bouton, curseur, liste, pop-up) réutilisés partout, pour que le dock, les pop-ups, le menu Démarrer et les réglages restent cohérents
@@ -40,7 +40,9 @@ Source de vérité des tâches (voir `AGENTS.md`, section « Source de vérité 
   - Responsable : à assigner
 - [ ] **7. Bonus** : lecteur média, plein écran, aperçus, zone de notification
   - Responsable : à assigner
-- [ ] **8. Install Wizard** : assistant d'installation NSIS grand public (étape finale)
+- [ ] **8. Install Wizard** : assistant d'installation NSIS grand public
+  - Responsable : à assigner
+- [ ] **9. Cycle de vie du produit** (étape finale, avec la 8) : mises à jour automatiques (Releases GitHub, signature, clé hors dépôt), désinstallation propre (barre native restaurée, option de démarrage retirée, config gardée ou supprimée au choix), signalement de bugs (ticket GitHub pré-rempli relu par l'utilisateur, aucune donnée perso sans accord)
   - Responsable : à assigner
 
 ## Faites

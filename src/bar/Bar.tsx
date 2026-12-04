@@ -4,7 +4,8 @@ import { useContentWidth } from "./useContentWidth";
 import { useWindows } from "./useWindows";
 import { AppsList } from "./AppsList";
 import { Clock } from "./Clock";
-import { StartSection, SystemSection } from "./sections";
+import { ConfigIssueButton, StartSection, SystemSection } from "./sections";
+import { useConfigIssues } from "../useConfigIssues";
 import type { BarContext, BarElement, WindowInfo } from "../types";
 import styles from "./Bar.module.css";
 
@@ -29,6 +30,7 @@ export function Bar() {
   const context = useBarContext();
   const windows = useWindows();
   const barRef = useContentWidth<HTMLDivElement>();
+  const issues = useConfigIssues();
 
   return (
     <div
@@ -43,6 +45,12 @@ export function Bar() {
           {context && renderElement(element, context, windows)}
         </Fragment>
       ))}
+      {issues.length > 0 && (
+        <>
+          <div className={styles.separator} />
+          <ConfigIssueButton />
+        </>
+      )}
     </div>
   );
 }

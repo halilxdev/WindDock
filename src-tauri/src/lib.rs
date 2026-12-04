@@ -3,6 +3,7 @@ mod audio;
 mod bluetooth;
 mod bars;
 mod config;
+mod config_issues;
 mod fullscreen;
 mod icons;
 mod keyhook;
@@ -58,6 +59,7 @@ pub fn run() {
             audio::set_muted,
             popups::popup_request,
             theme::ui_settings,
+            config_issues::config_issues,
             popups::toggle_popup,
             popups::hide_popup,
             window_tracker::close_window,

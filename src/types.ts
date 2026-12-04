@@ -44,7 +44,7 @@ export interface WindowInfo {
 export interface PopupRequest {
   /** Asking again for the same key closes the popup. */
   key: string;
-  kind: "app-menu" | "apps-overflow" | "volume" | "bluetooth" | "network" | "start" | "search";
+  kind: "app-menu" | "apps-overflow" | "volume" | "bluetooth" | "network" | "start" | "search" | "config-issues";
   /** Horizontal centre of the clicked button, in CSS pixels from the left of its bar. */
   anchor_x: number;
   width: number;
@@ -119,4 +119,11 @@ export interface UiSettings {
   theme: string;
   /** CSS custom properties of the theme, applied over the defaults of `global.css`. */
   variables: Record<string, string>;
+}
+
+/** A problem with `config.json` or the theme (`Issue` in src-tauri/src/config_issues.rs). */
+export interface ConfigIssue {
+  source: "config" | "theme";
+  /** Technical detail, not translated. */
+  message: string;
 }

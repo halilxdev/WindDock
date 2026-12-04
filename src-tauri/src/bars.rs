@@ -255,6 +255,7 @@ pub fn reconcile(app: &AppHandle) -> Result<()> {
     let state = app.state::<BarsState>();
     let config = match Config::read(app) {
         Ok(config) => {
+            crate::config_issues::report(app, "config", None);
             if let Ok(mut last_valid) = state.config.lock() {
                 *last_valid = config.clone();
             }
@@ -263,6 +264,7 @@ pub fn reconcile(app: &AppHandle) -> Result<()> {
         Err(err) => {
             // Keep what worked: a typo while editing must not make the bars vanish.
             eprintln!("{err:#}: keeping the last valid configuration");
+            crate::config_issues::report(app, "config", Some(format!("{err:#}")));
             state.config.lock().map(|c| c.clone()).unwrap_or_default()
         }
     };
