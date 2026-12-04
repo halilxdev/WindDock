@@ -9,15 +9,15 @@ use std::collections::HashMap;
 
 use anyhow::Result;
 use serde::Serialize;
-use windows::core::{w, GUID, PCWSTR};
-use windows::Win32::Foundation::DEVPROPKEY;
 use windows::Devices::Radios::RadioKind;
 use windows::Win32::Devices::DeviceAndDriverInstallation::{
-    SetupDiDestroyDeviceInfoList, SetupDiEnumDeviceInfo, SetupDiGetClassDevsW,
-    SetupDiGetDeviceInstanceIdW, SetupDiGetDevicePropertyW, DIGCF_ALLCLASSES, DIGCF_PRESENT, HDEVINFO,
-    SP_DEVINFO_DATA,
+    DIGCF_ALLCLASSES, DIGCF_PRESENT, HDEVINFO, SP_DEVINFO_DATA, SetupDiDestroyDeviceInfoList,
+    SetupDiEnumDeviceInfo, SetupDiGetClassDevsW, SetupDiGetDeviceInstanceIdW,
+    SetupDiGetDevicePropertyW,
 };
 use windows::Win32::Devices::Properties::DEVPROPTYPE;
+use windows::Win32::Foundation::DEVPROPKEY;
+use windows::core::{GUID, PCWSTR, w};
 
 use crate::{radios, winrt};
 
@@ -41,7 +41,10 @@ pub struct BluetoothState {
 }
 
 const fn key(fmtid: u128, pid: u32) -> DEVPROPKEY {
-    DEVPROPKEY { fmtid: GUID::from_u128(fmtid), pid }
+    DEVPROPKEY {
+        fmtid: GUID::from_u128(fmtid),
+        pid,
+    }
 }
 
 const FRIENDLY_NAME: DEVPROPKEY = key(0xa45c254e_df1c_4efd_8020_67d146a850e0, 14);
@@ -59,15 +62,31 @@ fn property(set: HDEVINFO, data: &SP_DEVINFO_DATA, wanted: &DEVPROPKEY) -> Optio
     // SAFETY: `set` and `data` come from the enumeration below; the out-pointers and the
     // buffer are valid for the call.
     unsafe {
-        SetupDiGetDevicePropertyW(set, data, wanted, &mut kind, Some(&mut buffer), Some(&mut size), 0).ok()?;
+        SetupDiGetDevicePropertyW(
+            set,
+            data,
+            wanted,
+            &mut kind,
+            Some(&mut buffer),
+            Some(&mut size),
+            0,
+        )
+        .ok()?;
     }
     buffer.truncate(size as usize);
     Some(buffer)
 }
 
 fn text(bytes: &[u8]) -> String {
-    let units: Vec<u16> = bytes.as_chunks::<2>().0.iter().map(|pair| u16::from_le_bytes(*pair)).collect();
-    String::from_utf16_lossy(&units).trim_end_matches('\0').to_string()
+    let units: Vec<u16> = bytes
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|pair| u16::from_le_bytes(*pair))
+        .collect();
+    String::from_utf16_lossy(&units)
+        .trim_end_matches('\0')
+        .to_string()
 }
 
 fn instance_id(set: HDEVINFO, data: &SP_DEVINFO_DATA) -> String {
@@ -75,7 +94,10 @@ fn instance_id(set: HDEVINFO, data: &SP_DEVINFO_DATA) -> String {
     // SAFETY: `buffer` is valid for the call; `set` and `data` come from the enumeration.
     let ok = unsafe { SetupDiGetDeviceInstanceIdW(set, data, Some(&mut buffer), None).is_ok() };
     if ok {
-        let len = buffer.iter().position(|unit| *unit == 0).unwrap_or(buffer.len());
+        let len = buffer
+            .iter()
+            .position(|unit| *unit == 0)
+            .unwrap_or(buffer.len());
         String::from_utf16_lossy(&buffer[..len])
     } else {
         String::new()
@@ -95,19 +117,28 @@ fn gather(enumerator: PCWSTR, found: &mut HashMap<Vec<u8>, Gathered>) {
     // SAFETY: SetupAPI enumeration; the device list is destroyed before returning and
     // `data` is initialised with its size as the API requires.
     unsafe {
-        let Ok(set) = SetupDiGetClassDevsW(None, enumerator, None, DIGCF_ALLCLASSES | DIGCF_PRESENT) else {
+        let Ok(set) =
+            SetupDiGetClassDevsW(None, enumerator, None, DIGCF_ALLCLASSES | DIGCF_PRESENT)
+        else {
             return;
         };
         let mut index = 0;
         loop {
-            let mut data = SP_DEVINFO_DATA { cbSize: size_of::<SP_DEVINFO_DATA>() as u32, ..Default::default() };
+            let mut data = SP_DEVINFO_DATA {
+                cbSize: size_of::<SP_DEVINFO_DATA>() as u32,
+                ..Default::default()
+            };
             if SetupDiEnumDeviceInfo(set, index, &mut data).is_err() {
                 break;
             }
             index += 1;
-            let Some(container) = property(set, &data, &CONTAINER_ID) else { continue };
+            let Some(container) = property(set, &data, &CONTAINER_ID) else {
+                continue;
+            };
             let entry = found.entry(container).or_default();
-            if let Some(level) = property(set, &data, &BATTERY).and_then(|bytes| bytes.first().copied()) {
+            if let Some(level) =
+                property(set, &data, &BATTERY).and_then(|bytes| bytes.first().copied())
+            {
                 entry.battery = Some(level.min(100));
             }
             // The node of the device itself (not one of its services) has the name and the
@@ -117,7 +148,8 @@ fn gather(enumerator: PCWSTR, found: &mut HashMap<Vec<u8>, Gathered>) {
                 entry.name = property(set, &data, &FRIENDLY_NAME).map(|bytes| text(&bytes));
                 entry.class = property(set, &data, &CLASS_OF_DEVICE)
                     .and_then(|bytes| bytes.first_chunk::<4>().map(|raw| u32::from_le_bytes(*raw)));
-                entry.connected = property(set, &data, &IS_CONNECTED).is_some_and(|bytes| bytes.first() == Some(&0xFF) || bytes.first() == Some(&1));
+                entry.connected = property(set, &data, &IS_CONNECTED)
+                    .is_some_and(|bytes| bytes.first() == Some(&0xFF) || bytes.first() == Some(&1));
             }
         }
         let _ = SetupDiDestroyDeviceInfoList(set);
@@ -154,7 +186,16 @@ fn kind_of(class: Option<u32>, name: &str) -> &'static str {
         "mouse"
     } else if has(&["controller", "gamepad", "manette", "joy-con"]) {
         "gamepad"
-    } else if has(&["buds", "headphone", "headset", "airpods", "anc", "casque", "ecouteur", "écouteur"]) {
+    } else if has(&[
+        "buds",
+        "headphone",
+        "headset",
+        "airpods",
+        "anc",
+        "casque",
+        "ecouteur",
+        "écouteur",
+    ]) {
         "headphones"
     } else if has(&["iphone", "phone", "pixel", "galaxy"]) {
         "phone"
@@ -179,12 +220,19 @@ fn devices() -> Vec<BluetoothDevice> {
             })
         })
         .collect();
-    list.sort_by(|a, b| b.connected.cmp(&a.connected).then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase())));
+    list.sort_by(|a, b| {
+        b.connected
+            .cmp(&a.connected)
+            .then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase()))
+    });
     list
 }
 
 fn state() -> Result<BluetoothState> {
-    Ok(BluetoothState { on: radios::is_on(RadioKind::Bluetooth)?, devices: devices() })
+    Ok(BluetoothState {
+        on: radios::is_on(RadioKind::Bluetooth)?,
+        devices: devices(),
+    })
 }
 
 #[tauri::command]

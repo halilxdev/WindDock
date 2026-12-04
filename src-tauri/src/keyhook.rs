@@ -19,21 +19,21 @@
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 
 use tauri::AppHandle;
-use windows::core::HSTRING;
 use windows::Win32::Foundation::{CloseHandle, HANDLE, LPARAM, LRESULT, WAIT_OBJECT_0, WPARAM};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::Threading::{
-    CreateEventW, GetCurrentThreadId, OpenEventW, OpenProcess, SetEvent, WaitForSingleObject, EVENT_MODIFY_STATE,
-    INFINITE, PROCESS_SYNCHRONIZE,
+    CreateEventW, EVENT_MODIFY_STATE, GetCurrentThreadId, INFINITE, OpenEventW, OpenProcess,
+    PROCESS_SYNCHRONIZE, SetEvent, WaitForSingleObject,
 };
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYBD_EVENT_FLAGS, KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP,
-    VIRTUAL_KEY, VK_LWIN, VK_RWIN,
+    INPUT, INPUT_0, INPUT_KEYBOARD, KEYBD_EVENT_FLAGS, KEYBDINPUT, KEYEVENTF_EXTENDEDKEY,
+    KEYEVENTF_KEYUP, SendInput, VIRTUAL_KEY, VK_LWIN, VK_RWIN,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    CallNextHookEx, DispatchMessageW, GetMessageW, PostThreadMessageW, SetWindowsHookExW, TranslateMessage,
-    KBDLLHOOKSTRUCT, MSG, WH_KEYBOARD_LL, WM_APP, WM_KEYDOWN, WM_SYSKEYDOWN,
+    CallNextHookEx, DispatchMessageW, GetMessageW, KBDLLHOOKSTRUCT, MSG, PostThreadMessageW,
+    SetWindowsHookExW, TranslateMessage, WH_KEYBOARD_LL, WM_APP, WM_KEYDOWN, WM_SYSKEYDOWN,
 };
+use windows::core::HSTRING;
 
 use crate::popups;
 
@@ -111,13 +111,24 @@ static WIN_DOWN: AtomicBool = AtomicBool::new(false);
 static OTHER_KEY: AtomicBool = AtomicBool::new(false);
 
 fn key(vk: VIRTUAL_KEY, up: bool) -> INPUT {
-    let mut flags = if up { KEYEVENTF_KEYUP } else { KEYBD_EVENT_FLAGS(0) };
+    let mut flags = if up {
+        KEYEVENTF_KEYUP
+    } else {
+        KEYBD_EVENT_FLAGS(0)
+    };
     if vk == VK_LWIN || vk == VK_RWIN {
         flags |= KEYEVENTF_EXTENDEDKEY;
     }
     INPUT {
         r#type: INPUT_KEYBOARD,
-        Anonymous: INPUT_0 { ki: KEYBDINPUT { wVk: vk, dwFlags: flags, dwExtraInfo: OWN_KEY, ..Default::default() } },
+        Anonymous: INPUT_0 {
+            ki: KEYBDINPUT {
+                wVk: vk,
+                dwFlags: flags,
+                dwExtraInfo: OWN_KEY,
+                ..Default::default()
+            },
+        },
     }
 }
 
@@ -136,12 +147,21 @@ unsafe extern "system" fn hook(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRE
                     if !WIN_DOWN.swap(true, Ordering::SeqCst) {
                         OTHER_KEY.store(false, Ordering::SeqCst);
                     }
-                } else if WIN_DOWN.swap(false, Ordering::SeqCst) && !OTHER_KEY.load(Ordering::SeqCst) {
+                } else if WIN_DOWN.swap(false, Ordering::SeqCst)
+                    && !OTHER_KEY.load(Ordering::SeqCst)
+                {
                     let thread = HOOK_THREAD.load(Ordering::SeqCst);
                     // SAFETY: posts a plain message (no pointer) to our own hook thread.
                     let posted = thread != 0
-                        && unsafe { PostThreadMessageW(thread, LONE_WINDOWS_KEY, WPARAM(usize::from(vk.0)), LPARAM(0)) }
-                            .is_ok();
+                        && unsafe {
+                            PostThreadMessageW(
+                                thread,
+                                LONE_WINDOWS_KEY,
+                                WPARAM(usize::from(vk.0)),
+                                LPARAM(0),
+                            )
+                        }
+                        .is_ok();
                     // Swallow the key-up only if it is sure to be sent again just after.
                     if posted {
                         return LRESULT(1);
@@ -163,11 +183,15 @@ pub fn run_if_helper() -> bool {
     if args.next().as_deref() != Some(HELPER_ARG) {
         return false;
     }
-    let Some(app_pid) = args.next().and_then(|text| text.parse::<u32>().ok()) else { return true };
+    let Some(app_pid) = args.next().and_then(|text| text.parse::<u32>().ok()) else {
+        return true;
+    };
 
     // Quit when the app ends (killed or not): nobody would open the popup any more.
     // SAFETY: opens a handle on the app process with the one right needed to wait on it.
-    let Ok(app_process) = (unsafe { OpenProcess(PROCESS_SYNCHRONIZE, false, app_pid) }) else { return true };
+    let Ok(app_process) = (unsafe { OpenProcess(PROCESS_SYNCHRONIZE, false, app_pid) }) else {
+        return true;
+    };
     let app_process = SendableHandle(app_process);
     std::thread::spawn(move || {
         let app_process = app_process;
@@ -177,7 +201,9 @@ pub fn run_if_helper() -> bool {
     });
 
     // SAFETY: opens the event the app created before starting us, with the right to set it.
-    let Ok(event) = (unsafe { OpenEventW(EVENT_MODIFY_STATE, false, &event_name(app_pid)) }) else { return true };
+    let Ok(event) = (unsafe { OpenEventW(EVENT_MODIFY_STATE, false, &event_name(app_pid)) }) else {
+        return true;
+    };
 
     // SAFETY: installs a global low-level keyboard hook and pumps this thread's messages for as
     // long as the helper runs; the hook function above has the required signature. `inputs`
@@ -185,7 +211,9 @@ pub fn run_if_helper() -> bool {
     // `event` stays open for the whole loop.
     unsafe {
         HOOK_THREAD.store(GetCurrentThreadId(), Ordering::SeqCst);
-        let Ok(module) = GetModuleHandleW(None) else { return true };
+        let Ok(module) = GetModuleHandleW(None) else {
+            return true;
+        };
         if SetWindowsHookExW(WH_KEYBOARD_LL, Some(hook), Some(module.into()), 0).is_err() {
             eprintln!("cannot install the keyboard hook");
             return true;

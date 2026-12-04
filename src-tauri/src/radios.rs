@@ -21,7 +21,10 @@ pub fn set_on(kind: RadioKind, on: bool) -> Result<()> {
     let state = if on { RadioState::On } else { RadioState::Off };
     for radio in Radio::GetRadiosAsync()?.join()? {
         if radio.Kind()? == kind {
-            let status = radio.SetStateAsync(state)?.join().context("cannot change the radio state")?;
+            let status = radio
+                .SetStateAsync(state)?
+                .join()
+                .context("cannot change the radio state")?;
             if status != RadioAccessStatus::Allowed {
                 anyhow::bail!("the radio change was denied");
             }

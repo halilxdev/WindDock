@@ -136,7 +136,10 @@ pub fn get_settings(app: AppHandle) -> Result<SettingsData, String> {
 pub fn save_settings(app: AppHandle, patch: SettingsPatch) -> Result<(), String> {
     let save = || -> Result<()> {
         let mut config = Config::read(&app).context("config.json is invalid: fix it first")?;
-        let primary_id = monitors::list(&app).ok().and_then(|list| monitors::primary_id(&list)).unwrap_or_default();
+        let primary_id = monitors::list(&app)
+            .ok()
+            .and_then(|list| monitors::primary_id(&list))
+            .unwrap_or_default();
         merge(&mut config, patch, &primary_id);
         config.write(&app)
     };
@@ -169,8 +172,14 @@ mod tests {
     use super::*;
 
     fn patch(elements: Vec<BarElement>, same_as_primary: bool) -> SettingsPatch {
-        let monitor =
-            MonitorPatch { same_as_primary, enabled: false, auto_hide: true, windows_scope: WindowsScope::Monitor, elements, max_apps: 99 };
+        let monitor = MonitorPatch {
+            same_as_primary,
+            enabled: false,
+            auto_hide: true,
+            windows_scope: WindowsScope::Monitor,
+            elements,
+            max_apps: 99,
+        };
         SettingsPatch {
             language: "en".into(),
             theme: "night".into(),
@@ -181,28 +190,51 @@ mod tests {
 
     #[test]
     fn merging_keeps_what_the_window_does_not_edit() {
-        let mut config: Config =
-            serde_json::from_str(r#"{ "monitors": { "display1": { "pinned": [{ "exe": "a.exe", "name": "A" }] } } }"#)
-                .expect("valid config");
-        merge(&mut config, patch(vec![BarElement::Clock, BarElement::Start, BarElement::Clock], false), "main");
+        let mut config: Config = serde_json::from_str(
+            r#"{ "monitors": { "display1": { "pinned": [{ "exe": "a.exe", "name": "A" }] } } }"#,
+        )
+        .expect("valid config");
+        merge(
+            &mut config,
+            patch(
+                vec![BarElement::Clock, BarElement::Start, BarElement::Clock],
+                false,
+            ),
+            "main",
+        );
         let monitor = config.monitor("display1");
         assert_eq!(monitor.pinned.len(), 1, "pinned apps are not touched");
         assert!(!monitor.enabled);
         assert_eq!(monitor.max_apps, 30, "bounded");
-        assert_eq!(monitor.elements, Some(vec![BarElement::Clock, BarElement::Start]), "no duplicates");
-        assert_eq!((config.language.as_str(), config.theme.as_str(), config.hide_native_taskbar), ("en", "night", false));
+        assert_eq!(
+            monitor.elements,
+            Some(vec![BarElement::Clock, BarElement::Start]),
+            "no duplicates"
+        );
+        assert_eq!(
+            (
+                config.language.as_str(),
+                config.theme.as_str(),
+                config.hide_native_taskbar
+            ),
+            ("en", "night", false)
+        );
         assert_eq!(monitor.same_as_primary, Some(false));
     }
 
     #[test]
     fn a_bar_that_follows_the_main_monitor_keeps_its_own_values() {
-        let mut config: Config =
-            serde_json::from_str(r#"{ "monitors": { "display1": { "elements": ["start"], "max_apps": 4 } } }"#)
-                .expect("valid config");
+        let mut config: Config = serde_json::from_str(
+            r#"{ "monitors": { "display1": { "elements": ["start"], "max_apps": 4 } } }"#,
+        )
+        .expect("valid config");
         merge(&mut config, patch(vec![BarElement::Clock], true), "main");
         let monitor = config.monitor("display1");
         assert_eq!(monitor.same_as_primary, Some(true));
-        assert_eq!((monitor.elements, monitor.max_apps), (Some(vec![BarElement::Start]), 4));
+        assert_eq!(
+            (monitor.elements, monitor.max_apps),
+            (Some(vec![BarElement::Start]), 4)
+        );
         assert!(!monitor.enabled, "enabled is always saved");
     }
 }

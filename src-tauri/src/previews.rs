@@ -12,9 +12,9 @@ use serde::Deserialize;
 use tauri::{AppHandle, Manager};
 use windows::Win32::Foundation::{HWND, RECT};
 use windows::Win32::Graphics::Dwm::{
-    DwmQueryThumbnailSourceSize, DwmRegisterThumbnail, DwmUnregisterThumbnail, DwmUpdateThumbnailProperties,
-    DWM_THUMBNAIL_PROPERTIES, DWM_TNP_OPACITY, DWM_TNP_RECTDESTINATION, DWM_TNP_SOURCECLIENTAREAONLY,
-    DWM_TNP_VISIBLE,
+    DWM_THUMBNAIL_PROPERTIES, DWM_TNP_OPACITY, DWM_TNP_RECTDESTINATION,
+    DWM_TNP_SOURCECLIENTAREAONLY, DWM_TNP_VISIBLE, DwmQueryThumbnailSourceSize,
+    DwmRegisterThumbnail, DwmUnregisterThumbnail, DwmUpdateThumbnailProperties,
 };
 
 /// One box of the page. Mirrored by `PreviewSlot` in `src/types.ts`.
@@ -34,10 +34,14 @@ static THUMBNAILS: Mutex<Vec<(i64, isize)>> = Mutex::new(Vec::new());
 /// Shows a preview of each listed window in its box, and drops the others.
 #[tauri::command]
 pub fn set_previews(app: AppHandle, slots: Vec<PreviewSlot>) -> Result<(), String> {
-    let popup = app.get_webview_window("popup").ok_or("the popup window does not exist")?;
+    let popup = app
+        .get_webview_window("popup")
+        .ok_or("the popup window does not exist")?;
     let destination = popup.hwnd().map_err(|err| err.to_string())?;
     let scale = popup.scale_factor().unwrap_or(1.0);
-    let mut thumbnails = THUMBNAILS.lock().map_err(|_| "previews poisoned".to_string())?;
+    let mut thumbnails = THUMBNAILS
+        .lock()
+        .map_err(|_| "previews poisoned".to_string())?;
 
     thumbnails.retain(|(id, thumbnail)| {
         let keep = slots.iter().any(|slot| slot.id == *id);
@@ -51,7 +55,10 @@ pub fn set_previews(app: AppHandle, slots: Vec<PreviewSlot>) -> Result<(), Strin
     });
 
     for slot in &slots {
-        let known = thumbnails.iter().find(|(id, _)| *id == slot.id).map(|(_, thumbnail)| *thumbnail);
+        let known = thumbnails
+            .iter()
+            .find(|(id, _)| *id == slot.id)
+            .map(|(_, thumbnail)| *thumbnail);
         let thumbnail = match known {
             Some(thumbnail) => thumbnail,
             None => {
@@ -77,7 +84,10 @@ pub fn set_previews(app: AppHandle, slots: Vec<PreviewSlot>) -> Result<(), Strin
         let left = slot.x * scale + (box_width - width) / 2.0;
         let top = slot.y * scale + (box_height - height) / 2.0;
         let properties = DWM_THUMBNAIL_PROPERTIES {
-            dwFlags: DWM_TNP_RECTDESTINATION | DWM_TNP_VISIBLE | DWM_TNP_OPACITY | DWM_TNP_SOURCECLIENTAREAONLY,
+            dwFlags: DWM_TNP_RECTDESTINATION
+                | DWM_TNP_VISIBLE
+                | DWM_TNP_OPACITY
+                | DWM_TNP_SOURCECLIENTAREAONLY,
             rcDestination: RECT {
                 left: left.round() as i32,
                 top: top.round() as i32,

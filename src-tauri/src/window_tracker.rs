@@ -10,26 +10,26 @@ use std::time::Duration;
 use anyhow::Result;
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State};
-use windows::core::{BOOL, GUID, PWSTR};
 use windows::Win32::Foundation::{CloseHandle, HWND, LPARAM, PROPERTYKEY, RECT, WPARAM};
-use windows::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_CLOAKED};
+use windows::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
 use windows::Win32::Graphics::Gdi::{
-    GetMonitorInfoW, MonitorFromWindow, MONITORINFO, MONITOR_DEFAULTTONEAREST,
+    GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromWindow,
 };
-use windows::Win32::System::Com::{CoInitializeEx, CoTaskMemFree, COINIT_APARTMENTTHREADED};
-use windows::Win32::System::Threading::{
-    OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
-};
-use windows::Win32::UI::Accessibility::{SetWinEventHook, HWINEVENTHOOK};
 use windows::Win32::System::Com::StructuredStorage::PropVariantToStringAlloc;
+use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx, CoTaskMemFree};
+use windows::Win32::System::Threading::{
+    OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW,
+};
+use windows::Win32::UI::Accessibility::{HWINEVENTHOOK, SetWinEventHook};
 use windows::Win32::UI::Shell::PropertiesSystem::{IPropertyStore, SHGetPropertyStoreForWindow};
 use windows::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, GetAncestor, GetClassNameW, GetForegroundWindow, GetWindow, GetWindowLongW,
-    GetWindowTextLengthW, GetWindowThreadProcessId, IsIconic, IsWindow, IsWindowVisible,
-    PostMessageW, SetForegroundWindow, ShowWindow, GA_ROOTOWNER, GWL_EXSTYLE, GW_OWNER,
-    SW_MINIMIZE, SW_RESTORE, WM_CLOSE,
-    WINEVENT_OUTOFCONTEXT, WINEVENT_SKIPOWNPROCESS, WS_EX_APPWINDOW, WS_EX_TOOLWINDOW,
+    EnumWindows, GA_ROOTOWNER, GW_OWNER, GWL_EXSTYLE, GetAncestor, GetClassNameW,
+    GetForegroundWindow, GetWindow, GetWindowLongW, GetWindowTextLengthW, GetWindowThreadProcessId,
+    IsIconic, IsWindow, IsWindowVisible, PostMessageW, SW_MINIMIZE, SW_RESTORE,
+    SetForegroundWindow, ShowWindow, WINEVENT_OUTOFCONTEXT, WINEVENT_SKIPOWNPROCESS, WM_CLOSE,
+    WS_EX_APPWINDOW, WS_EX_TOOLWINDOW,
 };
+use windows::core::{BOOL, GUID, PWSTR};
 
 use crate::monitors::{self, MonitorInfo};
 
@@ -62,7 +62,12 @@ pub struct WindowsState {
 }
 
 /// Shell windows that look like normal windows but are not taskbar buttons.
-const IGNORED_CLASSES: [&str; 4] = ["Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd"];
+const IGNORED_CLASSES: [&str; 4] = [
+    "Progman",
+    "WorkerW",
+    "Shell_TrayWnd",
+    "Shell_SecondaryTrayWnd",
+];
 
 fn hwnd_from_id(id: i64) -> HWND {
     HWND(id as isize as *mut c_void)
@@ -98,7 +103,11 @@ pub fn foreground_app() -> HWND {
     // SAFETY: reads the foreground window; GetAncestor tolerates any handle.
     let root = unsafe {
         let fg = GetForegroundWindow();
-        if fg.0.is_null() { fg } else { GetAncestor(fg, GA_ROOTOWNER) }
+        if fg.0.is_null() {
+            fg
+        } else {
+            GetAncestor(fg, GA_ROOTOWNER)
+        }
     };
     if !root.0.is_null() && process_id(root) != std::process::id() {
         LAST_FOREGROUND.store(root.0 as isize, Ordering::Relaxed);
@@ -144,7 +153,8 @@ fn exe_path(hwnd: HWND) -> Option<String> {
     // SAFETY: the process handle is closed on every path; the buffer is writable and
     // `len` carries its capacity in and the written length out.
     unsafe {
-        let process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, process_id(hwnd)).ok()?;
+        let process =
+            OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, process_id(hwnd)).ok()?;
         let mut buffer = [0u16; 1024];
         let mut len = buffer.len() as u32;
         let ok = QueryFullProcessImageNameW(
@@ -211,7 +221,11 @@ fn ident(hwnd: HWND) -> Ident {
     } else {
         String::new()
     };
-    Ident { icon_key: format!("{aumid}\n{exe}\n{window}"), aumid, exe }
+    Ident {
+        icon_key: format!("{aumid}\n{exe}\n{window}"),
+        aumid,
+        exe,
+    }
 }
 
 fn monitor_id_of(hwnd: HWND, monitors: &[MonitorInfo]) -> String {
@@ -252,13 +266,19 @@ fn snapshot(app: &AppHandle) -> Result<Vec<WindowInfo>> {
     let mut handles: Vec<HWND> = Vec::new();
     // SAFETY: `collect` only dereferences the pointer to `handles`, which outlives the call.
     unsafe {
-        let _ = EnumWindows(Some(collect), LPARAM((&mut handles as *mut Vec<HWND>) as isize));
+        let _ = EnumWindows(
+            Some(collect),
+            LPARAM((&mut handles as *mut Vec<HWND>) as isize),
+        );
     }
 
     let foreground = foreground_app();
 
     let state = app.state::<WindowsState>();
-    let mut order = state.order.lock().map_err(|_| anyhow::anyhow!("order poisoned"))?;
+    let mut order = state
+        .order
+        .lock()
+        .map_err(|_| anyhow::anyhow!("order poisoned"))?;
     let ids: Vec<i64> = handles.iter().map(|h| h.0 as isize as i64).collect();
     order.retain(|id| ids.contains(id));
     for id in &ids {
@@ -267,7 +287,10 @@ fn snapshot(app: &AppHandle) -> Result<Vec<WindowInfo>> {
         }
     }
 
-    let mut keys = state.keys.lock().map_err(|_| anyhow::anyhow!("keys poisoned"))?;
+    let mut keys = state
+        .keys
+        .lock()
+        .map_err(|_| anyhow::anyhow!("keys poisoned"))?;
     keys.retain(|id, _| ids.contains(id));
 
     let list: Vec<WindowInfo> = order
@@ -391,7 +414,10 @@ fn schedule_refresh(app: &AppHandle) {
 /// callbacks are delivered through its message queue.
 pub fn start(app: &AppHandle) -> Result<()> {
     let handle = app.clone();
-    if ON_EVENT.set(Box::new(move || schedule_refresh(&handle))).is_err() {
+    if ON_EVENT
+        .set(Box::new(move || schedule_refresh(&handle)))
+        .is_err()
+    {
         anyhow::bail!("window tracker already started");
     }
     // (first, last) event ids: foreground, minimise start/end, create..hide, name change,

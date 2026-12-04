@@ -25,7 +25,10 @@ static COVERED: Mutex<Vec<String>> = Mutex::new(Vec::new());
 /// Whether a full-screen window covers the monitor of the bar `label`: a hidden dock must not
 /// appear over a video.
 pub fn is_covered(label: &str) -> bool {
-    COVERED.lock().map(|covered| covered.iter().any(|other| other == label)).unwrap_or(false)
+    COVERED
+        .lock()
+        .map(|covered| covered.iter().any(|other| other == label))
+        .unwrap_or(false)
 }
 
 fn set_covered(label: &str, covered: bool) {
@@ -39,7 +42,12 @@ fn set_covered(label: &str, covered: bool) {
 
 /// Classes of the desktop and of the native taskbar: they cover a monitor but are not
 /// "full screen" in the sense we care about.
-const SHELL_CLASSES: [&str; 4] = ["Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd"];
+const SHELL_CLASSES: [&str; 4] = [
+    "Progman",
+    "WorkerW",
+    "Shell_TrayWnd",
+    "Shell_SecondaryTrayWnd",
+];
 
 /// The foreground window as `(rect, is_ours)`, if there is a relevant one.
 fn foreground() -> Option<(RECT, bool)> {
@@ -90,7 +98,9 @@ pub fn start(app: &AppHandle) {
                 if !bars::is_bar(&label) {
                     continue;
                 }
-                let Some(geometry) = bars::geometry(&app, &label) else { continue };
+                let Some(geometry) = bars::geometry(&app, &label) else {
+                    continue;
+                };
                 let fullscreen = rect.is_some_and(|rect| covers(&rect, &geometry.monitor));
                 if fullscreen {
                     hidden.insert(label.clone());

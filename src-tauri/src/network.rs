@@ -3,7 +3,9 @@
 use anyhow::{Context, Result};
 use serde::Serialize;
 use windows::Devices::Radios::RadioKind;
-use windows::Devices::WiFi::{WiFiAccessStatus, WiFiAdapter, WiFiAvailableNetwork, WiFiConnectionStatus, WiFiReconnectionKind};
+use windows::Devices::WiFi::{
+    WiFiAccessStatus, WiFiAdapter, WiFiAvailableNetwork, WiFiConnectionStatus, WiFiReconnectionKind,
+};
 use windows::Networking::Connectivity::{NetworkAuthenticationType, NetworkInformation};
 use windows::Security::Credentials::PasswordCredential;
 use windows::core::HSTRING;
@@ -47,7 +49,10 @@ fn adapter() -> Result<Option<WiFiAdapter>> {
     if WiFiAdapter::RequestAccessAsync()?.join()? != WiFiAccessStatus::Allowed {
         return Ok(None);
     }
-    Ok(WiFiAdapter::FindAllAdaptersAsync()?.join()?.into_iter().next())
+    Ok(WiFiAdapter::FindAllAdaptersAsync()?
+        .join()?
+        .into_iter()
+        .next())
 }
 
 fn connection() -> Option<ActiveConnection> {
@@ -58,9 +63,18 @@ fn connection() -> Option<ActiveConnection> {
         _ => "other",
     };
     let signal = (kind == "wifi")
-        .then(|| profile.GetSignalBars().ok().and_then(|bars| bars.Value().ok()))
+        .then(|| {
+            profile
+                .GetSignalBars()
+                .ok()
+                .and_then(|bars| bars.Value().ok())
+        })
         .flatten();
-    Some(ActiveConnection { kind: kind.to_string(), name: profile.ProfileName().ok()?.to_string(), signal })
+    Some(ActiveConnection {
+        kind: kind.to_string(),
+        name: profile.ProfileName().ok()?.to_string(),
+        signal,
+    })
 }
 
 /// The networks of the last scan, strongest first, the connected one on top.
@@ -79,7 +93,8 @@ fn networks(adapter: &WiFiAdapter) -> Result<Vec<WifiNetwork>> {
         if ssid.is_empty() || list.iter().any(|known| known.ssid == ssid) {
             continue;
         }
-        let secured = network.SecuritySettings()?.NetworkAuthenticationType()? != NetworkAuthenticationType::None;
+        let secured = network.SecuritySettings()?.NetworkAuthenticationType()?
+            != NetworkAuthenticationType::None;
         list.push(WifiNetwork {
             connected: connected.as_deref() == Some(ssid.as_str()),
             ssid,
@@ -87,7 +102,12 @@ fn networks(adapter: &WiFiAdapter) -> Result<Vec<WifiNetwork>> {
             secured,
         });
     }
-    list.sort_by(|a, b| b.connected.cmp(&a.connected).then(b.signal.cmp(&a.signal)).then_with(|| a.ssid.cmp(&b.ssid)));
+    list.sort_by(|a, b| {
+        b.connected
+            .cmp(&a.connected)
+            .then(b.signal.cmp(&a.signal))
+            .then_with(|| a.ssid.cmp(&b.ssid))
+    });
     Ok(list)
 }
 
@@ -97,7 +117,11 @@ fn state() -> Result<NetworkState> {
         (Some(true), Some(adapter)) => networks(&adapter)?,
         _ => Vec::new(),
     };
-    Ok(NetworkState { connection: connection(), wifi_on, networks })
+    Ok(NetworkState {
+        connection: connection(),
+        wifi_on,
+        networks,
+    })
 }
 
 #[tauri::command]
@@ -110,7 +134,10 @@ pub async fn network_state() -> Result<NetworkState, String> {
 pub async fn wifi_scan() -> Result<NetworkState, String> {
     winrt::blocking(|| {
         if let Some(adapter) = adapter()? {
-            adapter.ScanAsync()?.join().context("the Wi-Fi scan failed")?;
+            adapter
+                .ScanAsync()?
+                .join()
+                .context("the Wi-Fi scan failed")?;
         }
         state()
     })
@@ -138,28 +165,41 @@ pub async fn wifi_disconnect() -> Result<(), String> {
 #[tauri::command]
 pub async fn wifi_connect(ssid: String, password: Option<String>) -> Result<String, String> {
     winrt::blocking(move || {
-        let Some(adapter) = adapter()? else { return Ok("failed".to_string()) };
+        let Some(adapter) = adapter()? else {
+            return Ok("failed".to_string());
+        };
         let target: Option<WiFiAvailableNetwork> = adapter
             .NetworkReport()?
             .AvailableNetworks()?
             .into_iter()
             .find(|network| network.Ssid().is_ok_and(|name| name == ssid.as_str()));
-        let Some(target) = target else { return Ok("failed".to_string()) };
+        let Some(target) = target else {
+            return Ok("failed".to_string());
+        };
 
         let status = match password.filter(|text| !text.is_empty()) {
             Some(password) => {
                 let credential = PasswordCredential::new()?;
                 credential.SetPassword(&HSTRING::from(password))?;
                 adapter
-                    .ConnectWithPasswordCredentialAsync(&target, WiFiReconnectionKind::Automatic, &credential)?
+                    .ConnectWithPasswordCredentialAsync(
+                        &target,
+                        WiFiReconnectionKind::Automatic,
+                        &credential,
+                    )?
                     .join()?
                     .ConnectionStatus()?
             }
-            None => adapter.ConnectAsync(&target, WiFiReconnectionKind::Automatic)?.join()?.ConnectionStatus()?,
+            None => adapter
+                .ConnectAsync(&target, WiFiReconnectionKind::Automatic)?
+                .join()?
+                .ConnectionStatus()?,
         };
         Ok(match status {
             WiFiConnectionStatus::Success => "connected",
-            WiFiConnectionStatus::InvalidCredential | WiFiConnectionStatus::UnspecifiedFailure => "needs-password",
+            WiFiConnectionStatus::InvalidCredential | WiFiConnectionStatus::UnspecifiedFailure => {
+                "needs-password"
+            }
             _ => "failed",
         }
         .to_string())

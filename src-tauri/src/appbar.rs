@@ -1,23 +1,24 @@
 //! AppBar registration (SHAppBarMessage): reserves a strip of the screen so
 //! maximised windows stop above the bar instead of going under it.
 
-use anyhow::{bail, Result};
+use anyhow::{Result, bail};
 use windows::Win32::Graphics::Gdi::SetWindowRgn;
 
 use crate::bars::Placement;
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
-use windows::Win32::UI::Shell::{
-    DefSubclassProc, SHAppBarMessage, SetWindowSubclass, ABE_BOTTOM, ABM_NEW, ABM_REMOVE,
-    ABM_SETPOS, APPBARDATA,
-};
-use windows::core::{w, PCWSTR};
 use windows::Win32::System::Threading::{AttachThreadInput, GetCurrentThreadId};
-use windows::Win32::UI::WindowsAndMessaging::{
-    FindWindowExW, GetForegroundWindow, IsWindowVisible, GetWindowLongPtrW, GetWindowRect, GetWindowThreadProcessId, SetForegroundWindow, SetWindowLongPtrW, SetWindowPos, ShowWindow, GWL_EXSTYLE, GWL_STYLE,
-    HWND_TOPMOST, SW_HIDE, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER,
-    SWP_SHOWWINDOW, WM_NCACTIVATE, WM_NCPAINT, WM_USER, WS_CAPTION, WS_EX_NOACTIVATE, WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_SYSMENU,
-    WS_THICKFRAME,
+use windows::Win32::UI::Shell::{
+    ABE_BOTTOM, ABM_NEW, ABM_REMOVE, ABM_SETPOS, APPBARDATA, DefSubclassProc, SHAppBarMessage,
+    SetWindowSubclass,
 };
+use windows::Win32::UI::WindowsAndMessaging::{
+    FindWindowExW, GWL_EXSTYLE, GWL_STYLE, GetForegroundWindow, GetWindowLongPtrW, GetWindowRect,
+    GetWindowThreadProcessId, HWND_TOPMOST, IsWindowVisible, SW_HIDE, SWP_FRAMECHANGED,
+    SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SWP_SHOWWINDOW, SetForegroundWindow,
+    SetWindowLongPtrW, SetWindowPos, ShowWindow, WM_NCACTIVATE, WM_NCPAINT, WM_USER, WS_CAPTION,
+    WS_EX_NOACTIVATE, WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_SYSMENU, WS_THICKFRAME,
+};
+use windows::core::{PCWSTR, w};
 
 /// Message the shell would send us for AppBar events (not handled yet).
 const CALLBACK_MESSAGE: u32 = WM_USER + 1;
@@ -81,7 +82,12 @@ pub fn register(hwnd: HWND) -> Result<()> {
 /// shown), without telling the shell anything: nothing is reserved.
 pub fn bottom_strip(monitor: RECT, height: i32) -> RECT {
     let bottom = native_taskbar_top(monitor).unwrap_or(monitor.bottom);
-    RECT { left: monitor.left, top: bottom - height, right: monitor.right, bottom }
+    RECT {
+        left: monitor.left,
+        top: bottom - height,
+        right: monitor.right,
+        bottom,
+    }
 }
 
 /// Reserves a strip at the bottom of `monitor`, just above that monitor's native
@@ -119,7 +125,11 @@ pub fn place_window(hwnd: HWND, placement: Placement, show: bool) -> Result<()> 
             rc.top,
             width,
             height,
-            if show { SWP_NOACTIVATE | SWP_SHOWWINDOW } else { SWP_NOACTIVATE },
+            if show {
+                SWP_NOACTIVATE | SWP_SHOWWINDOW
+            } else {
+                SWP_NOACTIVATE
+            },
         )?;
         SetWindowRgn(hwnd, None, true);
     }
@@ -131,7 +141,8 @@ pub fn place_window(hwnd: HWND, placement: Placement, show: bool) -> Result<()> 
 /// WS_MAXIMIZEBOX` set (a real "Tauri App" title bar drawn behind the dock), so the style
 /// is enforced here. Idempotent.
 pub fn strip_frame(hwnd: HWND) {
-    let frame = (WS_CAPTION | WS_SYSMENU | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX).0 as isize;
+    let frame =
+        (WS_CAPTION | WS_SYSMENU | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX).0 as isize;
     // SAFETY: `hwnd` is a live window of this process; we only clear style bits, then ask
     // Windows to recompute the non-client area (FRAMECHANGED) without moving anything.
     unsafe {

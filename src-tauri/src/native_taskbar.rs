@@ -17,17 +17,21 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use tauri::AppHandle;
-use windows::core::{w, PCWSTR};
-use windows::Win32::Foundation::{CloseHandle, HWND};
-use windows::Win32::System::Threading::{OpenProcess, WaitForSingleObject, INFINITE, PROCESS_SYNCHRONIZE};
-use windows::Win32::UI::Input::KeyboardAndMouse::{
-    RegisterHotKey, MOD_ALT, MOD_CONTROL, MOD_NOREPEAT, MOD_SHIFT, VK_F12,
-};
-use windows::Win32::UI::Shell::{SHAppBarMessage, ABM_GETSTATE, ABM_SETSTATE, ABS_AUTOHIDE, APPBARDATA};
-use windows::Win32::UI::WindowsAndMessaging::{
-    FindWindowExW, GetMessageW, IsWindowVisible, ShowWindow, MSG, SW_HIDE, SW_SHOWNA, WM_HOTKEY,
-};
 use windows::Win32::Foundation::LPARAM;
+use windows::Win32::Foundation::{CloseHandle, HWND};
+use windows::Win32::System::Threading::{
+    INFINITE, OpenProcess, PROCESS_SYNCHRONIZE, WaitForSingleObject,
+};
+use windows::Win32::UI::Input::KeyboardAndMouse::{
+    MOD_ALT, MOD_CONTROL, MOD_NOREPEAT, MOD_SHIFT, RegisterHotKey, VK_F12,
+};
+use windows::Win32::UI::Shell::{
+    ABM_GETSTATE, ABM_SETSTATE, ABS_AUTOHIDE, APPBARDATA, SHAppBarMessage,
+};
+use windows::Win32::UI::WindowsAndMessaging::{
+    FindWindowExW, GetMessageW, IsWindowVisible, MSG, SW_HIDE, SW_SHOWNA, ShowWindow, WM_HOTKEY,
+};
+use windows::core::{PCWSTR, w};
 
 use crate::config::Config;
 
@@ -47,7 +51,11 @@ const WATCH_INTERVAL: Duration = Duration::from_millis(120);
 /// Whether the native taskbar is set to "automatically hide" (`None`: no taskbar window).
 fn autohide_state() -> Option<bool> {
     let tray = taskbar_windows().into_iter().next()?;
-    let mut data = APPBARDATA { cbSize: size_of::<APPBARDATA>() as u32, hWnd: tray, ..Default::default() };
+    let mut data = APPBARDATA {
+        cbSize: size_of::<APPBARDATA>() as u32,
+        hWnd: tray,
+        ..Default::default()
+    };
     // SAFETY: `data` is a fully initialised APPBARDATA with a correct `cbSize`, alive for the
     // whole call; ABM_GETSTATE only reads.
     let state = unsafe { SHAppBarMessage(ABM_GETSTATE, &mut data) } as u32;
@@ -56,7 +64,9 @@ fn autohide_state() -> Option<bool> {
 
 /// Switches the native taskbar to or from "automatically hide" (on every monitor at once).
 fn set_autohide(on: bool) {
-    let Some(tray) = taskbar_windows().into_iter().next() else { return };
+    let Some(tray) = taskbar_windows().into_iter().next() else {
+        return;
+    };
     let mut data = APPBARDATA {
         cbSize: size_of::<APPBARDATA>() as u32,
         hWnd: tray,
@@ -116,7 +126,9 @@ pub fn restore() {
 /// Hides or shows the native taskbar according to `config.json` (`hide_native_taskbar`, on by
 /// default). A config that cannot be read (half-edited file) changes nothing.
 pub fn apply(app: &AppHandle) {
-    let Ok(config) = Config::read(app) else { return };
+    let Ok(config) = Config::read(app) else {
+        return;
+    };
     let wanted = config.hide_native_taskbar;
     if wanted {
         WANTED_HIDDEN.store(true, Ordering::SeqCst);
@@ -145,10 +157,12 @@ pub fn start(app: &AppHandle) {
 
     // Explorer shows the taskbar again from time to time (restart, new monitor, Win key):
     // keep it hidden for as long as it is wanted.
-    std::thread::spawn(|| loop {
-        std::thread::sleep(WATCH_INTERVAL);
-        if WANTED_HIDDEN.load(Ordering::SeqCst) {
-            hide_all();
+    std::thread::spawn(|| {
+        loop {
+            std::thread::sleep(WATCH_INTERVAL);
+            if WANTED_HIDDEN.load(Ordering::SeqCst) {
+                hide_all();
+            }
         }
     });
 }
@@ -159,7 +173,12 @@ fn start_emergency_shortcut(app: &AppHandle) {
     std::thread::spawn(move || {
         // SAFETY: registers a hotkey for this thread's message queue, which it then reads.
         let registered = unsafe {
-            RegisterHotKey(None, 1, MOD_CONTROL | MOD_ALT | MOD_SHIFT | MOD_NOREPEAT, u32::from(VK_F12.0))
+            RegisterHotKey(
+                None,
+                1,
+                MOD_CONTROL | MOD_ALT | MOD_SHIFT | MOD_NOREPEAT,
+                u32::from(VK_F12.0),
+            )
         };
         if registered.is_err() {
             eprintln!("cannot register the emergency shortcut (Ctrl+Alt+Shift+F12)");
@@ -182,13 +201,21 @@ fn start_emergency_shortcut(app: &AppHandle) {
 /// with its children would stop the watchdog too, and nobody would restore the taskbar. So the
 /// process is created with the shell (`explorer.exe`) as its parent.
 fn start_watchdog() {
-    let Ok(exe) = std::env::current_exe() else { return };
+    let Ok(exe) = std::env::current_exe() else {
+        return;
+    };
     // Whether the taskbar was already "automatically hide" before us: the watchdog must not
     // switch it off then. Read before anything is changed.
     let was_autohide = u8::from(autohide_state().unwrap_or(true));
-    let command = format!("\"{}\" {WATCHDOG_ARG} {} {was_autohide}", exe.display(), std::process::id());
+    let command = format!(
+        "\"{}\" {WATCHDOG_ARG} {} {was_autohide}",
+        exe.display(),
+        std::process::id()
+    );
     if let Err(err) = spawn_as_child_of_shell(&command) {
-        eprintln!("cannot start the watchdog as a child of the shell ({err:#}): using a plain child");
+        eprintln!(
+            "cannot start the watchdog as a child of the shell ({err:#}): using a plain child"
+        );
         spawn_plain_child(&exe, was_autohide);
     }
 }
@@ -208,26 +235,31 @@ fn spawn_plain_child(exe: &std::path::Path, was_autohide: u8) {
 
 /// Creates a detached process whose parent is the process that owns the native taskbar.
 fn spawn_as_child_of_shell(command: &str) -> anyhow::Result<()> {
-    use std::ffi::c_void;
     use anyhow::Context;
-    use windows::core::PWSTR;
+    use std::ffi::c_void;
     use windows::Win32::Foundation::HANDLE;
     use windows::Win32::System::Threading::{
-        CreateProcessW, DeleteProcThreadAttributeList, InitializeProcThreadAttributeList, UpdateProcThreadAttribute,
-        CREATE_NEW_PROCESS_GROUP, DETACHED_PROCESS, EXTENDED_STARTUPINFO_PRESENT, LPPROC_THREAD_ATTRIBUTE_LIST,
-        PROCESS_CREATE_PROCESS, PROCESS_INFORMATION, STARTUPINFOEXW, STARTUPINFOW,
+        CREATE_NEW_PROCESS_GROUP, CreateProcessW, DETACHED_PROCESS, DeleteProcThreadAttributeList,
+        EXTENDED_STARTUPINFO_PRESENT, InitializeProcThreadAttributeList,
+        LPPROC_THREAD_ATTRIBUTE_LIST, PROCESS_CREATE_PROCESS, PROCESS_INFORMATION, STARTUPINFOEXW,
+        STARTUPINFOW, UpdateProcThreadAttribute,
     };
     use windows::Win32::UI::WindowsAndMessaging::GetWindowThreadProcessId;
+    use windows::core::PWSTR;
 
     /// `PROC_THREAD_ATTRIBUTE_PARENT_PROCESS`.
     const PARENT_PROCESS_ATTRIBUTE: usize = 0x0002_0000;
 
-    let tray = taskbar_windows().into_iter().next().context("no taskbar window")?;
+    let tray = taskbar_windows()
+        .into_iter()
+        .next()
+        .context("no taskbar window")?;
     let mut shell_pid = 0u32;
     // SAFETY: `shell_pid` is a writable u32 and `tray` a handle Windows just gave us.
     unsafe { GetWindowThreadProcessId(tray, Some(&mut shell_pid)) };
     // SAFETY: opens a handle on the shell process with the one right needed to be a parent.
-    let parent = unsafe { OpenProcess(PROCESS_CREATE_PROCESS, false, shell_pid) }.context("cannot open the shell")?;
+    let parent = unsafe { OpenProcess(PROCESS_CREATE_PROCESS, false, shell_pid) }
+        .context("cannot open the shell")?;
 
     // The attribute list: sized by a first call that is expected to "fail", then filled.
     let mut size = 0usize;
@@ -244,50 +276,53 @@ fn spawn_as_child_of_shell(command: &str) -> anyhow::Result<()> {
         return Err(anyhow::anyhow!(err).context("cannot prepare the process attributes"));
     }
     let result: anyhow::Result<()> = (|| {
-            let handle: HANDLE = parent;
-            // SAFETY: `handle` lives until after CreateProcessW; the size is that of a HANDLE.
-            unsafe {
-                UpdateProcThreadAttribute(
-                    list,
-                    0,
-                    PARENT_PROCESS_ATTRIBUTE,
-                    Some(std::ptr::from_ref(&handle).cast::<c_void>()),
-                    size_of::<HANDLE>(),
-                    None,
-                    None,
-                )
-            }
-            .context("cannot set the parent process")?;
+        let handle: HANDLE = parent;
+        // SAFETY: `handle` lives until after CreateProcessW; the size is that of a HANDLE.
+        unsafe {
+            UpdateProcThreadAttribute(
+                list,
+                0,
+                PARENT_PROCESS_ATTRIBUTE,
+                Some(std::ptr::from_ref(&handle).cast::<c_void>()),
+                size_of::<HANDLE>(),
+                None,
+                None,
+            )
+        }
+        .context("cannot set the parent process")?;
 
-            let startup = STARTUPINFOEXW {
-                StartupInfo: STARTUPINFOW { cb: size_of::<STARTUPINFOEXW>() as u32, ..Default::default() },
-                lpAttributeList: list,
-            };
-            let mut line: Vec<u16> = command.encode_utf16().chain(std::iter::once(0)).collect();
-            let mut info = PROCESS_INFORMATION::default();
-            // SAFETY: `line` is a writable NUL-terminated command line, `startup` is a valid
-            // STARTUPINFOEXW (its StartupInfo is first, as the API expects), `info` is writable.
-            unsafe {
-                CreateProcessW(
-                    None,
-                    Some(PWSTR(line.as_mut_ptr())),
-                    None,
-                    None,
-                    false,
-                    EXTENDED_STARTUPINFO_PRESENT | DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP,
-                    None,
-                    None,
-                    std::ptr::from_ref(&startup).cast::<STARTUPINFOW>(),
-                    &mut info,
-                )
-            }
-            .context("cannot create the process")?;
-            // SAFETY: both handles were just returned by CreateProcessW.
-            unsafe {
-                let _ = CloseHandle(info.hThread);
-                let _ = CloseHandle(info.hProcess);
-            }
-            Ok(())
+        let startup = STARTUPINFOEXW {
+            StartupInfo: STARTUPINFOW {
+                cb: size_of::<STARTUPINFOEXW>() as u32,
+                ..Default::default()
+            },
+            lpAttributeList: list,
+        };
+        let mut line: Vec<u16> = command.encode_utf16().chain(std::iter::once(0)).collect();
+        let mut info = PROCESS_INFORMATION::default();
+        // SAFETY: `line` is a writable NUL-terminated command line, `startup` is a valid
+        // STARTUPINFOEXW (its StartupInfo is first, as the API expects), `info` is writable.
+        unsafe {
+            CreateProcessW(
+                None,
+                Some(PWSTR(line.as_mut_ptr())),
+                None,
+                None,
+                false,
+                EXTENDED_STARTUPINFO_PRESENT | DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP,
+                None,
+                None,
+                std::ptr::from_ref(&startup).cast::<STARTUPINFOW>(),
+                &mut info,
+            )
+        }
+        .context("cannot create the process")?;
+        // SAFETY: both handles were just returned by CreateProcessW.
+        unsafe {
+            let _ = CloseHandle(info.hThread);
+            let _ = CloseHandle(info.hProcess);
+        }
+        Ok(())
     })();
     // SAFETY: the list was initialised above (the early return covers the failure), and
     // nothing uses it any more.

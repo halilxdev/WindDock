@@ -4,12 +4,12 @@
 
 use std::path::PathBuf;
 
-use windows::core::PCWSTR;
 use windows::Win32::Foundation::HWND;
 use windows::Win32::UI::Controls::Dialogs::{
-    GetOpenFileNameW, GetSaveFileNameW, OFN_EXPLORER, OFN_FILEMUSTEXIST, OFN_NOCHANGEDIR, OFN_OVERWRITEPROMPT,
-    OFN_PATHMUSTEXIST, OPENFILENAMEW,
+    GetOpenFileNameW, GetSaveFileNameW, OFN_EXPLORER, OFN_FILEMUSTEXIST, OFN_NOCHANGEDIR,
+    OFN_OVERWRITEPROMPT, OFN_PATHMUSTEXIST, OPENFILENAMEW,
 };
+use windows::core::PCWSTR;
 
 /// Longest path the dialog can return, in UTF-16 units.
 const PATH_CAPACITY: usize = 1024;
@@ -35,12 +35,21 @@ fn path_from(buffer: &[u16]) -> Option<PathBuf> {
 }
 
 /// Shows the dialog. `open` picks an existing file, otherwise it asks where to save.
-fn show(owner: HWND, open: bool, title: &str, filter_label: &str, default_name: &str) -> Option<PathBuf> {
+fn show(
+    owner: HWND,
+    open: bool,
+    title: &str,
+    filter_label: &str,
+    default_name: &str,
+) -> Option<PathBuf> {
     let filter = filter(filter_label, "*.json");
     let title = wide(title);
     let extension = wide("json");
     let mut buffer = vec![0u16; PATH_CAPACITY];
-    let name: Vec<u16> = default_name.encode_utf16().take(PATH_CAPACITY - 1).collect();
+    let name: Vec<u16> = default_name
+        .encode_utf16()
+        .take(PATH_CAPACITY - 1)
+        .collect();
     buffer[..name.len()].copy_from_slice(&name);
 
     let mut dialog = OPENFILENAMEW {
@@ -77,7 +86,12 @@ pub fn pick_open(owner: HWND, title: &str, filter_label: &str) -> Option<PathBuf
 }
 
 /// Asks the user where to save a `.json` file, suggesting `default_name`.
-pub fn pick_save(owner: HWND, title: &str, filter_label: &str, default_name: &str) -> Option<PathBuf> {
+pub fn pick_save(
+    owner: HWND,
+    title: &str,
+    filter_label: &str,
+    default_name: &str,
+) -> Option<PathBuf> {
     show(owner, false, title, filter_label, default_name)
 }
 
@@ -89,7 +103,11 @@ mod tests {
     fn the_filter_is_double_nul_terminated() {
         let units = filter("JSON", "*.json");
         assert_eq!(&units[units.len() - 2..], &[0, 0]);
-        assert_eq!(units.iter().filter(|&&unit| unit == 0).count(), 3, "label NUL, pattern NUL, final NUL");
+        assert_eq!(
+            units.iter().filter(|&&unit| unit == 0).count(),
+            3,
+            "label NUL, pattern NUL, final NUL"
+        );
     }
 
     #[test]

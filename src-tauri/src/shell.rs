@@ -1,8 +1,8 @@
 //! Talking to the Windows shell: opening pages, links and apps.
 
-use windows::core::{w, PCWSTR};
 use windows::Win32::UI::Shell::ShellExecuteW;
 use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+use windows::core::{PCWSTR, w};
 
 /// Only these targets may be opened from the frontend: Windows Settings pages.
 fn is_allowed_target(target: &str) -> bool {
@@ -25,7 +25,14 @@ pub fn shell_open(target: &str) {
     // SAFETY: `wide` is NUL-terminated and outlives the call; the other string arguments
     // are static or null, which ShellExecuteW accepts.
     unsafe {
-        ShellExecuteW(None, w!("open"), PCWSTR(wide.as_ptr()), PCWSTR::null(), PCWSTR::null(), SW_SHOWNORMAL);
+        ShellExecuteW(
+            None,
+            w!("open"),
+            PCWSTR(wide.as_ptr()),
+            PCWSTR::null(),
+            PCWSTR::null(),
+            SW_SHOWNORMAL,
+        );
     }
 }
 

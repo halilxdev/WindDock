@@ -2,11 +2,11 @@
 //! above a bar button. The window is created hidden at start-up and reused; its content
 //! (React) is chosen by the `kind` of the request.
 
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
-use anyhow::{anyhow, Context, Result};
+use anyhow::{Context, Result, anyhow};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use windows::Win32::Foundation::RECT;
@@ -136,10 +136,16 @@ pub fn is_open_for(app: &AppHandle, label: &str) -> bool {
         .ok()
         .and_then(|origin| origin.as_ref().map(|(bar, _)| bar == label))
         .unwrap_or(false);
-    let open = state.content.lock().map(|content| content.is_some()).unwrap_or(false);
+    let open = state
+        .content
+        .lock()
+        .map(|content| content.is_some())
+        .unwrap_or(false);
     from_bar
         && open
-        && app.get_webview_window(LABEL).is_some_and(|popup| popup.is_visible().unwrap_or(false))
+        && app
+            .get_webview_window(LABEL)
+            .is_some_and(|popup| popup.is_visible().unwrap_or(false))
 }
 
 /// Hides the popup only if it is still the one opened as `generation`.
@@ -152,8 +158,16 @@ pub fn hide_if(app: &AppHandle, generation: u64) -> Result<()> {
 
 /// Opens the popup above `bar`, or over the bar's whole monitor when `full_screen` (the Start
 /// screen).
-fn show(app: &AppHandle, bar: &WebviewWindow, request: PopupRequest, state: &PopupState, full_screen: bool) -> Result<()> {
-    let popup = app.get_webview_window(LABEL).context("the popup window does not exist")?;
+fn show(
+    app: &AppHandle,
+    bar: &WebviewWindow,
+    request: PopupRequest,
+    state: &PopupState,
+    full_screen: bool,
+) -> Result<()> {
+    let popup = app
+        .get_webview_window(LABEL)
+        .context("the popup window does not exist")?;
     let same = state
         .content
         .lock()
@@ -187,7 +201,16 @@ fn show(app: &AppHandle, bar: &WebviewWindow, request: PopupRequest, state: &Pop
     let left = (centre - width / 2).clamp(min_left, max_left);
     let bottom = geometry.rect.top - gap;
     let placement = Placement {
-        rect: if full_screen { geometry.monitor } else { RECT { left, top: bottom - height, right: left + width, bottom } },
+        rect: if full_screen {
+            geometry.monitor
+        } else {
+            RECT {
+                left,
+                top: bottom - height,
+                right: left + width,
+                bottom,
+            }
+        },
     };
 
     if let Ok(mut origin) = state.origin.lock() {
@@ -199,7 +222,10 @@ fn show(app: &AppHandle, bar: &WebviewWindow, request: PopupRequest, state: &Pop
         monitor_id: geometry.monitor_id,
         payload: request.payload,
     };
-    *state.content.lock().map_err(|_| anyhow!("popup state poisoned"))? = Some(content.clone());
+    *state
+        .content
+        .lock()
+        .map_err(|_| anyhow!("popup state poisoned"))? = Some(content.clone());
 
     let hwnd = popup.hwnd()?;
     // The blur is only for the full-screen Start screen (a rectangle): a small rounded popup
@@ -211,9 +237,7 @@ fn show(app: &AppHandle, bar: &WebviewWindow, request: PopupRequest, state: &Pop
     // Placed twice for the DPI change when the popup moves between monitors.
     appbar::place_window(hwnd, placement, true)?;
     appbar::place_window(hwnd, placement, true)?;
-    if full_screen
-        && let Err(err) = backdrop::set_blur(hwnd, true)
-    {
+    if full_screen && let Err(err) = backdrop::set_blur(hwnd, true) {
         eprintln!("no blur behind the Start screen: {err:#}");
     }
     let generation = state.generation.fetch_add(1, Ordering::SeqCst) + 1;
@@ -252,7 +276,11 @@ fn open_kind(
     payload: serde_json::Value,
     state: &PopupState,
 ) -> Result<()> {
-    let (width, height) = if kind == "search" { SEARCH_SIZE } else { START_SIZE };
+    let (width, height) = if kind == "search" {
+        SEARCH_SIZE
+    } else {
+        START_SIZE
+    };
     let request = PopupRequest {
         key: kind.to_string(),
         kind: kind.to_string(),
@@ -266,15 +294,30 @@ fn open_kind(
 
 /// The Start button of a bar.
 #[tauri::command]
-pub fn open_start(app: AppHandle, window: WebviewWindow, state: tauri::State<'_, PopupState>) -> Result<(), String> {
-    open_kind(&app, &window, "start", serde_json::Value::Null, &state).map_err(|err| format!("{err:#}"))
+pub fn open_start(
+    app: AppHandle,
+    window: WebviewWindow,
+    state: tauri::State<'_, PopupState>,
+) -> Result<(), String> {
+    open_kind(&app, &window, "start", serde_json::Value::Null, &state)
+        .map_err(|err| format!("{err:#}"))
 }
 
 /// The Search button of a bar.
 #[tauri::command]
-pub fn open_search(app: AppHandle, window: WebviewWindow, state: tauri::State<'_, PopupState>) -> Result<(), String> {
-    open_kind(&app, &window, "search", serde_json::json!({ "query": "" }), &state)
-        .map_err(|err| format!("{err:#}"))
+pub fn open_search(
+    app: AppHandle,
+    window: WebviewWindow,
+    state: tauri::State<'_, PopupState>,
+) -> Result<(), String> {
+    open_kind(
+        &app,
+        &window,
+        "search",
+        serde_json::json!({ "query": "" }),
+        &state,
+    )
+    .map_err(|err| format!("{err:#}"))
 }
 
 /// Typing in the Start popup switches it to Search, in the same place, starting with `query`.
@@ -293,18 +336,31 @@ pub fn popup_switch(
         .map(|(label, _)| label.clone())
         .ok_or("no popup is open")?;
     let bar = app.get_webview_window(&label).ok_or("the bar is gone")?;
-    open_kind(&app, &bar, &kind, serde_json::json!({ "query": query }), &state)
-        .map_err(|err| format!("{err:#}"))
+    open_kind(
+        &app,
+        &bar,
+        &kind,
+        serde_json::json!({ "query": query }),
+        &state,
+    )
+    .map_err(|err| format!("{err:#}"))
 }
 
 /// The Windows key (see `keyhook.rs`): opens the Start popup on the bar of the monitor the
 /// mouse is on, or closes it.
 pub fn open_start_from_keyboard(app: &AppHandle) {
-    let Some(label) = bars::bar_under_cursor(app) else { return };
-    let Some(bar) = app.get_webview_window(&label) else { return };
+    let Some(label) = bars::bar_under_cursor(app) else {
+        return;
+    };
+    let Some(bar) = app.get_webview_window(&label) else {
+        return;
+    };
     // A hidden dock comes up under its Start popup (it stays while the popup is open), except
     // over a full-screen window.
-    if bars::is_auto_hide(app, &label) && !bars::is_revealed(app, &label) && !crate::fullscreen::is_covered(&label) {
+    if bars::is_auto_hide(app, &label)
+        && !bars::is_revealed(app, &label)
+        && !crate::fullscreen::is_covered(&label)
+    {
         bars::reveal(app, &label);
     }
     let state = app.state::<PopupState>();

@@ -35,7 +35,10 @@ fn cursor_over(hwnd: HWND) -> bool {
     // SAFETY: both out-pointers are valid for the duration of the calls; `hwnd` is a
     // window of this process (if it is gone the call fails and we report "not over").
     let ok = unsafe { GetCursorPos(&mut point).is_ok() && GetWindowRect(hwnd, &mut rect).is_ok() };
-    ok && point.x >= rect.left && point.x < rect.right && point.y >= rect.top && point.y < rect.bottom
+    ok && point.x >= rect.left
+        && point.x < rect.right
+        && point.y >= rect.top
+        && point.y < rect.bottom
 }
 
 /// Starts watching for the popup opened as `generation`. The thread ends by itself as soon

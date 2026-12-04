@@ -52,7 +52,9 @@ pub fn start(app: &AppHandle) {
             }
             let Some(point) = cursor() else { continue };
             for label in labels {
-                let Some(geometry) = bars::geometry(&app, &label) else { continue };
+                let Some(geometry) = bars::geometry(&app, &label) else {
+                    continue;
+                };
                 let revealed = bars::is_revealed(&app, &label);
 
                 // Never over a video or a game in full screen.
@@ -92,7 +94,12 @@ pub fn start(app: &AppHandle) {
                     || bars::is_dragging(&label)
                 {
                     away.remove(&label);
-                } else if away.entry(label.clone()).or_insert_with(Instant::now).elapsed() >= HIDE_DELAY {
+                } else if away
+                    .entry(label.clone())
+                    .or_insert_with(Instant::now)
+                    .elapsed()
+                    >= HIDE_DELAY
+                {
                     away.remove(&label);
                     bars::conceal(&app, &label, true);
                 }

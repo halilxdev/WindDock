@@ -2,7 +2,7 @@
 //! without freezing the interface.
 
 use anyhow::Result;
-use windows::Win32::System::Com::{CoInitializeEx, COINIT_MULTITHREADED};
+use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx};
 
 /// Runs `work` on a worker thread (COM initialised there) and returns its result in the
 /// error type Tauri commands use.

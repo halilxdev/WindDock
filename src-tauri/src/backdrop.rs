@@ -7,10 +7,10 @@
 
 use std::ffi::c_void;
 
-use anyhow::{bail, Result};
-use windows::core::{s, w};
+use anyhow::{Result, bail};
 use windows::Win32::Foundation::HWND;
 use windows::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryW};
+use windows::core::{s, w};
 
 /// `WCA_ACCENT_POLICY`.
 const WCA_ACCENT_POLICY: u32 = 19;
@@ -34,14 +34,19 @@ struct WindowCompositionAttribData {
     size_of_data: usize,
 }
 
-type SetWindowCompositionAttribute = unsafe extern "system" fn(HWND, *mut WindowCompositionAttribData) -> i32;
+type SetWindowCompositionAttribute =
+    unsafe extern "system" fn(HWND, *mut WindowCompositionAttribData) -> i32;
 
 /// Turns the blur behind `hwnd` on or off. Call it once the window is shown: Windows resets
 /// the accent of a window that is shown afterwards.
 pub fn set_blur(hwnd: HWND, on: bool) -> Result<()> {
     let (r, g, b, a) = TINT;
     let mut policy = AccentPolicy {
-        accent_state: if on { ACCENT_ACRYLIC_BLUR_BEHIND } else { ACCENT_DISABLED },
+        accent_state: if on {
+            ACCENT_ACRYLIC_BLUR_BEHIND
+        } else {
+            ACCENT_DISABLED
+        },
         accent_flags: 0,
         // The compositor expects 0xAABBGGRR.
         gradient_color: u32::from_le_bytes([r, g, b, a]),

@@ -21,7 +21,9 @@ static ISSUES: Mutex<Vec<Issue>> = Mutex::new(Vec::new());
 /// Records (`Some`) or clears (`None`) the problem of `source`, and tells the windows when
 /// the list changed.
 pub fn report(app: &AppHandle, source: &'static str, problem: Option<String>) {
-    let Ok(mut issues) = ISSUES.lock() else { return };
+    let Ok(mut issues) = ISSUES.lock() else {
+        return;
+    };
     let before = issues.clone();
     issues.retain(|issue| issue.source != source);
     if let Some(message) = problem {
@@ -35,5 +37,8 @@ pub fn report(app: &AppHandle, source: &'static str, problem: Option<String>) {
 /// The frontend asks for the list when it starts (events only cover later changes).
 #[tauri::command]
 pub fn config_issues() -> Vec<Issue> {
-    ISSUES.lock().map(|issues| issues.clone()).unwrap_or_default()
+    ISSUES
+        .lock()
+        .map(|issues| issues.clone())
+        .unwrap_or_default()
 }

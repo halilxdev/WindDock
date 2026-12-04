@@ -48,11 +48,17 @@ pub struct Look {
 impl Default for Look {
     /// The values of `global.css`.
     fn default() -> Self {
-        Self { height_landscape: 88.0, height_portrait: 68.0 }
+        Self {
+            height_landscape: 88.0,
+            height_portrait: 68.0,
+        }
     }
 }
 
-static LOOK: Mutex<Look> = Mutex::new(Look { height_landscape: 88.0, height_portrait: 68.0 });
+static LOOK: Mutex<Look> = Mutex::new(Look {
+    height_landscape: 88.0,
+    height_portrait: 68.0,
+});
 
 /// The sizes of the current theme.
 pub fn look() -> Look {
@@ -60,10 +66,22 @@ pub fn look() -> Look {
 }
 
 /// `88px` or `88` -> 88.0, kept within `min..=max` (a theme cannot make the dock unusable).
-fn pixels(variables: &HashMap<String, String>, name: &str, default: f64, min: f64, max: f64) -> f64 {
+fn pixels(
+    variables: &HashMap<String, String>,
+    name: &str,
+    default: f64,
+    min: f64,
+    max: f64,
+) -> f64 {
     variables
         .get(name)
-        .and_then(|text| text.trim().trim_end_matches("px").trim().parse::<f64>().ok())
+        .and_then(|text| {
+            text.trim()
+                .trim_end_matches("px")
+                .trim()
+                .parse::<f64>()
+                .ok()
+        })
         .filter(|value| value.is_finite())
         .map_or(default, |value| value.clamp(min, max))
 }
@@ -71,8 +89,20 @@ fn pixels(variables: &HashMap<String, String>, name: &str, default: f64, min: f6
 fn look_from(variables: &HashMap<String, String>) -> Look {
     let default = Look::default();
     Look {
-        height_landscape: pixels(variables, "--bar-height", default.height_landscape, 40.0, 200.0),
-        height_portrait: pixels(variables, "--bar-height-portrait", default.height_portrait, 40.0, 200.0),
+        height_landscape: pixels(
+            variables,
+            "--bar-height",
+            default.height_landscape,
+            40.0,
+            200.0,
+        ),
+        height_portrait: pixels(
+            variables,
+            "--bar-height-portrait",
+            default.height_portrait,
+            40.0,
+            200.0,
+        ),
     }
 }
 
@@ -99,12 +129,19 @@ pub fn list(app: &AppHandle) -> Vec<String> {
 }
 
 fn theme_path(app: &AppHandle, name: &str) -> Result<PathBuf> {
-    Ok(app.path().app_config_dir()?.join(THEMES_DIR).join(format!("{name}.json")))
+    Ok(app
+        .path()
+        .app_config_dir()?
+        .join(THEMES_DIR)
+        .join(format!("{name}.json")))
 }
 
 /// A theme name is a plain file name: no folder separators, no `..`.
 fn is_plain_name(name: &str) -> bool {
-    !name.is_empty() && name.chars().all(|c| c.is_alphanumeric() || matches!(c, '-' | '_' | ' '))
+    !name.is_empty()
+        && name
+            .chars()
+            .all(|c| c.is_alphanumeric() || matches!(c, '-' | '_' | ' '))
 }
 
 fn load_variables(app: &AppHandle, name: &str) -> Result<HashMap<String, String>> {
@@ -117,9 +154,14 @@ fn load_variables(app: &AppHandle, name: &str) -> Result<HashMap<String, String>
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(HashMap::new()),
         Err(err) => return Err(err).with_context(|| format!("cannot read the theme {name}")),
     };
-    let file: ThemeFile = serde_json::from_str(&text).with_context(|| format!("invalid theme {name}"))?;
+    let file: ThemeFile =
+        serde_json::from_str(&text).with_context(|| format!("invalid theme {name}"))?;
     // Only CSS custom properties: a theme cannot set anything else.
-    Ok(file.variables.into_iter().filter(|(key, _)| key.starts_with("--")).collect())
+    Ok(file
+        .variables
+        .into_iter()
+        .filter(|(key, _)| key.starts_with("--"))
+        .collect())
 }
 
 /// Largest theme file accepted (an imported file is untrusted input).
@@ -144,7 +186,10 @@ fn parse_imported(text: &str) -> Result<HashMap<String, String>> {
         })
         .collect();
     anyhow::ensure!(!variables.is_empty(), "the theme has no usable variable");
-    anyhow::ensure!(variables.len() <= MAX_VARIABLES, "the theme has too many variables");
+    anyhow::ensure!(
+        variables.len() <= MAX_VARIABLES,
+        "the theme has too many variables"
+    );
     Ok(variables)
 }
 
@@ -153,7 +198,13 @@ fn parse_imported(text: &str) -> Result<HashMap<String, String>> {
 fn free_name(app: &AppHandle, wanted: &str) -> String {
     let cleaned: String = wanted
         .chars()
-        .map(|c| if c.is_alphanumeric() || matches!(c, '-' | '_' | ' ') { c } else { '-' })
+        .map(|c| {
+            if c.is_alphanumeric() || matches!(c, '-' | '_' | ' ') {
+                c
+            } else {
+                '-'
+            }
+        })
         .collect();
     let base = match cleaned.trim() {
         "" | "default" => "imported".to_string(),
@@ -179,18 +230,24 @@ pub async fn import_theme(
     filter_label: String,
 ) -> Result<Option<String>, String> {
     let owner = window.hwnd().map_err(|err| err.to_string())?;
-    let Some(path) = crate::file_dialog::pick_open(owner, &title, &filter_label) else { return Ok(None) };
+    let Some(path) = crate::file_dialog::pick_open(owner, &title, &filter_label) else {
+        return Ok(None);
+    };
     let import = || -> Result<String> {
         let text = std::fs::read_to_string(&path).context("cannot read the file")?;
         let variables = parse_imported(&text)?;
-        let stem = path.file_stem().and_then(|stem| stem.to_str()).unwrap_or("imported");
+        let stem = path
+            .file_stem()
+            .and_then(|stem| stem.to_str())
+            .unwrap_or("imported");
         let name = free_name(&app, stem);
         let target = theme_path(&app, &name)?;
         if let Some(dir) = target.parent() {
             std::fs::create_dir_all(dir).context("cannot create the themes folder")?;
         }
         let file = serde_json::json!({ "variables": variables });
-        std::fs::write(&target, serde_json::to_string_pretty(&file)?).context("cannot save the theme")?;
+        std::fs::write(&target, serde_json::to_string_pretty(&file)?)
+            .context("cannot save the theme")?;
         Ok(name)
     };
     import().map(Some).map_err(|err| format!("{err:#}"))
@@ -213,7 +270,9 @@ pub async fn export_theme(
         return Err("the theme file does not exist".into());
     }
     let owner = window.hwnd().map_err(|err| err.to_string())?;
-    let Some(target) = crate::file_dialog::pick_save(owner, &title, &filter_label, &format!("{name}.json")) else {
+    let Some(target) =
+        crate::file_dialog::pick_save(owner, &title, &filter_label, &format!("{name}.json"))
+    else {
         return Ok(false);
     };
     std::fs::copy(&source, &target).map_err(|err| format!("cannot save the file: {err}"))?;
@@ -234,7 +293,11 @@ pub fn current(app: &AppHandle) -> Option<UiSettings> {
             return None;
         }
     };
-    Some(UiSettings { language: config.language, theme: config.theme, variables })
+    Some(UiSettings {
+        language: config.language,
+        theme: config.theme,
+        variables,
+    })
 }
 
 /// Takes the settings into account: the backend keeps the sizes it needs, then every window
@@ -289,9 +352,16 @@ mod tests {
         variables.insert("--bar-height-portrait".to_string(), "5px".to_string());
         let look = look_from(&variables);
         assert_eq!(look.height_landscape, 96.0);
-        assert_eq!(look.height_portrait, 40.0, "too small: raised to the minimum");
+        assert_eq!(
+            look.height_portrait, 40.0,
+            "too small: raised to the minimum"
+        );
         variables.insert("--bar-height".to_string(), "oops".to_string());
-        assert_eq!(look_from(&variables).height_landscape, 88.0, "not a number: the default");
+        assert_eq!(
+            look_from(&variables).height_landscape,
+            88.0,
+            "not a number: the default"
+        );
     }
 
     #[test]
@@ -304,13 +374,20 @@ mod tests {
         assert_eq!(keys, ["--bar-tint", "--ok"]);
         assert!(parse_imported("{}").is_err(), "no variable");
         assert!(parse_imported("not json").is_err());
-        assert!(parse_imported(&" ".repeat(MAX_THEME_BYTES + 1)).is_err(), "too big");
+        assert!(
+            parse_imported(&" ".repeat(MAX_THEME_BYTES + 1)).is_err(),
+            "too big"
+        );
     }
 
     #[test]
     fn a_theme_file_lists_variables() {
-        let file: ThemeFile = serde_json::from_str(r#"{ "variables": { "--bar-opacity": "0.3" } }"#).expect("valid");
-        assert_eq!(file.variables.get("--bar-opacity").map(String::as_str), Some("0.3"));
+        let file: ThemeFile =
+            serde_json::from_str(r#"{ "variables": { "--bar-opacity": "0.3" } }"#).expect("valid");
+        assert_eq!(
+            file.variables.get("--bar-opacity").map(String::as_str),
+            Some("0.3")
+        );
         let empty: ThemeFile = serde_json::from_str("{}").expect("valid");
         assert!(empty.variables.is_empty());
     }

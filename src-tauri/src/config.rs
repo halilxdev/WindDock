@@ -123,7 +123,12 @@ impl MonitorConfig {
     pub fn elements_or_default(&self, orientation: Orientation) -> Vec<BarElement> {
         self.elements.clone().unwrap_or_else(|| match orientation {
             Orientation::Landscape | Orientation::Portrait => {
-                vec![BarElement::Start, BarElement::Windows, BarElement::System, BarElement::Clock]
+                vec![
+                    BarElement::Start,
+                    BarElement::Windows,
+                    BarElement::System,
+                    BarElement::Clock,
+                ]
             }
         })
     }
@@ -162,8 +167,7 @@ impl Config {
     pub fn read(app: &AppHandle) -> Result<Self> {
         let path = Self::path(app)?;
         match std::fs::read_to_string(&path) {
-            Ok(text) => serde_json::from_str(&text)
-                .with_context(|| format!("invalid {FILE_NAME}")),
+            Ok(text) => serde_json::from_str(&text).with_context(|| format!("invalid {FILE_NAME}")),
             Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(Self::default()),
             Err(err) => Err(err).with_context(|| format!("cannot read {FILE_NAME}")),
         }
@@ -205,23 +209,29 @@ impl Config {
     /// modified, replaced or deleted.
     /// The returned watcher must be kept alive. Editors often save through a temporary file
     /// and a rename, so the folder is watched rather than the file itself.
-    pub fn watch(app: &AppHandle, on_change: impl Fn() + Send + 'static) -> Result<RecommendedWatcher> {
+    pub fn watch(
+        app: &AppHandle,
+        on_change: impl Fn() + Send + 'static,
+    ) -> Result<RecommendedWatcher> {
         let dir = Self::path(app)?
             .parent()
             .map(PathBuf::from)
             .context("config path has no parent folder")?;
         std::fs::create_dir_all(&dir).context("cannot create the config folder")?;
 
-        let mut watcher = notify::recommended_watcher(move |event: notify::Result<notify::Event>| {
-            if let Ok(event) = event
-                && event.paths.iter().any(|path| {
-                    path.file_name() == Some(OsStr::new(FILE_NAME))
-                        || path.components().any(|part| part.as_os_str() == OsStr::new(crate::theme::THEMES_DIR))
-                })
-            {
-                on_change();
-            }
-        })?;
+        let mut watcher =
+            notify::recommended_watcher(move |event: notify::Result<notify::Event>| {
+                if let Ok(event) = event
+                    && event.paths.iter().any(|path| {
+                        path.file_name() == Some(OsStr::new(FILE_NAME))
+                            || path.components().any(|part| {
+                                part.as_os_str() == OsStr::new(crate::theme::THEMES_DIR)
+                            })
+                    })
+                {
+                    on_change();
+                }
+            })?;
         watcher.watch(&dir, RecursiveMode::Recursive)?;
         Ok(watcher)
     }
@@ -238,7 +248,8 @@ mod tests {
             "app_order": ["c:/apps/a.exe"], "max_apps": 6 } } }"#;
         let config: Config = serde_json::from_str(text).expect("valid config");
         let again: Config =
-            serde_json::from_str(&serde_json::to_string(&config).expect("serialises")).expect("valid");
+            serde_json::from_str(&serde_json::to_string(&config).expect("serialises"))
+                .expect("valid");
         let monitor = again.monitor("display1");
         assert_eq!(monitor.pinned.len(), 1);
         assert_eq!(monitor.pinned[0].name, "A");
@@ -258,13 +269,30 @@ mod tests {
         )
         .expect("valid config");
         let plain = config.monitor_for("plain", "main");
-        assert_eq!((plain.elements, plain.max_apps), (Some(vec![BarElement::Clock]), 5));
+        assert_eq!(
+            (plain.elements, plain.max_apps),
+            (Some(vec![BarElement::Clock]), 5)
+        );
         assert_eq!(plain.windows_scope, WindowsScope::Monitor);
         assert!(!plain.auto_hide);
-        assert_eq!(config.monitor_for("unknown", "main").max_apps, 5, "no entry: follows");
-        assert_eq!(config.monitor_for("custom", "main").elements, Some(vec![BarElement::Start]));
-        assert_eq!(config.monitor_for("chosen", "main").elements, Some(vec![BarElement::Clock]));
-        assert_eq!(config.monitor_for("main", "main").max_apps, 5, "the main monitor never follows");
+        assert_eq!(
+            config.monitor_for("unknown", "main").max_apps,
+            5,
+            "no entry: follows"
+        );
+        assert_eq!(
+            config.monitor_for("custom", "main").elements,
+            Some(vec![BarElement::Start])
+        );
+        assert_eq!(
+            config.monitor_for("chosen", "main").elements,
+            Some(vec![BarElement::Clock])
+        );
+        assert_eq!(
+            config.monitor_for("main", "main").max_apps,
+            5,
+            "the main monitor never follows"
+        );
     }
 
     #[test]
@@ -285,17 +313,28 @@ mod tests {
     #[test]
     fn language_and_theme_have_defaults() {
         let config: Config = serde_json::from_str("{}").expect("valid config");
-        assert_eq!((config.language.as_str(), config.theme.as_str()), ("auto", "default"));
-        let config: Config = serde_json::from_str(r#"{ "language": "fr", "theme": "night" }"#).expect("valid");
-        assert_eq!((config.language.as_str(), config.theme.as_str()), ("fr", "night"));
+        assert_eq!(
+            (config.language.as_str(), config.theme.as_str()),
+            ("auto", "default")
+        );
+        let config: Config =
+            serde_json::from_str(r#"{ "language": "fr", "theme": "night" }"#).expect("valid");
+        assert_eq!(
+            (config.language.as_str(), config.theme.as_str()),
+            ("fr", "night")
+        );
     }
 
     #[test]
     fn the_native_taskbar_is_hidden_unless_the_user_says_otherwise() {
         assert!(Config::default().hide_native_taskbar);
         let config: Config = serde_json::from_str("{}").expect("valid config");
-        assert!(config.hide_native_taskbar, "a missing field keeps the default");
-        let config: Config = serde_json::from_str(r#"{ "hide_native_taskbar": false }"#).expect("valid config");
+        assert!(
+            config.hide_native_taskbar,
+            "a missing field keeps the default"
+        );
+        let config: Config =
+            serde_json::from_str(r#"{ "hide_native_taskbar": false }"#).expect("valid config");
         assert!(!config.hide_native_taskbar);
     }
 
