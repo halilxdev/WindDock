@@ -51,6 +51,7 @@
   --white-18: rgb(255 255 255 / 0.18);
   --white-24: rgb(255 255 255 / 0.24);
   --white-35: rgb(255 255 255 / 0.35);
+  --white-45: rgb(255 255 255 / 0.45);
   --white-55: rgb(255 255 255 / 0.55);
   --white-60: rgb(255 255 255 / 0.6);
   --white-72: rgb(255 255 255 / 0.72);
@@ -150,7 +151,7 @@
   --separator-grab-width: 16px;
   /* The frame that marks the middle of the monitor while the dock is dragged. */
   --dock-target-border: var(--white-18);
-  --dock-target-fill: var(--white-03);
+  --dock-target-fill: var(--white-18);
   --glyph-size: 26px;
   --bar-icon-color: var(--text-primary);
   --bar-text-muted: var(--text-secondary);
