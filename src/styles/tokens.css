@@ -148,6 +148,9 @@
   --separator-color: var(--white-24);
   --separator-hover-color: var(--white-55);
   --separator-grab-width: 16px;
+  /* The frame that marks the middle of the monitor while the dock is dragged. */
+  --dock-target-border: var(--white-18);
+  --dock-target-fill: var(--white-03);
   --glyph-size: 26px;
   --bar-icon-color: var(--text-primary);
   --bar-text-muted: var(--text-secondary);

@@ -5,6 +5,7 @@ mod bluetooth;
 mod bars;
 mod config;
 mod config_issues;
+mod dock_target;
 mod file_dialog;
 mod autohide;
 mod fullscreen;
@@ -113,6 +114,7 @@ pub fn run() {
             theme::load_look(app.handle());
             bars::reconcile(app.handle())?;
             popups::create(app.handle())?;
+            dock_target::create(app.handle())?;
             fullscreen::start(app.handle());
             autohide::start(app.handle());
             keyhook::start(app.handle());

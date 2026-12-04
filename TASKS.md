@@ -6,7 +6,7 @@ Source de vérité des tâches (voir `AGENTS.md`, section « Source de vérité 
 
 ## En cours
 
-- [ ] **Dock déplaçable horizontalement** (demande du mainteneur, 2026-12-04) : les séparateurs verticaux du dock servent de poignée (curseur `grab`), le dock suit la souris, s'aimante au centre quand on l'approche du milieu (petite animation), reste où on le dépose sinon, et sa position est mémorisée par écran (`dock_offset` dans `config.json`) : code en place et compilé, **à tester par le mainteneur**
+- [ ] **Dock déplaçable horizontalement** (demande du mainteneur, 2026-12-04) : les séparateurs verticaux du dock servent de poignée (curseur `grab`), le dock suit la souris, s'aimante au centre quand on l'approche du milieu (petite animation), reste où on le dépose sinon, et sa position est mémorisée par écran (`dock_offset` dans `config.json`) ; pendant le glissement, un cadre discret (fenêtre `dock-target`) marque la place du dock centré : code en place et compilé, **à tester par le mainteneur**
   - Responsable : OpenCode / DeepSeek V4.1 Flash Free
 
 - [ ] **Refonte du dock** (demande du mainteneur, 2026-12-04) : dock flottant en 3 parties séparées par des lignes verticales (Démarrer, apps, système)

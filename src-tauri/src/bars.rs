@@ -15,7 +15,7 @@ use windows::Win32::UI::WindowsAndMessaging::GetCursorPos;
 
 use crate::config::{BarElement, BarPosition, Config, PinnedApp, WindowsScope};
 use crate::monitors::{self, MonitorInfo, Orientation};
-use crate::{appbar, theme};
+use crate::{appbar, dock_target, theme};
 
 // The dock floats: a rounded bar centred on its monitor, with free space below and on the
 // sides. All sizes are logical pixels. The height comes from the theme (`--bar-height`,
@@ -450,6 +450,10 @@ fn drag_loop(drag: &Drag, generation: u64, grab_cursor: i32, start_left: i32) ->
     let mut magnetised = (start_left - centred).abs() <= magnet;
     let mut released: Option<Instant> = None;
     let mut last = Instant::now();
+    // The frame that marks the middle: shown while the dock is away from it, hidden once the
+    // dock sits on it (the dock then takes its place).
+    let centred_rect = dock_rect(&drag.layout, drag.logical_width, 0.0);
+    let mut frame_shown = false;
 
     loop {
         let left = shown.round() as i32;
@@ -459,6 +463,7 @@ fn drag_loop(drag: &Drag, generation: u64, grab_cursor: i32, start_left: i32) ->
         }
         std::thread::sleep(Duration::from_millis(DRAG_FRAME_MS));
         if DRAG_GENERATION.load(Ordering::SeqCst) != generation {
+            dock_target::show(&drag.app, None);
             return None;
         }
         let Some(cursor) = cursor_x() else { break };
@@ -476,6 +481,18 @@ fn drag_loop(drag: &Drag, generation: u64, grab_cursor: i32, start_left: i32) ->
             released = Some(Instant::now());
         }
 
+        // Placed before the dock, so that the dock stays above it when they overlap.
+        let want_frame = !magnetised;
+        if want_frame != frame_shown {
+            frame_shown = want_frame;
+            dock_target::show(&drag.app, frame_shown.then_some(centred_rect));
+            // A window that is just shown goes on top of the other topmost ones: put the dock
+            // back above it.
+            if frame_shown {
+                drag.place(left);
+            }
+        }
+
         let tau = if held { DRAG_TAU } else { SETTLE_TAU };
         let step = 1.0 - (-dt / tau).exp();
         shown += (target - shown) * step;
@@ -489,6 +506,9 @@ fn drag_loop(drag: &Drag, generation: u64, grab_cursor: i32, start_left: i32) ->
         if !held && (settled || timed_out) {
             break;
         }
+    }
+    if frame_shown {
+        dock_target::show(&drag.app, None);
     }
     drag.place(shown.round() as i32);
     Some((shown - f64::from(centred)) / scale)

@@ -1,0 +1,11 @@
+/* The place the dock takes when it is centred: a faint dashed outline, just enough to show the
+   target without drawing the eye. The window is exactly the size of the dock, so the frame is
+   drawn on its edges. */
+.frame {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  border: 1px dashed var(--dock-target-border);
+  border-radius: var(--bar-radius);
+  background: var(--dock-target-fill);
+}

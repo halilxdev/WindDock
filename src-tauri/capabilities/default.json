@@ -2,7 +2,7 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Capability for the bar windows",
-  "windows": ["bar-*", "popup", "settings"],
+  "windows": ["bar-*", "popup", "settings", "dock-target"],
   "permissions": [
     "core:default"
   ]
