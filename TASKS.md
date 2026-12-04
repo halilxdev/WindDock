@@ -6,8 +6,6 @@ Source de vérité des tâches (voir `AGENTS.md`, section « Source de vérité 
 
 ## En cours
 
-- [ ] **3. Fenêtres ouvertes** : liste + icônes, clic pour mettre au premier plan ou réduire, mises à jour en direct, chaque fenêtre sur la barre de son écran
-  - Responsable : Claude Code / claude-sonnet-5-5 (code en place, en attente du test visuel)
 - [ ] **Refonte du dock** (demande du mainteneur, 2026-12-04) : dock flottant en 3 parties séparées par des lignes verticales (Démarrer + Recherche, apps, système)
   - Responsable : Claude Code / claude-sonnet-5-5
   - [x] Verre CSS sans flou Windows (retiré, voir DECISIONS), coins arrondis (22 px), marges, dock portrait plus serré, paddings réduits
@@ -25,17 +23,19 @@ Source de vérité des tâches (voir `AGENTS.md`, section « Source de vérité 
   - [ ] Fenêtre d'options de WindDock (étape 6) : le bouton « Options de WindDock » ouvre pour l'instant le dossier de config
   - [ ] Menu Démarrer : apps épinglées / récentes, catégories, design final
   - [ ] Flou arrondi du dock (Windows.UI.Composition) : à étudier plus tard, aucun flou Windows pour l'instant
-  - [ ] Test visuel du mainteneur : pop-ups (Échap, clic ailleurs), épinglage, glisser-déposer, bouton « plus » avec plus de 8 apps
+  - [x] Test visuel du mainteneur : épinglage / détachement, glisser-déposer, bouton « plus » validés (2026-12-04)
 
 ## À faire
 
-- [ ] **4. Les bases** : bouton Démarrer, apps épinglées, horloge, i18n FR/EN
+- [ ] **4. Les bases** : bouton Démarrer, apps épinglées, horloge, i18n FR/EN (Démarrer et apps épinglées déjà faits avec la refonte du dock ; reste l'horloge et la fin de l'i18n)
   - Responsable : à assigner
 - [ ] **5. Remplacer la barre native** : masquage + raccourci d'urgence + restauration
   - Responsable : à assigner
 - [ ] **6. Réglages** : fenêtre, thèmes, import/export, rechargement à chaud
   - Responsable : à assigner
 - [ ] **Design system global** (plus tard, avant ou pendant l'étape 6) : un jeu unique de variables, tailles, espacements, rayons, ombres, animations et composants (bouton, curseur, liste, pop-up) réutilisés partout, pour que le dock, les pop-ups, le menu Démarrer et les réglages restent cohérents
+  - Responsable : à assigner
+- [ ] **Animations** (plus tard, avec le design system) : à définir avec le mainteneur (liste des fenêtres, ouverture des pop-ups, apparition des icônes)
   - Responsable : à assigner
 - [ ] **7. Bonus** : lecteur média, plein écran, aperçus, zone de notification
   - Responsable : à assigner
@@ -52,3 +52,5 @@ Source de vérité des tâches (voir `AGENTS.md`, section « Source de vérité 
   - Responsable : Claude Code / claude-sonnet-5-5
 - [x] **2. Une barre par écran** : une barre `bar-<id>` par écran, DPI et orientation par écran, branchement/débranchement à chaud, config par écran (`enabled`, `elements`), validé par le mainteneur (2026-12-04)
   - Responsable : Claude Code / claude-sonnet-5-5
+- [x] **3. Fenêtres ouvertes** : liste + icônes, clic pour mettre au premier plan ou réduire, mises à jour en direct, chaque fenêtre sur la barre de son écran
+  - Responsable : Claude Code / claude-sonnet-5-5 (validé par le mainteneur, 2026-12-04)
