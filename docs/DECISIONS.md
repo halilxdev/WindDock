@@ -12,6 +12,12 @@ Instructions, contexte, tâches et docs vivent dans des `.md` du repo. Aucune m�
 ## 2026-12-04 : l'étape finale est un Install Wizard grand public
 Le produit se livre via un assistant d'installation NSIS le plus simple possible pour les utilisateurs de Windows 11 (un `.exe`, quelques clics, installation par utilisateur sans droits admin). Ajouté comme étape 8 de la roadmap.
 
+## 2026-12-04 : le contexte d'une barre est envoyé à CETTE barre (`emit_to`)
+Bug : `emit` diffuse à toutes les fenêtres, donc la dernière barre mise à jour écrasait le contexte des autres (une config `display2` n'avait aucun effet visible). Correctif : `emit_to(label, …)` côté Rust, et filtre `monitor_id` côté front. Emplacements d'éléments rendus bien visibles (fond et bordure plus contrastés) pour pouvoir tester la config sans contenu réel. Piège : l'ordre des noms d'écran Windows (`display1`, `display2`) ne suit pas forcément « principal d'abord » : l'écran principal peut être `display2`.
+
+## 2026-12-04 : rechargement à chaud de `config.json` dès l'étape 2
+À la demande du mainteneur, sans attendre l'étape 6. Le dossier de config est surveillé avec `notify` (nouvelle dépendance, déjà prévue dans la stack) : un changement relance `reconcile` (anti-rebond 600 ms). Config invalide : on garde la dernière config valide (règle du projet), l'erreur est écrite dans les logs ; l'erreur traduite à l'écran viendra avec l'i18n (étape 4/6). Le dossier de config est créé au démarrage s'il manque.
+
 ## 2026-12-04 : les barres existantes sont remises en place après un changement d'écran
 Bug du test `Win+P` : une barre déjà existante remontait de 48 px (écart avec la barre native) et y restait, alors que les barres recréées étaient justes. Mesuré (échantillonnage 100 ms) : la barre est bien placée puis déplacée ~90 ms plus tard, quand l'ensemble des AppBar du shell change (une autre barre supprimée ou créée). Corrections : (1) `ABM_NEW` une seule fois à la création, ensuite seulement `ABM_SETPOS` (plus de `REMOVE`+`NEW` à chaque replacement) ; (2) `reconcile` supprime les barres en trop AVANT de replacer les autres ; (3) `keep_in_place` : sur `Moved`/`Resized`, si la fenêtre n'est pas sur son rectangle cible, on la remet (borné à 20 corrections / 2 s). Vérifié par mesure sur 4 bascules (PC seul, étendre, écran 2 seul, étendre).
 

@@ -48,6 +48,8 @@
   height: var(--icon-size);
   border-radius: var(--slot-radius);
   background: var(--slot-bg);
+  border: 1px solid var(--slot-border);
+  box-sizing: border-box;
 }
 
 .slot[data-element="windows"] {

@@ -4,7 +4,13 @@ mod bars;
 mod config;
 mod monitors;
 
+use std::sync::Mutex;
+
+use notify::RecommendedWatcher;
 use tauri::{Manager, RunEvent, WindowEvent};
+
+/// Keeps the config file watcher alive for the whole run.
+struct ConfigWatcher(#[allow(dead_code)] Mutex<RecommendedWatcher>);
 
 pub fn run() {
     tauri::Builder::default()
@@ -28,6 +34,11 @@ pub fn run() {
             bars::reconcile(app.handle())?;
             let handle = app.handle().clone();
             monitors::watch_display_changes(move || bars::schedule_reconcile(&handle))?;
+
+            // Hot reload: any change of config.json updates the bars, no restart needed.
+            let handle = app.handle().clone();
+            let watcher = config::Config::watch(app.handle(), move || bars::schedule_reconcile(&handle))?;
+            app.manage(ConfigWatcher(Mutex::new(watcher)));
             Ok(())
         })
         .build(tauri::generate_context!())

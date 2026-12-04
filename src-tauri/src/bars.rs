@@ -36,6 +36,8 @@ pub struct BarContext {
 pub struct BarsState {
     contexts: Mutex<HashMap<String, BarContext>>,
     targets: Mutex<HashMap<String, RECT>>,
+    /// Last config that parsed correctly, used while `config.json` is invalid.
+    config: Mutex<Config>,
 }
 
 /// Frontend asks for its own context at start-up (events only cover later changes).
@@ -85,8 +87,20 @@ fn dock(app: &AppHandle, window: &WebviewWindow, monitor: &MonitorInfo) -> Resul
 /// re-places the others. Removal comes first: changing the AppBar set makes the shell
 /// move the remaining bars, so they must be placed last.
 pub fn reconcile(app: &AppHandle) -> Result<()> {
-    let config = Config::load(app);
     let state = app.state::<BarsState>();
+    let config = match Config::read(app) {
+        Ok(config) => {
+            if let Ok(mut last_valid) = state.config.lock() {
+                *last_valid = config.clone();
+            }
+            config
+        }
+        Err(err) => {
+            // Keep what worked: a typo while editing must not make the bars vanish.
+            eprintln!("{err:#}: keeping the last valid configuration");
+            state.config.lock().map(|c| c.clone()).unwrap_or_default()
+        }
+    };
 
     let mut wanted = Vec::new();
     for monitor in monitors::list(app)? {
@@ -130,7 +144,8 @@ pub fn reconcile(app: &AppHandle) -> Result<()> {
         match app.get_webview_window(label) {
             Some(window) => {
                 dock(app, &window, monitor)?;
-                window.emit("bar-context", context)?;
+                // `emit_to`, not `emit`: a plain emit reaches every bar and the last one wins.
+                window.emit_to(label.as_str(), "bar-context", context)?;
             }
             None => {
                 let window = create_window(app, label)

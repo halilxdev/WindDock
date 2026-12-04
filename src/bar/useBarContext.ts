@@ -9,8 +9,11 @@ export function useBarContext(): BarContext | null {
 
   useEffect(() => {
     let cancelled = false;
+    // The backend targets this window, but a bar never accepts another monitor's context.
     const unlisten = getCurrentWebviewWindow().listen<BarContext>("bar-context", (event) =>
-      setContext(event.payload),
+      setContext((current) =>
+        current && current.monitor_id !== event.payload.monitor_id ? current : event.payload,
+      ),
     );
     invoke<BarContext | null>("bar_context").then((initial) => {
       if (!cancelled && initial) setContext((current) => current ?? initial);

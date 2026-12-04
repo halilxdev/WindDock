@@ -3,11 +3,17 @@
 //! Everything about a bar is per monitor: whether it exists and what it shows.
 
 use std::collections::HashMap;
+use std::ffi::OsStr;
+use std::path::PathBuf;
 
+use anyhow::{Context, Result};
+use notify::{RecommendedWatcher, RecursiveMode, Watcher};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager};
 
 use crate::monitors::Orientation;
+
+const FILE_NAME: &str = "config.json";
 
 /// Items a bar can show. More will be added with the next steps.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -66,23 +72,47 @@ pub struct Config {
 }
 
 impl Config {
-    /// Reads `config.json`; a missing or invalid file gives the defaults
-    /// (proper error reporting and hot reload come with the settings step).
-    pub fn load(app: &AppHandle) -> Self {
-        let Ok(dir) = app.path().app_config_dir() else {
-            return Self::default();
-        };
-        let path = dir.join("config.json");
-        let Ok(text) = std::fs::read_to_string(&path) else {
-            return Self::default();
-        };
-        serde_json::from_str(&text).unwrap_or_else(|err| {
-            eprintln!("config.json is invalid, using defaults: {err}");
-            Self::default()
-        })
+    fn path(app: &AppHandle) -> Result<PathBuf> {
+        Ok(app.path().app_config_dir()?.join(FILE_NAME))
+    }
+
+    /// Reads `config.json`. A missing file means the defaults; an unreadable or invalid
+    /// file is an error (the caller keeps the last valid config).
+    pub fn read(app: &AppHandle) -> Result<Self> {
+        let path = Self::path(app)?;
+        match std::fs::read_to_string(&path) {
+            Ok(text) => serde_json::from_str(&text)
+                .with_context(|| format!("invalid {FILE_NAME}")),
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(Self::default()),
+            Err(err) => Err(err).with_context(|| format!("cannot read {FILE_NAME}")),
+        }
     }
 
     pub fn monitor(&self, id: &str) -> MonitorConfig {
         self.monitors.get(id).cloned().unwrap_or_default()
+    }
+
+    /// Calls `on_change` whenever `config.json` is created, modified, replaced or deleted.
+    /// The returned watcher must be kept alive. Editors often save through a temporary file
+    /// and a rename, so the folder is watched rather than the file itself.
+    pub fn watch(app: &AppHandle, on_change: impl Fn() + Send + 'static) -> Result<RecommendedWatcher> {
+        let dir = Self::path(app)?
+            .parent()
+            .map(PathBuf::from)
+            .context("config path has no parent folder")?;
+        std::fs::create_dir_all(&dir).context("cannot create the config folder")?;
+
+        let mut watcher = notify::recommended_watcher(move |event: notify::Result<notify::Event>| {
+            if let Ok(event) = event
+                && event
+                    .paths
+                    .iter()
+                    .any(|path| path.file_name() == Some(OsStr::new(FILE_NAME)))
+            {
+                on_change();
+            }
+        })?;
+        watcher.watch(&dir, RecursiveMode::NonRecursive)?;
+        Ok(watcher)
     }
 }
