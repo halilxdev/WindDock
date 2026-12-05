@@ -4,6 +4,7 @@ mod autohide;
 mod backdrop;
 mod bars;
 mod bluetooth;
+mod bug_report;
 mod config;
 mod config_issues;
 mod dock_target;
@@ -106,6 +107,7 @@ pub fn run() {
             window_tracker::close_window,
             shell::launch_app,
             shell::open_target,
+            bug_report::bug_report_info,
             window_tracker::list_windows,
             window_tracker::activate_window,
             icons::get_icon

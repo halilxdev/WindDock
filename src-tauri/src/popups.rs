@@ -236,7 +236,7 @@ fn show(
     appbar::place_window(hwnd, placement, true)?;
     appbar::place_window(hwnd, placement, true)?;
     if full_screen && let Err(err) = backdrop::set_blur(hwnd, true) {
-        eprintln!("no blur behind the Start screen: {err:#}");
+        crate::log_error!("no blur behind the Start screen: {err:#}");
     }
     let generation = state.generation.fetch_add(1, Ordering::SeqCst) + 1;
     popup_guard::start(app, hwnd, generation);
@@ -368,6 +368,6 @@ pub fn open_start_from_keyboard(app: &AppHandle) {
     }
     let state = app.state::<PopupState>();
     if let Err(err) = open_kind(app, &bar, "start", start_payload(app, &bar), &state) {
-        eprintln!("cannot open the Start popup: {err:#}");
+        crate::log_error!("cannot open the Start popup: {err:#}");
     }
 }

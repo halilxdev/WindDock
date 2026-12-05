@@ -3,6 +3,7 @@ name = "winddock"
 version = "0.1.0"
 description = "Glass taskbar replacement for Windows 11, one bar per monitor"
 authors = []
+license = "MIT"
 edition = "2024"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html

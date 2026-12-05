@@ -107,7 +107,7 @@ pub fn record_new_apps(app: &AppHandle, previous: &[WindowInfo], current: &[Wind
         usage.remove(&least);
     }
     if let Err(err) = save(app, usage) {
-        eprintln!("cannot save the app usage: {err:#}");
+        crate::log_error!("cannot save the app usage: {err:#}");
     }
 }
 

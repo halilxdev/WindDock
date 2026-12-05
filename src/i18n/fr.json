@@ -179,6 +179,27 @@
       "hint": "Un widget se colle à droite du dock. Glissez-le pour le déplacer : près du dock, il s'aimante à son côté gauche ou droit et le suit.",
       "choose": "Choisir",
       "primaryOnly": "Sur l'écran principal pour l'instant"
+    },
+    "bugReport": {
+      "title": "Signaler un bug",
+      "intro": "Prépare un ticket GitHub. Vous relisez et modifiez tout avant qu'il s'ouvre dans votre navigateur ; rien n'est envoyé automatiquement.",
+      "open": "Signaler un bug…",
+      "review": "Relisez et modifiez le rapport. Votre dossier utilisateur, votre nom d'utilisateur et le nom de l'ordinateur ont été remplacés.",
+      "issueTitle": "Titre",
+      "issueTitlePlaceholder": "Résumé court du problème",
+      "description": "Que s'est-il passé ?",
+      "descriptionPlaceholder": "Ce que vous attendiez et ce qui s'est passé à la place",
+      "steps": "Étapes pour reproduire",
+      "stepsPlaceholder": "1. …\n2. …",
+      "environment": "Système",
+      "includeLog": "Joindre le journal récent de l'app",
+      "log": "Journal récent (modifiable)",
+      "logEmpty": "Aucune ligne de journal récente",
+      "privacy": "Ouvrir GitHub demande un compte. Vous pourrez encore modifier ou annuler le ticket sur GitHub avant de le publier.",
+      "trimmed": "Le rapport était trop long pour un lien : les lignes de journal les plus anciennes ont été coupées.",
+      "send": "Ouvrir sur GitHub",
+      "cancel": "Annuler",
+      "error": "Impossible de préparer le rapport de bug."
     }
   },
   "widget": {

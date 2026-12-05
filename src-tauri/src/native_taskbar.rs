@@ -181,7 +181,7 @@ fn start_emergency_shortcut(app: &AppHandle) {
             )
         };
         if registered.is_err() {
-            eprintln!("cannot register the emergency shortcut (Ctrl+Alt+Shift+F12)");
+            crate::log_error!("cannot register the emergency shortcut (Ctrl+Alt+Shift+F12)");
             return;
         }
         let mut message = MSG::default();
@@ -213,7 +213,7 @@ fn start_watchdog() {
         std::process::id()
     );
     if let Err(err) = spawn_as_child_of_shell(&command) {
-        eprintln!(
+        crate::log_error!(
             "cannot start the watchdog as a child of the shell ({err:#}): using a plain child"
         );
         spawn_plain_child(&exe, was_autohide);

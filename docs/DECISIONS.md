@@ -477,3 +477,12 @@ hwnd:N`.
 
 - **Bug** (signalé par le mainteneur) : avec la barre native et le dock cachés, une fenêtre maximisée (Brave) couvre tout l'écran, et `fullscreen.rs` la prenait pour du plein écran : le dock ne remontait plus au bord bas.
 - **Correction** : une fenêtre maximisée (`IsZoomed`) n'est jamais du plein écran. Le vrai plein écran (F11, vidéo, jeu) n'est pas « maximisé » : Chromium restaure la fenêtre avant de passer en plein écran. Les widgets suivent (ils dépendent du dock).
+
+## 2026-12-05 : « Signaler un bug » (étape 9c), licence MIT, README
+
+- **Journal** : l'app n'avait que des `eprintln!` (rien de gardé). Ajout de `bug_report.rs` : la macro `log_error!` remplace ces `eprintln!`, écrit toujours sur stderr et garde les 200 dernières lignes dans un tampon circulaire en mémoire. Pas de fichier de log, pas de nouvelle dépendance (`tracing` n'est pas utilisé).
+- **Données perso** : retirées par défaut côté Rust avant d'arriver dans la page (dossier `%USERPROFILE%` sous ses trois écritures, nom d'utilisateur et nom de l'ordinateur en mots entiers). Le journal n'est joint que si l'utilisateur active l'option, et tout reste modifiable.
+- **Envoi** : rien ne part tout seul. Le bouton ouvre le navigateur sur `https://github.com/halilxdev/WindDock/issues/new` avec titre et corps pré-remplis, via `open_target` dont la liste blanche accepte maintenant ce préfixe exact. URL gardée sous 7000 caractères : on coupe d'abord les lignes de journal les plus anciennes, puis les textes. Les titres de sections du ticket sont en anglais (format du dépôt, comme `.github/ISSUE_TEMPLATE/bug_report.md`), ce n'est pas du texte d'interface.
+- **Version de Windows** : lue dans `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion` en **lecture seule** (règle n° 2 respectée : rien n'est écrit). Build ≥ 22000 = Windows 11 (le registre dit encore « Windows 10 »).
+- **Licence** : MIT (`LICENSE`, `package.json`, `Cargo.toml`).
+- **`WINDDOCK_BACKDROP`** : déjà retirée du code (voir l'entrée sur la suppression du flou du dock) ; il n'en reste qu'une mention périmée dans `docs/STATE.md`.

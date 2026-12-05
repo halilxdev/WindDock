@@ -221,7 +221,7 @@ fn installed_programs() -> Vec<(String, String)> {
     found
 }
 
-fn reg_string(key: HKEY, sub: PCWSTR, value: &str) -> Option<String> {
+pub(crate) fn reg_string(key: HKEY, sub: PCWSTR, value: &str) -> Option<String> {
     let value = HSTRING::from(value);
     let mut size = 0u32;
     // SAFETY: first call only asks for the size in bytes; `sub` is a null-terminated key name.
@@ -248,7 +248,7 @@ fn reg_string(key: HKEY, sub: PCWSTR, value: &str) -> Option<String> {
     (!text.is_empty()).then(|| text.to_string())
 }
 
-fn reg_dword(key: HKEY, sub: PCWSTR, value: &str) -> Option<u32> {
+pub(crate) fn reg_dword(key: HKEY, sub: PCWSTR, value: &str) -> Option<u32> {
     let mut data = 0u32;
     let mut size = 4u32;
     // SAFETY: `data` is a 4-byte buffer and `size` says so.
