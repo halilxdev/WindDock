@@ -66,12 +66,12 @@ pub fn start(app: &AppHandle) {
     let event = match unsafe { CreateEventW(None, false, false, &event_name(pid)) } {
         Ok(event) => event,
         Err(err) => {
-            eprintln!("cannot create the Windows key event: {err}");
+            crate::log_error!("cannot create the Windows key event: {err}");
             return;
         }
     };
     if let Err(err) = spawn_helper(pid) {
-        eprintln!("cannot start the key helper: {err}");
+        crate::log_error!("cannot start the key helper: {err}");
         // SAFETY: closes the handle created above, used by nobody else.
         unsafe {
             let _ = CloseHandle(event);
@@ -215,7 +215,7 @@ pub fn run_if_helper() -> bool {
             return true;
         };
         if SetWindowsHookExW(WH_KEYBOARD_LL, Some(hook), Some(module.into()), 0).is_err() {
-            eprintln!("cannot install the keyboard hook");
+            crate::log_error!("cannot install the keyboard hook");
             return true;
         }
         let mut message = MSG::default();

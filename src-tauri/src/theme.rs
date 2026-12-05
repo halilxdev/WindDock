@@ -362,7 +362,7 @@ pub fn current(app: &AppHandle) -> Option<UiSettings> {
             variables
         }
         Err(err) => {
-            eprintln!("{err:#}: keeping the previous theme");
+            crate::log_error!("{err:#}: keeping the previous theme");
             crate::config_issues::report(app, "theme", Some(format!("{err:#}")));
             return None;
         }

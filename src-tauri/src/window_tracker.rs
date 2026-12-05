@@ -411,7 +411,7 @@ fn schedule_refresh(app: &AppHandle) {
                 let _ = app.emit("windows-changed", &list);
             }
             Ok(_) => {}
-            Err(err) => eprintln!("cannot list windows: {err:#}"),
+            Err(err) => crate::log_error!("cannot list windows: {err:#}"),
         }
     });
 }

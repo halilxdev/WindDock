@@ -179,6 +179,27 @@
       "hint": "A widget sticks to the right of the dock. Drag it to move it: near the dock, it snaps to its left or right side and follows it.",
       "choose": "Choose",
       "primaryOnly": "On the main monitor for now"
+    },
+    "bugReport": {
+      "title": "Report a bug",
+      "intro": "Prepare a GitHub issue. You review and edit everything before it opens in your browser; nothing is sent automatically.",
+      "open": "Report a bug…",
+      "review": "Check and edit the report. Your user folder, user name and computer name have been replaced.",
+      "issueTitle": "Title",
+      "issueTitlePlaceholder": "Short summary of the problem",
+      "description": "What happened?",
+      "descriptionPlaceholder": "What you expected and what happened instead",
+      "steps": "Steps to reproduce",
+      "stepsPlaceholder": "1. …\n2. …",
+      "environment": "System",
+      "includeLog": "Include the recent app log",
+      "log": "Recent log (editable)",
+      "logEmpty": "No recent log line",
+      "privacy": "Opening GitHub needs an account. You can still edit or cancel the issue on GitHub before posting it.",
+      "trimmed": "The report was too long for a link: the oldest log lines were cut.",
+      "send": "Open on GitHub",
+      "cancel": "Cancel",
+      "error": "Cannot prepare the bug report."
     }
   },
   "widget": {

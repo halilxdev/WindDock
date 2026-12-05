@@ -633,7 +633,7 @@ fn save_dock_offset(app: &AppHandle, monitor_id: &str, offset: f64) {
     let mut config = match Config::read(app) {
         Ok(config) => config,
         Err(err) => {
-            eprintln!("cannot remember the dock position: {err:#}");
+            crate::log_error!("cannot remember the dock position: {err:#}");
             return;
         }
     };
@@ -644,7 +644,7 @@ fn save_dock_offset(app: &AppHandle, monitor_id: &str, offset: f64) {
     }
     entry.dock_offset = offset;
     if let Err(err) = config.write(app) {
-        eprintln!("cannot remember the dock position: {err:#}");
+        crate::log_error!("cannot remember the dock position: {err:#}");
     }
 }
 
@@ -722,7 +722,7 @@ pub fn set_bar_width(window: WebviewWindow, width: f64, state: tauri::State<'_, 
         })
         .unwrap_or(false);
     if changed && let Err(err) = apply_layout(window.app_handle(), &window) {
-        eprintln!("cannot resize the bar: {err:#}");
+        crate::log_error!("cannot resize the bar: {err:#}");
     }
 }
 
@@ -742,7 +742,7 @@ pub fn reconcile(app: &AppHandle) -> Result<()> {
         }
         Err(err) => {
             // Keep what worked: a typo while editing must not make the bars vanish.
-            eprintln!("{err:#}: keeping the last valid configuration");
+            crate::log_error!("{err:#}: keeping the last valid configuration");
             crate::config_issues::report(app, "config", Some(format!("{err:#}")));
             state.config.lock().map(|c| c.clone()).unwrap_or_default()
         }
@@ -896,7 +896,7 @@ pub fn schedule_reconcile(app: &AppHandle) {
         let handle = app.clone();
         let _ = app.run_on_main_thread(move || {
             if let Err(err) = reconcile(&handle) {
-                eprintln!("cannot update the bars: {err:#}");
+                crate::log_error!("cannot update the bars: {err:#}");
             }
         });
     });

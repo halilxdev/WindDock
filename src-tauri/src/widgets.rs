@@ -475,7 +475,7 @@ pub fn start_widget_drag(app: AppHandle, window: WebviewWindow) -> Result<(), St
             config.write(&app)
         });
         if let Err(err) = saved {
-            eprintln!("cannot remember the widget position: {err:#}");
+            crate::log_error!("cannot remember the widget position: {err:#}");
         }
     });
     Ok(())

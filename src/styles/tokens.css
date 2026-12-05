@@ -75,6 +75,7 @@
 
   /* Typography */
   --font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, monospace;
 
   /* Motion */
   --motion-duration: 180ms;
@@ -360,6 +361,8 @@
   --settings-row-height: 44px;
   --settings-field-padding: 6px 12px;
   --settings-control-width: 200px;
+  --settings-textarea-height: 72px;
+  --settings-log-height: 160px;
   --settings-small-button: 32px;
   --settings-small-text: var(--font-xs);
   --settings-sidebar-bg: var(--surface-sidebar);

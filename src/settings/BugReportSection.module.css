@@ -1,0 +1,39 @@
+/* A labelled multi-line field of the bug report: the label above, the text area under it. */
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-sm) 0;
+  border-top: 1px solid var(--settings-border);
+}
+
+.area {
+  min-height: var(--settings-textarea-height);
+  padding: var(--settings-field-padding);
+  border: 0;
+  border-radius: var(--settings-radius);
+  background: var(--settings-field-bg);
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+  transition: box-shadow var(--motion-duration) var(--motion-spring);
+}
+
+.area:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* The log keeps its columns. */
+.log {
+  min-height: var(--settings-log-height);
+  font-family: var(--font-mono);
+  font-size: var(--settings-small-text);
+  white-space: pre;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .area {
+    transition: none;
+  }
+}

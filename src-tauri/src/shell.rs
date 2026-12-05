@@ -4,12 +4,16 @@ use windows::Win32::UI::Shell::ShellExecuteW;
 use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 use windows::core::{PCWSTR, w};
 
-/// Only these targets may be opened from the frontend: Windows Settings pages.
+/// The new-issue page of the repository, where a reviewed bug report is pre-filled.
+const ISSUE_URL: &str = "https://github.com/halilxdev/WindDock/issues/new?";
+
+/// Only these targets may be opened from the frontend: Windows Settings pages and the
+/// pre-filled bug report page.
 fn is_allowed_target(target: &str) -> bool {
-    target.starts_with("ms-settings:")
+    target.starts_with("ms-settings:") || target.starts_with(ISSUE_URL)
 }
 
-/// Opens a Windows Settings page with the default handler.
+/// Opens a Windows Settings page or the bug report page with the default handler.
 #[tauri::command]
 pub fn open_target(target: String) -> Result<(), String> {
     if !is_allowed_target(&target) {
