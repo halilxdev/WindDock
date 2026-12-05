@@ -513,3 +513,7 @@ hwnd:N`.
 ## 2026-12-05 : README principal en anglais
 
 - **Décision du mainteneur** : `README.md` est en anglais (dépôt public, portfolio), avec en première ligne un lien vers `README.fr.md`. Les réponses ouvertes des agents sont tranchées : le README promet la restauration de la barre native en cas de plantage (panic hook + processus de garde), les titres de section des tickets de bug restent en anglais, `preview-mock.js` et `preview.html` (restes de dev non suivis) sont supprimés.
+
+## 2026-12-05 : icône du programme
+
+- **Choix du mainteneur** : piste A « le dock » (tuile graphite, petit dock en verre, touche Démarrer bleue), parmi trois propositions. La source est `src-tauri/icons/source/icon.svg` (rendu 1024 px : `icon-1024.png`) ; toutes les tailles Windows sont générées par `npx tauri icon src-tauri/icons/source/icon-1024.png` (dossiers Android et iOS supprimés, inutiles).

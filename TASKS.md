@@ -16,7 +16,7 @@ Décision du mainteneur (2026-12-05) : **pas de deadline, la qualité d'abord.**
 - [ ] Étape 9c : signaler un bug (ticket GitHub pré-rempli, relu par l'utilisateur, rien d'envoyé seul) : **validé par le mainteneur** (2026-12-05)
 - [ ] Build release testé (`npm run tauri build`) sur une machine propre ou un compte Windows neuf
 - [ ] Nettoyage : README avec captures sans données perso, licence, version, variable de dev `WINDDOCK_BACKDROP` retirée : licence MIT et README faits (README principal en anglais, lien vers la version française en tête), `WINDDOCK_BACKDROP` déjà absente ; **reste les captures du README**
-- [ ] Icône du programme (exe, installeur, raccourcis, réglages) : propositions à faire au mainteneur, puis `npx tauri icon`
+- [ ] Icône du programme (exe, installeur, raccourcis, réglages) : piste A « le dock » choisie, générée (`src-tauri/icons/source/icon.svg`, `npx tauri icon`), **à voir après installation**
 - [ ] Publication de la Release GitHub
 
 ## En cours
