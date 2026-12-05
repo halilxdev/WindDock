@@ -208,6 +208,8 @@ pub struct Config {
     pub language: String,
     /// Name of a theme of the `themes` folder (`default` = the built-in look).
     pub theme: String,
+    /// Start WindDock when the user signs in to Windows (on by default; see `autostart.rs`).
+    pub start_with_windows: bool,
 }
 
 impl Default for Config {
@@ -217,6 +219,7 @@ impl Default for Config {
             hide_native_taskbar: true,
             language: "auto".into(),
             theme: "default".into(),
+            start_with_windows: true,
         }
     }
 }

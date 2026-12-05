@@ -7,6 +7,7 @@ import { Field, NumberInput, Select, TextInput } from "../ui/Field";
 import { Switch } from "../ui/Switch";
 import type { BarElementName, SettingsData, SettingsMonitor } from "../types";
 import { AppearanceIcon, GeneralIcon, MonitorIcon, WidgetsIcon } from "./navIcons";
+import { LifecycleSection } from "./LifecycleSection";
 import { ThemeEditor, currentLook } from "./ThemeEditor";
 import { WidgetsSection } from "./WidgetsSection";
 import styles from "./Settings.module.css";
@@ -194,6 +195,7 @@ export function Settings() {
             <div className={styles.actions}>
               <Button onClick={() => void invoke("open_config_folder")}>{t("settings.openFolder")}</Button>
             </div>
+            <LifecycleSection />
           </Page>
         )}
 
