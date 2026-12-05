@@ -11,7 +11,7 @@ use windows::Win32::Graphics::Gdi::{
     ReleaseDC, SRCCOPY, SelectObject, SetBrushOrgEx, SetStretchBltMode, StretchBlt,
 };
 use windows::Win32::Storage::Xps::{PRINT_WINDOW_FLAGS, PrintWindow};
-use windows::Win32::UI::WindowsAndMessaging::{GetWindowRect, IsIconic};
+use windows::Win32::UI::WindowsAndMessaging::{GetWindowRect, IsHungAppWindow, IsIconic};
 
 use crate::icons::{bitmap_bgra, encode_png};
 
@@ -32,7 +32,9 @@ fn capture(id: i64, max_width: i32) -> Option<String> {
     let hwnd = HWND(id as usize as *mut _);
     // SAFETY: plain queries on a window handle; they fail cleanly if the window is gone.
     let (width, height) = unsafe {
-        if IsIconic(hwnd).as_bool() {
+        // PrintWindow waits for the window to draw itself: a hung program would block this
+        // thread for good (one more each second the preview refreshes).
+        if IsIconic(hwnd).as_bool() || IsHungAppWindow(hwnd).as_bool() {
             return None;
         }
         // The visible frame, without the invisible resize border Windows adds around it.

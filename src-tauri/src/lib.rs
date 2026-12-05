@@ -11,6 +11,7 @@ mod config_issues;
 mod dock_target;
 mod file_dialog;
 mod fullscreen;
+mod hang_guard;
 mod hover_preview;
 mod icons;
 mod keyhook;
@@ -55,6 +56,13 @@ pub fn run() {
     if keyhook::run_if_helper() {
         return;
     }
+    // Already running (launched again from the Start menu): the running app shows its
+    // settings, this copy stops here.
+    if lifecycle::run_if_second_instance() {
+        log_info!("launched again: the running WindDock shows its settings");
+        return;
+    }
+    log_info!("WindDock {} started", env!("CARGO_PKG_VERSION"));
     tauri::Builder::default()
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(bars::BarsState::default())
@@ -155,6 +163,7 @@ pub fn run() {
             native_taskbar::start(app.handle());
             native_taskbar::apply(app.handle());
             lifecycle::listen_for_quit(app.handle());
+            lifecycle::listen_for_second_launch(app.handle());
             autostart::apply(app.handle());
             theme::load_look(app.handle());
             bars::reconcile(app.handle())?;
@@ -176,6 +185,7 @@ pub fn run() {
             monitors::watch_display_changes(move || bars::schedule_reconcile(&handle))?;
 
             window_tracker::start(app.handle())?;
+            hang_guard::start(app.handle());
 
             // Hot reload: any change of config.json updates the bars, no restart needed.
             let handle = app.handle().clone();
@@ -197,6 +207,7 @@ pub fn run() {
                     // the bars come back with the next display change, keep running.
                     api.prevent_exit();
                 } else {
+                    log_info!("WindDock quitting (code {code:?})");
                     native_taskbar::restore();
                     bars::unregister_all(app);
                 }

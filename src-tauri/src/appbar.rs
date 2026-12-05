@@ -17,10 +17,11 @@ use windows::Win32::UI::Shell::{
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     FindWindowExW, GWL_EXSTYLE, GWL_STYLE, GetForegroundWindow, GetWindowLongPtrW, GetWindowRect,
-    GetWindowThreadProcessId, HWND_TOPMOST, IsWindowVisible, SW_HIDE, SWP_FRAMECHANGED,
-    SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SWP_SHOWWINDOW, SetForegroundWindow,
-    SetWindowLongPtrW, SetWindowPos, ShowWindow, WM_NCACTIVATE, WM_NCPAINT, WM_USER, WS_CAPTION,
-    WS_EX_NOACTIVATE, WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_SYSMENU, WS_THICKFRAME,
+    GetWindowThreadProcessId, HWND_TOPMOST, IsHungAppWindow, IsWindowVisible, SW_HIDE,
+    SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SWP_SHOWWINDOW,
+    SetForegroundWindow, SetWindowLongPtrW, SetWindowPos, ShowWindow, WM_NCACTIVATE, WM_NCPAINT,
+    WM_USER, WS_CAPTION, WS_EX_NOACTIVATE, WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_SYSMENU,
+    WS_THICKFRAME,
 };
 use windows::core::{PCWSTR, w};
 
@@ -279,7 +280,10 @@ pub fn force_foreground(hwnd: HWND) {
         }
         let front_thread = GetWindowThreadProcessId(front, None);
         let this_thread = GetCurrentThreadId();
-        let attached = front_thread != 0
+        // Sharing the input queue of a hung window would hang us with it (and two windows
+        // doing this to each other at once hang both): never attach to a hung window.
+        let attached = !IsHungAppWindow(front).as_bool()
+            && front_thread != 0
             && front_thread != this_thread
             && AttachThreadInput(this_thread, front_thread, true).as_bool();
         let _ = SetForegroundWindow(hwnd);

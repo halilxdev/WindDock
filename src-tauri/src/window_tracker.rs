@@ -26,7 +26,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     EnumWindows, GA_ROOTOWNER, GW_OWNER, GWL_EXSTYLE, GetAncestor, GetClassNameW,
     GetForegroundWindow, GetWindow, GetWindowLongW, GetWindowTextLengthW, GetWindowThreadProcessId,
     IsIconic, IsWindow, IsWindowVisible, PostMessageW, SW_MINIMIZE, SW_RESTORE,
-    SetForegroundWindow, ShowWindow, WINEVENT_OUTOFCONTEXT, WINEVENT_SKIPOWNPROCESS, WM_CLOSE,
+    SetForegroundWindow, ShowWindowAsync, WINEVENT_OUTOFCONTEXT, WINEVENT_SKIPOWNPROCESS, WM_CLOSE,
     WS_EX_APPWINDOW, WS_EX_TOOLWINDOW,
 };
 use windows::core::{BOOL, GUID, PWSTR};
@@ -339,11 +339,13 @@ pub fn activate_window(
     }
     // SAFETY: plain window-management calls on a handle that was just validated.
     unsafe {
+        // ShowWindowAsync: this command runs on the main thread, and ShowWindow on another
+        // program's window waits for that program, forever if it is hung.
         if IsIconic(hwnd).as_bool() {
-            let _ = ShowWindow(hwnd, SW_RESTORE);
+            let _ = ShowWindowAsync(hwnd, SW_RESTORE);
             let _ = SetForegroundWindow(hwnd);
         } else if toggle.unwrap_or(true) && foreground_app() == hwnd {
-            let _ = ShowWindow(hwnd, SW_MINIMIZE);
+            let _ = ShowWindowAsync(hwnd, SW_MINIMIZE);
         } else {
             let _ = SetForegroundWindow(hwnd);
         }

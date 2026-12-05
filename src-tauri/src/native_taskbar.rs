@@ -143,12 +143,16 @@ pub fn apply(app: &AppHandle) {
     }
 }
 
+/// After the emergency shortcut, how long the normal exit gets before the process is ended.
+const EMERGENCY_EXIT_GRACE: Duration = Duration::from_secs(3);
+
 /// Starts the safety net and the watcher. Call once at start-up, before hiding anything.
 pub fn start(app: &AppHandle) {
     // Panic hook: restore first, then let the previous hook report the panic.
     let previous = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
         restore();
+        crate::log_error!("panic: {info}");
         previous(info);
     }));
 
@@ -189,6 +193,12 @@ fn start_emergency_shortcut(app: &AppHandle) {
         while unsafe { GetMessageW(&mut message, None, 0, 0) }.as_bool() {
             if message.message == WM_HOTKEY {
                 restore();
+                crate::log_info!("emergency shortcut: taskbar restored, quitting");
+                // A hung app never gets through `exit`: end the process anyway shortly after.
+                std::thread::spawn(|| {
+                    std::thread::sleep(EMERGENCY_EXIT_GRACE);
+                    std::process::exit(0);
+                });
                 app.exit(0);
             }
         }

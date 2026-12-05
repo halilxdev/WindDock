@@ -6,16 +6,24 @@
 //! `Local\WindDock.Quit`; the running app then exits the normal way, which restores the native
 //! taskbar (and so does its watchdog). Killing the processes instead would also kill the
 //! watchdog, which has the same exe name, and could leave the taskbar hidden.
+//!
+//! One app per session: the first one holds the named mutex `Local\WindDock.Instance`. A
+//! second launch (Start menu, shortcut) finds it, sets the event `Local\WindDock.Show` so that
+//! the running app opens its settings, and exits.
 
 use std::path::PathBuf;
 use std::time::Duration;
 
 use serde::Serialize;
 use tauri::AppHandle;
-use windows::Win32::Foundation::{CloseHandle, HANDLE, WAIT_OBJECT_0};
-use windows::Win32::System::Threading::{
-    CreateEventW, EVENT_MODIFY_STATE, INFINITE, OpenEventW, SetEvent, WaitForSingleObject,
+use windows::Win32::Foundation::{
+    CloseHandle, ERROR_ALREADY_EXISTS, GetLastError, HANDLE, WAIT_OBJECT_0,
 };
+use windows::Win32::System::Threading::{
+    CreateEventW, CreateMutexW, EVENT_MODIFY_STATE, INFINITE, OpenEventW, SetEvent,
+    WaitForSingleObject,
+};
+use windows::Win32::UI::WindowsAndMessaging::{ASFW_ANY, AllowSetForegroundWindow};
 use windows::core::{PCWSTR, w};
 
 use crate::{autostart, config::Config, native_taskbar};
@@ -24,6 +32,19 @@ use crate::{autostart, config::Config, native_taskbar};
 const QUIT_ARG: &str = "--quit";
 /// Event the running app waits on; setting it makes the app quit.
 const QUIT_EVENT: PCWSTR = w!("Local\\WindDock.Quit");
+/// Held by the running app for its whole life: its existence means "already running".
+/// Development builds use their own names, so `tauri dev` is not stopped by an installed copy.
+const INSTANCE_MUTEX: PCWSTR = if cfg!(debug_assertions) {
+    w!(r"Local\WindDock.Dev.Instance")
+} else {
+    w!(r"Local\WindDock.Instance")
+};
+/// Set by a second launch: the running app opens its settings.
+const SHOW_EVENT: PCWSTR = if cfg!(debug_assertions) {
+    w!(r"Local\WindDock.Dev.Show")
+} else {
+    w!(r"Local\WindDock.Show")
+};
 /// How long `--quit` waits for the app to be gone.
 const QUIT_TIMEOUT: Duration = Duration::from_secs(6);
 /// Time left to the watchdog to restore the taskbar once the app is gone (it restores twice,
@@ -55,6 +76,57 @@ pub fn listen_for_quit(app: &AppHandle) {
         if unsafe { WaitForSingleObject(event.0, INFINITE) } == WAIT_OBJECT_0 {
             // Same path as "Quit" in the Start screen: restores the taskbar on exit.
             app.exit(0);
+        }
+    });
+}
+
+/// If an app already runs in this session: asks it to show its settings and returns `true`
+/// (the caller then exits). Otherwise takes the instance mutex for the life of the process.
+pub fn run_if_second_instance() -> bool {
+    // SAFETY: creates (or opens) a named mutex without owning it; the handle is deliberately
+    // never closed, so the name exists until this process ends. GetLastError is read right
+    // after the call, as CreateMutexW documents for ERROR_ALREADY_EXISTS.
+    let already = unsafe {
+        let mutex = CreateMutexW(None, false, INSTANCE_MUTEX);
+        mutex.is_ok() && GetLastError() == ERROR_ALREADY_EXISTS
+    };
+    if !already {
+        return false;
+    }
+    // SAFETY: lets the running app take the foreground (this process was just launched by the
+    // user, so it may give that right), then opens the named event, sets it and closes it.
+    unsafe {
+        let _ = AllowSetForegroundWindow(ASFW_ANY);
+        if let Ok(event) = OpenEventW(EVENT_MODIFY_STATE, false, SHOW_EVENT) {
+            let _ = SetEvent(event);
+            let _ = CloseHandle(event);
+        }
+    }
+    true
+}
+
+/// App side: opens the settings each time a second launch sets the show event.
+pub fn listen_for_second_launch(app: &AppHandle) {
+    // SAFETY: creates a named auto-reset event; the handle is owned by the thread below for as
+    // long as the app runs, and closed by Windows when the process ends.
+    let event = match unsafe { CreateEventW(None, false, false, SHOW_EVENT) } {
+        Ok(event) => SendableHandle(event),
+        Err(err) => {
+            crate::log_error!("cannot create the show event: {err}");
+            return;
+        }
+    };
+    let app = app.clone();
+    std::thread::spawn(move || {
+        let event = event;
+        // SAFETY: waits on the event handle created above, which is never closed.
+        while unsafe { WaitForSingleObject(event.0, INFINITE) } == WAIT_OBJECT_0 {
+            let app = app.clone();
+            tauri::async_runtime::spawn(async move {
+                if let Err(err) = crate::settings::open_settings(app).await {
+                    crate::log_error!("cannot open the settings: {err}");
+                }
+            });
         }
     });
 }

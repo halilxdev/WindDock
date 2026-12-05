@@ -1,9 +1,16 @@
 //! "Report a bug": the recent log lines and the system facts the settings window pre-fills a
 //! GitHub issue with. Nothing is sent from here: the user reviews the report, then their
 //! browser opens the issue page (see `shell::open_target`).
+//!
+//! The same lines are also appended, with a UTC time, to `winddock.log` in
+//! `%LOCALAPPDATA%\com.winddock.app` (rotated to `winddock.old.log` past 512 KB), so that a hang
+//! or a crash can be diagnosed afterwards. That file never leaves the computer.
 
 use std::collections::VecDeque;
+use std::io::Write;
+use std::path::PathBuf;
 use std::sync::Mutex;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::Serialize;
 use tauri::AppHandle;
@@ -15,8 +22,10 @@ use crate::start_menu::{reg_dword, reg_string};
 /// How many recent log lines are kept in memory.
 const LOG_CAPACITY: usize = 200;
 
-/// The recent log lines, oldest first; nothing is written to disk.
+/// The recent log lines, oldest first (the same lines also go to the log file).
 static LOG: Mutex<VecDeque<String>> = Mutex::new(VecDeque::new());
+/// Size past which the log file is renamed to `winddock.old.log` and started again.
+const LOG_FILE_LIMIT: u64 = 512 * 1024;
 
 /// Logs an error line: printed on stderr as before, and kept for the bug report.
 #[macro_export]
@@ -28,8 +37,79 @@ macro_rules! log_error {
     }};
 }
 
-/// Keeps `line` in the ring buffer, dropping the oldest line when it is full.
+/// Logs an event worth keeping that is not an error (start, exit, recovery). Same path.
+#[macro_export]
+macro_rules! log_info {
+    ($($arg:tt)*) => {{
+        $crate::log_error!($($arg)*);
+    }};
+}
+
+/// The log file: `%LOCALAPPDATA%\com.winddock.app\winddock.log`.
+pub fn log_file() -> Option<PathBuf> {
+    let base = std::env::var_os("LOCALAPPDATA")?;
+    Some(
+        PathBuf::from(base)
+            .join("com.winddock.app")
+            .join("winddock.log"),
+    )
+}
+
+/// `2026-12-05 18:42:40Z` from seconds since 1970 (UTC; no time-zone lookup needed).
+fn utc_stamp(seconds: u64) -> String {
+    let days = (seconds / 86_400) as i64;
+    let rest = seconds % 86_400;
+    // Civil date from a day count (Howard Hinnant's algorithm).
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = yoe + era * 400 + i64::from(month <= 2);
+    format!(
+        "{year:04}-{month:02}-{day:02} {:02}:{:02}:{:02}Z",
+        rest / 3600,
+        rest / 60 % 60,
+        rest % 60
+    )
+}
+
+/// Appends one line to the log file. Errors are ignored: logging must never break the app.
+fn append_to_file(line: &str) {
+    let Some(path) = log_file() else {
+        return;
+    };
+    if let Some(dir) = path.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    if std::fs::metadata(&path).is_ok_and(|meta| meta.len() > LOG_FILE_LIMIT) {
+        let _ = std::fs::rename(&path, path.with_file_name("winddock.old.log"));
+    }
+    let seconds = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_secs())
+        .unwrap_or(0);
+    if let Ok(mut file) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&path)
+    {
+        let _ = writeln!(
+            file,
+            "{} [{}] {line}",
+            utc_stamp(seconds),
+            std::process::id()
+        );
+    }
+}
+
+/// Keeps `line` in the ring buffer, dropping the oldest line when it is full, and appends it
+/// to the log file.
 pub fn push_log(line: String) {
+    append_to_file(&line);
     // A poisoned lock only means another thread panicked while logging: the queue is still usable.
     let mut log = LOG.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
     if log.len() == LOG_CAPACITY {
@@ -159,6 +239,12 @@ fn replace_ignore_case(text: &str, needle: &str, with: &str, whole_word: bool) -
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn stamps_utc_dates() {
+        assert_eq!(utc_stamp(0), "1970-01-01 00:00:00Z");
+        assert_eq!(utc_stamp(1_796_496_160), "2026-12-05 18:42:40Z");
+    }
 
     fn scrubber() -> Scrubber {
         Scrubber {
