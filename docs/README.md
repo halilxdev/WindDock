@@ -7,6 +7,7 @@ Documentation et contexte du projet, lisibles par humains et agents IA. Le repo 
 | [STATE.md](STATE.md) | État courant et prochaine action | Réécrit à chaque session |
 | [DECISIONS.md](DECISIONS.md) | Journal des décisions | On ajoute, on n'efface pas |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture réelle du code | Quand la structure change |
+| [RELEASE.md](RELEASE.md) | Publier une version, clé de signature, mises à jour automatiques | Quand le processus change |
 
 Les tâches sont dans [`../TASKS.md`](../TASKS.md).
 

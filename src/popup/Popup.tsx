@@ -10,6 +10,7 @@ import { StartScreen } from "./StartScreen";
 import { BluetoothPanel } from "./BluetoothPanel";
 import { ConfigIssuesPanel } from "./ConfigIssuesPanel";
 import { NetworkPanel } from "./NetworkPanel";
+import { UpdatePanel } from "./UpdatePanel";
 import { VolumePanel } from "./VolumePanel";
 import styles from "./Popup.module.css";
 
@@ -67,6 +68,7 @@ export function Popup() {
       {content?.kind === "bluetooth" && <BluetoothPanel />}
       {content?.kind === "network" && <NetworkPanel />}
       {content?.kind === "config-issues" && <ConfigIssuesPanel />}
+      {content?.kind === "update" && <UpdatePanel />}
       {content?.kind === "apps-overflow" && (
         <OverflowList payload={content.payload as OverflowPayload} />
       )}

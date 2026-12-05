@@ -1,0 +1,49 @@
+import { invoke } from "@tauri-apps/api/core";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Button } from "../ui/Button";
+import { Field } from "../ui/Field";
+import type { UpdateStatus } from "../types";
+import { UpdateDetails } from "../update/UpdateDetails";
+import { useUpdateStatus } from "../update/useUpdate";
+import styles from "./Settings.module.css";
+
+/** Outcome of the last "Check for updates" click. */
+type Checked = "idle" | "checking" | "done" | "failed";
+
+/** General page: the current version, "Check for updates", and the update waiting, if any. */
+export function UpdatesSection() {
+  const { t } = useTranslation();
+  const [status, setStatus] = useUpdateStatus();
+  const [checked, setChecked] = useState<Checked>("idle");
+  const [error, setError] = useState("");
+
+  if (!status) return null;
+
+  const check = () => {
+    setChecked("checking");
+    invoke<UpdateStatus>("check_for_update")
+      .then((value) => {
+        setStatus(value);
+        setChecked("done");
+      })
+      .catch((reason) => {
+        setError(String(reason));
+        setChecked("failed");
+      });
+  };
+
+  return (
+    <>
+      <Field as="div" label={t("settings.updates.current", { version: status.current_version })}>
+        <Button disabled={!status.configured || checked === "checking" || status.installing} onClick={check}>
+          {checked === "checking" ? t("settings.updates.checking") : t("settings.updates.check")}
+        </Button>
+      </Field>
+      {!status.configured && <p className={styles.note}>{t("settings.updates.notConfigured")}</p>}
+      {checked === "done" && !status.available && <p className={styles.note}>{t("settings.updates.upToDate")}</p>}
+      {checked === "failed" && <p className={styles.note}>{t("settings.updates.failed", { error })}</p>}
+      {status.available && <UpdateDetails info={status.available} installing={status.installing} />}
+    </>
+  );
+}

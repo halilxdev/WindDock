@@ -200,6 +200,14 @@
       "send": "Ouvrir sur GitHub",
       "cancel": "Annuler",
       "error": "Impossible de préparer le rapport de bug."
+    },
+    "updates": {
+      "current": "WindDock {{version}}",
+      "check": "Rechercher des mises à jour",
+      "checking": "Recherche…",
+      "upToDate": "WindDock est à jour.",
+      "failed": "Impossible de rechercher des mises à jour : {{error}}",
+      "notConfigured": "Les mises à jour ne sont pas activées dans cette version."
     }
   },
   "widget": {
@@ -219,5 +227,16 @@
         "storm": "Orage"
       }
     }
+  },
+  "update": {
+    "title": "Mise à jour disponible",
+    "button": "WindDock {{version}} est disponible",
+    "available": "Version {{version}}",
+    "install": "Installer et redémarrer",
+    "downloading": "Téléchargement…",
+    "downloadingPercent": "Téléchargement… {{percent}} %",
+    "failed": "La mise à jour a échoué : {{error}}",
+    "hint": "WindDock se ferme, installe la nouvelle version puis redémarre. Vos réglages sont conservés.",
+    "none": "WindDock est à jour."
   }
 }

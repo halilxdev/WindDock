@@ -1,0 +1,88 @@
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--update-gap);
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--update-gap);
+  font-weight: 600;
+}
+
+.muted {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--update-notes-size);
+  font-weight: normal;
+}
+
+/* GitHub release text, shown as it is (no Markdown rendering). */
+.notes {
+  margin: 0;
+  max-height: var(--update-notes-max-height);
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--update-notes-size);
+  scrollbar-width: thin;
+}
+
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--update-gap);
+}
+
+.track {
+  height: var(--update-progress-height);
+  border-radius: var(--update-progress-radius);
+  background: var(--update-progress-track);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--update-progress-fill);
+  transition: width 0.2s ease-out;
+}
+
+/* Size not known yet: a gentle pulse instead of a percentage. */
+.fill[data-unknown] {
+  animation: pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill {
+    transition: none;
+  }
+
+  .fill[data-unknown] {
+    animation: none;
+  }
+}
+
+.error {
+  margin: 0;
+  color: var(--warning-color);
+  font-size: var(--update-notes-size);
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  gap: var(--update-gap);
+}

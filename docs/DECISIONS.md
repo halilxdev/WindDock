@@ -490,3 +490,13 @@ hwnd:N`.
 - **Version de Windows** : lue dans `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion` en **lecture seule** (règle n° 2 respectée : rien n'est écrit). Build ≥ 22000 = Windows 11 (le registre dit encore « Windows 10 »).
 - **Licence** : MIT (`LICENSE`, `package.json`, `Cargo.toml`).
 - **`WINDDOCK_BACKDROP`** : déjà retirée du code (voir l'entrée sur la suppression du flou du dock) ; il n'en reste qu'une mention périmée dans `docs/STATE.md`.
+
+## 2026-12-05 : mises à jour automatiques proposées, jamais imposées (étape 9a)
+
+- **Choix du mainteneur** : l'app **propose** la mise à jour. Un bouton discret apparaît sur le dock (même principe que l'avertissement de config) ; son pop-up montre la version, la date et les notes, et rien n'est téléchargé avant le clic sur « Installer et redémarrer ». Réglages → Général : version actuelle et « Rechercher des mises à jour ».
+- **Plugin officiel** `tauri-plugin-updater` (nouvelle dépendance), piloté par des commandes Rust (`updates.rs`) : pas de paquet npm en plus, et le front n'a aucun droit direct sur l'installation. Signature obligatoire (minisign) : la clé publique est dans `tauri.conf.json`, la clé privée seulement dans les secrets GitHub (`TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`), jamais dans le dépôt.
+- **Adresse** : `https://github.com/halilxdev/WindDock/releases/latest/download/latest.json` ; seule la dernière release **publiée** compte, le workflow crée un brouillon que le mainteneur relit et publie. Notes de version = message du tag annoté.
+- **Clé provisoire** : tant que `pubkey` contient `WINDDOCK_UPDATER_PUBKEY_PLACEHOLDER`, aucune vérification n'a lieu (pas d'erreur affichée) et le workflow de release refuse de construire.
+- **Quand** : versions release seulement (`cfg!(debug_assertions)` faux), 1 min après le démarrage puis toutes les 6 h. Le bouton manuel marche aussi en dev, pour tester l'affichage.
+- **`createUpdaterArtifacts` hors de `tauri.conf.json`** (dans `tauri.release.conf.json`, passé par `--config` dans le workflow) : avec lui, un build exige la clé privée ; sans lui, `npm run tauri build` en local continue de marcher.
+- **Installation** : mode `passive` (petite fenêtre de progression, sans questions), l'installeur relance WindDock. Le plugin termine le processus par `std::process::exit`, ce qui saute le chemin de sortie normal : le hook `on_before_exit` restaure donc la barre native et libère les AppBars (règle n° 1) ; le gardien (`--restore-taskbar-after`) reste un filet de plus.

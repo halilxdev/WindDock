@@ -26,6 +26,7 @@ mod shots;
 mod start_menu;
 mod tabs;
 mod theme;
+mod updates;
 mod usage;
 mod widgets;
 mod window_tracker;
@@ -49,6 +50,7 @@ pub fn run() {
         return;
     }
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(bars::BarsState::default())
         .manage(widgets::WidgetsState::default())
         .manage(window_tracker::WindowsState::default())
@@ -98,6 +100,9 @@ pub fn run() {
             settings::save_settings,
             settings::open_settings,
             config_issues::config_issues,
+            updates::update_status,
+            updates::check_for_update,
+            updates::install_update,
             popups::toggle_popup,
             popups::hide_popup,
             shots::capture_window,
@@ -147,6 +152,7 @@ pub fn run() {
             fullscreen::start(app.handle());
             autohide::start(app.handle());
             keyhook::start(app.handle());
+            updates::start(app.handle());
             // A window created hidden can keep the keyboard at start-up: give it back.
             std::thread::spawn(|| {
                 for _ in 0..5 {

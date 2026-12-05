@@ -25,5 +25,12 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "WINDDOCK_UPDATER_PUBKEY_PLACEHOLDER (replace with the public key, see docs/RELEASE.md)",
+      "endpoints": ["https://github.com/halilxdev/WindDock/releases/latest/download/latest.json"],
+      "windows": { "installMode": "passive" }
+    }
   }
 }
