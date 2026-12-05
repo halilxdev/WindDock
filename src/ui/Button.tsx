@@ -5,7 +5,7 @@ import styles from "./Button.module.css";
 type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
   /** `primary` is filled (the main action of a panel); `secondary` is outlined. */
   variant?: "primary" | "secondary";
-  /** `small` is a compact square button (arrows, close). Secondary only. */
+  /** `small` is compact: square around one glyph (arrows, close), padded around a short word. */
   size?: "small";
 };
 

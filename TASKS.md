@@ -10,7 +10,7 @@ Décision du mainteneur (2026-12-05) : **pas de deadline, la qualité d'abord.**
 
 - [ ] Tout ce qui est « à tester » ci-dessous est validé par le mainteneur
 - [ ] Finition visuelle : le dock, les widgets, les pop-ups, le Démarrer et les réglages sont jugés beaux par le mainteneur (pas seulement corrects)
-- [ ] Étape 8 : installeur NSIS grand public, démarrage automatique avec Windows (activé par défaut) : installation **validée par le mainteneur** (2026-12-05) ; reste à confirmer le démarrage avec Windows (Claude Code / claude-opus-5-5)
+- [ ] Étape 8 : installeur NSIS grand public, démarrage automatique avec Windows (activé par défaut) : installation **validée par le mainteneur** (2026-12-05) ; démarrage avec Windows testé : 21 s de retard (délai de Windows sur la clé `Run`) et focus volé au Pense-bête ; passé en tâche planifiée + correctif du focus, **à re-tester** (Claude Code / claude-opus-5-5)
 - [ ] Étape 9a : mises à jour automatiques (Releases GitHub, signature vérifiée, clé hors dépôt) : **code fait, à tester** ; le mainteneur doit générer la clé et créer les secrets GitHub (`docs/RELEASE.md`)
 - [ ] Étape 9b : désinstallation propre (barre native restaurée, démarrage auto retiré, config gardée ou supprimée au choix), depuis Windows et depuis l'app : **validée par le mainteneur** (2026-12-05)
 - [ ] Étape 9c : signaler un bug (ticket GitHub pré-rempli, relu par l'utilisateur, rien d'envoyé seul) : **validé par le mainteneur** (2026-12-05)

@@ -1,96 +1,109 @@
-//! "Start with Windows": the `WindDock` value of
-//! `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, set to the quoted path of the exe.
+//! "Start with Windows": a scheduled task named `WindDock`, triggered when the current user
+//! signs in, that starts the exe.
 //!
-//! This is the one registry value rule n° 2 of `AGENTS.md` allows from the start (see
-//! `docs/DECISIONS.md`): current user only, no admin right, removed by the uninstaller. It
-//! follows `start_with_windows` in `config.json` (on by default), and only in release builds,
-//! so `tauri dev` never registers the development exe.
+//! It used to be the `WindDock` value of `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`,
+//! but Windows starts those programs some 20 s after sign-in on purpose; a logon task starts
+//! within seconds (see `docs/DECISIONS.md`). The old value is removed when found. The task is
+//! the user's own (no admin right, created with Windows' own `schtasks.exe`), follows
+//! `start_with_windows` in `config.json` (on by default), is removed by the uninstaller, and
+//! is only touched by release builds, so `tauri dev` never registers the development exe.
+
+use std::os::windows::process::CommandExt;
+use std::process::Command;
+use std::sync::Mutex;
 
 use anyhow::{Context, Result, bail};
 use tauri::AppHandle;
 use windows::Win32::Foundation::{ERROR_FILE_NOT_FOUND, ERROR_SUCCESS};
-use windows::Win32::System::Registry::{
-    HKEY_CURRENT_USER, REG_SZ, RRF_RT_REG_SZ, RegDeleteKeyValueW, RegGetValueW, RegSetKeyValueW,
-};
-use windows::core::{HSTRING, PCWSTR, w};
+use windows::Win32::System::Registry::{HKEY_CURRENT_USER, RegDeleteKeyValueW};
+use windows::core::{PCWSTR, w};
 
 use crate::config::Config;
 
-/// The `Run` key of the current user.
+/// The old start-up entry: the `Run` key of the current user and our value in it.
 const RUN_KEY: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Run");
-/// Our value in that key (the product name, as the NSIS uninstaller expects).
 const VALUE_NAME: PCWSTR = w!("WindDock");
+/// The scheduled task (the product name, as the NSIS uninstaller expects).
+const TASK_NAME: &str = "WindDock";
+/// Starts a console program without opening a console window.
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
-/// What to do with the `Run` value.
-#[derive(Debug, PartialEq)]
-enum Change {
-    Write(String),
-    Delete,
-    Nothing,
+/// What was last applied, so that a config change unrelated to start-up does nothing.
+static APPLIED: Mutex<Option<bool>> = Mutex::new(None);
+
+/// Escapes the characters XML does not allow in text.
+fn xml_escape(text: &str) -> String {
+    text.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
 }
 
-/// The command line stored in the `Run` value: the exe path, quoted (it may contain spaces).
-fn command_line(exe: &std::path::Path) -> String {
-    format!("\"{}\"", exe.display())
+/// The task definition: at sign-in of `user`, start `exe` with that user's normal rights,
+/// normal priority (tasks default to below normal) and no time limit (the default is 72 h).
+fn task_xml(user: &str, exe: &str) -> String {
+    let user = xml_escape(user);
+    let exe = xml_escape(exe);
+    format!(
+        r#"<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo><Description>Starts WindDock when you sign in.</Description></RegistrationInfo>
+  <Triggers><LogonTrigger><Enabled>true</Enabled><UserId>{user}</UserId></LogonTrigger></Triggers>
+  <Principals><Principal id="Author"><UserId>{user}</UserId><LogonType>InteractiveToken</LogonType><RunLevel>LeastPrivilege</RunLevel></Principal></Principals>
+  <Settings>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <AllowStartOnDemand>true</AllowStartOnDemand>
+    <Enabled>true</Enabled>
+    <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
+    <Priority>4</Priority>
+  </Settings>
+  <Actions Context="Author"><Exec><Command>{exe}</Command></Exec></Actions>
+</Task>
+"#
+    )
 }
 
-/// Compares what is wanted with what the registry holds, so nothing is written needlessly.
-fn plan(wanted: bool, current: Option<&str>, command: &str) -> Change {
-    match (wanted, current) {
-        (true, Some(value)) if value.eq_ignore_ascii_case(command) => Change::Nothing,
-        (true, _) => Change::Write(command.to_string()),
-        (false, Some(_)) => Change::Delete,
-        (false, None) => Change::Nothing,
-    }
+/// Runs `schtasks.exe` with `args`, without a console window.
+fn schtasks(args: &[&str]) -> Result<bool> {
+    let status = Command::new("schtasks.exe")
+        .args(args)
+        .creation_flags(CREATE_NO_WINDOW)
+        .status()
+        .context("cannot run schtasks.exe")?;
+    Ok(status.success())
 }
 
-/// The current `Run` value, if any.
-fn read_value() -> Option<String> {
-    let mut buffer = [0u16; 1024];
-    let mut size = (buffer.len() * size_of::<u16>()) as u32;
-    // SAFETY: `buffer` and `size` are alive for the whole call and `size` is the buffer's size
-    // in bytes; RRF_RT_REG_SZ makes Windows null-terminate the string it copies.
-    let status = unsafe {
-        RegGetValueW(
-            HKEY_CURRENT_USER,
-            RUN_KEY,
-            VALUE_NAME,
-            RRF_RT_REG_SZ,
-            None,
-            Some(buffer.as_mut_ptr().cast()),
-            Some(&mut size),
-        )
+fn create_task() -> Result<()> {
+    let exe = std::env::current_exe().context("cannot find the exe path")?;
+    let user = match (std::env::var("USERDOMAIN"), std::env::var("USERNAME")) {
+        (Ok(domain), Ok(name)) => format!("{domain}\\{name}"),
+        _ => bail!("cannot find the user name"),
     };
-    if status != ERROR_SUCCESS {
-        return None;
+    // schtasks reads the XML from a file, in UTF-16 with a byte order mark.
+    let path = std::env::temp_dir().join("winddock-task.xml");
+    let mut bytes = vec![0xFF, 0xFE];
+    for unit in task_xml(&user, &exe.display().to_string()).encode_utf16() {
+        bytes.extend_from_slice(&unit.to_le_bytes());
     }
-    let len = buffer.iter().position(|&c| c == 0).unwrap_or(buffer.len());
-    Some(String::from_utf16_lossy(&buffer[..len]))
-}
-
-fn write_value(command: &str) -> Result<()> {
-    let text = HSTRING::from(command);
-    // REG_SZ data is the UTF-16 string with its terminating null.
-    let bytes = ((text.len() + 1) * size_of::<u16>()) as u32;
-    // SAFETY: `text` is a null-terminated UTF-16 string that lives for the whole call and
-    // `bytes` is its size including the null.
-    let status = unsafe {
-        RegSetKeyValueW(
-            HKEY_CURRENT_USER,
-            RUN_KEY,
-            VALUE_NAME,
-            REG_SZ.0,
-            Some(text.as_ptr().cast()),
-            bytes,
-        )
-    };
-    if status != ERROR_SUCCESS {
-        bail!("cannot write the Run value: {status:?}");
+    std::fs::write(&path, bytes).context("cannot write the task file")?;
+    let path_text = path.display().to_string();
+    let created = schtasks(&["/Create", "/TN", TASK_NAME, "/XML", &path_text, "/F"]);
+    let _ = std::fs::remove_file(&path);
+    if !created? {
+        bail!("schtasks could not create the task");
     }
     Ok(())
 }
 
-fn delete_value() -> Result<()> {
+fn delete_task() -> Result<()> {
+    // Fails when there is no task: nothing to do then.
+    schtasks(&["/Delete", "/TN", TASK_NAME, "/F"])?;
+    Ok(())
+}
+
+/// Removes the `Run` value older versions wrote (it would start a second, late copy).
+fn delete_run_value() -> Result<()> {
     // SAFETY: only static, null-terminated strings are passed.
     let status = unsafe { RegDeleteKeyValueW(HKEY_CURRENT_USER, RUN_KEY, VALUE_NAME) };
     if status != ERROR_SUCCESS && status != ERROR_FILE_NOT_FOUND {
@@ -99,13 +112,14 @@ fn delete_value() -> Result<()> {
     Ok(())
 }
 
-/// Whether this build touches the registry at all (release builds only).
+/// Whether this build touches the start-up entry at all (release builds only).
 pub fn is_active() -> bool {
     !cfg!(debug_assertions)
 }
 
-/// Makes the `Run` value follow `start_with_windows`. Called at start-up and when `config.json`
-/// changes. A config that cannot be read changes nothing.
+/// Makes the task follow `start_with_windows`. Called at start-up and when `config.json`
+/// changes. A config that cannot be read changes nothing. The work runs on its own thread so
+/// that start-up does not wait for `schtasks.exe`.
 pub fn apply(app: &AppHandle) {
     if !is_active() {
         return;
@@ -113,45 +127,35 @@ pub fn apply(app: &AppHandle) {
     let Ok(config) = Config::read(app) else {
         return;
     };
-    if let Err(err) = sync(config.start_with_windows) {
-        crate::log_error!("start with Windows: {err:#}");
-    }
-}
-
-fn sync(wanted: bool) -> Result<()> {
-    let exe = std::env::current_exe().context("cannot find the exe path")?;
-    match plan(wanted, read_value().as_deref(), &command_line(&exe)) {
-        Change::Write(command) => write_value(&command),
-        Change::Delete => delete_value(),
-        Change::Nothing => Ok(()),
-    }
+    let wanted = config.start_with_windows;
+    std::thread::spawn(move || {
+        let Ok(mut applied) = APPLIED.lock() else {
+            return;
+        };
+        if *applied == Some(wanted) {
+            return;
+        }
+        if let Err(err) = delete_run_value() {
+            crate::log_error!("start with Windows: {err:#}");
+        }
+        // At start-up the task is written again even if it exists: the exe may have moved.
+        let result = if wanted { create_task() } else { delete_task() };
+        match result {
+            Ok(()) => *applied = Some(wanted),
+            Err(err) => crate::log_error!("start with Windows: {err:#}"),
+        }
+    });
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    const COMMAND: &str = r#""C:\Apps\WindDock\WindDock.exe""#;
-
     #[test]
-    fn quotes_the_exe_path() {
-        let exe = std::path::Path::new(r"C:\Apps\Wind Dock\WindDock.exe");
-        assert_eq!(command_line(exe), r#""C:\Apps\Wind Dock\WindDock.exe""#);
-    }
-
-    #[test]
-    fn writes_only_when_needed() {
-        assert_eq!(plan(true, None, COMMAND), Change::Write(COMMAND.into()));
-        assert_eq!(plan(true, Some(COMMAND), COMMAND), Change::Nothing);
-        assert_eq!(
-            plan(true, Some(&COMMAND.to_lowercase()), COMMAND),
-            Change::Nothing
-        );
-        assert_eq!(
-            plan(true, Some(r#""D:\Old\WindDock.exe""#), COMMAND),
-            Change::Write(COMMAND.into())
-        );
-        assert_eq!(plan(false, Some(COMMAND), COMMAND), Change::Delete);
-        assert_eq!(plan(false, None, COMMAND), Change::Nothing);
+    fn task_names_the_user_and_the_exe() {
+        let xml = task_xml(r"PC\Ana", r"C:\Apps\Wind & Dock\WindDock.exe");
+        assert!(xml.contains(r"<UserId>PC\Ana</UserId>"));
+        assert!(xml.contains(r"<Command>C:\Apps\Wind &amp; Dock\WindDock.exe</Command>"));
+        assert!(xml.contains("<ExecutionTimeLimit>PT0S</ExecutionTimeLimit>"));
     }
 }

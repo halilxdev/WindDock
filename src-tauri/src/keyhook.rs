@@ -30,8 +30,9 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
     KEYEVENTF_KEYUP, SendInput, VIRTUAL_KEY, VK_LWIN, VK_RWIN,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    CallNextHookEx, DispatchMessageW, GetMessageW, KBDLLHOOKSTRUCT, MSG, PostThreadMessageW,
-    SetWindowsHookExW, TranslateMessage, WH_KEYBOARD_LL, WM_APP, WM_KEYDOWN, WM_SYSKEYDOWN,
+    AllowSetForegroundWindow, CallNextHookEx, DispatchMessageW, GetMessageW, KBDLLHOOKSTRUCT, MSG,
+    PostThreadMessageW, SetWindowsHookExW, TranslateMessage, WH_KEYBOARD_LL, WM_APP, WM_KEYDOWN,
+    WM_SYSKEYDOWN,
 };
 use windows::core::HSTRING;
 
@@ -225,6 +226,9 @@ pub fn run_if_helper() -> bool {
                 let vk = VIRTUAL_KEY(message.wParam.0 as u16);
                 let inputs = [key(UNASSIGNED, false), key(UNASSIGNED, true), key(vk, true)];
                 SendInput(&inputs, size_of::<INPUT>() as i32);
+                // This process just handled the key: let the app take the foreground for its
+                // Start popup (otherwise typing can stay in the previous app).
+                let _ = AllowSetForegroundWindow(app_pid);
                 let _ = SetEvent(event);
                 continue;
             }

@@ -7,6 +7,10 @@ use windows::Win32::Graphics::Gdi::SetWindowRgn;
 use crate::bars::Placement;
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows::Win32::System::Threading::{AttachThreadInput, GetCurrentThreadId};
+use windows::Win32::UI::Input::KeyboardAndMouse::{
+    INPUT, INPUT_0, INPUT_KEYBOARD, KEYBD_EVENT_FLAGS, KEYBDINPUT, KEYEVENTF_KEYUP, SendInput,
+    VK_MENU,
+};
 use windows::Win32::UI::Shell::{
     ABE_BOTTOM, ABM_NEW, ABM_REMOVE, ABM_SETPOS, APPBARDATA, DefSubclassProc, SHAppBarMessage,
     SetWindowSubclass,
@@ -242,11 +246,32 @@ pub fn release_hidden_foreground(previous: HWND) {
     }
 }
 
+/// Started at sign-in (see `autostart.rs`), the app can run before Explorer has made its
+/// taskbars, which the bars are placed against: waits for them (at most `limit`). Returns at
+/// once when Explorer is already there.
+pub fn wait_for_shell(limit: std::time::Duration) {
+    let start = std::time::Instant::now();
+    let mut waited = false;
+    // SAFETY: FindWindowExW only reads a static class name.
+    while unsafe { FindWindowExW(None, None, w!("Shell_TrayWnd"), PCWSTR::null()) }.is_err() {
+        if start.elapsed() >= limit {
+            return;
+        }
+        waited = true;
+        std::thread::sleep(std::time::Duration::from_millis(200));
+    }
+    if waited {
+        // The taskbar of the other monitors comes a moment after the main one.
+        std::thread::sleep(std::time::Duration::from_millis(1500));
+    }
+}
+
 /// Gives the keyboard focus to `hwnd` even though another program is in front. Windows only
 /// lets the foreground program do that, so we briefly share its input queue.
 pub fn force_foreground(hwnd: HWND) {
     // SAFETY: plain focus calls on live windows; the input queues attached below are
-    // detached again before returning.
+    // detached again before returning; each SendInput gets a valid one-element INPUT slice
+    // with the size of one INPUT.
     unsafe {
         let front = GetForegroundWindow();
         if front == hwnd {
@@ -260,6 +285,28 @@ pub fn force_foreground(hwnd: HWND) {
         let _ = SetForegroundWindow(hwnd);
         if attached {
             let _ = AttachThreadInput(this_thread, front_thread, false);
+        }
+        if GetForegroundWindow() != hwnd {
+            // Windows refused (its focus lock, typical right after sign-in when another app
+            // just started): holding Alt while asking lifts that lock. Alt is released once our
+            // window is in front, so the other app never sees a lone Alt (no menu bar opens).
+            let alt = |up: bool| INPUT {
+                r#type: INPUT_KEYBOARD,
+                Anonymous: INPUT_0 {
+                    ki: KEYBDINPUT {
+                        wVk: VK_MENU,
+                        dwFlags: if up {
+                            KEYEVENTF_KEYUP
+                        } else {
+                            KEYBD_EVENT_FLAGS(0)
+                        },
+                        ..Default::default()
+                    },
+                },
+            };
+            SendInput(&[alt(false)], size_of::<INPUT>() as i32);
+            let _ = SetForegroundWindow(hwnd);
+            SendInput(&[alt(true)], size_of::<INPUT>() as i32);
         }
     }
 }

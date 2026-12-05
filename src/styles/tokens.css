@@ -364,6 +364,7 @@
   --settings-textarea-height: 72px;
   --settings-log-height: 160px;
   --settings-small-button: 32px;
+  --settings-small-button-padding: var(--space-md);
   --settings-small-text: var(--font-xs);
   --settings-sidebar-bg: var(--surface-sidebar);
   --settings-sidebar-width: 236px;

@@ -151,6 +151,7 @@ pub fn run() {
             }
         })
         .setup(|app| {
+            appbar::wait_for_shell(std::time::Duration::from_secs(60));
             native_taskbar::start(app.handle());
             native_taskbar::apply(app.handle());
             lifecycle::listen_for_quit(app.handle());

@@ -18,7 +18,7 @@ Chaque niveau s'appuie sur le précédent (`--settings-border: var(--border-subt
 
 | Composant | Usage | Variantes |
 |---|---|---|
-| `Button` | bouton texte | `variant="primary"` (plein, action principale d'un panneau) ou `"secondary"` (contour) ; `size="small"` (carré compact : flèches, croix) |
+| `Button` | bouton texte | `variant="primary"` (plein, action principale d'un panneau) ou `"secondary"` (contour) ; `size="small"` (compact : carré autour d'un symbole, flèches ou croix ; marge `--settings-small-button-padding` autour d'un mot court, jamais de texte collé aux bords) |
 | `Switch` | interrupteur | — |
 | `Slider` | curseur | `value`, `min`, `max`, `label` (nom accessible) |
 | `Field`, `Select`, `NumberInput`, `TextInput` | ligne de formulaire (libellé à gauche, contrôle à droite), liste déroulante, champ numérique, champ texte d'un panneau | `Field as="div"` quand le contrôle n'est pas un champ natif |

@@ -43,9 +43,12 @@
   background: var(--surface-pressed);
 }
 
+/* Compact: square around a single glyph (min-width), padded around a word, never flush. */
 .button[data-size="small"] {
   min-width: var(--settings-small-button);
-  padding-inline: 0;
+  min-height: var(--settings-small-button);
+  padding-block: 0;
+  padding-inline: var(--settings-small-button-padding);
 }
 
 .button:disabled {

@@ -1,6 +1,8 @@
 # État courant
 
-_Dernière mise à jour : 2026-12-04 · Dernier agent : Claude Code / claude-opus-5-5 (avant : Claude Code / claude-sonnet-5-5)_
+_Dernière mise à jour : 2026-12-05 · Dernier agent : Claude Code / claude-opus-5-5 (avant : Claude Code / claude-sonnet-5-5)_
+
+- **Démarrage avec Windows (2026-12-05, à re-tester après installation)** : tâche planifiée à l'ouverture de session au lieu de la clé `Run` (21 s de retard mesurées), attente de la barre d'Explorer, et focus forcé pour le Démarrer ouvert à la touche Windows (le texte partait dans l'appli d'avant). Voir DECISIONS.
 
 - **Look « graphite profond » (2026-12-05, à tester)** : dock et widget refaits selon la direction B choisie par le mainteneur (voir DECISIONS) ; puis ombre portée (fenêtres agrandies de `--dock-shadow-space`), dock et widget plus bas (72 px), pastilles système retirées, pop-ups en graphite ; marges latérales égales aux verticales, arrondi proportionnel à la hauteur (même allure sur les deux écrans), réglages en graphite et marges des cartes corrigées : **à tester**.
 - **Cycle de vie (2026-12-05, à tester)** : installeur NSIS par utilisateur (FR/EN), démarrage avec Windows (`autostart.rs`), désinstallation propre et `--quit` (`lifecycle.rs`, `windows/hooks.nsh`), mises à jour proposées (`updates.rs`, `docs/RELEASE.md`, workflow `release.yml`, clé à générer par le mainteneur), signaler un bug (`bug_report.rs`), licence MIT, README. `npm run tauri build` produit l'installeur.

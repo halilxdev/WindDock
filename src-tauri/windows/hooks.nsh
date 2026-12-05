@@ -5,7 +5,8 @@
 ;   running app to quit the normal way, which restores the native taskbar. The template's own
 ;   check then only kills what is left. A plain kill would also kill the taskbar watchdog (same
 ;   exe name) and could leave the taskbar hidden.
-; - On uninstall (not on update): remove the "start with Windows" value of HKCU\...\Run, and ask
+; - On uninstall (not on update): remove the "start with Windows" scheduled task (and the
+;   HKCU\...\Run value older versions wrote), and ask
 ;   whether to delete the settings and themes (%APPDATA%\com.winddock.app), unless the
 ;   "delete app data" box of the confirm page is already ticked.
 ;
@@ -29,6 +30,8 @@
   !insertmacro WINDDOCK_QUIT_RUNNING_APP
   ${If} $UpdateMode <> 1
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${PRODUCTNAME}"
+    nsExec::Exec '"$SYSDIR\schtasks.exe" /Delete /TN "${PRODUCTNAME}" /F'
+    Pop $0
     ${IfNot} ${Silent}
     ${AndIf} $PassiveMode <> 1
     ${AndIf} $DeleteAppDataCheckboxState <> 1
