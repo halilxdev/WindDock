@@ -89,6 +89,16 @@
     }
   },
   "settings": {
+    "lifecycle": {
+      "startWithWindows": "Lancer WindDock au démarrage de Windows",
+      "devNote": "Version de développement : le réglage est enregistré, mais seul WindDock installé modifie le démarrage de Windows.",
+      "uninstall": "Désinstaller WindDock…",
+      "uninstallConfirm": "Désinstaller WindDock ? La barre des tâches de Windows revient et le programme de désinstallation s'ouvre.",
+      "uninstallYes": "Désinstaller",
+      "cancel": "Annuler",
+      "uninstallUnavailable": "La désinstallation n'est possible que depuis WindDock installé.",
+      "error": "Une erreur est survenue : {{error}}"
+    },
     "title": "Réglages de WindDock",
     "saveError": "Impossible d'enregistrer : {{error}}",
     "language": "Langue",

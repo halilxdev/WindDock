@@ -1,6 +1,7 @@
 mod appbar;
 mod audio;
 mod autohide;
+mod autostart;
 mod backdrop;
 mod bars;
 mod bluetooth;
@@ -13,6 +14,7 @@ mod fullscreen;
 mod hover_preview;
 mod icons;
 mod keyhook;
+mod lifecycle;
 mod media;
 mod monitors;
 mod native_taskbar;
@@ -43,6 +45,10 @@ struct ConfigWatcher(#[allow(dead_code)] Mutex<RecommendedWatcher>);
 pub fn run() {
     // Started as the taskbar watchdog (see `native_taskbar.rs`): no app, just wait and restore.
     if native_taskbar::run_if_watchdog() {
+        return;
+    }
+    // Started by the installer or uninstaller: quit the running app, no app of our own.
+    if lifecycle::run_if_quit() {
         return;
     }
     // Started as the Windows key helper (see `keyhook.rs`): only the keyboard hook.
@@ -99,6 +105,9 @@ pub fn run() {
             settings::get_settings,
             settings::save_settings,
             settings::open_settings,
+            lifecycle::lifecycle_state,
+            lifecycle::set_start_with_windows,
+            lifecycle::start_uninstall,
             config_issues::config_issues,
             updates::update_status,
             updates::check_for_update,
@@ -144,6 +153,8 @@ pub fn run() {
         .setup(|app| {
             native_taskbar::start(app.handle());
             native_taskbar::apply(app.handle());
+            lifecycle::listen_for_quit(app.handle());
+            autostart::apply(app.handle());
             theme::load_look(app.handle());
             bars::reconcile(app.handle())?;
             popups::create(app.handle())?;
@@ -169,6 +180,7 @@ pub fn run() {
             let handle = app.handle().clone();
             let watcher = config::Config::watch(app.handle(), move || {
                 native_taskbar::apply(&handle);
+                autostart::apply(&handle);
                 theme::broadcast(&handle);
                 bars::schedule_reconcile(&handle);
             })?;

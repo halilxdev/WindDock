@@ -252,3 +252,12 @@ export interface UpdateProgress {
   downloaded: number;
   total: number | null;
 }
+
+/** The "start with Windows" and uninstall part of the settings (`LifecycleState` in src-tauri/src/lifecycle.rs). */
+export interface LifecycleState {
+  start_with_windows: boolean;
+  /** The Windows start-up entry is really written (installed, release build). */
+  autostart_active: boolean;
+  /** An uninstaller was found next to the app. */
+  can_uninstall: boolean;
+}

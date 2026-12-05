@@ -89,6 +89,16 @@
     }
   },
   "settings": {
+    "lifecycle": {
+      "startWithWindows": "Start WindDock with Windows",
+      "devNote": "Development build: the setting is saved, but Windows start-up is only changed by the installed app.",
+      "uninstall": "Uninstall WindDock…",
+      "uninstallConfirm": "Uninstall WindDock? The Windows taskbar comes back and the uninstaller opens.",
+      "uninstallYes": "Uninstall",
+      "cancel": "Cancel",
+      "uninstallUnavailable": "Uninstalling is only possible from the installed app.",
+      "error": "Something went wrong: {{error}}"
+    },
     "title": "WindDock settings",
     "saveError": "Could not save: {{error}}",
     "language": "Language",
