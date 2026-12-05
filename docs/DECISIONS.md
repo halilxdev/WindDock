@@ -393,3 +393,43 @@ hwnd:N`.
 - **Zoom des aperçus** : `--preview-zoom` (1,12 par défaut) recadre la fenêtre plus serré (milieu et haut conservés), appliqué dans `previews.rs`.
 - **Les miniatures débordent de 2 px sous le cadre de verre** (`BLEED_PX` dans `previews.rs`) : la page et Windows n'arrondissent pas les positions pareil, ce qui laissait 1 à 2 px de verre vide entre la miniature et le cadre. Le zoom par défaut est revenu à 1 (`--preview-zoom`).
 
+
+## 2026-12-05 : démarrage automatique avec Windows
+
+- **Décision** : une fois installé chez l'utilisateur, WindDock s'ouvre automatiquement au démarrage de Windows. Activé par défaut à l'installation (étape 8), décochable dans l'assistant et dans les réglages.
+- **Registre** : valeur `Run` dans `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (déjà autorisée par la règle n° 2, sans droits administrateur), retirée à la désinstallation. Rien n'est écrit tant que l'étape 8 n'est pas faite.
+
+## 2026-12-05 : miniatures = images capturées, plus de miniatures DWM
+
+- **Pourquoi** : une miniature DWM est toujours un rectangle dessiné au-dessus de la page : impossible de l'arrondir, et un écart de 1 à 2 px subsistait avec le cadre (arrondis de position différents entre la page et Windows). Le débord `BLEED_PX` n'était qu'un pansement.
+- **Maintenant** : `shots.rs` (`capture_window`) dessine la fenêtre dans un bitmap avec `PrintWindow` (`PW_RENDERFULLCONTENT`), la réduit (moyenne des pixels) et renvoie un PNG en data URL ; `WindowShot.tsx` l'affiche en `<img>` (`object-fit: cover`, haut conservé, zoom `--preview-zoom`) dans un cadre aux coins concentriques à ceux de la carte (`rayon de la carte - cadre de verre`). Rafraîchi chaque seconde, sans clignoter (l'ancienne image reste jusqu'à la suivante). `previews.rs` et les commandes `set_previews` / `clear_previews` sont supprimés ; le verre n'a plus de « trou ».
+- **Vitesse** (1 à 2 s au premier affichage, signalé par le mainteneur) : réduction faite par GDI (`StretchBlt` en `HALFTONE`) au lieu d'une boucle Rust, PNG en compression rapide, crates `png` et `fdeflate` optimisés même en build dev (`Cargo.toml`), et dernière image de chaque fenêtre gardée en mémoire par la page pour une réouverture immédiate.
+- **Limites** : ce n'est plus du temps réel pur (1 image/s) ; une fenêtre qui refuse `PrintWindow` (certains jeux, contenu protégé) donne une case vide. Nouvelle fonctionnalité du crate `windows` : `Win32_Storage_Xps` (aucun nouveau crate).
+
+## 2026-12-05 : widgets, premier widget Météo
+
+- **Forme** : un widget est une petite fenêtre de verre à part (`widget-weather-<id>`, `widgets.rs`, `src/widgets/`), **sur la ligne du dock** : même hauteur, même bas, donc dans la bande déjà réservée (il ne recouvre jamais une fenêtre maximisée). Même verre (classe `.bar` du dock composée), mêmes variables du thème (`--widget-*` en plus). Il s'affiche et se cache avec le dock de son écran (dock caché, plein écran : `widgets::follow_dock`).
+- **Déplacement** : glissé horizontalement comme le dock (fil Rust qui suit la souris, `start_widget_drag`), borné aux marges de l'écran, position écrite par écran dans `config.json` (`monitors.<id>.widgets.weather.x`, pixels logiques depuis la gauche de l'écran ; absent = à gauche). Pas d'aimantation ni d'évitement du dock pour l'instant.
+- **Par écran, mais écran principal seulement pour l'instant** (demande du mainteneur : c'est l'écran paysage). La config est déjà par écran, il suffira d'élargir `widgets::reconcile`.
+- **Météo** : Open-Meteo (gratuit, sans clé, sans nouvelle dépendance : `fetch` depuis la page, CSP non restreinte), rafraîchie toutes les 15 min, nouvel essai chaque minute en cas d'échec. **Position : ville saisie par l'utilisateur** (choix du mainteneur) dans les réglages (page de l'écran principal, recherche par le géocodage Open-Meteo) ; aucune localisation automatique, ni Windows ni IP. Seules les coordonnées de la ville choisie partent sur Internet ; un texte le dit dans les réglages.
+
+## 2026-12-05 : lecteur média, les clips courts ne prennent plus la main
+
+- **Constat mesuré** (musique sur YouTube Music + vidéo sur X dans Brave) : un navigateur Chromium n'a **qu'une session média Windows pour tous ses onglets**, et elle bascule sur la dernière vidéo lancée. La vidéo X y arrive avec un titre, un « artiste » (l'auteur) et le type « Musique » : seule la **durée** la distingue (43 s contre 277 s pour le morceau).
+- **Règle** (`media.rs`) : une session de moins de 150 s **sans album** est un clip de fil d'actualité et ne prend jamais le lecteur. Une durée inconnue (direct, lecteur muet) compte comme un vrai média. Parmi les vraies sessions : celle qui joue d'abord (la session courante de Windows en priorité), sinon une en pause.
+- **Pendant le clip** : le lecteur garde le dernier vrai média (titre, pochette, état de lecture), **sans boutons**, puisqu'ils agiraient sur le clip (la session du navigateur pointe sur lui). Il l'oublie quand l'appli n'a plus de session. Limite : tant que Brave reste sur le clip (même en pause), on ne peut pas piloter la musique depuis le dock ; elle revient dès que le navigateur rend sa session à la musique (changement de morceau, lecture relancée).
+
+## 2026-12-05 : widgets aimantés au dock, page de réglages dédiée
+
+- **Ancrage** (`WidgetAnchor` dans `config.rs`) : `right` (par défaut, collé à 10 px à droite du dock), `left`, ou `free` (à `x`). Un widget collé suit le dock quand il grandit, rétrécit ou glisse (`Drag::place` appelle `widgets::follow_dock`). En glissant, il s'aimante à un côté du dock à moins de 40 px logiques (hystérésis comme le dock).
+- **Réglages** : page « Widgets » dans la barre latérale (et non plus dans « Écran 1 »), qui règle les widgets de l'écran principal. La ville n'est plus affichée sur le widget (dans l'infobulle seulement).
+
+## 2026-12-05 : collage animé des widgets, jamais sur le dock, miniatures de taille fixe
+
+- **Mouvement du widget** : un ressort (`widgets.rs`) : sans rebond quand il suit la souris (`FOLLOW_OMEGA`), plus lent avec un léger rebond quand il se colle au dock (`STICK_OMEGA`, `STICK_DAMPING`), effet « aimant ». Fin du mouvement bornée à 700 ms.
+- **Jamais sur le dock** (`choose`) : une position qui chevaucherait le dock pousse le widget vers le côté le plus proche ; même chose au placement si le dock a grandi sous un widget libre. Écart widget-dock porté à 22 px logiques.
+- **Miniatures** : l'image d'une fenêtre est en position absolue dans sa case (`WindowShot.module.css`) : la case garde la taille et les proportions de la tuile, quelle que soit la forme de la fenêtre (avant, l'image imposait sa hauteur et les tuiles différaient).
+
+## 2026-12-05 : fenêtres du Démarrer côte à côte d'abord
+
+- `useFitGrid` (`StartScreen.tsx`) prend le plus de colonnes possible tant que les tuiles restent à 85 % au moins de la plus grande taille possible (`SIDE_BY_SIDE_TOLERANCE`). Avant, à égalité (souvent : toutes atteignent `--start-tile-max`), une seule colonne gagnait et les fenêtres s'empilaient.

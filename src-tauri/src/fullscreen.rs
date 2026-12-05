@@ -114,6 +114,7 @@ pub fn start(app: &AppHandle) {
                         if let Ok(hwnd) = window.hwnd() {
                             appbar::hide_window(hwnd);
                         }
+                        crate::widgets::follow_dock(&target, window.label(), false);
                     });
                 } else if hidden.remove(&label) {
                     set_covered(&label, false);

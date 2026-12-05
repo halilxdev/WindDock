@@ -206,6 +206,11 @@
   --icon-size-portrait: 32px;
   --button-size-portrait: 46px;
   --bar-padding-portrait: 8px;
+  /* Widgets (small docks next to the dock, see src/widgets). */
+  --widget-padding: 18px;
+  --widget-gap: 12px;
+  --widget-icon-size: 34px;
+  --widget-temperature-size: 28px;
   --bar-gap-portrait: 5px;
   --system-button-size-portrait: 28px;
   --system-glyph-size-portrait: 18px;

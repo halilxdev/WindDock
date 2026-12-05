@@ -1,7 +1,10 @@
 # État courant
 
-_Dernière mise à jour : 2026-12-04 · Dernier agent : Claude Code / claude-sonnet-5-5 (avant : Claude Code / claude-opus-5-5)_
+_Dernière mise à jour : 2026-12-04 · Dernier agent : Claude Code / claude-opus-5-5 (avant : Claude Code / claude-sonnet-5-5)_
 
+- **Widgets (2026-12-05)** : widget Météo validé par le mainteneur ; puis collé à droite du dock par défaut, aimanté aux côtés du dock en glissant, page « Widgets » dans les réglages, ville retirée du widget, collage animé (ressort), jamais posé sur le dock, écart 22 px : **à tester**. Miniatures du Démarrer : toutes de même taille et même ratio (image en position absolue), fenêtres côte à côte d'abord, **à tester**. Non vérifié : le dock caché (le widget se cache avec lui).
+- **Lecteur média (2026-12-05, à tester)** : les clips courts (moins de 150 s, sans album : vidéos X, Shorts) ne prennent plus le lecteur ; pendant un clip, le dernier vrai média reste affiché sans boutons (une seule session par navigateur, voir DECISIONS).
+- **Miniatures refaites (2026-12-05, à tester par le mainteneur)** : captures `PrintWindow` (`shots.rs`, `WindowShot.tsx`) au lieu des miniatures DWM : coins arrondis, plus d'écart avec le cadre, rafraîchies chaque seconde (voir DECISIONS). Non vérifié : fenêtres qui refusent la capture, coût CPU avec beaucoup de fenêtres.
 - **Étape 7 en cours (2026-12-04, à tester par le mainteneur)** : lecteur média (`media` dans les éléments, à ajouter dans les réglages), aperçu au survol des applis du dock (fenêtre `hover-preview`), clic droit natif désactivé partout.
 - **Validé par le mainteneur (2026-12-04)** : Démarrer en trois parties, recherche élargie, touche Windows, dock déplaçable, dock caché, design « verre à l'Apple », Démarrer plein écran.
 - **Créateur de thèmes (2026-12-04, à tester par le mainteneur)** : page Apparence, bouton « Créer mon propre thème » : éditeur (teinte, opacité, arrondi, hauteurs, icônes) à enregistrement automatique, visible en direct ; modifier / supprimer. Les applis comptées par `usage.rs` sont rattachées à leur entrée du Démarrer (Steam au lieu de « steamwebhelper »).

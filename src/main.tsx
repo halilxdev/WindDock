@@ -6,6 +6,7 @@ import { DockTarget } from "./bar/DockTarget";
 import { HoverPreview } from "./popup/HoverPreview";
 import { Popup } from "./popup/Popup";
 import { Settings } from "./settings/Settings";
+import { WeatherWidget } from "./widgets/WeatherWidget";
 import "./styles/tokens.css";
 import "./styles/global.css";
 import "./i18n";
@@ -25,6 +26,7 @@ function App() {
   if (label === "settings") return <Settings />;
   if (label === "dock-target") return <DockTarget />;
   if (label === "hover-preview") return <HoverPreview />;
+  if (label.startsWith("widget-")) return <WeatherWidget />;
   return label === "popup" ? <Popup /> : <Bar />;
 }
 

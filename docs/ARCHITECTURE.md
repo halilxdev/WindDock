@@ -18,7 +18,7 @@ Voir « Architecture cible » dans [`AGENTS.md`](../AGENTS.md) pour ce qui reste
 | `keyhook.rs` | Touche Windows seule = pop-up Démarrer de WindDock. Le hook clavier tourne dans un processus auxiliaire (ce même exécutable lancé avec `--key-helper <pid>`, sans fenêtre, qui quitte avec l'app) ; il prévient l'app par un événement nommé `Local\WindDock.WindowsKey.<pid>` |
 | `start_menu.rs` | Menu Démarrer : liste des apps (AppsFolder, thread STA, plus les programmes installés sans raccourci, registre en lecture seule), actions d'alimentation (liste fixe) |
 | `tabs.rs` | Nombre d'onglets d'une fenêtre (navigateurs, Explorateur, Terminal, Bloc-notes) par UI Automation, sur un fil à part, sans jamais lire le contenu des pages ; commande `window_tabs` |
-| `hover_preview.rs` | Aperçu au survol d'une appli du dock : fenêtre à part, jamais active (`hover-preview`), miniatures vivantes via `previews.rs`, fermée par un fil qui surveille le curseur ; commandes `show_hover_preview`, `hide_hover_preview`, `hover_request` |
+| `hover_preview.rs` | Aperçu au survol d'une appli du dock : fenêtre à part, jamais active (`hover-preview`), images des fenêtres via `shots.rs`, fermée par un fil qui surveille le curseur ; commandes `show_hover_preview`, `hide_hover_preview`, `hover_request` |
 | `media.rs` | Lecteur média : session média de Windows (`Windows.Media.Control`), titre, artiste, pochette (data URL envoyée seulement quand la piste change), précédent / lecture-pause / suivant ; commandes `media_state`, `media_control` |
 | `usage.rs` | Applis les plus utilisées : compte une ouverture quand une appli obtient sa première fenêtre (appelé par `window_tracker`), `usage.json` à côté de `config.json`, commande `frequent_apps` |
 | `audio.rs` | Volume maître du périphérique de lecture par défaut (Core Audio) : `get_volume`, `set_volume`, `set_muted` |
@@ -26,7 +26,8 @@ Voir « Architecture cible » dans [`AGENTS.md`](../AGENTS.md) pour ce qui reste
 | `popup_guard.rs` | Thread de surveillance : clic hors du pop-up ou Échap le ferme (indépendant du focus) |
 | `native_taskbar.rs` | Barre native Windows : `apply` (masque ou restaure selon `hide_native_taskbar`), `restore` (idempotent), raccourci d'urgence `Ctrl+Alt+Shift+F12`, panic hook, re-masquage toutes les 500 ms, processus gardien (`--restore-taskbar-after <pid>`, `run_if_watchdog`) |
 | `backdrop.rs` | Flou Windows (acrylique, `SetWindowCompositionAttribute`) derrière l'écran Démarrer plein écran seulement |
-| `previews.rs` | Miniatures vivantes des fenêtres sur l'écran Démarrer (`DwmRegisterThumbnail`) : `set_previews` (cases envoyées par la page), `clear_previews` |
+| `shots.rs` | Images des fenêtres (Démarrer, aperçu au survol) : `capture_window` (`PrintWindow`, réduite par GDI, PNG en data URL), affichées par `WindowShot.tsx` et rafraîchies chaque seconde |
+| `widgets.rs` | Widgets (pour l'instant Météo, écran principal) : fenêtre `widget-weather-<id>` sur la ligne du dock, suit l'affichage du dock (`follow_dock`), glissement horizontal (`start_widget_drag`, position dans `config.json`), `widget_context`, `set_widget_width`, `get_weather_widget`, `save_weather_widget` |
 | `theme.rs` | Langue et thème : lit `language` / `theme` de `config.json` et `themes/<nom>.json`, commande `ui_settings`, événement `ui-settings` (envoyé à chaque changement de config ou de thème) |
 | `config_issues.rs` | Problèmes de `config.json` / du thème : `report` (enregistre ou efface), commande `config_issues`, événement `config-issues` ; le dock affiche un bouton d'avertissement tant qu'il y en a |
 | `settings.rs` | Fenêtre de réglages : `open_settings` (crée ou ramène la fenêtre `settings`), `get_settings`, `save_settings` (fusionne les champs édités dans une lecture fraîche de `config.json`) |

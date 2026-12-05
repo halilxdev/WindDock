@@ -15,7 +15,7 @@ use windows::Win32::UI::WindowsAndMessaging::GetCursorPos;
 
 use crate::config::{BarElement, BarPosition, Config, PinnedApp, WindowsScope};
 use crate::monitors::{self, MonitorInfo, Orientation};
-use crate::{appbar, dock_target, theme};
+use crate::{appbar, dock_target, theme, widgets};
 
 // The dock floats: a rounded bar centred on its monitor, with free space below and on the
 // sides. All sizes are logical pixels. The height comes from the theme (`--bar-height`,
@@ -222,6 +222,7 @@ pub fn conceal(app: &AppHandle, label: &str, animate: bool) {
             {
                 appbar::hide_window(hwnd);
             }
+            widgets::follow_dock(&target, &label, false);
         });
     });
 }
@@ -286,7 +287,7 @@ fn monitor_rect(m: &MonitorInfo) -> RECT {
     }
 }
 
-fn create_window(app: &AppHandle, label: &str) -> Result<WebviewWindow> {
+pub(crate) fn create_window(app: &AppHandle, label: &str) -> Result<WebviewWindow> {
     Ok(WebviewWindowBuilder::new(app, label, WebviewUrl::default())
         .title("WindDock")
         .decorations(false)
@@ -439,6 +440,7 @@ fn apply_layout(app: &AppHandle, window: &WebviewWindow) -> Result<()> {
     let show = !layout.auto_hide || is_revealed(app, window.label());
     appbar::place_window(hwnd, placement, show)?;
     appbar::place_window(hwnd, placement, show)?;
+    widgets::follow_dock(app, window.label(), show);
     // A bar that became a hidden dock (the setting was just turned on) is still on screen:
     // it leaves with its exit animation.
     if !show && appbar::is_shown(hwnd) {
@@ -478,6 +480,8 @@ impl Drag {
         if let Ok(hwnd) = self.window.hwnd() {
             let _ = appbar::place_window(hwnd, Placement { rect }, true);
         }
+        // Widgets stuck to the dock follow it.
+        widgets::follow_dock(&self.app, self.window.label(), true);
     }
 }
 
@@ -573,7 +577,7 @@ fn drag_loop(drag: &Drag, generation: u64, grab_cursor: i32, start_left: i32) ->
 }
 
 /// Reads the horizontal position of the mouse cursor, in physical pixels.
-fn cursor_x() -> Option<i32> {
+pub(crate) fn cursor_x() -> Option<i32> {
     let mut point = POINT::default();
     // SAFETY: `point` is a valid out-pointer for the duration of the call.
     unsafe { GetCursorPos(&mut point).ok()? };
@@ -581,7 +585,7 @@ fn cursor_x() -> Option<i32> {
 }
 
 /// Whether the left mouse button is held down right now.
-fn left_button_down() -> bool {
+pub(crate) fn left_button_down() -> bool {
     // SAFETY: a plain read of the state of one key; the high bit tells it is pressed.
     unsafe { GetAsyncKeyState(VK_LBUTTON.0 as i32) < 0 }
 }
@@ -710,6 +714,10 @@ pub fn reconcile(app: &AppHandle) -> Result<()> {
     let mut wanted = Vec::new();
     let monitor_list = monitors::list(app)?;
     let primary_id = monitors::primary_id(&monitor_list).unwrap_or_default();
+    let primary = monitor_list
+        .iter()
+        .find(|monitor| monitor.id == primary_id)
+        .cloned();
     for monitor in monitor_list {
         let settings = config.monitor_for(&monitor.id, &primary_id);
         if !settings.enabled {
@@ -784,6 +792,8 @@ pub fn reconcile(app: &AppHandle) -> Result<()> {
             }
         }
     }
+    // Widgets sit on the dock line: placed once the docks are.
+    widgets::reconcile(app, &config, primary.as_ref())?;
     Ok(())
 }
 

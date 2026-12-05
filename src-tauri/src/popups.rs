@@ -12,7 +12,7 @@ use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindo
 use windows::Win32::Foundation::RECT;
 
 use crate::bars::{self, Placement};
-use crate::{appbar, backdrop, popup_guard, previews};
+use crate::{appbar, backdrop, popup_guard};
 
 const LABEL: &str = "popup";
 /// Free space between a bar and the popup above it (logical pixels).
@@ -109,7 +109,6 @@ pub fn hide_popup(app: AppHandle) -> Result<(), String> {
 }
 
 pub fn hide(app: &AppHandle) -> Result<()> {
-    previews::clear_for(previews::POPUP);
     let state = app.state::<PopupState>();
     state.generation.fetch_add(1, Ordering::SeqCst);
     if let Ok(mut content) = state.content.lock() {
@@ -230,7 +229,6 @@ fn show(
     let hwnd = popup.hwnd()?;
     // The blur is only for the full-screen Start screen (a rectangle): a small rounded popup
     // would show it as a square around its corners.
-    previews::clear_for(previews::POPUP);
     if !full_screen {
         let _ = backdrop::set_blur(hwnd, false);
     }

@@ -4,6 +4,8 @@
 //!
 //! Only titles and covers of what plays on this PC are read, and they stay on this PC.
 
+use std::sync::Mutex;
+
 use anyhow::{Context, Result, bail};
 use serde::Serialize;
 use windows::Media::Control::{
@@ -63,10 +65,55 @@ fn data_url(bytes: &[u8]) -> String {
     text
 }
 
+/// A media shorter than this (seconds) and without an album is a clip of a feed (X, Instagram,
+/// Shorts): it never takes the player from music or a film.
+const SHORT_CLIP_SECS: i64 = 150;
+
+/// Whether the session plays a short clip rather than music or a film. Unknown lengths (live
+/// streams, players that do not tell) count as real media.
+fn is_short_clip(session: &Session) -> bool {
+    let length = session
+        .GetTimelineProperties()
+        .and_then(|timeline| Ok(timeline.EndTime()?.Duration - timeline.StartTime()?.Duration))
+        .unwrap_or(0)
+        / 10_000_000;
+    let has_album = session
+        .TryGetMediaPropertiesAsync()
+        .and_then(|operation| operation.join())
+        .and_then(|properties| properties.AlbumTitle())
+        .is_ok_and(|album| !album.is_empty());
+    length > 0 && length < SHORT_CLIP_SECS && !has_album
+}
+
+fn is_playing(session: &Session) -> bool {
+    session
+        .GetPlaybackInfo()
+        .and_then(|info| info.PlaybackStatus())
+        .is_ok_and(|status| status == Status::Playing)
+}
+
+/// The session the player follows: music or a film, never a short clip. One that plays first
+/// (Windows' current session before the others), then a paused one.
 fn current_session() -> Result<Option<Session>> {
     let manager = Manager::RequestAsync()?.join()?;
-    Ok(manager.GetCurrentSession().ok())
+    let current = manager.GetCurrentSession().ok();
+    let mut sessions: Vec<Session> = current.into_iter().collect();
+    sessions.extend(manager.GetSessions()?);
+    let real: Vec<&Session> = sessions
+        .iter()
+        .filter(|session| !is_short_clip(session))
+        .collect();
+    Ok(real
+        .iter()
+        .find(|session| is_playing(session))
+        .or_else(|| real.first())
+        .map(|session| (*session).clone()))
 }
+
+/// The last music or film shown, kept while a browser lends its only media session to a short
+/// clip (a browser has one session for all its tabs): the player keeps showing it, without
+/// controls, since they would reach the clip.
+static LAST_REAL: Mutex<Option<MediaState>> = Mutex::new(None);
 
 fn cover_of(session: &Session) -> Option<String> {
     let properties = session.TryGetMediaPropertiesAsync().ok()?.join().ok()?;
@@ -86,7 +133,7 @@ fn cover_of(session: &Session) -> Option<String> {
 
 fn read_state(known: Option<&str>) -> Result<MediaState> {
     let Some(session) = current_session()? else {
-        return Ok(MediaState::default());
+        return Ok(held_state(known));
     };
     let properties = session.TryGetMediaPropertiesAsync()?.join()?;
     let title = properties.Title()?.to_string();
@@ -95,13 +142,17 @@ fn read_state(known: Option<&str>) -> Result<MediaState> {
     let track = format!("{app}\n{title}\n{artist}");
     let playback = session.GetPlaybackInfo()?;
     let controls = playback.Controls()?;
-    Ok(MediaState {
+    // The cover is read once per track and kept with the last real media.
+    let kept_cover = LAST_REAL.lock().ok().and_then(|last| {
+        last.as_ref()
+            .filter(|last| last.track == track)?
+            .cover
+            .clone()
+    });
+    let cover = kept_cover.or_else(|| cover_of(&session));
+    let state = MediaState {
         available: true,
-        cover: if known == Some(track.as_str()) {
-            None
-        } else {
-            cover_of(&session)
-        },
+        cover,
         track,
         title,
         artist,
@@ -111,7 +162,58 @@ fn read_state(known: Option<&str>) -> Result<MediaState> {
         can_toggle: controls.IsPlayPauseToggleEnabled()?
             || controls.IsPlayEnabled()?
             || controls.IsPauseEnabled()?,
-    })
+    };
+    if let Ok(mut last) = LAST_REAL.lock() {
+        *last = Some(state.clone());
+    }
+    Ok(without_known_cover(state, known))
+}
+
+/// No music nor film has a session now: the last one stays shown while its app still has a
+/// session (a browser busy with a short clip), without controls. Otherwise nothing plays.
+fn held_state(known: Option<&str>) -> MediaState {
+    let manager = Manager::RequestAsync().and_then(|operation| operation.join());
+    let apps: Vec<String> = manager
+        .and_then(|manager| manager.GetSessions())
+        .map(|sessions| {
+            sessions
+                .into_iter()
+                .filter_map(|session| session.SourceAppUserModelId().ok())
+                .map(|app| app.to_string())
+                .collect()
+        })
+        .unwrap_or_default();
+    let Ok(mut last) = LAST_REAL.lock() else {
+        return MediaState::default();
+    };
+    let still_there = last.as_ref().is_some_and(|state| {
+        apps.iter()
+            .any(|app| state.track.starts_with(&format!("{app}\n")))
+    });
+    if !still_there {
+        *last = None;
+        return MediaState::default();
+    }
+    let Some(state) = last.clone() else {
+        return MediaState::default();
+    };
+    without_known_cover(
+        MediaState {
+            can_previous: false,
+            can_next: false,
+            can_toggle: false,
+            ..state
+        },
+        known,
+    )
+}
+
+/// Drops the cover when the page already has it (it is big, and polled often).
+fn without_known_cover(mut state: MediaState, known: Option<&str>) -> MediaState {
+    if known == Some(state.track.as_str()) {
+        state.cover = None;
+    }
+    state
 }
 
 /// What plays now. `known` is the track the page already has the cover of.

@@ -59,6 +59,63 @@ pub struct PinnedApp {
     pub name: String,
 }
 
+/// A place on Earth, chosen by the user (searched by name, never guessed from the device).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Place {
+    /// What the user sees, e.g. "Lyon, France".
+    pub name: String,
+    pub latitude: f64,
+    pub longitude: f64,
+}
+
+/// Where a widget sits: stuck to a side of the dock (it follows the dock as it grows, shrinks
+/// or moves), or at a free place.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum WidgetAnchor {
+    /// Just right of the dock (the default).
+    #[default]
+    Right,
+    /// Just left of the dock.
+    Left,
+    /// At `x`, wherever the dock is.
+    Free,
+}
+
+/// The weather widget of one monitor.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct WeatherWidget {
+    pub enabled: bool,
+    /// `None` until the user picks a city: the widget then asks for one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub place: Option<Place>,
+    /// Stuck to the dock or free, set by dragging the widget.
+    pub anchor: WidgetAnchor,
+    /// Left edge of a free widget, in logical pixels from the left of its monitor.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub x: Option<f64>,
+}
+
+impl Default for WeatherWidget {
+    fn default() -> Self {
+        Self {
+            enabled: true,
+            place: None,
+            anchor: WidgetAnchor::Right,
+            x: None,
+        }
+    }
+}
+
+/// The widgets of one monitor: small windows apart from the dock, on its line.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct WidgetsConfig {
+    pub weather: WeatherWidget,
+}
+
 /// Default number of apps shown before the "more" button.
 const DEFAULT_MAX_APPS: usize = 8;
 
@@ -90,6 +147,8 @@ pub struct MonitorConfig {
     /// (positive = right), set by dragging it. `0` = centred, which is the default.
     #[serde(skip_serializing_if = "offset_is_centred")]
     pub dock_offset: f64,
+    /// Widgets of this monitor (for now only the main monitor shows them).
+    pub widgets: WidgetsConfig,
 }
 
 /// Keeps `dock_offset` out of the file while the dock is centred (the usual case).
@@ -110,6 +169,7 @@ impl Default for MonitorConfig {
             same_as_primary: None,
             auto_hide: false,
             dock_offset: 0.0,
+            widgets: WidgetsConfig::default(),
         }
     }
 }

@@ -18,14 +18,15 @@ mod native_taskbar;
 mod network;
 mod popup_guard;
 mod popups;
-mod previews;
 mod radios;
 mod settings;
 mod shell;
+mod shots;
 mod start_menu;
 mod tabs;
 mod theme;
 mod usage;
+mod widgets;
 mod window_tracker;
 mod winrt;
 
@@ -48,6 +49,7 @@ pub fn run() {
     }
     tauri::Builder::default()
         .manage(bars::BarsState::default())
+        .manage(widgets::WidgetsState::default())
         .manage(window_tracker::WindowsState::default())
         .manage(popups::PopupState::default())
         .manage(usage::UsageState::default())
@@ -57,6 +59,11 @@ pub fn run() {
             bars::set_bar_width,
             bars::set_apps,
             bars::start_dock_drag,
+            widgets::widget_context,
+            widgets::set_widget_width,
+            widgets::start_widget_drag,
+            widgets::get_weather_widget,
+            widgets::save_weather_widget,
             bluetooth::bluetooth_state,
             bluetooth::set_bluetooth,
             network::network_state,
@@ -92,8 +99,7 @@ pub fn run() {
             config_issues::config_issues,
             popups::toggle_popup,
             popups::hide_popup,
-            previews::set_previews,
-            previews::clear_previews,
+            shots::capture_window,
             hover_preview::hover_request,
             hover_preview::show_hover_preview,
             hover_preview::hide_hover_preview,

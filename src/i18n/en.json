@@ -128,7 +128,8 @@
     "nav": {
       "general": "General",
       "appearance": "Appearance",
-      "monitors": "Monitors"
+      "monitors": "Monitors",
+      "widgets": "Widgets"
     },
     "primary": "main",
     "differentFromFirst": "I want it to be different from monitor 1",
@@ -167,6 +168,35 @@
       "delete": "Delete this theme",
       "deleteConfirm": "Confirm deletion",
       "saveError": "Cannot save the theme: {{error}}"
+    },
+    "widgets": {
+      "weather": "Weather",
+      "city": "City",
+      "cityPlaceholder": "Search for a city…",
+      "noResult": "No city found",
+      "searchError": "Search failed (offline?)",
+      "privacy": "Weather comes from Open-Meteo: only the location of the chosen city is sent.",
+      "hint": "A widget sticks to the right of the dock. Drag it to move it: near the dock, it snaps to its left or right side and follows it.",
+      "choose": "Choose",
+      "primaryOnly": "On the main monitor for now"
+    }
+  },
+  "widget": {
+    "weather": {
+      "pickCity": "Choose a city",
+      "unavailable": "Weather unavailable",
+      "degrees": "{{value}}°",
+      "range": "{{min}}° / {{max}}°",
+      "sky": {
+        "clear": "Clear",
+        "partly": "Partly cloudy",
+        "cloudy": "Cloudy",
+        "fog": "Fog",
+        "drizzle": "Drizzle",
+        "rain": "Rain",
+        "snow": "Snow",
+        "storm": "Thunderstorm"
+      }
     }
   }
 }

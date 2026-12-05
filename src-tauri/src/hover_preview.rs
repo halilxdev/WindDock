@@ -1,5 +1,5 @@
 //! The preview that comes up over a dock app when the mouse rests on it: a live thumbnail of
-//! each of the app's windows (drawn by `previews.rs`), a click on one brings it forward.
+//! each of the app's windows (captured by `shots.rs`), a click on one brings it forward.
 //!
 //! It is a window of its own, never active (it must not take the focus away from the work the
 //! user is doing), shown above the dock button and hidden again as soon as the mouse leaves
@@ -21,7 +21,7 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
 use windows::Win32::UI::WindowsAndMessaging::{GetCursorPos, GetWindowRect};
 
 use crate::bars::{self, Placement};
-use crate::{appbar, popups, previews};
+use crate::{appbar, popups};
 
 pub const LABEL: &str = "hover-preview";
 /// Free space between the dock and the preview, and between the preview and the monitor edge
@@ -189,7 +189,6 @@ fn show(
         .content
         .lock()
         .map_err(|_| anyhow!("hover state poisoned"))? = Some(content.clone());
-    previews::clear_for(LABEL);
 
     let hwnd = window.hwnd()?;
     // Placed twice for the DPI change when the preview moves between monitors.
@@ -207,7 +206,6 @@ pub fn hide(app: &AppHandle) {
     if let Ok(mut content) = state.content.lock() {
         *content = None;
     }
-    previews::clear_for(LABEL);
     if let Some(window) = app.get_webview_window(LABEL)
         && let Ok(hwnd) = window.hwnd()
     {

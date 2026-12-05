@@ -34,3 +34,13 @@ export const MonitorIcon = (p: SVGProps<SVGSVGElement>) => (
     <path d="M9 20h6M12 16.5V20" />
   </svg>
 );
+
+/** Widgets: four rounded tiles. */
+export const WidgetsIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}>
+    <rect x="4" y="4" width="7" height="7" rx="2" />
+    <rect x="13" y="4" width="7" height="7" rx="2" />
+    <rect x="4" y="13" width="7" height="7" rx="2" />
+    <rect x="13" y="13" width="7" height="7" rx="2" />
+  </svg>
+);

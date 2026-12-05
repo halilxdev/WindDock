@@ -52,6 +52,12 @@ Source de vérité des tâches (voir `AGENTS.md`, section « Source de vérité 
   - [x] 6c bis. Design system, étape 1 « structure » : variables en trois niveaux (`src/styles/tokens.css`), composants communs (`src/ui/`), `docs/DESIGN.md` ; rendu inchangé : validé par le mainteneur (2026-12-04)
   - [x] 6c ter. Design system, étape 2 « refonte visuelle » : première direction « aurora glass » refusée ; **direction « verre à l'Apple » faite** (matière graphite, accent bleu plat, interrupteurs verts, pop-ups style Centre de contrôle, réglages style macOS) par Claude Code / claude-sonnet-5-5 le 2026-12-04, **à valider visuellement par le mainteneur** ; reste à unifier : voir « Ce qui n'est pas encore unifié » dans `docs/DESIGN.md` — **validé par le mainteneur (2026-12-04)**
   - [ ] Bouton « Créer mon propre thème » (page Apparence) : nom, puis éditeur (teinte du verre, opacité, arrondi, hauteurs, tailles d'icônes) qui enregistre tout seul et se voit en direct sur le dock ; modifier et supprimer un thème de l'utilisateur (`theme.rs`, `ThemeEditor.tsx`) : code en place, **à tester par le mainteneur** (Claude Code / claude-sonnet-5-5)
+- [ ] **Widgets** (demande du mainteneur, 2026-12-05) : petites fenêtres séparées du dock mais avec les mêmes propriétés (verre, thème, dock caché, plein écran), déplaçables comme le dock (aimantation, position mémorisée). Réglage par écran, mais pour l'instant seulement sur l'écran principal (paysage). Premier widget : **Météo**
+  - Responsable : Claude Code / claude-opus-5-5
+  - [x] Widget Météo : fenêtre sur la ligne du dock, glissement horizontal mémorisé, ville saisie dans les réglages (Open-Meteo, rien d'automatique), suit le dock (caché, plein écran) : validé par le mainteneur (2026-12-05)
+  - [ ] Retours du mainteneur : collé à droite du dock par défaut, aimant autour du dock, page « Widgets » dans les réglages, sans nom de ville : code en place, **à tester**
+  - [ ] Retours suivants : animation de collage (ressort), dépôt sur le dock impossible, écart plus grand (22 px) : code en place, **à tester**
+  - [ ] Plus tard : d'autres widgets, widgets sur les autres écrans, aimantation / évitement du dock
 - [ ] **Design system global** (plus tard, avant ou pendant l'étape 6) : un jeu unique de variables, tailles, espacements, rayons, ombres, animations et composants (bouton, curseur, liste, pop-up) réutilisés partout, pour que le dock, les pop-ups, le menu Démarrer et les réglages restent cohérents
   - Responsable : à assigner
 - [ ] **Animations** (plus tard, avec le design system) : à définir avec le mainteneur (liste des fenêtres, ouverture des pop-ups, apparition des icônes)
@@ -63,10 +69,12 @@ Source de vérité des tâches (voir `AGENTS.md`, section « Source de vérité 
 - [ ] **Zone de notification (icônes de la barre native)** : **abandonnée pour l'instant** (décision du mainteneur, 2026-12-04). La flèche qui ouvrait le panneau « icônes cachées » de Windows a été retirée : elle n'était pas fiable une fois la barre native cachée. Mesures et pistes dans `docs/DECISIONS.md`, à reprendre à l'étape 7
   - Responsable : à assigner
 - [ ] **7. Bonus** : lecteur média, plein écran, aperçus, zone de notification
-  - [ ] Lecteur média (élément `media`, `media.rs`), aperçus au survol des applis du dock (`hover_preview.rs`), clic droit natif désactivé : code en place, **à tester par le mainteneur** (Claude Code / claude-sonnet-5-5) ; aperçus corrigés (cartes de verre avec un trou pour la miniature) ; lecteur média actif par défaut, 3e position, absent si rien ne joue
+  - [ ] Lecteur média (élément `media`, `media.rs`), aperçus au survol des applis du dock (`hover_preview.rs`), clic droit natif désactivé : code en place, **à tester par le mainteneur** (Claude Code / claude-sonnet-5-5) ; miniatures refaites le 2026-12-05 : captures d'image (`shots.rs`) au lieu de miniatures DWM, coins arrondis et sans écart, **à tester par le mainteneur** ; lecteur média actif par défaut, 3e position, absent si rien ne joue
+  - [ ] Lecteur média : les clips courts (X, Shorts) ne prennent plus le lecteur, le dernier vrai média reste affiché (demande du mainteneur, 2026-12-05) : code en place, **à tester** (Claude Code / claude-opus-5-5)
   - Responsable : à assigner
 - [ ] **8. Install Wizard** : assistant d'installation NSIS grand public
   - Responsable : à assigner
+  - [ ] **Démarrage automatique** (demande du mainteneur, 2026-12-05) : une fois installé, WindDock s'ouvre tout seul au démarrage de Windows (`HKCU\...\Run`, activé par défaut, option décochable dans l'assistant et dans les réglages, retirée à la désinstallation)
 - [ ] **9. Cycle de vie du produit** (étape finale, avec la 8) : mises à jour automatiques (Releases GitHub, signature, clé hors dépôt), désinstallation propre (barre native restaurée, option de démarrage retirée, config gardée ou supprimée au choix), signalement de bugs (ticket GitHub pré-rempli relu par l'utilisateur, aucune donnée perso sans accord)
   - Responsable : à assigner
 

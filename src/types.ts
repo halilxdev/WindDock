@@ -42,17 +42,6 @@ export interface WindowInfo {
   minimized: boolean;
 }
 
-/** Where to draw the live preview of a window (`PreviewSlot` in src-tauri/src/previews.rs), in CSS pixels. */
-export interface PreviewSlot {
-  id: number;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  /** How much the window is zoomed in the box (1 = the whole window, cropped to the box). */
-  zoom: number;
-}
-
 /** A popup request sent by a bar button (`PopupRequest` in src-tauri/src/popups.rs). */
 export interface PopupRequest {
   /** Asking again for the same key closes the popup. */
@@ -212,4 +201,28 @@ export interface MediaState {
   can_toggle: boolean;
   /** Data URL of the cover, sent only when the track changed. */
   cover: string | null;
+}
+
+/** A place chosen by the user (`Place` in src-tauri/src/config.rs). */
+export interface Place {
+  /** What the user sees, e.g. "Lyon, France". */
+  name: string;
+  latitude: number;
+  longitude: number;
+}
+
+/** What a widget window shows (`WidgetContext` in src-tauri/src/widgets.rs). */
+export interface WidgetContext {
+  kind: "weather";
+  monitor_id: string;
+  place: Place | null;
+}
+
+/** The weather widget settings of one monitor (`WeatherWidget` in src-tauri/src/config.rs). */
+export interface WeatherWidgetConfig {
+  enabled: boolean;
+  place?: Place;
+  /** Stuck to a side of the dock, or free at `x`. */
+  anchor?: "right" | "left" | "free";
+  x?: number;
 }

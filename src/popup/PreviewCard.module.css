@@ -1,6 +1,6 @@
 /* A glass card around a window thumbnail, for the Start screen and the hover preview.
 
-   The glass has a hole where the thumbnail goes (the mask of `.card::before`).
+   The picture of the window sits in the glass frame, with rounded corners (`WindowShot`).
 
    The tile sets: `--card-pad` (glass frame at the top and the sides), `--card-bottom` (glass under
    the thumbnail: the footer), `--card-radius` (the card). */
@@ -28,23 +28,14 @@
     var(--glass-sheen),
     var(--glass-bloom),
     color-mix(in srgb, var(--popup-tint) calc(var(--popup-opacity) * 100%), transparent);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   pointer-events: none;
 }
 
-/* A minimised window has no thumbnail: its icon sits on solid glass. */
-.card[data-solid]::before {
-  -webkit-mask: none;
-  mask: none;
-}
-
-/* The box of the thumbnail: only its place matters, the page reads it to tell Windows where to
-   draw. The thumbnail is drawn by Windows ABOVE the page, always as a plain rectangle: the page
-   cannot round its corners (tested: a solid fill here stays hidden). */
+/* The box of the picture (it holds the picture, positioned over it). */
 .screen {
-  display: block;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

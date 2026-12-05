@@ -1,32 +1,24 @@
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { listen } from "@tauri-apps/api/event";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { appKey } from "../bar/apps";
 import { CloseIcon } from "../bar/icons";
 import { useIcon } from "../bar/useIcon";
-import type { HoverContent, PreviewSlot, WindowInfo } from "../types";
+import type { HoverContent, WindowInfo } from "../types";
 import { cx } from "../ui/cx";
-import { previewZoom } from "./previewZoom";
+import { WindowShot } from "./WindowShot";
 import card from "./PreviewCard.module.css";
 import styles from "./HoverPreview.module.css";
-
-const LABEL = getCurrentWebviewWindow().label;
 
 /** The window's key among the dock apps (the same as `buildApps`). */
 const windowKey = (info: WindowInfo) => appKey(info.aumid, info.exe) || `window:${info.id}`;
 
 const hide = () => invoke("hide_hover_preview");
 
-/** One window of the app: its live preview (drawn by Windows in the box), icon, title, close. */
-function Tile({
-  window: info,
-  box,
-}: {
-  window: WindowInfo;
-  box: (node: HTMLDivElement | null) => void;
-}) {
+/** One window of the app: its picture, icon, title, close. */
+function Tile({ window: info }: { window: WindowInfo }) {
   const { t } = useTranslation();
   const icon = useIcon(info.icon_key);
   return (
@@ -42,8 +34,12 @@ function Tile({
         }}
       >
         {/* A minimised window has nothing to show: its icon stands in for the preview. */}
-        <div ref={info.minimized ? undefined : box} className={cx(card.screen, styles.preview)}>
-          {info.minimized && icon && <img className={styles.bigIcon} src={icon} alt="" draggable={false} />}
+        <div className={cx(card.screen, styles.preview)}>
+          {info.minimized ? (
+            icon && <img className={styles.bigIcon} src={icon} alt="" draggable={false} />
+          ) : (
+            <WindowShot id={info.id} />
+          )}
         </div>
         <div className={styles.footer}>
           {icon && <img className={styles.icon} src={icon} alt="" draggable={false} />}
@@ -64,15 +60,13 @@ function Tile({
 }
 
 /**
- * The preview over a dock app: a tile with a live thumbnail for each of its windows. The
+ * The preview over a dock app: a tile with a picture of each of its windows. The
  * window is shown and hidden by the backend (`hover_preview.rs`), which also closes it when
- * the mouse leaves; this page lists the windows and reserves the boxes for the thumbnails.
+ * the mouse leaves; this page lists the windows and shows their pictures.
  */
 export function HoverPreview() {
   const [key, setKey] = useState<string | null>(null);
   const [windows, setWindows] = useState<WindowInfo[]>([]);
-  const boxes = useRef(new Map<number, HTMLDivElement>());
-  const grid = useRef<HTMLDivElement>(null);
   // How many windows the opened preview was sized for: another number means it is stale.
   const sizedFor = useRef(0);
 
@@ -112,36 +106,11 @@ export function HoverPreview() {
     if (windows.length > 0 && sizedFor.current === 0) sizedFor.current = windows.length;
   }, [windows]);
 
-  // Tell Windows where to draw each thumbnail; again whenever the layout moves.
-  const syncPreviews = useCallback(() => {
-    const slots: PreviewSlot[] = [];
-    for (const [id, node] of boxes.current) {
-      const rect = node.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        slots.push({ id, x: rect.left, y: rect.top, width: rect.width, height: rect.height, zoom: previewZoom(node) });
-      }
-    }
-    void invoke("set_previews", { slots, target: LABEL });
-  }, []);
-
-  useLayoutEffect(() => {
-    syncPreviews();
-    const node = grid.current;
-    const observer = new ResizeObserver(syncPreviews);
-    if (node) observer.observe(node);
-    return () => observer.disconnect();
-  }, [syncPreviews, windows]);
-
-  const box = (id: number) => (node: HTMLDivElement | null) => {
-    if (node) boxes.current.set(id, node);
-    else boxes.current.delete(id);
-  };
-
   return (
     <div className={styles.panel}>
-      <div ref={grid} className={styles.grid}>
+      <div className={styles.grid}>
         {windows.map((info) => (
-          <Tile key={info.id} window={info} box={box(info.id)} />
+          <Tile key={info.id} window={info} />
         ))}
       </div>
     </div>

@@ -59,7 +59,7 @@ fn base64(bytes: &[u8]) -> String {
 }
 
 /// Reads a bitmap as top-down 32-bit BGRA pixels.
-fn bitmap_bgra(bitmap: HBITMAP, width: i32, height: i32) -> Option<Vec<u8>> {
+pub(crate) fn bitmap_bgra(bitmap: HBITMAP, width: i32, height: i32) -> Option<Vec<u8>> {
     let mut info = BITMAPINFO {
         bmiHeader: BITMAPINFOHEADER {
             biSize: size_of::<BITMAPINFOHEADER>() as u32,
@@ -93,7 +93,7 @@ fn bitmap_bgra(bitmap: HBITMAP, width: i32, height: i32) -> Option<Vec<u8>> {
 }
 
 /// Encodes top-down BGRA pixels as a `data:image/png;base64,...` URL.
-fn encode_png(width: i32, height: i32, mut bgra: Vec<u8>) -> Option<String> {
+pub(crate) fn encode_png(width: i32, height: i32, mut bgra: Vec<u8>) -> Option<String> {
     for px in bgra.as_chunks_mut::<4>().0 {
         px.swap(0, 2); // BGRA -> RGBA
     }
@@ -102,6 +102,8 @@ fn encode_png(width: i32, height: i32, mut bgra: Vec<u8>) -> Option<String> {
         let mut encoder = png::Encoder::new(&mut png_bytes, width as u32, height as u32);
         encoder.set_color(png::ColorType::Rgba);
         encoder.set_depth(png::BitDepth::Eight);
+        // Fast: these pictures are made often (window previews) and only travel in memory.
+        encoder.set_compression(png::Compression::Fast);
         let mut writer = encoder.write_header().ok()?;
         writer.write_image_data(&bgra).ok()?;
     }

@@ -1,0 +1,44 @@
+/* A widget is a small dock: the same glass, height and corners (composed from the dock). */
+.widget {
+  composes: bar from "../bar/Bar.module.css";
+  gap: var(--widget-gap);
+  padding: 0 var(--widget-padding);
+  color: var(--bar-icon-color);
+  font-size: var(--bar-font-size);
+  cursor: grab;
+  user-select: none;
+}
+
+.widget:active {
+  cursor: grabbing;
+}
+
+.icon {
+  flex: none;
+  width: var(--widget-icon-size);
+  height: var(--widget-icon-size);
+}
+
+.temperature {
+  font-size: var(--widget-temperature-size);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.details {
+  display: grid;
+  gap: var(--space-xs);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.sky {
+  font-weight: 500;
+}
+
+.meta,
+.hint {
+  color: var(--bar-text-muted);
+  white-space: nowrap;
+}

@@ -1,6 +1,4 @@
-/* The window has no background of its own: each window of the app is a glass card.
-   Windows draws the thumbnails on the window itself, UNDER the page: a card is a glass frame
-   with a hole where its thumbnail goes (see `.tile::before`), nothing may paint over it. */
+/* The window has no background of its own: each window of the app is a glass card. */
 .panel {
   position: fixed;
   inset: 0;

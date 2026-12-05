@@ -6,10 +6,10 @@ import { useTranslation } from "react-i18next";
 import { CloseIcon, LockIcon, PowerIcon, RestartIcon, SettingsIcon, SignOutIcon, SleepIcon } from "../bar/icons";
 import { useIcon } from "../bar/useIcon";
 import { appKey, exeStem } from "../bar/apps";
-import type { AppUsage, PreviewSlot, StartApp, StartPayload, WindowInfo } from "../types";
+import type { AppUsage, StartApp, StartPayload, WindowInfo } from "../types";
 import { SearchMenu } from "./SearchMenu";
 import { cx } from "../ui/cx";
-import { previewZoom } from "./previewZoom";
+import { WindowShot } from "./WindowShot";
 import card from "./PreviewCard.module.css";
 import styles from "./StartScreen.module.css";
 
@@ -74,6 +74,9 @@ function appName(apps: StartApp[], aumid: string, exe: string): string {
  * without ever scrolling (the previews are drawn by Windows at fixed places). The tile chrome
  * (padding, title) is measured on a rendered tile; ratio and maximum come from the theme.
  */
+/** How much smaller (fraction of the largest) the tiles may get to stand side by side. */
+const SIDE_BY_SIDE_TOLERANCE = 0.85;
+
 function useFitGrid(grid: RefObject<HTMLDivElement | null>, count: number) {
   const [fit, setFit] = useState({ columns: 1, width: 0 });
   useLayoutEffect(() => {
@@ -88,14 +91,17 @@ function useFitGrid(grid: RefObject<HTMLDivElement | null>, count: number) {
       const preview = tile?.querySelector<HTMLElement>("[data-preview]");
       const chrome = tile && preview ? tile.offsetHeight - preview.offsetHeight : 0;
       const { width, height } = node.getBoundingClientRect();
-      let best = { columns: 1, width: 0 };
+      const layouts = [];
       for (let columns = 1; columns <= count; columns++) {
         const rows = Math.ceil(count / columns);
         const byWidth = (width - gap * (columns - 1)) / columns;
         const byHeight = ((height - gap * (rows - 1)) / rows - chrome) * ratio;
-        const tileWidth = Math.min(byWidth, byHeight, max);
-        if (tileWidth > best.width) best = { columns, width: tileWidth };
+        layouts.push({ columns, width: Math.min(byWidth, byHeight, max) });
       }
+      // Side by side first: the most columns whose tiles are nearly as large as the largest
+      // possible (often all of them reach the theme maximum, and one column would then win).
+      const largest = Math.max(...layouts.map((layout) => layout.width));
+      const best = layouts.filter((layout) => layout.width >= largest * SIDE_BY_SIDE_TOLERANCE).pop() ?? layouts[0];
       const next = { columns: best.columns, width: Math.max(Math.floor(best.width), 0) };
       setFit((current) => (current.columns === next.columns && current.width === next.width ? current : next));
     };
@@ -137,18 +143,14 @@ function AppShortcut({
 }
 
 /**
- * One open window: its live preview (drawn by Windows in the reserved box), icon, title and a
- * close button. The close button sits in the footer: Windows draws the preview over the page,
- * so nothing can be shown on top of it.
+ * One open window: its picture, icon, title and a close button.
  */
 function WindowTile({
   window: info,
-  box,
   tabs,
   onClose,
 }: {
   window: WindowInfo;
-  box: (node: HTMLDivElement | null) => void;
   /** Number of tabs, when the window has a tab strip. */
   tabs: number | undefined;
   onClose: (id: number) => void;
@@ -169,8 +171,12 @@ function WindowTile({
         }}
       >
         {/* A minimised window has nothing to show: its icon stands in for the preview. */}
-        <div ref={info.minimized ? undefined : box} className={cx(card.screen, styles.preview)} data-preview>
-          {info.minimized && icon && <img className={styles.bigIcon} src={icon} alt="" draggable={false} />}
+        <div className={cx(card.screen, styles.preview)} data-preview>
+          {info.minimized ? (
+            icon && <img className={styles.bigIcon} src={icon} alt="" draggable={false} />
+          ) : (
+            <WindowShot id={info.id} />
+          )}
         </div>
         <div className={styles.tileFooter}>
           {icon && <img className={styles.icon} src={icon} alt="" draggable={false} />}
@@ -206,7 +212,6 @@ export function StartScreen({ payload }: { payload: StartPayload | null }) {
   const [searching, setSearching] = useState(false);
   // The destructive action waiting for a second click.
   const [pending, setPending] = useState<PowerAction | null>(null);
-  const boxes = useRef(new Map<number, HTMLDivElement>());
   const grid = useRef<HTMLDivElement>(null);
   const [apps, setApps] = useState<StartApp[]>([]);
   const [usage, setUsage] = useState<AppUsage[]>([]);
@@ -225,7 +230,6 @@ export function StartScreen({ payload }: { payload: StartPayload | null }) {
     const unlisten = listen<WindowInfo[]>("windows-changed", (event) => setWindows(event.payload));
     return () => {
       void unlisten.then((off) => off());
-      void invoke("clear_previews");
     };
   }, []);
 
@@ -275,37 +279,6 @@ export function StartScreen({ payload }: { payload: StartPayload | null }) {
 
   const onQueryChange = useCallback((query: string) => setSearching(query.trim() !== ""), []);
 
-  // Tell Windows where to draw each preview; again whenever the layout moves.
-  const syncPreviews = useCallback(() => {
-    const slots: PreviewSlot[] = [];
-    if (!searching) {
-      for (const [id, node] of boxes.current) {
-        const rect = node.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0) {
-          slots.push({ id, x: rect.left, y: rect.top, width: rect.width, height: rect.height, zoom: previewZoom(node) });
-        }
-      }
-    }
-    void invoke("set_previews", { slots });
-  }, [searching]);
-
-  useLayoutEffect(() => {
-    syncPreviews();
-    const node = grid.current;
-    const observer = new ResizeObserver(syncPreviews);
-    if (node) observer.observe(node);
-    window.addEventListener("resize", syncPreviews);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", syncPreviews);
-    };
-  }, [syncPreviews, windows, fit]);
-
-  const box = (id: number) => (node: HTMLDivElement | null) => {
-    if (node) boxes.current.set(id, node);
-    else boxes.current.delete(id);
-  };
-
   const power = (action: PowerAction, needsConfirm: boolean) => {
     if (needsConfirm && pending !== action) {
       setPending(action);
@@ -339,7 +312,6 @@ export function StartScreen({ payload }: { payload: StartPayload | null }) {
             <WindowTile
               key={info.id}
               window={info}
-              box={box(info.id)}
               tabs={tabs[info.id]}
               onClose={closeWindow}
             />

@@ -1,0 +1,21 @@
+/* The picture of a window in its frame. The corners are concentric with the card's:
+   the card's radius minus the glass frame around the picture. */
+/* Absolute, so the picture never sizes its box: every box keeps the size and the proportions
+   its tile gives it, whatever the window's own shape. */
+.box {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: max(var(--radius-xs, 4px), calc(var(--card-radius) - var(--card-pad)));
+  background: var(--surface-hover);
+}
+
+/* "Cover": fills the box, keeps the top and the middle of the window. */
+.shot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  transform-origin: 50% 0;
+}

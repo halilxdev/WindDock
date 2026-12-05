@@ -6,8 +6,9 @@ import { Card } from "../ui/Card";
 import { Field, NumberInput, Select, TextInput } from "../ui/Field";
 import { Switch } from "../ui/Switch";
 import type { BarElementName, SettingsData, SettingsMonitor } from "../types";
-import { AppearanceIcon, GeneralIcon, MonitorIcon } from "./navIcons";
+import { AppearanceIcon, GeneralIcon, MonitorIcon, WidgetsIcon } from "./navIcons";
 import { ThemeEditor, currentLook } from "./ThemeEditor";
+import { WidgetsSection } from "./WidgetsSection";
 import styles from "./Settings.module.css";
 
 const ALL_ELEMENTS: BarElementName[] = ["start", "windows", "system", "media", "clock"];
@@ -137,6 +138,8 @@ export function Settings() {
 
   const monitorIndex = data.monitors.findIndex((monitor) => page === `monitor:${monitor.id}`);
   const current = monitorIndex >= 0 ? data.monitors[monitorIndex] : null;
+  // Widgets live on the main monitor for now (the landscape one).
+  const primary = data.monitors.find((monitor) => monitor.primary) ?? null;
 
   return (
     <div className={styles.window}>
@@ -147,6 +150,9 @@ export function Settings() {
         </NavItem>
         <NavItem tone="purple" icon={<AppearanceIcon />} active={page === "appearance"} onClick={() => setPage("appearance")}>
           {t("settings.nav.appearance")}
+        </NavItem>
+        <NavItem tone="orange" icon={<WidgetsIcon />} active={page === "widgets"} onClick={() => setPage("widgets")}>
+          {t("settings.nav.widgets")}
         </NavItem>
         <p className={styles.navGroup}>{t("settings.nav.monitors")}</p>
         {data.monitors.map((monitor, index) => (
@@ -246,6 +252,12 @@ export function Settings() {
             {editing && data.theme !== "default" && (
               <ThemeEditor name={data.theme} onDelete={() => void deleteTheme()} />
             )}
+          </Page>
+        )}
+
+        {page === "widgets" && primary && (
+          <Page title={t("settings.nav.widgets")} meta={t("settings.widgets.primaryOnly")}>
+            <WidgetsSection monitorId={primary.id} />
           </Page>
         )}
 
