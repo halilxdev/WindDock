@@ -9,12 +9,13 @@
 
 use std::collections::HashMap;
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use anyhow::Result;
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
-use windows::Win32::Foundation::RECT;
+use windows::Win32::Foundation::{POINT, RECT};
 
 use crate::appbar;
 use crate::bars::{self, Placement};
@@ -34,7 +35,7 @@ const MAGNET_LOGICAL: f64 = 40.0;
 const FOLLOW_OMEGA: f64 = 42.0;
 /// Spring of a widget that sticks to the dock: a little slower, with a small bounce.
 const STICK_OMEGA: f64 = 24.0;
-const STICK_DAMPING: f64 = 0.5;
+const STICK_DAMPING: f64 = 0.7;
 /// Upper bound of the end of the motion after the button is released, in milliseconds.
 const SETTLE_MAX_MS: u64 = 700;
 /// Interval between two frames of a drag, in milliseconds.
@@ -47,6 +48,9 @@ pub struct WidgetContext {
     pub monitor_id: String,
     /// The city of the weather widget, `None` until the user picks one.
     pub place: Option<Place>,
+    /// The dock of the monitor is a hidden dock: the widget appears and leaves with it, with
+    /// the same animation (`dock-visible` events).
+    pub auto_hide: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -90,8 +94,74 @@ fn limits(item: &Item) -> (i32, i32, i32) {
 }
 
 /// The dock of the widget's monitor (physical pixels), `None` while it has none.
+/// Read from the dock window itself, not from where it was asked to go: whatever moved it last
+/// (a theme change, the shell, a drag), the widget lines up with the dock as it really is.
 fn dock_rect(app: &AppHandle, item: &Item) -> Option<RECT> {
-    Some(bars::geometry(app, &item.bar)?.rect)
+    let window = app.get_webview_window(&item.bar)?;
+    let (position, size) = (window.outer_position().ok()?, window.outer_size().ok()?);
+    let space = bars::shadow_space(item.monitor.scale_factor);
+    Some(RECT {
+        left: position.x + space,
+        top: position.y + space,
+        right: position.x + size.width as i32 - space,
+        bottom: position.y + size.height as i32 - space,
+    })
+}
+
+/// A widget of the dock `bar` is being dragged: the hidden dock must stay meanwhile.
+static DRAGGING: AtomicBool = AtomicBool::new(false);
+
+/// Whether a hidden dock must stay on screen for its widgets: the mouse is on one of them, or one
+/// is being dragged. (Otherwise reaching for the widget would hide the dock, and the widget.)
+pub fn holds_dock(app: &AppHandle, bar: &str, point: POINT) -> bool {
+    if DRAGGING.load(Ordering::SeqCst) {
+        return true;
+    }
+    let state = app.state::<WidgetsState>();
+    let Ok(items) = state.items.lock() else {
+        return false;
+    };
+    items
+        .iter()
+        .filter(|(_, item)| item.bar == bar && item.visible)
+        .filter_map(|(label, _)| app.get_webview_window(label))
+        .filter_map(|window| Some((window.outer_position().ok()?, window.outer_size().ok()?)))
+        .any(|(position, size)| {
+            point.x >= position.x
+                && point.x < position.x + size.width as i32
+                && point.y >= position.y
+                && point.y < position.y + size.height as i32
+        })
+}
+
+/// Tells the widgets of the dock `bar` to play their enter or exit animation, like the dock.
+pub fn emit_visible(app: &AppHandle, bar: &str, visible: bool) {
+    let labels: Vec<String> = match app.state::<WidgetsState>().items.lock() {
+        Ok(items) => items
+            .iter()
+            .filter(|(_, item)| item.bar == bar)
+            .map(|(label, _)| label.clone())
+            .collect(),
+        Err(_) => return,
+    };
+    for label in labels {
+        let _ = app.emit_to(label.as_str(), "dock-visible", visible);
+    }
+}
+
+/// The dock `bar` moved or changed size: its widgets go with it (shown or hidden as they were).
+pub fn dock_moved(app: &AppHandle, bar: &str) {
+    let labels: Vec<String> = match app.state::<WidgetsState>().items.lock() {
+        Ok(items) => items
+            .iter()
+            .filter(|(_, item)| item.bar == bar)
+            .map(|(label, _)| label.clone())
+            .collect(),
+        Err(_) => return,
+    };
+    for label in labels {
+        place(app, &label);
+    }
 }
 
 /// Physical left edges of the widget stuck just right and just left of the dock.
@@ -155,6 +225,19 @@ fn choose(
     }
 }
 
+/// Shows the window of a widget whose visible rectangle is `rect`: the window is larger by the
+/// shadow room on every side, like the dock's.
+fn show_at(hwnd: windows::Win32::Foundation::HWND, item: &Item, rect: RECT) {
+    let space = bars::shadow_space(item.monitor.scale_factor);
+    let rect = RECT {
+        left: rect.left - space,
+        top: rect.top - space,
+        right: rect.right + space,
+        bottom: rect.bottom + space,
+    };
+    let _ = appbar::place_window(hwnd, Placement { rect }, true);
+}
+
 /// Puts the widget at its place, shown or hidden like its dock.
 fn place(app: &AppHandle, label: &str) {
     let Some(item) = item(app, label) else { return };
@@ -166,8 +249,8 @@ fn place(app: &AppHandle, label: &str) {
         Some(dock) if item.visible => {
             let rect = rect_at(&item, dock, home_left(&item, dock));
             // Twice: a move to a monitor with another DPI makes Windows resize the window.
-            let _ = appbar::place_window(hwnd, Placement { rect }, true);
-            let _ = appbar::place_window(hwnd, Placement { rect }, true);
+            show_at(hwnd, &item, rect);
+            show_at(hwnd, &item, rect);
         }
         _ => appbar::hide_window(hwnd),
     }
@@ -220,6 +303,7 @@ pub fn reconcile(app: &AppHandle, config: &Config, primary: Option<&MonitorInfo>
         kind: "weather",
         monitor_id: monitor.id.clone(),
         place: weather.place.clone(),
+        auto_hide: config.monitor_for(&monitor.id, &monitor.id).auto_hide,
     };
     let visible = app
         .get_webview_window(&bar)
@@ -301,18 +385,21 @@ pub fn start_widget_drag(app: AppHandle, window: WebviewWindow) -> Result<(), St
     let (Some(cursor), Ok(position)) = (bars::cursor_x(), window.outer_position()) else {
         return Ok(());
     };
-    let grab = cursor - position.x;
+    // The visible widget starts after the shadow room of its window.
+    let start_left = position.x + bars::shadow_space(item.monitor.scale_factor);
+    let grab = cursor - start_left;
     std::thread::spawn(move || {
         let magnet = (MAGNET_LOGICAL * item.monitor.scale_factor).round() as i32;
         let mut anchor = item.anchor;
-        let mut target = position.x;
+        let mut target = start_left;
         // A spring moves the widget: snappy while it follows the pointer, with a small bounce
         // when it sticks to the dock. `shown` is fractional so the motion converges smoothly.
-        let mut shown = f64::from(position.x);
+        let mut shown = f64::from(start_left);
         let mut velocity = 0.0_f64;
-        let mut placed = position.x;
+        let mut placed = start_left;
         let mut released: Option<Instant> = None;
         let mut last = Instant::now();
+        DRAGGING.store(true, Ordering::SeqCst);
         loop {
             std::thread::sleep(Duration::from_millis(DRAG_FRAME_MS));
             let Some(dock) = dock_rect(&app, &item) else {
@@ -330,7 +417,10 @@ pub fn start_widget_drag(app: AppHandle, window: WebviewWindow) -> Result<(), St
             }
             let dt = last.elapsed().as_secs_f64().min(0.03);
             last = Instant::now();
-            let (omega, zeta) = if anchor == WidgetAnchor::Free {
+            // The bounce is only for the last few pixels of a snap: a long trip (to the other
+            // side of the dock) glides without one.
+            let far = (f64::from(target) - shown).abs() > f64::from(magnet) * 2.0;
+            let (omega, zeta) = if anchor == WidgetAnchor::Free || far {
                 (FOLLOW_OMEGA, 1.0)
             } else {
                 (STICK_OMEGA, STICK_DAMPING)
@@ -358,15 +448,16 @@ pub fn start_widget_drag(app: AppHandle, window: WebviewWindow) -> Result<(), St
                     right: left + width,
                     bottom: dock.bottom,
                 };
-                let _ = appbar::place_window(hwnd, Placement { rect }, true);
+                show_at(hwnd, &item, rect);
             }
             if !held && (settled || timed_out) {
                 break;
             }
         }
+        DRAGGING.store(false, Ordering::SeqCst);
         let placed = target;
         // A plain click: nothing moved, nothing to save.
-        if anchor == item.anchor && (anchor != WidgetAnchor::Free || placed == position.x) {
+        if anchor == item.anchor && (anchor != WidgetAnchor::Free || placed == start_left) {
             return;
         }
         let x = (anchor == WidgetAnchor::Free)

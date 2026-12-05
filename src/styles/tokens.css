@@ -59,8 +59,8 @@
   --white-100: rgb(255 255 255);
 
   /* Colour: the graphite of the glass and of windows, then the system colours */
-  --ink-glass: rgb(38 38 42);
-  --ink-window: rgb(30 30 32);
+  --ink-glass: rgb(16 17 22);
+  --ink-window: rgb(14 15 19);
   --blue: rgb(10 132 255);
   --green: rgb(48 209 88);
   --orange: rgb(255 159 10);
@@ -91,7 +91,7 @@
   --on-accent: var(--white-100);
 
   /* Surfaces */
-  --surface-glass: var(--ink-glass); /* tint of the dock and the popups */
+  --surface-glass: var(--ink-glass); /* tint of the dock, the widgets and the popups: deep graphite */
   --surface-window: var(--ink-window); /* opaque windows (settings) */
   --surface-card: var(--white-06);
   --surface-sidebar: rgb(255 255 255 / 0.035);
@@ -100,7 +100,7 @@
   --surface-hover: var(--white-10);
   --surface-pressed: var(--white-18);
   /* The soft light on the top of the glass: a film, not a band. */
-  --glass-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.03) 40%, transparent 100%);
+  --glass-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.07), transparent 50%);
   /* No coloured bloom: the material stays neutral. */
   --glass-bloom: linear-gradient(transparent, transparent);
 
@@ -116,7 +116,7 @@
   --border-glass: var(--white-55);
   --line: var(--white-10);
   /* The 1 px rim of the glass: it catches the light at the top-left and bottom-right corners. */
-  --ring-glass: linear-gradient(135deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.05) 30%, rgb(255 255 255 / 0.03) 60%, rgb(255 255 255 / 0.18));
+  --ring-glass: linear-gradient(180deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.07) 40%, rgb(255 255 255 / 0.06));
   --focus-ring: 0 0 0 2px rgb(10 132 255 / 0.6);
 
   /* Status */
@@ -132,17 +132,31 @@
 /* The dock. The two heights are also read by the backend (src-tauri/src/theme.rs) to size
    the window: a theme sets them here, by these exact names. */
 :root {
-  --bar-height: 88px;
-  --bar-height-portrait: 68px;
-  --bar-radius: 22px;
+  --bar-height: 72px;
+  --bar-height-portrait: 60px;
+  /* Room around the dock and the widgets inside their windows, for the drop shadow below. Also
+     read by the backend (src-tauri/src/theme.rs), which makes the windows this much larger. */
+  --dock-shadow-space: 16px;
+  --bar-drop-shadow: 0 6px 14px -4px rgb(0 0 0 / 0.55);
+  /* Look "deep graphite" (chosen by the maintainer, 2026-12-05): almost opaque, dark and crisp,
+     one blue accent (Start, active apps, play), legible on any wallpaper. */
+  /* Rounding in proportion to the height, so a lower (portrait) dock looks the same. */
+  --bar-radius-ratio: 0.33;
+  --bar-radius: calc(var(--bar-height) * var(--bar-radius-ratio));
+  --bar-radius-portrait: calc(var(--bar-height-portrait) * var(--bar-radius-ratio));
   --bar-edge: var(--border-edge);
   --bar-tint: var(--surface-glass);
-  --bar-opacity: 0.62;
+  --bar-opacity: 0.86;
+  /* A faint light on the top half, a thin rim brighter at the top, a soft shade inside. */
+  --bar-sheen: var(--glass-sheen);
+  --bar-ring: var(--ring-glass);
+  --bar-inner-shadow: inset 0 -10px 20px -14px rgb(0 0 0 / 0.5);
   --bar-border: var(--border-glass);
   --bar-highlight: var(--white-18);
   --bar-grain-opacity: 0.03;
-  --icon-size: 40px;
-  --bar-padding: 12px;
+  --icon-size: 36px;
+  /* The same room on the sides as above and below the Start tile. */
+  --bar-padding: calc((var(--bar-height) - var(--start-button-size)) / 2);
   --bar-gap: var(--space-sm);
   --section-gap: var(--space-md);
   --separator-height: 38px;
@@ -152,7 +166,7 @@
   /* The frame that marks the middle of the monitor while the dock is dragged. */
   --dock-target-border: var(--white-18);
   --dock-target-fill: var(--white-18);
-  --glyph-size: 26px;
+  --glyph-size: 23px;
   --bar-icon-color: var(--text-primary);
   --bar-text-muted: var(--text-secondary);
   --bar-font-size: var(--font-md);
@@ -160,16 +174,17 @@
   --slot-bg: var(--white-24);
   --slot-border: var(--white-55);
   --slot-radius: var(--radius-lg);
-  --button-size: 58px;
+  --button-size: 48px;
   --button-hover-bg: var(--surface-hover);
   --button-active-bg: var(--white-18);
   --button-press-scale: 0.92;
+  /* Running app: a small white dot; active app: a short blue line. */
   --indicator-color: var(--white-60);
-  --indicator-active-fill: var(--white-94);
-  --indicator-width: 5px;
-  --indicator-dot: 5px;
-  --indicator-height: 5px;
-  --indicator-offset: 3px;
+  --indicator-active-fill: var(--accent);
+  --indicator-width: 16px;
+  --indicator-dot: 4px;
+  --indicator-height: 3px;
+  --indicator-offset: 2px;
   --minimized-opacity: 0.5;
   --drag-shadow: var(--shadow-md);
   /* Hidden dock: how long it takes to appear, and how far it slides. */
@@ -187,17 +202,25 @@
   --system-gap: 4px;
   --system-row-gap: var(--space-xs);
   --system-row-height: 26px;
-  --system-solo-button-size: 48px;
-  --system-solo-glyph-size: 28px;
+  --system-solo-button-size: 40px;
+  --system-solo-glyph-size: 23px;
   --battery-good-color: var(--status-good);
   --battery-medium-color: var(--status-warning);
   --battery-low-color: var(--status-danger);
   --warning-color: var(--status-warning);
 
   /* Start button and clock */
-  --start-button-size: 60px;
-  --start-glyph-size: 40px;
-  --clock-time-size: 18px;
+  --start-button-size: 44px;
+  --start-glyph-size: 21px;
+  /* The Start button sits on a blue tile, the one coloured key of the dock. */
+  --start-plate: linear-gradient(160deg, rgb(58 141 255), rgb(31 95 224));
+  --start-plate-radius: 15px;
+  --start-plate-shadow: 0 6px 16px -6px rgb(40 120 255 / 0.8);
+  --start-plate-color: var(--white-100);
+  /* Play / pause of the media player: a round blue key. */
+  --media-primary-bg: var(--accent);
+  --media-primary-color: var(--white-100);
+  --clock-time-size: 16px;
   --clock-date-size: var(--font-xs);
 
   /* A dock on a portrait monitor has less room: tighter values */
@@ -205,20 +228,33 @@
   --section-gap-portrait: 6px;
   --icon-size-portrait: 32px;
   --button-size-portrait: 46px;
-  --bar-padding-portrait: 8px;
+  --bar-padding-portrait: calc((var(--bar-height-portrait) - var(--start-button-size-portrait)) / 2);
   /* Widgets (small docks next to the dock, see src/widgets). */
-  --widget-padding: 18px;
+  /* The same room on the sides as above and below the weather tile. */
+  --widget-padding: calc((var(--bar-height) - var(--widget-tile-size)) / 2);
   --widget-gap: 12px;
-  --widget-icon-size: 34px;
-  --widget-temperature-size: 28px;
+  --widget-icon-size: 22px;
+  --widget-temperature-size: 22px;
+  /* The weather sits on a tile coloured by the sky. */
+  --widget-tile-size: 40px;
+  --widget-tile-radius: 12px;
+  --widget-tile-glyph: rgb(255 242 196);
+  --weather-clear: linear-gradient(160deg, rgb(74 163 255), rgb(30 95 214));
+  --weather-night: linear-gradient(160deg, rgb(70 76 160), rgb(32 30 84));
+  --weather-partly: linear-gradient(160deg, rgb(102 160 230), rgb(62 96 150));
+  --weather-cloudy: linear-gradient(160deg, rgb(130 140 160), rgb(78 86 104));
+  --weather-fog: linear-gradient(160deg, rgb(150 156 168), rgb(98 104 116));
+  --weather-rain: linear-gradient(160deg, rgb(72 120 170), rgb(36 64 104));
+  --weather-snow: linear-gradient(160deg, rgb(170 196 224), rgb(104 132 170));
+  --weather-storm: linear-gradient(160deg, rgb(120 84 190), rgb(56 36 110));
   --bar-gap-portrait: 5px;
   --system-button-size-portrait: 28px;
   --system-glyph-size-portrait: 18px;
   --system-row-height-portrait: 24px;
   --system-solo-button-size-portrait: 40px;
   --system-solo-glyph-size-portrait: 24px;
-  --start-button-size-portrait: 48px;
-  --start-glyph-size-portrait: 32px;
+  --start-button-size-portrait: 42px;
+  --start-glyph-size-portrait: 20px;
   --clock-time-size-portrait: 15px;
 }
 
@@ -226,8 +262,8 @@
 :root {
   --popup-padding: 6px;
   /* Popups carry text and controls: much more opaque than the dock, and a touch lighter. */
-  --popup-tint: rgb(44 44 49);
-  --popup-opacity: 0.97;
+  --popup-tint: var(--surface-glass);
+  --popup-opacity: 0.94;
   --popup-font-size: var(--font-sm);
   --popup-row-height: 36px;
   --popup-row-padding: 10px;
@@ -262,7 +298,7 @@
   --hover-max-columns: 4;
   --hover-footer-height: 34px;
   /* The media player of the dock. */
-  --media-cover-size: 48px;
+  --media-cover-size: 40px;
   --media-cover-size-portrait: 36px;
   --media-cover-radius: var(--radius-sm);
   --media-text-width: 160px;
@@ -305,7 +341,9 @@
 /* Settings window */
 :root {
   --settings-bg: var(--surface-window);
-  --settings-card-bg: var(--surface-card);
+  --settings-card-bg: rgb(255 255 255 / 0.045);
+  /* Cards: the thin rim of the dock, brighter at the top. */
+  --settings-card-ring: inset 0 1px 0 rgb(255 255 255 / 0.08), inset 0 0 0 1px rgb(255 255 255 / 0.06);
   --settings-field-bg: var(--surface-field);
   --settings-error-bg: var(--status-warning-bg);
   --settings-notice-bg: var(--status-good-bg);
@@ -315,7 +353,8 @@
   --settings-padding: var(--space-xl);
   --settings-gap: var(--space-lg);
   --settings-radius: var(--radius-md);
-  --settings-card-radius: var(--radius-lg);
+  --settings-card-radius: 16px;
+  --settings-card-padding-y: var(--space-sm);
   --settings-title-size: var(--font-xl);
   --settings-card-title-size: var(--font-lg);
   --settings-row-height: 44px;
@@ -328,10 +367,15 @@
   --settings-nav-gap: var(--space-xs);
   --settings-nav-padding: 12px;
   --settings-nav-item-padding: 8px;
-  --settings-nav-active-bg: var(--accent);
+  /* The current page: a soft blue plate with a blue rim, like the dock's active app. */
+  --settings-nav-active-bg: rgb(76 157 255 / 0.16);
+  --settings-nav-active-ring: inset 0 0 0 1px rgb(76 157 255 / 0.35);
+  --settings-nav-active-color: var(--text-primary);
+  /* The coloured tiles of the sidebar, lit like the Start tile. */
+  --settings-tile-light: linear-gradient(160deg, rgb(255 255 255 / 0.22), transparent 60%);
   --settings-nav-icon-size: 24px;
   /* A faint light from above, so the window is not a flat slab. */
-  --settings-backdrop: linear-gradient(180deg, rgb(255 255 255 / 0.035), transparent 38%);
+  --settings-backdrop: linear-gradient(180deg, rgb(255 255 255 / 0.04), transparent 38%);
 }
 
 /* Thin overlay scrollbar, like macOS: only visible while the pointer is over the page */

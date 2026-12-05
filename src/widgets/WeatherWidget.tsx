@@ -5,12 +5,18 @@ import { useTranslation } from "react-i18next";
 import type { WidgetContext } from "../types";
 import { fetchWeather, type Weather } from "./weather";
 import { SkyIcon } from "./weatherIcons";
+import { useDockVisible } from "../bar/useDockVisible";
 import styles from "./WeatherWidget.module.css";
 
 /** How often the weather is read again, in milliseconds (Open-Meteo updates every 15 min). */
 const REFRESH_MS = 15 * 60 * 1000;
 /** After a failure (offline at startup), the next try, in milliseconds. */
 const RETRY_MS = 60 * 1000;
+
+/** The colour of the tile: the sky, or the night for a clear or partly cloudy night. */
+function tileSky(weather: Weather): string {
+  return !weather.isDay && (weather.sky === "clear" || weather.sky === "partly") ? "night" : weather.sky;
+}
 
 /** The widget context: asked once, then updated by the backend. */
 function useWidgetContext(): WidgetContext | null {
@@ -31,6 +37,8 @@ export function WeatherWidget() {
   const { t } = useTranslation();
   const context = useWidgetContext();
   const place = context?.place ?? null;
+  // Same enter and exit animation as the dock (the CSS of `.bar[data-hidden]`).
+  const visible = useDockVisible(context?.auto_hide);
   const [weather, setWeather] = useState<Weather | null>(null);
   const [failed, setFailed] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -76,6 +84,7 @@ export function WeatherWidget() {
     <div
       ref={root}
       className={styles.widget}
+      data-hidden={!visible || undefined}
       title={place?.name}
       onPointerDown={(event) => {
         if (event.button === 0) void invoke("start_widget_drag");
@@ -86,23 +95,29 @@ export function WeatherWidget() {
     >
       {!place ? (
         <>
-          <SkyIcon className={styles.icon} sky="partly" isDay />
+          <span className={styles.tile} data-sky="partly">
+            <SkyIcon className={styles.icon} sky="partly" isDay />
+          </span>
           <span className={styles.hint}>{t("widget.weather.pickCity")}</span>
         </>
       ) : weather ? (
         <>
-          <SkyIcon className={styles.icon} sky={weather.sky} isDay={weather.isDay} />
-          <span className={styles.temperature}>{t("widget.weather.degrees", { value: weather.temperature })}</span>
+          <span className={styles.tile} data-sky={tileSky(weather)}>
+            <SkyIcon className={styles.icon} sky={weather.sky} isDay={weather.isDay} />
+          </span>
           <span className={styles.details}>
             <span className={styles.sky}>{t(`widget.weather.sky.${weather.sky}`)}</span>
-            <span className={styles.meta}>
-              {t("widget.weather.range", { min: weather.min, max: weather.max })}
+            <span className={styles.temperature}>
+              {t("widget.weather.degrees", { value: weather.temperature })}
+              <span className={styles.meta}>{t("widget.weather.range", { min: weather.min, max: weather.max })}</span>
             </span>
           </span>
         </>
       ) : (
         <>
-          <SkyIcon className={styles.icon} sky="cloudy" isDay />
+          <span className={styles.tile} data-sky="cloudy">
+            <SkyIcon className={styles.icon} sky="cloudy" isDay />
+          </span>
           {failed && <span className={styles.hint}>{t("widget.weather.unavailable")}</span>}
         </>
       )}

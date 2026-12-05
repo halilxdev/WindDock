@@ -58,6 +58,10 @@ Source de vérité des tâches (voir `AGENTS.md`, section « Source de vérité 
   - [ ] Retours du mainteneur : collé à droite du dock par défaut, aimant autour du dock, page « Widgets » dans les réglages, sans nom de ville : code en place, **à tester**
   - [ ] Retours suivants : animation de collage (ressort), dépôt sur le dock impossible, écart plus grand (22 px) : code en place, **à tester**
   - [ ] Plus tard : d'autres widgets, widgets sur les autres écrans, aimantation / évitement du dock
+- [ ] **Refonte visuelle du dock et des widgets** (demande du mainteneur, 2026-12-05) : trois directions maquettées, **B « graphite profond » choisie** et appliquée (dock, Démarrer, apps actives, lecteur, boutons système, widget Météo) : puis ombre portée, hauteur réduite, pastilles système retirées, pop-ups en graphite, marges égales, arrondi proportionnel, réglages en graphite : code en place, **à tester**
+  - Responsable : Claude Code / claude-opus-5-5
+- [ ] **Apps épinglées et ordre identiques sur tous les docks** (demande du mainteneur, 2026-12-05) : code en place, **à tester**
+  - Responsable : Claude Code / claude-opus-5-5
 - [ ] **Design system global** (plus tard, avant ou pendant l'étape 6) : un jeu unique de variables, tailles, espacements, rayons, ombres, animations et composants (bouton, curseur, liste, pop-up) réutilisés partout, pour que le dock, les pop-ups, le menu Démarrer et les réglages restent cohérents
   - Responsable : à assigner
 - [ ] **Animations** (plus tard, avec le design system) : à définir avec le mainteneur (liste des fenêtres, ouverture des pop-ups, apparition des icônes)

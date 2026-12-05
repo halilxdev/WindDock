@@ -11,7 +11,7 @@ use windows::Win32::Foundation::{POINT, RECT};
 use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
 use windows::Win32::UI::WindowsAndMessaging::GetCursorPos;
 
-use crate::{bars, fullscreen, popups};
+use crate::{bars, fullscreen, popups, widgets};
 
 const POLL: Duration = Duration::from_millis(50);
 /// How long the mouse must stay away from the dock before it hides.
@@ -90,6 +90,7 @@ pub fn start(app: &AppHandle) {
                     bottom: geometry.monitor.bottom,
                 };
                 if contains(&zone, point)
+                    || widgets::holds_dock(&app, &label, point)
                     || popups::is_open_for(&app, &label)
                     || bars::is_dragging(&label)
                 {

@@ -127,7 +127,10 @@ pub fn run() {
                     bars::schedule_reconcile(window.app_handle());
                 }
                 // Something else moved the bar (shell, display change): put it back.
-                WindowEvent::Moved(_) | WindowEvent::Resized(_) => bars::keep_in_place(window),
+                WindowEvent::Moved(_) | WindowEvent::Resized(_) => {
+                    bars::keep_in_place(window);
+                    widgets::dock_moved(window.app_handle(), window.label());
+                }
                 _ => {}
             }
         })

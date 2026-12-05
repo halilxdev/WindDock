@@ -117,7 +117,7 @@ src/
 }
 ```
 
-- **Principe : ultra personnalisable, écran par écran.** L'utilisateur choisit sur quels écrans une barre apparaît (`enabled`) et, pour chaque barre, quels éléments afficher (`elements`, dans l'ordre : `start`, `windows`, `clock`, d'autres viendront). Un écran portrait a moins de place : ses éléments par défaut sont donc plus réduits. Sans entrée de config pour un écran, on applique des valeurs par défaut selon son orientation. Un `<monitor_id>` est le nom d'écran Windows nettoyé (ex. `display1`). Tout nouvel élément ou réglage de barre doit être **par écran**, jamais global. Le futur assistant de réglages (étape 6) éditera ce même fichier.
+- **Principe : ultra personnalisable, écran par écran.** L'utilisateur choisit sur quels écrans une barre apparaît (`enabled`) et, pour chaque barre, quels éléments afficher (`elements`, dans l'ordre : `start`, `windows`, `clock`, d'autres viendront). Un écran portrait a moins de place : ses éléments par défaut sont donc plus réduits. Sans entrée de config pour un écran, on applique des valeurs par défaut selon son orientation. Un `<monitor_id>` est le nom d'écran Windows nettoyé (ex. `display1`). Tout nouvel élément ou réglage de barre doit être **par écran**, jamais global. Exception voulue : les apps épinglées et leur ordre sont communs à tous les docks (voir `docs/DECISIONS.md`). Le futur assistant de réglages (étape 6) éditera ce même fichier.
 
 - Un thème est un JSON qui définit des variables CSS : `--bar-tint`, `--bar-opacity`, `--bar-radius`, `--bar-height`, `--bar-border`, `--icon-size`, plus le type de flou (`acrylic` | `mica` | `none`).
 - **Rechargement à chaud** avec `notify`. Si la config est invalide, garder la dernière config valide et afficher une erreur traduite.
@@ -158,6 +158,17 @@ Pour toute tâche de code, applique le skill **`codeur-econome`** s'il est dispo
 - **Vérifie** avec `cargo check --message-format short` et `tsc`, puis demande au mainteneur de tester visuellement.
 - Si une décision est ambiguë, pose **une** question au lieu de deviner.
 - **Récap final en 5 lignes maximum** : ce qui a changé, comment tester, prochaine étape, et un message de commit proposé.
+
+## Cohérence : à vérifier soi-même avant de rendre
+
+Le mainteneur ne doit pas avoir à signaler ces oublis. Avant de rendre une modif, passe cette liste **en lisant le code** de chaque chemin touché (l'agent ne voit pas l'écran : il suit le code), et dis dans le récap ce qui a été vérifié ainsi et ce qui reste à voir à l'écran.
+
+- **Dock ⇄ widgets** : les widgets sont « des petits docks ». Tout ce que le dock fait, ils le font aussi, et inversement : animations d'entrée et de sortie (dock caché), masquage en plein écran, thème (couleurs, tailles, hauteur), ombre et marge de fenêtre, DPI, glissement, position après un changement de thème ou d'écran.
+- **Les deux écrans** : paysage et portrait (valeurs `-portrait`), DPI différents, branchement à chaud. Un réglage « par écran » se vérifie sur l'écran 2 aussi.
+- **Tous les chemins qui déplacent ou montrent une fenêtre** : `apply_layout`, glissement, `keep_in_place`, dock caché (`reveal` / `conceal`), plein écran, rechargement de la config ou du thème. Ce qui suit une fenêtre (widgets, pop-ups, aperçus) doit suivre dans chacun.
+- **Thème** : aucune valeur en dur ; un thème perso qui change une variable doit garder un rendu correct (portrait compris).
+- **Pages qui partagent un composant** (`.bar` composé par les widgets, `PreviewCard` du Démarrer et de l'aperçu au survol, cartes des réglages) : une modif de l'un se vérifie sur les autres.
+- **FR et EN** : chaque texte affiché a ses deux traductions.
 
 ## Dépôt public : règles de confidentialité
 

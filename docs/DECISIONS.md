@@ -433,3 +433,47 @@ hwnd:N`.
 ## 2026-12-05 : fenêtres du Démarrer côte à côte d'abord
 
 - `useFitGrid` (`StartScreen.tsx`) prend le plus de colonnes possible tant que les tuiles restent à 85 % au moins de la plus grande taille possible (`SIDE_BY_SIDE_TOLERANCE`). Avant, à égalité (souvent : toutes atteignent `--start-tile-max`), une seule colonne gagnait et les fenêtres s'empilaient.
+
+## 2026-12-05 : collage du widget plus sobre
+
+- Le rebond était trop fort quand le widget passait d'un côté du dock à l'autre (long trajet avec le ressort à rebond). Désormais un trajet de plus de deux fois l'aimant glisse sans rebond (`FOLLOW_OMEGA`, amortissement critique) ; le rebond ne reste que pour les derniers pixels d'un collage, et il est plus discret (`STICK_DAMPING` 0,5 -> 0,7).
+
+## 2026-12-05 : look « graphite profond » pour le dock et les widgets
+
+- **Choix du mainteneur** parmi trois directions maquettées (verre givré, graphite profond, îlots) : **graphite profond**. Matière presque opaque et sombre (`--bar-tint` 16/17/22 à 86 %), reflet discret sur la moitié haute (`--bar-sheen`), liseré plus clair en haut (`--bar-ring`), ombre intérieure douce. Un seul accent bleu : tuile bleue du bouton Démarrer (`--start-plate`), trait bleu sous l'app active (`--indicator-*`), touche lecture/pause ronde et bleue (`data-primary`, `--media-primary-*`). Boutons système sur de petites pastilles (`--system-plate`).
+- **Widget Météo** : tuile colorée selon le temps (`--weather-<ciel>`, nuit à part), libellé du ciel au-dessus, température en grand avec le min/max à côté.
+- **Pas encore fait** : l'ombre portée de la maquette (la fenêtre du dock est coupée à sa taille : il faudrait l'agrandir de quelques pixels tout autour). Les pop-ups gardent leur look actuel.
+
+## 2026-12-05 : ombre portée, dock plus bas, pop-ups en graphite
+
+- **Ombre portée** : les fenêtres du dock et des widgets sont agrandies de `--dock-shadow-space` (16 px logiques, lu par `theme.rs`, borné 0 à 20) sur chaque côté ; la page dessine le dock à l'intérieur (`.bar` en retrait) avec `--bar-drop-shadow`. Côté Rust, `dock_metrics` / `dock_rect_at` travaillent sur la fenêtre, et `bars::geometry` renvoie le dock **visible** (sans la marge) : pop-ups, aperçus, dock caché, cadre du centre et widgets se calent donc sur le dock réel. Les widgets calculent en coordonnées visibles et ajoutent la marge au placement (`widgets::show_at`).
+- **Plus bas** : dock 72 px (portrait 60), boutons 48, icônes 36, Démarrer 44 ; widget avec tuile de 40 px.
+- **Pastilles des boutons système retirées** (demande du mainteneur). **Espace à gauche de la tuile Démarrer** (`--start-plate-gap`, 6 px).
+- **Pop-ups** : même matière graphite que le dock (rôles `--surface-glass`, `--glass-sheen`, `--ring-glass` changés ; le dock y renvoie).
+
+## 2026-12-05 : marges égales, arrondi proportionnel, réglages en graphite
+
+- **Marges** : le côté du dock a la même marge que le dessus et le dessous de la tuile Démarrer (`--bar-padding` = (hauteur - tuile) / 2, en portrait aussi) ; idem pour le widget autour de sa tuile météo. L'espace séparé avant la tuile Démarrer est retiré (la marge égale le remplace).
+- **Arrondi différent entre les écrans** : ce n'était pas la résolution (le DPI agrandit tout le dock, arrondi compris, dans la même proportion), mais le dock portrait plus bas (60 px contre 72) avec le même rayon fixe : il paraissait plus rond. Le rayon est maintenant proportionnel à la hauteur (`--bar-radius-ratio`, 0,33 ; `--bar-radius-portrait`).
+- **Réglages** : fond graphite profond (`--ink-window`), cartes avec le liseré du dock (`--settings-card-ring`), page courante en plaque bleue douce avec liseré bleu au lieu d'un bleu plein, tuiles de la barre latérale éclairées comme la tuile Démarrer.
+
+## 2026-12-05 : apps épinglées et ordre identiques sur tous les docks
+
+- **Exception voulue par le mainteneur** à la règle « tout réglage de barre est par écran » : les apps épinglées et leur ordre sont **les mêmes sur chaque dock**. Ils sont rangés avec l'écran principal (`monitors.<principal>.pinned` et `app_order`) ; `Config::monitor_for` les donne à tous les écrans, et `set_apps` écrit toujours dans l'écran principal puis met à jour toutes les barres. Ce qui avait été épinglé sur un autre écran est ignoré.
+- **Réglages** : marges des cartes égales (6 px en haut et en bas en plus de la hauteur des lignes, 14 px sur les côtés et sous le dernier bloc), rangées de boutons sous un filet comme les lignes.
+
+## 2026-12-05 : le widget suit la position réelle du dock
+
+- **Bug** (signalé par le mainteneur) : après un changement de thème, le widget restait plus haut que le dock. Il se calait sur la place *demandée* au dock (`targets`), qui peut différer de sa place réelle quand le dock est déplacé par un autre chemin (le shell après un changement de hauteur, `keep_in_place`).
+- **Correction** : `widgets::dock_rect` lit la fenêtre du dock elle-même (position et taille réelles, moins la marge d'ombre), et chaque `Moved` / `Resized` d'un dock replace ses widgets (`widgets::dock_moved`, depuis `lib.rs`).
+
+## 2026-12-05 : widgets animés comme le dock, liste de cohérence
+
+- **Animation** : avec le dock caché, le widget apparaissait et disparaissait sans animation. `bars::reveal` / `conceal` envoient maintenant `dock-visible` aussi aux widgets du dock (`widgets::emit_visible`), et la page du widget joue la même animation (`useDockVisible`, `.bar[data-hidden]` composé). `WidgetContext.auto_hide` donne l'état de départ.
+- **Liste de cohérence** ajoutée à `AGENTS.md` (demande du mainteneur) : ce que l'agent vérifie seul, en suivant le code, avant de rendre (dock ⇄ widgets, deux écrans, chemins qui déplacent une fenêtre, thème, composants partagés, FR/EN).
+- **Trouvé en appliquant la liste** : avec le dock caché, aller vers le widget faisait disparaître le dock (et le widget), car seule la zone du dock le retenait. `autohide.rs` garde maintenant le dock tant que la souris est sur un de ses widgets ou qu'un widget est glissé (`widgets::holds_dock`).
+
+## 2026-12-05 : une fenêtre maximisée n'est pas du plein écran
+
+- **Bug** (signalé par le mainteneur) : avec la barre native et le dock cachés, une fenêtre maximisée (Brave) couvre tout l'écran, et `fullscreen.rs` la prenait pour du plein écran : le dock ne remontait plus au bord bas.
+- **Correction** : une fenêtre maximisée (`IsZoomed`) n'est jamais du plein écran. Le vrai plein écran (F11, vidéo, jeu) n'est pas « maximisé » : Chromium restaure la fenêtre avant de passer en plein écran. Les widgets suivent (ils dépendent du dock).

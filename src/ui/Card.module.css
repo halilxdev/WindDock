@@ -1,6 +1,8 @@
-/* A group: a soft rounded block, with no border and no shadow. */
+/* A group: a soft rounded block with the thin rim of the dock (brighter at the top). */
 .card {
-  padding: var(--space-xs) var(--settings-gap);
+  /* Rows bring their own height; the rest is padded so every edge has the same room. */
+  padding: var(--settings-card-padding-y) var(--settings-gap);
   border-radius: var(--settings-card-radius);
   background: var(--settings-card-bg);
+  box-shadow: var(--settings-card-ring);
 }

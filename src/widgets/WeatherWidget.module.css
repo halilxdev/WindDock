@@ -13,13 +13,36 @@
   cursor: grabbing;
 }
 
-.icon {
+/* The tile behind the sky icon, coloured by the weather. */
+.tile {
   flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--widget-tile-size);
+  height: var(--widget-tile-size);
+  border-radius: var(--widget-tile-radius);
+  background: var(--weather-cloudy);
+  color: var(--widget-tile-glyph);
+}
+
+.tile[data-sky="clear"] { background: var(--weather-clear); }
+.tile[data-sky="night"] { background: var(--weather-night); }
+.tile[data-sky="partly"] { background: var(--weather-partly); }
+.tile[data-sky="fog"] { background: var(--weather-fog); }
+.tile[data-sky="drizzle"],
+.tile[data-sky="rain"] { background: var(--weather-rain); }
+.tile[data-sky="snow"] { background: var(--weather-snow); }
+.tile[data-sky="storm"] { background: var(--weather-storm); }
+
+.icon {
   width: var(--widget-icon-size);
   height: var(--widget-icon-size);
 }
 
 .temperature {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
   font-size: var(--widget-temperature-size);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -34,7 +57,13 @@
 }
 
 .sky {
-  font-weight: 500;
+  color: var(--bar-text-muted);
+  font-size: var(--font-sm);
+}
+
+.meta {
+  font-size: var(--font-sm);
+  font-weight: 400;
 }
 
 .meta,

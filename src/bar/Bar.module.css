@@ -3,7 +3,8 @@
   /* The window is exactly as wide as this dock: the width comes from the content (it is
      reported to the backend, see useContentWidth), the height from the window. */
   position: fixed;
-  inset: 0 auto 0 0;
+  /* Inside its window, which keeps room around it for the drop shadow. */
+  inset: var(--dock-shadow-space) auto var(--dock-shadow-space) var(--dock-shadow-space);
   width: max-content;
   display: flex;
   align-items: center;
@@ -13,10 +14,9 @@
   border-radius: var(--bar-radius);
   border: 1px solid transparent;
   background:
-    var(--glass-sheen),
-    var(--glass-bloom),
+    var(--bar-sheen),
     color-mix(in srgb, var(--bar-tint) calc(var(--bar-opacity) * 100%), transparent);
-  box-shadow: inset 0 -12px 22px -12px rgb(0 0 0 / 0.22);
+  box-shadow: var(--bar-inner-shadow), var(--bar-drop-shadow);
   transform-origin: 50% 100%;
   transition:
     opacity var(--dock-duration) ease,
@@ -103,7 +103,7 @@
   inset: -1px;
   padding: 1px;
   border-radius: inherit;
-  background: var(--ring-glass);
+  background: var(--bar-ring);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
@@ -125,6 +125,7 @@
   --icon-size: var(--icon-size-portrait);
   --button-size: var(--button-size-portrait);
   --bar-padding: var(--bar-padding-portrait);
+  --bar-radius: var(--bar-radius-portrait);
   --bar-gap: var(--bar-gap-portrait);
   --glyph-size: var(--glyph-size-portrait);
   --section-gap: var(--section-gap-portrait);
@@ -227,6 +228,14 @@
   --glyph-size: var(--start-glyph-size);
 }
 
+.startLogo button {
+  border-radius: var(--start-plate-radius);
+  background: var(--start-plate);
+  box-shadow: var(--start-plate-shadow);
+  color: var(--start-plate-color);
+}
+
+
 .systemRow {
   display: flex;
   align-items: center;
@@ -245,7 +254,7 @@
   justify-content: center;
   /* Same space between the text and the dock edge as between the separator and the text:
      separator margin + gap, minus what the dock already keeps on its side. */
-  padding: 0 calc(var(--section-gap) + var(--bar-gap) - var(--bar-padding)) 0 0;
+  padding: 0 max(0px, calc(var(--section-gap) + var(--bar-gap) - var(--bar-padding))) 0 0;
   color: var(--bar-icon-color);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

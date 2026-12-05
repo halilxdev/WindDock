@@ -12,7 +12,7 @@ use windows::Win32::Foundation::{HWND, RECT};
 use windows::Win32::System::Threading::GetCurrentProcessId;
 use windows::Win32::UI::WindowsAndMessaging::{
     GetClassNameW, GetForegroundWindow, GetWindowRect, GetWindowThreadProcessId, IsIconic,
-    IsWindowVisible,
+    IsWindowVisible, IsZoomed,
 };
 
 use crate::{appbar, bars, popups};
@@ -66,6 +66,13 @@ fn foreground() -> Option<(RECT, bool)> {
         let len = GetClassNameW(hwnd, &mut class) as usize;
         let class = String::from_utf16_lossy(&class[..len.min(class.len())]);
         if SHELL_CLASSES.contains(&class.as_str()) {
+            return None;
+        }
+        // A maximised window (a browser filling the screen) is not full screen: with the native
+        // taskbar and the dock hidden it covers the whole monitor too, yet the dock must still
+        // come up at the bottom edge. Real full screen (F11, a video, a game) is never
+        // "maximised": browsers restore the window before going full screen.
+        if IsZoomed(hwnd).as_bool() {
             return None;
         }
         let mut rect = RECT::default();

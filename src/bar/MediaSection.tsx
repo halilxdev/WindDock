@@ -87,6 +87,7 @@ export function MediaSection({
         <BarButton
           label={shown?.state.playing ? t("bar.media.pause") : t("bar.media.play")}
           disabled={!shown?.state.can_toggle}
+          data-primary
           onClick={control("toggle")}
         >
           {shown?.state.playing ? <PauseIcon /> : <PlayIcon />}

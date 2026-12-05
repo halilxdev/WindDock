@@ -116,7 +116,7 @@ struct Layout {
 
 /// Where a bar is on screen, for placing popups next to it.
 pub struct BarGeometry {
-    /// The bar window rectangle, physical pixels.
+    /// The visible dock (without the shadow room of its window), physical pixels.
     pub rect: RECT,
     pub scale: f64,
     /// The monitor rectangle, physical pixels.
@@ -126,10 +126,11 @@ pub struct BarGeometry {
 
 pub fn geometry(app: &AppHandle, label: &str) -> Option<BarGeometry> {
     let state = app.state::<BarsState>();
-    let rect = state.targets.lock().ok()?.get(label)?.rect;
+    let window = state.targets.lock().ok()?.get(label)?.rect;
     let layout = state.layouts.lock().ok()?.get(label)?.clone();
     Some(BarGeometry {
-        rect,
+        // The visible dock, without the shadow room of its window.
+        rect: inset(window, shadow_space(layout.monitor.scale_factor)),
         scale: layout.monitor.scale_factor,
         monitor: monitor_rect(&layout.monitor),
         monitor_id: layout.monitor.id,
@@ -197,6 +198,8 @@ pub fn reveal(app: &AppHandle, label: &str) {
         std::thread::spawn(move || {
             std::thread::sleep(SHOW_DELAY);
             let _ = handle.emit_to(label.as_str(), "dock-visible", true);
+            // Its widgets play the same enter animation.
+            widgets::emit_visible(&handle, &label, true);
         });
     });
 }
@@ -206,6 +209,7 @@ pub fn reveal(app: &AppHandle, label: &str) {
 pub fn conceal(app: &AppHandle, label: &str, animate: bool) {
     set_revealed(app, label, false);
     let _ = app.emit_to(label, "dock-visible", false);
+    widgets::emit_visible(app, label, false);
     let (handle, label) = (app.clone(), label.to_string());
     std::thread::spawn(move || {
         if animate {
@@ -227,8 +231,9 @@ pub fn conceal(app: &AppHandle, label: &str, animate: bool) {
     });
 }
 
-/// Saves the pinned apps and their order for one monitor in `config.json`, and updates
-/// that monitor's bar right away (the file watcher would only do it after its debounce).
+/// Saves the pinned apps and their order in `config.json`, and updates every bar right away
+/// (the file watcher would only do it after its debounce). They are the same on every dock
+/// (maintainer's choice): stored with the main monitor, whichever dock changed them.
 #[tauri::command]
 pub fn set_apps(
     app: AppHandle,
@@ -237,8 +242,11 @@ pub fn set_apps(
     app_order: Vec<String>,
     state: tauri::State<'_, BarsState>,
 ) -> Result<(), String> {
+    let _ = monitor_id; // any dock: the apps are shared
     let mut config = Config::read(&app).map_err(|err| format!("{err:#}"))?;
-    let entry = config.monitors.entry(monitor_id.clone()).or_default();
+    let monitors = monitors::list(&app).map_err(|err| format!("{err:#}"))?;
+    let primary_id = monitors::primary_id(&monitors).unwrap_or_default();
+    let entry = config.monitors.entry(primary_id).or_default();
     entry.pinned = pinned.clone();
     entry.app_order = app_order.clone();
     config.write(&app).map_err(|err| format!("{err:#}"))?;
@@ -246,14 +254,21 @@ pub fn set_apps(
         *last_valid = config;
     }
 
-    let label = format!("{LABEL_PREFIX}{monitor_id}");
-    let updated = state.contexts.lock().ok().and_then(|mut contexts| {
-        let context = contexts.get_mut(&label)?;
-        context.pinned = pinned;
-        context.app_order = app_order;
-        Some(context.clone())
-    });
-    if let Some(context) = updated {
+    let updated: Vec<(String, BarContext)> = state
+        .contexts
+        .lock()
+        .map(|mut contexts| {
+            contexts
+                .iter_mut()
+                .map(|(label, context)| {
+                    context.pinned = pinned.clone();
+                    context.app_order = app_order.clone();
+                    (label.clone(), context.clone())
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    for (label, context) in updated {
         let _ = app.emit_to(label.as_str(), "bar-context", context);
     }
     Ok(())
@@ -367,15 +382,33 @@ struct DockMetrics {
     left_max: i32,
 }
 
+/// Room left around the dock inside its window for its drop shadow, physical pixels.
+pub fn shadow_space(scale: f64) -> i32 {
+    (theme::look().shadow_space * scale).round() as i32
+}
+
+/// The visible dock inside its window rectangle (the window holds the shadow around it).
+fn inset(rect: RECT, space: i32) -> RECT {
+    RECT {
+        left: rect.left + space,
+        top: rect.top + space,
+        right: rect.right - space,
+        bottom: rect.bottom - space,
+    }
+}
+
+/// Size and limits of the dock WINDOW: the visible dock plus the shadow room on every side.
 fn dock_metrics(layout: &Layout, logical_width: f64) -> DockMetrics {
     let scale = layout.monitor.scale_factor;
+    let shadow = shadow_space(scale);
     let monitor_width = layout.monitor.width as i32;
     let max_width = monitor_width - (2.0 * BAR_SIDE_MARGIN_LOGICAL * scale).round() as i32;
-    let width = ((logical_width * scale).round() as i32).clamp(1, max_width.max(1));
-    let height = (bar_height_logical(layout.monitor.orientation) * scale).round() as i32;
+    let width = ((logical_width * scale).round() as i32).clamp(1, max_width.max(1)) + 2 * shadow;
+    let height =
+        (bar_height_logical(layout.monitor.orientation) * scale).round() as i32 + 2 * shadow;
     let margin = (BAR_SIDE_MARGIN_LOGICAL * scale).round() as i32;
-    let left_min = layout.monitor.x + margin;
-    let left_max = (layout.monitor.x + monitor_width - width - margin).max(left_min);
+    let left_min = layout.monitor.x + margin - shadow;
+    let left_max = (layout.monitor.x + monitor_width - width - margin + shadow).max(left_min);
     let centred = (layout.monitor.x + (monitor_width - width) / 2).clamp(left_min, left_max);
     DockMetrics {
         width,
@@ -390,8 +423,9 @@ fn dock_metrics(layout: &Layout, logical_width: f64) -> DockMetrics {
 fn dock_rect_at(layout: &Layout, logical_width: f64, left: i32) -> RECT {
     let metrics = dock_metrics(layout, logical_width);
     let left = left.clamp(metrics.left_min, metrics.left_max);
-    let bottom = layout.strip.bottom
-        - (BAR_MARGIN_BOTTOM_LOGICAL * layout.monitor.scale_factor).round() as i32;
+    let scale = layout.monitor.scale_factor;
+    let bottom = layout.strip.bottom - (BAR_MARGIN_BOTTOM_LOGICAL * scale).round() as i32
+        + shadow_space(scale);
     RECT {
         left,
         top: bottom - metrics.height,
@@ -510,7 +544,10 @@ fn drag_loop(drag: &Drag, generation: u64, grab_cursor: i32, start_left: i32) ->
     let mut last = Instant::now();
     // The frame that marks the middle: shown while the dock is away from it, hidden once the
     // dock sits on it (the dock then takes its place).
-    let centred_rect = dock_rect(&drag.layout, drag.logical_width, 0.0);
+    let centred_rect = inset(
+        dock_rect(&drag.layout, drag.logical_width, 0.0),
+        shadow_space(scale),
+    );
     let mut frame_shown = false;
 
     loop {

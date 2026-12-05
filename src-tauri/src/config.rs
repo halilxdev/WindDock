@@ -129,9 +129,10 @@ pub struct MonitorConfig {
     /// `None` = use the defaults for the monitor orientation.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub elements: Option<Vec<BarElement>>,
-    /// Apps pinned to this bar, in order.
+    /// Apps pinned, in order. Shared by every dock: only the main monitor's entry is used.
     pub pinned: Vec<PinnedApp>,
-    /// Order of the apps (pinned and running), as app keys. Apps not listed come last.
+    /// Order of the apps (pinned and running), as app keys; apps not listed come last. Shared
+    /// like `pinned`.
     pub app_order: Vec<String>,
     /// How many apps the bar shows before the "more" button.
     pub max_apps: usize,
@@ -258,6 +259,12 @@ impl Config {
     /// main monitor takes that monitor's elements, windows scope and app count.
     pub fn monitor_for(&self, id: &str, primary_id: &str) -> MonitorConfig {
         let mut settings = self.monitor(id);
+        // The pinned apps and their order are the same on every dock: the main monitor's.
+        if id != primary_id {
+            let primary = self.monitor(primary_id);
+            settings.pinned = primary.pinned;
+            settings.app_order = primary.app_order;
+        }
         if id != primary_id && settings.mirrors_primary() {
             let primary = self.monitor(primary_id);
             settings.elements = primary.elements;

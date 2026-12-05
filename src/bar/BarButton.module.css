@@ -45,6 +45,15 @@
   background: var(--button-hover-bg);
 }
 
+/* The main key of a group (play / pause): a round accent key. */
+.button[data-primary] {
+  min-width: 0;
+  width: var(--button-size);
+  border-radius: calc(var(--button-size) / 2);
+  background: var(--media-primary-bg);
+  color: var(--media-primary-color);
+}
+
 /* Pill with a label, used by the search field on landscape monitors. */
 .button[data-wide] {
   padding: 0 calc(var(--bar-padding) * 1.1);

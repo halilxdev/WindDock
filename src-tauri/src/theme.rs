@@ -43,21 +43,26 @@ pub struct UiSettings {
 pub struct Look {
     pub height_landscape: f64,
     pub height_portrait: f64,
+    /// Free room around the dock and the widgets inside their windows, for their drop shadow
+    /// (`--dock-shadow-space`): the windows are this much larger on every side.
+    pub shadow_space: f64,
 }
 
 impl Default for Look {
     /// The values of `global.css`.
     fn default() -> Self {
         Self {
-            height_landscape: 88.0,
-            height_portrait: 68.0,
+            height_landscape: 72.0,
+            height_portrait: 60.0,
+            shadow_space: 16.0,
         }
     }
 }
 
 static LOOK: Mutex<Look> = Mutex::new(Look {
-    height_landscape: 88.0,
-    height_portrait: 68.0,
+    height_landscape: 72.0,
+    height_portrait: 60.0,
+    shadow_space: 16.0,
 });
 
 /// The sizes of the current theme.
@@ -102,6 +107,13 @@ fn look_from(variables: &HashMap<String, String>) -> Look {
             default.height_portrait,
             40.0,
             200.0,
+        ),
+        shadow_space: pixels(
+            variables,
+            "--dock-shadow-space",
+            default.shadow_space,
+            0.0,
+            20.0,
         ),
     }
 }
@@ -421,7 +433,7 @@ mod tests {
         variables.insert("--bar-height".to_string(), "oops".to_string());
         assert_eq!(
             look_from(&variables).height_landscape,
-            88.0,
+            Look::default().height_landscape,
             "not a number: the default"
         );
     }
