@@ -477,3 +477,7 @@ hwnd:N`.
 
 - **Bug** (signalé par le mainteneur) : avec la barre native et le dock cachés, une fenêtre maximisée (Brave) couvre tout l'écran, et `fullscreen.rs` la prenait pour du plein écran : le dock ne remontait plus au bord bas.
 - **Correction** : une fenêtre maximisée (`IsZoomed`) n'est jamais du plein écran. Le vrai plein écran (F11, vidéo, jeu) n'est pas « maximisé » : Chromium restaure la fenêtre avant de passer en plein écran. Les widgets suivent (ils dépendent du dock).
+
+## 2026-12-05 : la première release publique inclut le cycle de vie
+
+- **Décision du mainteneur** : pas de deadline, la qualité d'abord. Pas de bêta minimale : la première release publique (v1.0) comprend l'installeur (étape 8) **et** les mises à jour automatiques, la désinstallation propre et le signalement de bugs (étape 9). La liste du jalon est en tête de `TASKS.md`.

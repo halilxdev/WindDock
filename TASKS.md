@@ -4,6 +4,20 @@ Source de vérité des tâches (voir `AGENTS.md`, section « Source de vérité 
 
 **Responsable** : chaque tâche indique l'agent (harness) et le modèle qui l'a prise en charge, au format `harness / modèle` (ex. `Claude Code / claude-sonnet-5-5`, `OpenCode / <modèle>`). Écris-le en démarrant la tâche ; si tu changes de modèle en cours de route, ajoute-le à la suite.
 
+## Jalon : première release publique (v1.0)
+
+Décision du mainteneur (2026-12-05) : **pas de deadline, la qualité d'abord.** La première release publique n'est pas une bêta minimale : elle comprend l'installeur **et** le cycle de vie complet. Elle est prête quand tout ceci est coché :
+
+- [ ] Tout ce qui est « à tester » ci-dessous est validé par le mainteneur
+- [ ] Finition visuelle : le dock, les widgets, les pop-ups, le Démarrer et les réglages sont jugés beaux par le mainteneur (pas seulement corrects)
+- [ ] Étape 8 : installeur NSIS grand public, démarrage automatique avec Windows (activé par défaut)
+- [ ] Étape 9a : mises à jour automatiques (Releases GitHub, signature vérifiée, clé hors dépôt)
+- [ ] Étape 9b : désinstallation propre (barre native restaurée, démarrage auto retiré, config gardée ou supprimée au choix), depuis Windows et depuis l'app
+- [ ] Étape 9c : signaler un bug (ticket GitHub pré-rempli, relu par l'utilisateur, rien d'envoyé seul)
+- [ ] Build release testé (`npm run tauri build`) sur une machine propre ou un compte Windows neuf
+- [ ] Nettoyage : README avec captures sans données perso, licence, version, variable de dev `WINDDOCK_BACKDROP` retirée
+- [ ] Publication de la Release GitHub
+
 ## En cours
 
 - [x] **Démarrer en trois parties** (demande du mainteneur, 2026-12-04) : recherche au clavier en haut ; fenêtres ouvertes au milieu, tuiles calculées pour toutes tenir, plus petites quand il y en a beaucoup ; applis épinglées de l'écran et les plus utilisées en bas (comptage `usage.rs`) : code en place, validé par le mainteneur (2026-12-04) ; ajouts : croix pour fermer une fenêtre depuis sa tuile (une fenêtre qui demande d'enregistrer est montrée), liste des fenêtres en direct ; corrigé : blocage d'environ 1 s à la première lettre tapée (`get_icon` tournait sur le fil principal) ; tuiles qui débordaient de leur colonne (titre long) ; nombre d'onglets sur les tuiles (`tabs.rs`, affiché à partir de 2)
