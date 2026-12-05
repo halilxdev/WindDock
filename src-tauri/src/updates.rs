@@ -148,7 +148,7 @@ pub fn start(app: &AppHandle) {
                 && let Err(err) = tauri::async_runtime::block_on(check(&app))
             {
                 // Offline, or no release published yet: try again at the next round.
-                eprintln!("update check failed: {err:#}");
+                crate::log_error!("update check failed: {err:#}");
             }
             std::thread::sleep(CHECK_INTERVAL);
         }

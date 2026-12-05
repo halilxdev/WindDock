@@ -114,7 +114,7 @@ pub fn apply(app: &AppHandle) {
         return;
     };
     if let Err(err) = sync(config.start_with_windows) {
-        eprintln!("start with Windows: {err:#}");
+        crate::log_error!("start with Windows: {err:#}");
     }
 }
 

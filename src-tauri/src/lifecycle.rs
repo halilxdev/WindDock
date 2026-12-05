@@ -44,7 +44,7 @@ pub fn listen_for_quit(app: &AppHandle) {
     let event = match unsafe { CreateEventW(None, false, false, QUIT_EVENT) } {
         Ok(event) => SendableHandle(event),
         Err(err) => {
-            eprintln!("cannot create the quit event: {err}");
+            crate::log_error!("cannot create the quit event: {err}");
             return;
         }
     };
