@@ -10,12 +10,13 @@ Décision du mainteneur (2026-12-05) : **pas de deadline, la qualité d'abord.**
 
 - [ ] Tout ce qui est « à tester » ci-dessous est validé par le mainteneur
 - [ ] Finition visuelle : le dock, les widgets, les pop-ups, le Démarrer et les réglages sont jugés beaux par le mainteneur (pas seulement corrects)
-- [ ] Étape 8 : installeur NSIS grand public, démarrage automatique avec Windows (activé par défaut) : **code fait, l'installeur se construit, à tester** (Claude Code / claude-opus-5-5)
+- [ ] Étape 8 : installeur NSIS grand public, démarrage automatique avec Windows (activé par défaut) : installation **validée par le mainteneur** (2026-12-05) ; reste à confirmer le démarrage avec Windows (Claude Code / claude-opus-5-5)
 - [ ] Étape 9a : mises à jour automatiques (Releases GitHub, signature vérifiée, clé hors dépôt) : **code fait, à tester** ; le mainteneur doit générer la clé et créer les secrets GitHub (`docs/RELEASE.md`)
-- [ ] Étape 9b : désinstallation propre (barre native restaurée, démarrage auto retiré, config gardée ou supprimée au choix), depuis Windows et depuis l'app : **code fait, à tester**
-- [ ] Étape 9c : signaler un bug (ticket GitHub pré-rempli, relu par l'utilisateur, rien d'envoyé seul) : **code fait, à tester**
+- [ ] Étape 9b : désinstallation propre (barre native restaurée, démarrage auto retiré, config gardée ou supprimée au choix), depuis Windows et depuis l'app : **validée par le mainteneur** (2026-12-05)
+- [ ] Étape 9c : signaler un bug (ticket GitHub pré-rempli, relu par l'utilisateur, rien d'envoyé seul) : **validé par le mainteneur** (2026-12-05)
 - [ ] Build release testé (`npm run tauri build`) sur une machine propre ou un compte Windows neuf
-- [ ] Nettoyage : README avec captures sans données perso, licence, version, variable de dev `WINDDOCK_BACKDROP` retirée : licence MIT et README faits, `WINDDOCK_BACKDROP` déjà absente ; **reste les captures du README**
+- [ ] Nettoyage : README avec captures sans données perso, licence, version, variable de dev `WINDDOCK_BACKDROP` retirée : licence MIT et README faits (README principal en anglais, lien vers la version française en tête), `WINDDOCK_BACKDROP` déjà absente ; **reste les captures du README**
+- [ ] Icône du programme (exe, installeur, raccourcis, réglages) : propositions à faire au mainteneur, puis `npx tauri icon`
 - [ ] Publication de la Release GitHub
 
 ## En cours
