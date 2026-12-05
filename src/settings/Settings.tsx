@@ -9,6 +9,7 @@ import type { BarElementName, SettingsData, SettingsMonitor } from "../types";
 import { AppearanceIcon, GeneralIcon, MonitorIcon, WidgetsIcon } from "./navIcons";
 import { ThemeEditor, currentLook } from "./ThemeEditor";
 import { WidgetsSection } from "./WidgetsSection";
+import { UpdatesSection } from "./UpdatesSection";
 import styles from "./Settings.module.css";
 
 const ALL_ELEMENTS: BarElementName[] = ["start", "windows", "system", "media", "clock"];
@@ -194,6 +195,7 @@ export function Settings() {
             <div className={styles.actions}>
               <Button onClick={() => void invoke("open_config_folder")}>{t("settings.openFolder")}</Button>
             </div>
+            <UpdatesSection />
           </Page>
         )}
 

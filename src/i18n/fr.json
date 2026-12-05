@@ -179,6 +179,14 @@
       "hint": "Un widget se colle à droite du dock. Glissez-le pour le déplacer : près du dock, il s'aimante à son côté gauche ou droit et le suit.",
       "choose": "Choisir",
       "primaryOnly": "Sur l'écran principal pour l'instant"
+    },
+    "updates": {
+      "current": "WindDock {{version}}",
+      "check": "Rechercher des mises à jour",
+      "checking": "Recherche…",
+      "upToDate": "WindDock est à jour.",
+      "failed": "Impossible de rechercher des mises à jour : {{error}}",
+      "notConfigured": "Les mises à jour ne sont pas activées dans cette version."
     }
   },
   "widget": {
@@ -198,5 +206,16 @@
         "storm": "Orage"
       }
     }
+  },
+  "update": {
+    "title": "Mise à jour disponible",
+    "button": "WindDock {{version}} est disponible",
+    "available": "Version {{version}}",
+    "install": "Installer et redémarrer",
+    "downloading": "Téléchargement…",
+    "downloadingPercent": "Téléchargement… {{percent}} %",
+    "failed": "La mise à jour a échoué : {{error}}",
+    "hint": "WindDock se ferme, installe la nouvelle version puis redémarre. Vos réglages sont conservés.",
+    "none": "WindDock est à jour."
   }
 }

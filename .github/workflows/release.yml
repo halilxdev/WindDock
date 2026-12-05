@@ -1,0 +1,67 @@
+# Builds the signed Windows installer and the updater manifest (`latest.json`) when a version
+# tag is pushed (`v0.2.0`...), and puts them in a DRAFT GitHub release: nothing reaches the
+# users before the maintainer publishes it. See docs/RELEASE.md.
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # An app built with the placeholder key could never verify an update: stop here.
+      - name: Check the updater public key
+        shell: bash
+        run: |
+          if grep -q "WINDDOCK_UPDATER_PUBKEY_PLACEHOLDER" src-tauri/tauri.conf.json; then
+            echo "::error::Put the updater public key in src-tauri/tauri.conf.json (see docs/RELEASE.md)."
+            exit 1
+          fi
+
+      # The release notes (shown in the app before updating) are the message of the annotated tag.
+      - name: Read the release notes from the tag
+        id: notes
+        shell: bash
+        run: |
+          git fetch --force origin "refs/tags/${GITHUB_REF_NAME}:refs/tags/${GITHUB_REF_NAME}"
+          {
+            echo "body<<WINDDOCK_NOTES_EOF"
+            git tag -l --format='%(contents)' "${GITHUB_REF_NAME}"
+            echo "WINDDOCK_NOTES_EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: WindDock ${{ github.ref_name }}
+          releaseBody: ${{ steps.notes.outputs.body }}
+          releaseDraft: true
+          prerelease: false
+          includeUpdaterJson: true
+          args: --config src-tauri/tauri.release.conf.json

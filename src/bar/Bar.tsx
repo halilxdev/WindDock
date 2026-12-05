@@ -9,6 +9,8 @@ import { Clock } from "./Clock";
 import { MediaSection, useMedia } from "./MediaSection";
 import { ConfigIssueButton, StartSection, SystemSection } from "./sections";
 import { useConfigIssues } from "../useConfigIssues";
+import { useUpdateStatus } from "../update/useUpdate";
+import { UpdateButton } from "./UpdateButton";
 import type { BarContext, BarElement, WindowInfo } from "../types";
 import styles from "./Bar.module.css";
 
@@ -41,6 +43,7 @@ export function Bar() {
   const windows = useWindows();
   const barRef = useContentWidth<HTMLDivElement>();
   const issues = useConfigIssues();
+  const [update] = useUpdateStatus();
   const visible = useDockVisible(context?.auto_hide);
   const drag = useDockDrag();
   const wantsMedia = context?.elements.includes("media") ?? false;
@@ -91,6 +94,12 @@ export function Bar() {
         <>
           {separator("before-issues")}
           <ConfigIssueButton />
+        </>
+      )}
+      {update?.available && (
+        <>
+          {separator("before-update")}
+          <UpdateButton version={update.available.version} />
         </>
       )}
     </div>

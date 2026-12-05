@@ -46,7 +46,7 @@ export interface WindowInfo {
 export interface PopupRequest {
   /** Asking again for the same key closes the popup. */
   key: string;
-  kind: "app-menu" | "apps-overflow" | "volume" | "bluetooth" | "network" | "start" | "search" | "config-issues";
+  kind: "app-menu" | "apps-overflow" | "volume" | "bluetooth" | "network" | "start" | "search" | "config-issues" | "update";
   /** Horizontal centre of the clicked button, in CSS pixels from the left of its bar. */
   anchor_x: number;
   width: number;
@@ -227,4 +227,28 @@ export interface WeatherWidgetConfig {
   /** Stuck to a side of the dock, or free at `x`. */
   anchor?: "right" | "left" | "free";
   x?: number;
+}
+
+/** A newer version found on GitHub (`UpdateInfo` in src-tauri/src/updates.rs). */
+export interface UpdateInfo {
+  version: string;
+  /** Release notes, plain text. */
+  notes: string | null;
+  /** Publication date, milliseconds since 1970. */
+  date_ms: number | null;
+}
+
+/** State of the updates (`UpdateStatus` in src-tauri/src/updates.rs). */
+export interface UpdateStatus {
+  current_version: string;
+  /** False while no public key is set: updates are off. */
+  configured: boolean;
+  available: UpdateInfo | null;
+  installing: boolean;
+}
+
+/** Download progress of an update (`UpdateProgress` in src-tauri/src/updates.rs). */
+export interface UpdateProgress {
+  downloaded: number;
+  total: number | null;
 }

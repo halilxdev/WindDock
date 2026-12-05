@@ -179,6 +179,14 @@
       "hint": "A widget sticks to the right of the dock. Drag it to move it: near the dock, it snaps to its left or right side and follows it.",
       "choose": "Choose",
       "primaryOnly": "On the main monitor for now"
+    },
+    "updates": {
+      "current": "WindDock {{version}}",
+      "check": "Check for updates",
+      "checking": "Checking…",
+      "upToDate": "WindDock is up to date.",
+      "failed": "Could not check for updates: {{error}}",
+      "notConfigured": "Updates are not enabled in this build."
     }
   },
   "widget": {
@@ -198,5 +206,16 @@
         "storm": "Thunderstorm"
       }
     }
+  },
+  "update": {
+    "title": "Update available",
+    "button": "WindDock {{version}} is available",
+    "available": "Version {{version}}",
+    "install": "Install and restart",
+    "downloading": "Downloading…",
+    "downloadingPercent": "Downloading… {{percent}} %",
+    "failed": "The update failed: {{error}}",
+    "hint": "WindDock closes, installs the new version and starts again. Your settings are kept.",
+    "none": "WindDock is up to date."
   }
 }
