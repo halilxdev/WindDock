@@ -4,6 +4,19 @@ Liste à cocher avant la v1.0. Un test coché ici se reporte dans `TASKS.md`.
 
 ## Avec `npm run tauri dev`
 
+**Graphite vivant (branche `design/graphite-vivant`), sur les deux écrans**
+- [ ] Dock : vague d'agrandissement, reflet, rebond au lancement, assemblage au démarrage ; tout calme avec « Effets d'animation » désactivés dans Windows.
+- [ ] Beaucoup d'applis sur un écran étroit : le dock reste entier, le surplus est dans « ⋯ ».
+- [ ] Pop-ups : à la taille de leur contenu, centrés sur leur bouton, aucun rectangle autour, un clic au-dessus les ferme, pas d'ancien contenu à la réouverture.
+- [ ] Molette sur le volume et sur le calendrier (et pavé tactile s'il y en a un).
+- [ ] Clic sur l'horloge : calendrier.
+- [ ] Clic droit sur une appli, Maj+clic, clic du milieu : nouvelle fenêtre (navigateur, explorateur, terminal).
+- [ ] Aperçu au survol et Démarrer : croix en haut à droite de l'aperçu, nombre d'onglets sur l'image.
+- [ ] Les quatre thèmes fournis, dont Cristal (clair) partout : dock, widget, pop-ups, Démarrer, réglages, barre de titre.
+- [ ] Bienvenue au premier lancement ; le thème choisi change les docks (et les réglages s'ils sont ouverts).
+- [ ] Réglages : Général en quatre groupes, aperçu en haut de la page de chaque écran.
+- [ ] Widget météo : ne recouvre plus le dock (compact sur un écran principal de moins de 1440 px logiques) et se déplace toujours.
+
 **Stabilité**
 - [ ] Usage prolongé avec beaucoup de fenêtres : pas de blocage.
 - [ ] `Ctrl+Alt+Shift+F12` : la barre Windows revient et l'app quitte.
