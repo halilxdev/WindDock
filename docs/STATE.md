@@ -1,40 +1,41 @@
 # État courant
 
-_Dernière mise à jour : 2026-12-05 · Dernier agent : Claude Code / claude-opus-5-5 (avant : Claude Code / claude-sonnet-5-5)_
+_Dernière mise à jour : 2026-12-07 · Dernier agent : Claude Code / claude-sonnet-5-5_
 
-- **Démarrage avec Windows (2026-12-05, à re-tester après installation)** : la tâche planifiée essayée pour supprimer les 21 s de retard a été mise en quarantaine par Defender : retour à la clé `Run` (délai accepté). Restent : attente de la barre d'Explorer, et focus forcé pour le Démarrer ouvert à la touche Windows (le texte partait dans l'appli d'avant). Voir DECISIONS.
-- **WindDock figé (2026-12-05, à tester)** : journal sur disque `%LOCALAPPDATA%\com.winddock.app\winddock.log`, garde anti-blocage (`hang_guard.rs`, barre native réaffichée après 10 s sans réponse), plus d'attente sans limite d'une appli figée (focus, clic du dock, miniatures), `Ctrl+Alt+Shift+F12` force la sortie. Voir DECISIONS.
-- **Une seule instance (2026-12-05, à tester)** : relancer WindDock pendant qu'il tourne ouvre ses réglages au lieu d'une seconde copie (`lifecycle.rs`).
+Court et réécrit à chaque session. Détail des tâches : `TASKS.md`. Pourquoi et pièges : `docs/DECISIONS.md`. Code : `docs/ARCHITECTURE.md`.
 
-- **Look « graphite profond » (2026-12-05, à tester)** : dock et widget refaits selon la direction B choisie par le mainteneur (voir DECISIONS) ; puis ombre portée (fenêtres agrandies de `--dock-shadow-space`), dock et widget plus bas (72 px), pastilles système retirées, pop-ups en graphite ; marges latérales égales aux verticales, arrondi proportionnel à la hauteur (même allure sur les deux écrans), réglages en graphite et marges des cartes corrigées : **à tester**.
-- **Cycle de vie (2026-12-05, à tester)** : installeur NSIS par utilisateur (FR/EN), démarrage avec Windows (`autostart.rs`), désinstallation propre et `--quit` (`lifecycle.rs`, `windows/hooks.nsh`), mises à jour proposées (`updates.rs`, `docs/RELEASE.md`, workflow `release.yml`, clé à générer par le mainteneur), signaler un bug (`bug_report.rs`), licence MIT, README. `npm run tauri build` produit l'installeur.
-- **Apps épinglées et ordre identiques sur tous les docks (2026-12-05, à tester)** : rangés avec l'écran principal (voir DECISIONS).
-- **Widgets (2026-12-05)** : widget Météo validé par le mainteneur ; puis collé à droite du dock par défaut, aimanté aux côtés du dock en glissant, page « Widgets » dans les réglages, ville retirée du widget, collage animé (ressort), jamais posé sur le dock, écart 22 px : **à tester**. Miniatures du Démarrer : toutes de même taille et même ratio (image en position absolue), fenêtres côte à côte d'abord, **à tester**. Non vérifié : le dock caché (le widget se cache avec lui).
-- **Lecteur média (2026-12-05, à tester)** : les clips courts (moins de 150 s, sans album : vidéos X, Shorts) ne prennent plus le lecteur ; pendant un clip, le dernier vrai média reste affiché sans boutons (une seule session par navigateur, voir DECISIONS).
-- **Miniatures refaites (2026-12-05, à tester par le mainteneur)** : captures `PrintWindow` (`shots.rs`, `WindowShot.tsx`) au lieu des miniatures DWM : coins arrondis, plus d'écart avec le cadre, rafraîchies chaque seconde (voir DECISIONS). Non vérifié : fenêtres qui refusent la capture, coût CPU avec beaucoup de fenêtres.
-- **Étape 7 en cours (2026-12-04, à tester par le mainteneur)** : lecteur média (`media` dans les éléments, à ajouter dans les réglages), aperçu au survol des applis du dock (fenêtre `hover-preview`), clic droit natif désactivé partout.
-- **Validé par le mainteneur (2026-12-04)** : Démarrer en trois parties, recherche élargie, touche Windows, dock déplaçable, dock caché, design « verre à l'Apple », Démarrer plein écran.
-- **Créateur de thèmes (2026-12-04, à tester par le mainteneur)** : page Apparence, bouton « Créer mon propre thème » : éditeur (teinte, opacité, arrondi, hauteurs, icônes) à enregistrement automatique, visible en direct ; modifier / supprimer. Les applis comptées par `usage.rs` sont rattachées à leur entrée du Démarrer (Steam au lieu de « steamwebhelper »).
-- **Démarrer en trois parties (validé)** : recherche ; fenêtres ouvertes en grille adaptative (`useFitGrid` dans `StartScreen.tsx`) ; épinglées + plus utilisées (`usage.rs`, qui part de zéro et se remplit à l'usage). Non vérifié : rendu avec 1, 6 et 15 fenêtres, écran portrait.
-- **Recherche du Démarrer (2026-12-04, à tester par le mainteneur)** : ajoute les programmes installés sans raccourci Démarrer (`start_menu.rs`, registre en lecture seule) et cherche dans les mots, les initiales et le nom de l'exe (`SearchMenu.tsx`). Les outils en ligne de commande (gcc de MinGW, git…) ne sont volontairement pas listés. Le code Rust est désormais formaté avec `cargo fmt`.
+## Où on en est
 
-- **Étapes validées** : 0 (scaffold), 1 (look verre), 2 (une barre par écran), 3 (fenêtres ouvertes : validée le 2026-12-04, avec le dock refondu : épinglage, glisser-déposer et bouton « plus » testés), 4 (les bases : Démarrer, apps épinglées, horloge, i18n FR/EN : validée le 2026-12-04), 5 (remplacer la barre native : validée le 2026-12-04, masquée par défaut).
-- **Ce qui existe** : une barre `bar-<id>` par écran activé, chacune collée en bas de son écran juste au-dessus de la barre native de cet écran, 48 px logiques (selon le DPI de l'écran). Config par écran (`enabled`, `elements`) ; un écran portrait reçoit par défaut moins d'éléments. Branchement/débranchement à chaud via `WM_DISPLAYCHANGE`. Les éléments sont des emplacements neutres (contenu réel aux étapes 3 et 4). Détails : `docs/ARCHITECTURE.md`.
-- **Test du mainteneur (2026-12-04)** : 2 barres, éléments par écran, fenêtres maximisées : OK. Bug trouvé au `Win+P` (écart sur la barre existante après un changement d'écran) : corrigé et vérifié par mesure sur 4 bascules. `Win+P` dans tous les sens et `config.json` re-testés par le mainteneur : OK.
-- **Mesuré sur la machine de dev** : barre paysage à y=1344–1392 (barre native à 1392), barre portrait à y=1627–1675 (barre native secondaire à 1675). Non vérifié : échelles DPI différentes (le test visuel du mainteneur le dira), branchement à chaud.
-- **Rechargement à chaud de `config.json`** : code en place (crate `notify`), compile ; testé par le mainteneur (désactiver un écran, JSON invalide, suppression du fichier : OK). Le test « changer les éléments » ne marchait pas à cause d'un bug d'`emit` (voir `docs/DECISIONS.md`), corrigé et vérifié par capture.
-- **Limites connues** : une application en vrai plein écran (F11, vidéo, jeu) est recouverte en bas par la barre (toujours au-dessus) : traité à l'étape 7 (masquage auto en plein écran, notification `ABN_FULLSCREENAPP`) ; la barre native reste visible ; position `bottom` uniquement ; config invalide = erreur dans les logs seulement (pas d'affichage traduit) ; hauteur dupliquée entre `bars.rs` (`BAR_HEIGHT_LOGICAL`) et `--bar-height` (thème, étape 6) ; callback AppBar non traité ; `ExitRequested` sans code est bloqué (l'app ne quitte pas quand la dernière barre disparaît).
-- **Pièges rencontrés** (détails dans `docs/DECISIONS.md`) : placer avec `SetWindowPos` et non `set_position` de Tauri ; pas d'`ABM_QUERYPOS` ; effet de fond appliqué APRÈS l'affichage. Un AppBar fantôme (arrêt brutal de `tauri dev`) se purge en redémarrant l'explorateur.
-- **Étape 3** : l'élément `windows` affiche les fenêtres de SON écran (icône, indicateur de la fenêtre active, grisé si réduite), mises à jour en direct. Vérifié par capture : icônes réelles (Brave, Terminal, VS Code) sur la barre portrait. **Non vérifié** (le mainteneur doit tester) : clic = premier plan / réduire / restaurer, fenêtre déplacée vers l'autre écran, apps UWP, bureau virtuel. Un `config.json` qui liste `elements` sans `"windows"` n'affiche pas les fenêtres.
-- **Dock flottant** (demande du mainteneur après le test de l'étape 3) : barre centrée aux coins arrondis, toutes les fenêtres sur chaque barre (`windows_scope`), icônes Store. Vérifié par capture sur les deux écrans ; à valider visuellement (coins, flou, hauteur, marges).
-- **Retours du mainteneur sur le dock** (barre de titre fantôme, fond rectangulaire autour des coins, taille, bouton Démarrer) : traités, vérifiés par capture ; en attente de sa validation visuelle.
-- **Refonte du dock** : faite et vérifiée par capture (parties, séparateurs, flou, coins, tailles, app active). **Non testé** (le mainteneur doit le faire, je ne simule plus la souris) : clic droit sur une app (menu), Épingler / Détacher, glisser-déposer, bouton « plus » (il faut plus de 8 apps), Échap et clic ailleurs pour fermer un pop-up, boutons Démarrer / Recherche / Wi-Fi / Bluetooth / Volume. Fermeture des pop-ups : le bug (menu clic droit qui ne se fermait jamais) venait de `hide()` sans effet sur une fenêtre affichée par `SetWindowPos` ; corrigé par `ShowWindow(SW_HIDE)` + surveillance clic extérieur / Échap (`popup_guard.rs`), à confirmer par le mainteneur.
-- **Touche Windows (corrigée le 2026-12-04, à valider avec le vrai clavier)** : seul le menu WindDock s'ouvre. Le hook clavier tourne dans un processus auxiliaire (`winddock.exe --key-helper <pid>`), car un hook du processus de l'app ne voit pas les touches quand une fenêtre de l'app est au premier plan (cause des échecs précédents). Détails et mesures : `docs/DECISIONS.md`.
-- **Reste à faire** : voir `TASKS.md` (validation du design et de la touche Windows, étapes 7 à 9).
-- **Dernier lot (2026-12-04, à valider visuellement par le mainteneur)** : refonte visuelle « verre à l'Apple » (`src/styles/tokens.css`, `docs/DESIGN.md`), « Dock caché » par écran (`autohide.rs`, hérité de l'écran 1 si l'écran le suit), animations (survol, glisser-déposer FLIP, entrée et sortie du dock), contour du dock dessiné par le CSS seul (plus de région Windows), pop-ups compacts et presque opaques, bouton Recherche retiré (on cherche en tapant dans le pop-up Démarrer), barre native passée en « masquer automatiquement » pour libérer sa bande (voir DECISIONS, règle n° 2), largeur du dock mesurée sans les transformations CSS.
-- **Etat de l'étape 6** : réglages, thèmes, import/export, erreur de config traduite : faits et validés ; reste « Create my own theme » et la validation du design (6c ter).
-- **Démarrer plein écran (fait le 2026-12-04, à valider par le mainteneur)** : le Démarrer est un écran plein écran sur le moniteur du dock (flou Windows derrière, `backdrop.rs`), avec la recherche en haut, les fenêtres ouvertes en miniatures vivantes (`previews.rs`, `StartScreen.tsx`) et les actions en bas. Vérifié par captures sur l'écran paysage ; non vérifié : écran portrait, clic sur une tuile, beaucoup de fenêtres.
-- **Zone de notification : abandonnée pour l'instant.** Une flèche qui ouvrait le panneau « icônes cachées » de Windows a été essayée puis retirée (peu fiable quand la barre native est cachée). Mesures et pistes dans `docs/DECISIONS.md`, à reprendre à l'étape 7.
-- **Dock déplaçable (fait le 2026-12-04, à valider par le mainteneur)** : les séparateurs du dock sont des poignées (`cursor: grab`). Le dock suit la souris en glissant horizontalement, s'aimante au centre exact quand il en approche (40 px logiques, hystérésis, fin de course lissée bornée à 400 ms), reste où on le dépose sinon. Pendant le glissement, un cadre discret (trait pointillé 1 px) marque la place du dock centré et s'efface quand le dock s'y colle : c'est une petite fenêtre à part (`dock_target.rs`, label `dock-target`), la fenêtre du dock étant découpée à sa taille. La position est écrite par écran dans `config.json` (`dock_offset`, omis quand le dock est centré) et survit au redémarrage. Le déplacement est fait côté Rust (`bars::drag_loop`), pas par la page. Non vérifié : le rendu (curseur, aimantation, cadre), le dock caché pendant un glissement, l'écran portrait.
-- **Prochaine action** : le mainteneur valide visuellement le dernier lot (Démarrer plein écran, dock, pop-ups, réglages, dock caché, glissement du dock). Ensuite : étape 7 (bonus, dont zone de notification), 8 (installeur NSIS), 9 (cycle de vie). Touche Windows : à valider par le mainteneur avec son vrai clavier.
-- **Notes** : `panic = "abort"` dans le profil release ; à revoir à l'étape 5 (panic hook de restauration).
+- **Validé par le mainteneur** : étapes 0 à 5 ; réglages, thèmes, import/export ; design « verre à l'Apple » ; Démarrer plein écran en trois parties ; recherche ; touche Windows ; dock déplaçable ; dock caché ; widget Météo (première version) ; installation, désinstallation et signalement de bug.
+- **Jalon en cours** : première release publique (v1.0), voir `TASKS.md`.
+
+## À tester par le mainteneur
+
+- Démarrage avec Windows après installation : retour à la clé `Run` (Defender a mis la tâche planifiée en quarantaine, délai accepté), correctif du focus.
+- WindDock figé : garde anti-blocage (`hang_guard.rs`), journal `%LOCALAPPDATA%\com.winddock.app\winddock.log`, sortie forcée par `Ctrl+Alt+Shift+F12`.
+- Une seule instance : relancer ouvre les réglages.
+- Look « graphite profond » : dock, widget, pop-ups, réglages, ombre, marges.
+- Widgets : collage au dock, aimant, animation, page « Widgets ».
+- Apps épinglées et ordre communs à tous les docks.
+- Étape 7 : lecteur média (dont les clips courts), aperçus au survol, captures de fenêtres (`shots.rs`), masquage en plein écran.
+- Créateur de thèmes.
+- Mises à jour automatiques.
+- Icône du programme après installation.
+
+## Non vérifié
+
+- Écran portrait, échelles DPI différentes et branchement à chaud sur les derniers lots.
+- Widget quand le dock est caché.
+- Fenêtres qui refusent la capture ; coût CPU des captures avec beaucoup de fenêtres.
+
+## Limites connues
+
+- Position `bottom` uniquement.
+- `ExitRequested` sans code est bloqué : l'app ne quitte pas quand la dernière barre disparaît.
+- Zone de notification : abandonnée pour l'instant (pistes dans `docs/DECISIONS.md`).
+- Un AppBar fantôme (arrêt brutal de `tauri dev`) se purge en redémarrant l'explorateur.
+
+## Blocage et prochaine action
+
+- **Blocage pour publier** : la clé publique de mise à jour de `tauri.conf.json` est encore provisoire ; le mainteneur doit générer la clé et créer les secrets GitHub (`docs/RELEASE.md`).
+- **Prochaine action** : le mainteneur teste la liste ci-dessus ; puis build release sur un compte Windows neuf, captures du README, publication.

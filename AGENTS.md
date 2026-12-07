@@ -51,7 +51,7 @@ Tout se fait sous **Windows 11 natif** (pas WSL) : les API Win32 ne se testent q
 ## Stack
 
 - **Tauri 2** : backend Rust dans `src-tauri/`, frontend **React + TypeScript + Vite** dans `src/`.
-- **Crates Rust** : `windows` (bindings Win32 officiels de Microsoft), `serde` + `serde_json` (config), `notify` (rechargement à chaud de la config), `sys-locale` (langue de Windows), `anyhow` (erreurs), `tracing` (logs).
+- **Crates Rust** : `windows` (bindings Win32 officiels de Microsoft), `serde` + `serde_json` (config), `notify` (rechargement à chaud de la config), `anyhow` (erreurs), `png` (icônes et captures), `tauri-plugin-updater` (mises à jour). La langue de Windows est lue côté front (`navigator.language`) et le journal passe par les macros de `bug_report.rs`.
 - **Frontend** : `react-i18next`, CSS Modules + variables CSS. Pas de bibliothèque de composants UI.
 - **Gestionnaire de paquets** : npm.
 
