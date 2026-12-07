@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>WindDock preview</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      }
+      #screen {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+      #screen > svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      iframe {
+        position: absolute;
+        border: 0;
+        background: transparent;
+        color-scheme: normal;
+      }
+      /* Stands for the acrylic blur Windows draws behind the Start screen. */
+      .blur {
+        position: absolute;
+        inset: 0;
+        backdrop-filter: blur(48px) saturate(1.2);
+      }
+      .window {
+        position: absolute;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 20px 50px rgb(0 0 0 / 0.35);
+        background: #1c1d21;
+      }
+      .window img {
+        display: block;
+        width: 100%;
+        height: calc(100% - 34px);
+        object-fit: cover;
+        object-position: top;
+      }
+      .titlebar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 34px;
+        padding: 0 14px;
+        font-size: 12px;
+        color: #d6d8de;
+        background: #202127;
+      }
+      .titlebar[data-light] {
+        color: #1b1c20;
+        background: #eef0f4;
+      }
+      .titlebar span:last-child {
+        letter-spacing: 18px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="screen"></div>
+    <script type="module" src="./stage.ts"></script>
+  </body>
+</html>

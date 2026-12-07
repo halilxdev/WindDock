@@ -1,0 +1,24 @@
+// Makes the page deterministic and offline, then starts the real app.
+import { weatherAnswer } from "./demo";
+
+const realFetch = window.fetch.bind(window);
+window.fetch = async (input, init) => {
+  const url = String(input instanceof Request ? input.url : input);
+  if (url.includes("open-meteo.com")) return new Response(JSON.stringify(weatherAnswer(url)));
+  return realFetch(input, init);
+};
+
+// A fixed clock keeps the screenshots identical from one run to the next.
+const NOW = new Date("2026-03-12T09:41:00").getTime();
+const RealDate = Date;
+window.Date = class extends RealDate {
+  constructor(...args: unknown[]) {
+    if (args.length) super(...(args as [number]));
+    else super(NOW);
+  }
+  static now() {
+    return NOW;
+  }
+} as DateConstructor;
+
+void import("../../../src/main");

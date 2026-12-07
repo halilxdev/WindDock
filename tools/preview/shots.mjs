@@ -1,0 +1,31 @@
+// The screenshots taken by shot.mjs. `bottom` keeps only the bottom strip of the screen.
+const close = { width: 1500, height: 520, dpr: 1.5, bottom: 190 };
+const popup = { width: 1500, height: 520, dpr: 1 };
+const settings = { width: 860, height: 800 };
+
+export const SHOTS = [
+  { name: "desktop", query: "scene=desktop&windows=1", width: 1600, height: 900 },
+  { name: "dock", query: "scene=desktop", ...close },
+  { name: "dock-light-wall", query: "scene=desktop&wall=light", ...close },
+  { name: "dock-hover", query: "scene=desktop", ...close, steps: [{ hover: "app2" }] },
+  { name: "dock-portrait", query: "scene=desktop&monitor=display2", width: 720, height: 520, dpr: 2, bottom: 170 },
+  { name: "popup-volume", query: "scene=popup&kind=volume", ...popup },
+  { name: "popup-bluetooth", query: "scene=popup&kind=bluetooth", ...popup },
+  { name: "popup-network", query: "scene=popup&kind=network", ...popup },
+  { name: "popup-app-menu", query: "scene=popup&kind=app-menu", ...popup },
+  { name: "popup-update", query: "scene=popup&kind=update&update=1&anchor=Wi-Fi", ...popup },
+  { name: "hover", query: "scene=hover", ...popup },
+  { name: "start", query: "scene=start&windows=1", width: 1600, height: 900 },
+  {
+    name: "start-search",
+    query: "scene=start&windows=1",
+    width: 1600,
+    height: 900,
+    steps: [{ run: "document.querySelector('iframe').contentDocument.querySelector('input').focus()" }, { type: "co" }],
+  },
+  { name: "start-portrait", query: "scene=start&monitor=display2", width: 1080, height: 1700, dpr: 0.6 },
+  { name: "settings-general", query: "scene=settings", ...settings },
+  { name: "settings-appearance", query: "scene=settings&page=1", ...settings },
+  { name: "settings-widgets", query: "scene=settings&page=2", ...settings },
+  { name: "settings-monitor", query: "scene=settings&page=3", ...settings },
+];

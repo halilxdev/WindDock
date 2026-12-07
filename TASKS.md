@@ -21,6 +21,16 @@ Décision du mainteneur (2026-12-05) : **pas de deadline, la qualité d'abord.**
 
 ## En cours
 
+- [ ] **« Graphite vivant »** (demande du mainteneur, 2026-12-07 : rendre WindDock beau au point de donner envie de l'installer, animations comprises, travail de nuit en autonomie) : direction choisie, « calme au repos, vivant sous la souris » ; ajouts autorisés : galerie de thèmes, écran de bienvenue, visuels du README. Branche `design/graphite-vivant`, un commit par amélioration. **Tout est à valider visuellement.**
+  - Responsable : Claude Code / claude-sonnet-5-5
+  - [x] Banc d'aperçu (`tools/preview/`) : les vraies pages avec de fausses données, captures par Edge sans fenêtre
+  - [ ] Signature : vague d'agrandissement, reflet sur le verre, rebond au lancement
+  - [ ] Animations : pop-ups, Démarrer, réglages, lecteur
+  - [ ] Défauts vus à l'écran : débordement sur écran étroit, pop-ups décalés de 16 px, vide du lecteur, titres tronqués
+  - [ ] Galerie de thèmes et thèmes livrés
+  - [ ] Écran de bienvenue
+  - [ ] Visuels du README
+
 - [x] **Démarrer en trois parties** (demande du mainteneur, 2026-12-04) : recherche au clavier en haut ; fenêtres ouvertes au milieu, tuiles calculées pour toutes tenir, plus petites quand il y en a beaucoup ; applis épinglées de l'écran et les plus utilisées en bas (comptage `usage.rs`) : code en place, validé par le mainteneur (2026-12-04) ; ajouts : croix pour fermer une fenêtre depuis sa tuile (une fenêtre qui demande d'enregistrer est montrée), liste des fenêtres en direct ; corrigé : blocage d'environ 1 s à la première lettre tapée (`get_icon` tournait sur le fil principal) ; tuiles qui débordaient de leur colonne (titre long) ; nombre d'onglets sur les tuiles (`tabs.rs`, affiché à partir de 2)
   - Responsable : Claude Code / claude-opus-5-5
 

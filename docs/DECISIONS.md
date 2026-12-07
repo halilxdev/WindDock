@@ -560,3 +560,9 @@ hwnd:N`.
 ## 2026-12-07 : un seul ordre pour les épinglées, dans le Démarrer et les docks
 - **Demande du mainteneur** : réordonner les apps épinglées dans le Démarrer comme sur le dock.
 - **Décision** : le Démarrer affiche les épinglées dans l'ordre du dock (`app_order`) et les glisser change cet ordre ; les apps ouvertes non épinglées gardent leur place. Les « plus utilisées » restent triées par usage.
+
+## 2026-12-07 : un banc d'aperçu versionné (`tools/preview/`)
+- **Pourquoi** : un agent ne voit pas l'écran. La page de prévisualisation d'une session passée était jetable et a été perdue.
+- **Décision** : les vraies pages React, une fausse API Tauri (données inventées, aucune marque, aucun réseau, horloge fixe) et des captures par Edge ou Chrome sans fenêtre, pilotés par le protocole DevTools. Aucune dépendance ajoutée. Rien n'entre dans l'application.
+- **Usage** : `node node_modules/vite/bin/vite.js build --config tools/preview/vite.config.mjs` puis `node tools/preview/shot.mjs <dossier> [préfixe...]` ; la liste des vues est dans `tools/preview/shots.mjs`.
+- **Limites** : pas de vraie fenêtre Windows (flou du Démarrer simulé, DPI réels et branchement à chaud non testés). Vite ne gère pas les chemins réseau (`\\wsl.localhost`) : depuis WSL, construire à partir d'une copie sur un disque Windows.

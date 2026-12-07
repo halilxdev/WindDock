@@ -1,0 +1,168 @@
+// The fake backend: answers each Tauri command from the demo data and the page's URL.
+import { appKey, buildApps } from "../../../src/bar/apps";
+import * as demo from "./demo";
+
+const query = new URLSearchParams(location.search);
+const get = (name: string, fallback: string) => query.get(name) ?? fallback;
+const flag = (name: string, fallback: boolean) => get(name, fallback ? "1" : "0") === "1";
+
+const monitor = get("monitor", "display1");
+const orientation = monitor === "display2" ? "portrait" : "landscape";
+const theme = get("theme", "default");
+
+const themeFiles = import.meta.glob("../../../src/themes/*.json", { eager: true }) as Record<
+  string,
+  { default: { variables: Record<string, string> } }
+>;
+const themes = Object.fromEntries(
+  Object.entries(themeFiles).map(([path, file]) => [path.split("/").pop()!.replace(".json", ""), file.default.variables]),
+);
+
+export function windowLabel(): string {
+  const kind = get("window", "bar");
+  if (kind === "bar") return `bar-${monitor}`;
+  if (kind === "widget") return `widget-${monitor}`;
+  if (kind === "hover") return "hover-preview";
+  return kind;
+}
+
+/** Tells the stage how wide the content of this frame is: the backend would size the window. */
+function resize(width: number) {
+  const stage = (window.parent as unknown as { __stage?: { resize(frame: Element, width: number): void } }).__stage;
+  if (stage && window.frameElement) stage.resize(window.frameElement, width);
+}
+
+const barContext = {
+  monitor_id: monitor,
+  orientation,
+  scale_factor: 1,
+  position: "bottom",
+  windows_scope: "monitor",
+  elements: demo.ELEMENTS,
+  pinned: demo.PINNED,
+  app_order: [],
+  max_apps: 8,
+  auto_hide: false,
+};
+
+function popupContent() {
+  const kind = get("kind", "volume");
+  const entries = buildApps(demo.WINDOWS, demo.PINNED, []);
+  const payloads: Record<string, unknown> = {
+    "app-menu": {
+      entry: entries.find((entry) => entry.key === appKey(demo.PINNED[1].aumid, demo.PINNED[1].exe)),
+      monitorId: monitor,
+      pinned: demo.PINNED,
+      appOrder: entries.map((entry) => entry.key),
+    },
+    "apps-overflow": { entries: entries.slice(5) },
+    start: { pinned: demo.PINNED, app_order: [], dock_space: Number(get("dock_space", "92")) },
+    search: { query: get("q", "co") },
+  };
+  return { key: kind, kind, monitor_id: monitor, payload: payloads[kind] ?? null };
+}
+
+const bluetooth = {
+  on: true,
+  devices: [
+    { name: "Compact Keyboard", connected: flag("devices", true), battery: 82, kind: "keyboard" },
+    { name: "Wireless Mouse", connected: flag("devices", true), battery: 46, kind: "mouse" },
+    { name: "Studio Headphones", connected: flag("devices", true), battery: 18, kind: "headphones" },
+    { name: "Gamepad", connected: false, battery: null, kind: "gamepad" },
+  ],
+};
+
+const network = {
+  connection: { kind: "wifi", name: "Home", signal: 4 },
+  wifi_on: true,
+  networks: [
+    { ssid: "Home", signal: 4, secured: true, connected: true },
+    { ssid: "Studio 5G", signal: 3, secured: true, connected: false },
+    { ssid: "Library", signal: 2, secured: false, connected: false },
+    { ssid: "Guest", signal: 1, secured: true, connected: false },
+  ],
+};
+
+const settings = {
+  language: get("lang", "en"),
+  theme,
+  hide_native_taskbar: true,
+  themes: ["default", ...Object.keys(themes)],
+  monitors: (["display1", "display2"] as const).map((id, index) => ({
+    id,
+    primary: index === 0,
+    same_as_primary: index !== 0,
+    auto_hide: false,
+    orientation: index === 0 ? "landscape" : "portrait",
+    width: index === 0 ? 2560 : 1440,
+    height: index === 0 ? 1440 : 2560,
+    enabled: true,
+    windows_scope: "monitor",
+    elements: demo.ELEMENTS,
+    max_apps: 8,
+  })),
+};
+
+const answers: Record<string, (args: Record<string, unknown>) => unknown> = {
+  ui_settings: () => ({ language: get("lang", "en"), theme, variables: themes[theme] ?? {} }),
+  theme_variables: (args) => themes[String(args.name)] ?? {},
+  bar_context: () => barContext,
+  list_windows: () => demo.WINDOWS,
+  get_icon: (args) => {
+    const key = String(args.key);
+    const id = Object.keys(demo.ICONS).find((name) => key.includes(`\\${name}.exe`) || key.startsWith(`demo.${name}`));
+    return id ? demo.ICONS[id] : null;
+  },
+  capture_window: (args) => demo.shot(Number(args.id)),
+  window_tabs: (args) => ({ 1: 12, 2: 4 })[Number(args.id) as 1 | 2] ?? null,
+  media_state: (args) => ({
+    available: flag("media", true),
+    track: "blue-hour",
+    title: "Blue Hour",
+    artist: "Tidal Maps",
+    playing: true,
+    can_previous: true,
+    can_next: true,
+    can_toggle: true,
+    cover: args.known === "blue-hour" ? null : demo.COVER,
+  }),
+  bluetooth_state: () => bluetooth,
+  network_state: () => network,
+  wifi_scan: () => network,
+  get_volume: () => ({ level: 64, muted: false }),
+  popup_request: popupContent,
+  hover_request: () => ({ key: appKey(demo.PINNED[1].aumid, demo.PINNED[1].exe), monitor_id: monitor }),
+  list_start_apps: () => demo.START_APPS,
+  frequent_apps: () => demo.FREQUENT,
+  config_issues: () =>
+    flag("issues", false) ? [{ source: "theme", message: "expected `,` or `}` at line 3 column 5" }] : [],
+  update_status: () => ({
+    current_version: "1.0.0",
+    configured: true,
+    available: flag("update", false)
+      ? { version: "1.1.0", notes: "Smoother animations.\nNew themes.\nFixes for portrait monitors.", date_ms: Date.now() }
+      : null,
+    installing: false,
+  }),
+  check_for_update: () => answers.update_status({}),
+  get_settings: () => settings,
+  lifecycle_state: () => ({ start_with_windows: true, autostart_active: true, can_uninstall: true }),
+  bug_report_info: () => ({ version: "1.0.0", windows: "Windows 11 (26100)", log: ["[info] WindDock started"] }),
+  get_weather_widget: () => ({
+    enabled: true,
+    place: { name: "Lyon, France", latitude: 45.76, longitude: 4.84 },
+    anchor: "right",
+  }),
+  widget_context: () => ({
+    kind: "weather",
+    monitor_id: monitor,
+    place: { name: "Lyon, France", latitude: 45.76, longitude: 4.84 },
+    auto_hide: false,
+  }),
+  set_bar_width: (args) => resize(Number(args.width)),
+  set_widget_width: (args) => resize(Number(args.width)),
+};
+
+export function answer(command: string, args: Record<string, unknown>): unknown {
+  return answers[command]?.(args) ?? null;
+}
