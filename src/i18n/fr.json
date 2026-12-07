@@ -53,7 +53,6 @@
   "network": {
     "ethernet": "Ethernet",
     "wifi": "Wi-Fi",
-    "none": "Non connecté",
     "connected": "Connecté",
     "wifiOff": "Wi-Fi désactivé",
     "noWifi": "Aucune carte Wi-Fi",
