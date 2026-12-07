@@ -111,22 +111,30 @@ fn dock_rect(app: &AppHandle, item: &Item) -> Option<RECT> {
 /// A widget of the dock `bar` is being dragged: the hidden dock must stay meanwhile.
 static DRAGGING: AtomicBool = AtomicBool::new(false);
 
+/// Labels of the widgets of the dock `bar`, only the `visible` ones if asked. The lock is
+/// released on return: it must never be held while calling into a window, which off the main
+/// thread waits for the main thread, itself possibly waiting for this lock (a deadlock).
+fn labels_of(app: &AppHandle, bar: &str, visible: bool) -> Vec<String> {
+    app.state::<WidgetsState>()
+        .items
+        .lock()
+        .map(|items| {
+            items
+                .iter()
+                .filter(|(_, item)| item.bar == bar && (item.visible || !visible))
+                .map(|(label, _)| label.clone())
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
 /// Puts the widgets of the dock `bar` above the other topmost windows.
 pub fn raise(app: &AppHandle, bar: &str) {
-    let Ok(items) = app.state::<WidgetsState>().items.lock().map(|items| {
-        items
-            .iter()
-            .filter(|(_, item)| item.bar == bar)
-            .map(|(label, _)| label.clone())
-            .collect::<Vec<_>>()
-    }) else {
-        return;
-    };
-    for window in items
-        .iter()
-        .filter_map(|label| app.get_webview_window(label))
-    {
-        if let Ok(hwnd) = window.hwnd() {
+    for label in labels_of(app, bar, false) {
+        if let Some(hwnd) = app
+            .get_webview_window(&label)
+            .and_then(|window| window.hwnd().ok())
+        {
             crate::appbar::raise_window(hwnd);
         }
     }
@@ -138,14 +146,9 @@ pub fn holds_dock(app: &AppHandle, bar: &str, point: POINT) -> bool {
     if DRAGGING.load(Ordering::SeqCst) {
         return true;
     }
-    let state = app.state::<WidgetsState>();
-    let Ok(items) = state.items.lock() else {
-        return false;
-    };
-    items
+    labels_of(app, bar, true)
         .iter()
-        .filter(|(_, item)| item.bar == bar && item.visible)
-        .filter_map(|(label, _)| app.get_webview_window(label))
+        .filter_map(|label| app.get_webview_window(label))
         .filter_map(|window| Some((window.outer_position().ok()?, window.outer_size().ok()?)))
         .any(|(position, size)| {
             point.x >= position.x

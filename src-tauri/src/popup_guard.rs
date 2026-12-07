@@ -76,10 +76,12 @@ pub fn start(app: &AppHandle, hwnd: HWND, generation: u64, dock: Option<String>)
             }
             let down = any_button_down();
             let escape = is_down(VK_ESCAPE);
-            let on_dock = dock
-                .as_deref()
-                .is_some_and(|label| cursor_on_dock(&app, label));
-            let clicked_outside = down && !was_down && (on_dock || !cursor_over(hwnd));
+            let clicked_outside = down
+                && !was_down
+                && (!cursor_over(hwnd)
+                    || dock
+                        .as_deref()
+                        .is_some_and(|label| cursor_on_dock(&app, label)));
             // A click in the Start screen may bring it in front of the dock: put the dock back.
             if !down
                 && was_down
