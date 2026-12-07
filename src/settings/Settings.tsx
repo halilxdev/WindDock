@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/Button";
@@ -37,6 +38,14 @@ export function Settings() {
     invoke<SettingsData>("get_settings")
       .then(setData)
       .catch((err) => setError(String(err)));
+  }, []);
+
+  // A theme chosen in the welcome window: shown here too, or the next save would undo it.
+  useEffect(() => {
+    const unlisten = getCurrentWebviewWindow().listen<string>("theme-chosen", (event) =>
+      setData((current) => current && { ...current, theme: event.payload }),
+    );
+    return () => void unlisten.then((off) => off());
   }, []);
 
   /** Updates the screen at once, then saves; the dock follows through the config watcher. */

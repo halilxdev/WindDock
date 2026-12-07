@@ -269,8 +269,11 @@ pub fn choose_theme(app: AppHandle, name: String) -> Result<(), String> {
     let choose = || -> Result<()> {
         anyhow::ensure!(list(&app).contains(&name), "unknown theme");
         let mut config = Config::read(&app)?;
-        config.theme = name;
-        config.write(&app)
+        config.theme.clone_from(&name);
+        config.write(&app)?;
+        // An open settings window saves its whole page: it must not bring the old theme back.
+        let _ = app.emit_to(crate::settings::LABEL, "theme-chosen", &name);
+        Ok(())
     };
     choose().map_err(|err| format!("{err:#}"))
 }
