@@ -54,6 +54,9 @@ Décision du mainteneur (2026-12-05) : **pas de deadline, la qualité d'abord.**
 
 ## À faire
 
+- [ ] **La touche Windows ouvre de nouveau le menu natif** (signalé par le mainteneur, 2026-12-07) : un défaut corrigé (relâchement non vu), cause du signalement **pas encore confirmée** ; diagnostic temporaire dans le journal, à retirer
+  - Responsable : Claude Code / claude-sonnet-5-5
+
 - [ ] **Épingler depuis la recherche du Démarrer et champ de recherche agrandi** (demande du mainteneur, 2026-12-07) : bouton punaise sur chaque résultat, champ de recherche plus de deux fois plus grand : code en place sur la branche `feat/pin-from-search`, **à tester** (`docs/TESTS.md`)
   - Responsable : Claude Code / claude-sonnet-5-5
   - [x] Épingler depuis la recherche : validé par le mainteneur (2026-12-07)

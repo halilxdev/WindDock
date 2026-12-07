@@ -11,6 +11,7 @@ Court et réécrit à chaque session. Détail des tâches : `TASKS.md`. Pourquoi
 
 ## À tester par le mainteneur
 
+- **Touche Windows** : le menu natif revient (signalé le 2026-12-07) ; correctif partiel et diagnostic dans le journal.
 Liste à cocher : [`TESTS.md`](TESTS.md).
 
 - Branche `feat/pin-from-search` : épinglage validé ; restent la taille du champ de recherche et le dock visible au-dessus du Démarrer.

@@ -41,6 +41,11 @@ Liste à cocher avant la v1.0. Un test coché ici se reporte dans `TASKS.md`.
 - [ ] Clic sur une app du dock depuis le Démarrer : le Démarrer se ferme et l'app vient (essayer aussi l'app qui était déjà active).
 - [ ] Touche Windows pendant une vidéo en plein écran : le dock apparaît avec le Démarrer, puis disparaît.
 
+**Touche Windows**
+- [ ] Une dizaine d'appuis : seul le Démarrer de WindDock s'ouvre.
+- [ ] Après `Win+L` puis déverrouillage, le premier appui aussi.
+- [ ] Les raccourcis (`Win+E`, `Win+D`) marchent toujours.
+
 ## Avec l'app installée (`npm run tauri build`)
 
 - [ ] L'icône (exe, raccourci, réglages).

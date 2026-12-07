@@ -30,9 +30,9 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
     KEYEVENTF_KEYUP, SendInput, VIRTUAL_KEY, VK_LWIN, VK_RWIN,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    AllowSetForegroundWindow, CallNextHookEx, DispatchMessageW, GetMessageW, KBDLLHOOKSTRUCT, MSG,
-    PostThreadMessageW, SetWindowsHookExW, TranslateMessage, WH_KEYBOARD_LL, WM_APP, WM_KEYDOWN,
-    WM_SYSKEYDOWN,
+    AllowSetForegroundWindow, CallNextHookEx, DispatchMessageW, GetForegroundWindow, GetMessageW,
+    KBDLLHOOKSTRUCT, MSG, PostThreadMessageW, SetWindowsHookExW, TranslateMessage, WH_KEYBOARD_LL,
+    WM_APP, WM_KEYDOWN, WM_SYSKEYDOWN,
 };
 use windows::core::HSTRING;
 
@@ -46,6 +46,10 @@ const OWN_KEY: usize = 0x5744_434B;
 const UNASSIGNED: VIRTUAL_KEY = VIRTUAL_KEY(0xE8);
 /// Posted to the hook thread: a Windows key went up alone (`wParam` = its key code).
 const LONE_WINDOWS_KEY: u32 = WM_APP + 1;
+/// Posted to the hook thread: a Windows key went up after another key (a shortcut).
+const USED_WINDOWS_KEY: u32 = WM_APP + 2;
+/// A held key repeats at least this often (Windows' longest repeat delay is 1 s).
+const REPEAT_GAP_MS: u32 = 1500;
 
 /// Name of the event the helper sets when the Windows key was pressed alone.
 fn event_name(app_pid: u32) -> HSTRING {
@@ -110,6 +114,15 @@ static HOOK_THREAD: AtomicU32 = AtomicU32::new(0);
 /// A Windows key is down, and whether another key was pressed since.
 static WIN_DOWN: AtomicBool = AtomicBool::new(false);
 static OTHER_KEY: AtomicBool = AtomicBool::new(false);
+/// Time of the last Windows key-down seen, in the milliseconds of the keyboard events.
+static LAST_DOWN: AtomicU32 = AtomicU32::new(0);
+
+/// Whether a Windows key-down starts a press, rather than repeating the one being held. A release
+/// can go unseen (Win+L: the key goes up on the lock screen): without the delay, the next press
+/// would still count as that shortcut and let the Windows menu open.
+fn starts_press(was_down: bool, since_last_down_ms: u32) -> bool {
+    !was_down || since_last_down_ms > REPEAT_GAP_MS
+}
 
 fn key(vk: VIRTUAL_KEY, up: bool) -> INPUT {
     let mut flags = if up {
@@ -145,13 +158,22 @@ unsafe extern "system" fn hook(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRE
             if vk == VK_LWIN || vk == VK_RWIN {
                 if down {
                     // The repeats of a held key change nothing.
-                    if !WIN_DOWN.swap(true, Ordering::SeqCst) {
+                    let since = event
+                        .time
+                        .wrapping_sub(LAST_DOWN.swap(event.time, Ordering::SeqCst));
+                    if starts_press(WIN_DOWN.swap(true, Ordering::SeqCst), since) {
                         OTHER_KEY.store(false, Ordering::SeqCst);
                     }
-                } else if WIN_DOWN.swap(false, Ordering::SeqCst)
-                    && !OTHER_KEY.load(Ordering::SeqCst)
-                {
+                } else if WIN_DOWN.swap(false, Ordering::SeqCst) {
                     let thread = HOOK_THREAD.load(Ordering::SeqCst);
+                    if OTHER_KEY.load(Ordering::SeqCst) {
+                        // SAFETY: posts a plain message (no pointer) to our own hook thread.
+                        let _ = unsafe {
+                            PostThreadMessageW(thread, USED_WINDOWS_KEY, WPARAM(0), LPARAM(0))
+                        };
+                        // SAFETY: passes the event on, with the arguments we received.
+                        return unsafe { CallNextHookEx(None, code, wparam, lparam) };
+                    }
                     // SAFETY: posts a plain message (no pointer) to our own hook thread.
                     let posted = thread != 0
                         && unsafe {
@@ -175,6 +197,25 @@ unsafe extern "system" fn hook(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRE
     }
     // SAFETY: passes the event on to the next hook, with the arguments we received.
     unsafe { CallNextHookEx(None, code, wparam, lparam) }
+}
+
+/// Temporary diagnostic while the Windows menu is reported to open again: writes to the log what
+/// became of a lone Windows key. Only the Windows key is ever logged, never what is typed. Runs
+/// on its own thread: the hook thread must answer Windows at once.
+fn trace_lone_key(sent: u32) {
+    std::thread::spawn(move || {
+        let mut native = false;
+        for _ in 0..30 {
+            // SAFETY: a plain read of the foreground window handle.
+            let front = unsafe { GetForegroundWindow() };
+            native |= crate::window_tracker::exe_path(front).is_some_and(|path| {
+                let path = path.to_ascii_lowercase();
+                path.ends_with("searchhost.exe") || path.ends_with("startmenuexperiencehost.exe")
+            });
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        crate::log_info!("Windows key: alone, {sent}/3 keys sent, Windows menu seen: {native}");
+    });
 }
 
 /// If this process was started as the key helper, runs it until the app ends and returns
@@ -225,11 +266,17 @@ pub fn run_if_helper() -> bool {
                 // Mask the Windows key, release it, then tell the app.
                 let vk = VIRTUAL_KEY(message.wParam.0 as u16);
                 let inputs = [key(UNASSIGNED, false), key(UNASSIGNED, true), key(vk, true)];
-                SendInput(&inputs, size_of::<INPUT>() as i32);
+                let sent = SendInput(&inputs, size_of::<INPUT>() as i32);
                 // This process just handled the key: let the app take the foreground for its
                 // Start popup (otherwise typing can stay in the previous app).
                 let _ = AllowSetForegroundWindow(app_pid);
                 let _ = SetEvent(event);
+                trace_lone_key(sent);
+                continue;
+            }
+            if message.message == USED_WINDOWS_KEY {
+                // Temporary diagnostic (see `trace_lone_key`).
+                std::thread::spawn(|| crate::log_info!("Windows key: released after another key"));
                 continue;
             }
             let _ = TranslateMessage(&message);
@@ -237,4 +284,19 @@ pub fn run_if_helper() -> bool {
         }
     }
     true
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_missed_release_does_not_hide_the_next_press() {
+        assert!(starts_press(false, 10));
+        // A held key repeating.
+        assert!(!starts_press(true, 30));
+        assert!(!starts_press(true, 1000));
+        // Still "down" long after: the release was never seen.
+        assert!(starts_press(true, 60_000));
+    }
 }

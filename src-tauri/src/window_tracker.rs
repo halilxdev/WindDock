@@ -149,7 +149,7 @@ pub(crate) fn is_taskbar_window(hwnd: HWND) -> bool {
     !IGNORED_CLASSES.contains(&class_name(hwnd).as_str())
 }
 
-fn exe_path(hwnd: HWND) -> Option<String> {
+pub(crate) fn exe_path(hwnd: HWND) -> Option<String> {
     // SAFETY: the process handle is closed on every path; the buffer is writable and
     // `len` carries its capacity in and the written length out.
     unsafe {

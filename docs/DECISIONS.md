@@ -551,3 +551,8 @@ hwnd:N`.
 ## 2026-12-07 : gel à l'ouverture du Démarrer (interblocage)
 - **Bug** (signalé par le mainteneur) : WindDock gelait à l'ouverture du Démarrer. `widgets::holds_dock`, appelé par un fil de surveillance, interrogeait les fenêtres (ce qui attend le fil principal) en gardant le verrou des widgets, que le fil principal prenait au même moment pour remonter le dock.
 - **Règle** : ne jamais garder un verrou pendant un appel à une fenêtre Tauri ; copier ce qu'il faut, relâcher, puis appeler.
+
+## 2026-12-07 : le menu Démarrer natif revient avec la touche Windows (en cours)
+- **Signalé par le mainteneur.** Le processus auxiliaire tournait ; cause non établie.
+- **Défaut trouvé à la lecture et corrigé** : un relâchement jamais vu (`Win+L`) laissait la touche « enfoncée » avec un raccourci en cours, et l'appui suivant ouvrait le menu natif. Un appui de plus de 1,5 s après le précédent est désormais un nouvel appui. Non reproduit : rien ne prouve que c'est le cas signalé.
+- **Diagnostic temporaire** (`trace_lone_key` dans `keyhook.rs`) : le journal note ce que devient chaque touche Windows (jamais les autres touches). **À retirer** une fois la cause établie.
