@@ -74,11 +74,16 @@ export function HoverPreview() {
   const sizedFor = useRef(0);
   // Counts the opens: the cards play their entrance again each time.
   const [opens, setOpens] = useState(0);
+  // Changes at every open and close: a list asked before that arrives too late.
+  const asked = useRef(0);
 
   const load = useCallback((next: string) => {
+    const generation = ++asked.current;
     invoke<WindowInfo[]>("list_windows")
-      .then((list) => setWindows(list.filter((info) => belongsTo(info, next))))
-      .catch(() => setWindows([]));
+      .then((list) => {
+        if (generation === asked.current) setWindows(list.filter((info) => belongsTo(info, next)));
+      })
+      .catch(() => generation === asked.current && setWindows([]));
   }, []);
 
   useEffect(() => {
@@ -91,6 +96,7 @@ export function HoverPreview() {
     const unlisten = getCurrentWebviewWindow().listen<HoverContent>("hover-open", (event) => opened(event.payload));
     // Closed: forget the windows, or their pictures would be taken again and again unseen.
     const closed = getCurrentWebviewWindow().listen("hover-closed", () => {
+      asked.current += 1;
       setKey(null);
       setWindows([]);
     });

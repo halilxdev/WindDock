@@ -42,24 +42,36 @@ function useHopOnce() {
   return [key, setKey] as const;
 }
 
-/** The apps being launched: from the click until their first window shows. */
-function useLaunching(entries: AppEntry[]) {
-  const [launching, setLaunching] = useState<string[]>([]);
+/**
+ * The apps being launched: from the click until a window of theirs shows, on **any** monitor (an
+ * app launched from this dock may open on another one). `all` holds every window; each key
+ * remembers how many the app had at the click.
+ */
+function useLaunching(all: AppEntry[]) {
+  const [launching, setLaunching] = useState<Record<string, number>>({});
 
   useEffect(() => {
-    setLaunching((keys) => {
-      const waiting = keys.filter((key) => !entries.some((entry) => entry.key === key && entry.windows.length > 0));
-      return waiting.length === keys.length ? keys : waiting;
+    setLaunching((before) => {
+      const done = Object.keys(before).filter((key) => {
+        const windows = all.find((entry) => entry.key === key)?.windows ?? [];
+        // A new window, or a single-window app already open elsewhere coming forward.
+        return windows.length > before[key] || windows.some((window) => window.active);
+      });
+      if (done.length === 0) return before;
+      return Object.fromEntries(Object.entries(before).filter(([key]) => !done.includes(key)));
     });
-  }, [entries]);
+  }, [all]);
 
   useEffect(() => {
-    if (launching.length === 0) return;
-    const timer = globalThis.setTimeout(() => setLaunching([]), LAUNCH_TIMEOUT_MS);
+    if (Object.keys(launching).length === 0) return;
+    const timer = globalThis.setTimeout(() => setLaunching({}), LAUNCH_TIMEOUT_MS);
     return () => globalThis.clearTimeout(timer);
   }, [launching]);
 
-  const start = (key: string) => setLaunching((keys) => (keys.includes(key) ? keys : [...keys, key]));
+  const start = (key: string) => {
+    const count = all.find((entry) => entry.key === key)?.windows.length ?? 0;
+    setLaunching((keys) => (key in keys ? keys : { ...keys, [key]: count }));
+  };
   return [launching, start] as const;
 }
 
@@ -189,6 +201,11 @@ export function AppsList({ context, windows }: { context: BarContext; windows: W
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [windows, context.windows_scope, context.monitor_id, context.pinned, context.app_order],
   );
+  // The same apps with their windows on every monitor.
+  const everywhere = useMemo(
+    () => buildApps(windows, context.pinned, context.app_order),
+    [windows, context.pinned, context.app_order],
+  );
 
   // While dragging, the list is shown in the order it would have when dropped.
   const [preview, setPreview] = useState<string[] | null>(null);
@@ -200,7 +217,7 @@ export function AppsList({ context, windows }: { context: BarContext; windows: W
   const listRef = useRef<HTMLDivElement>(null);
   useSlide(listRef, dragging?.key);
   useDockWave(listRef, !dragging);
-  const [launching, startLaunch] = useLaunching(entries);
+  const [launching, startLaunch] = useLaunching(everywhere);
   const [hopping, hop] = useHopOnce();
   /** One more window of a running app; a closed one is launched as by a click. */
   const newWindow = (entry: AppEntry) => {
@@ -303,7 +320,7 @@ export function AppsList({ context, windows }: { context: BarContext; windows: W
           index={index}
           offset={dragging?.key === entry.key ? dragging.offset : 0}
           dragging={dragging?.key === entry.key}
-          launching={launching.includes(entry.key) || hopping === entry.key}
+          launching={entry.key in launching || hopping === entry.key}
           onPointerDown={(event) => onPointerDown(event, entry, index)}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
