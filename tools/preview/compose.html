@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>WindDock preview, composed</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      }
+      body {
+        background: radial-gradient(120% 90% at 50% 0%, #2a2f45, #0c0e16 70%);
+        color: #eef0f6;
+      }
+      .screen {
+        position: absolute;
+        overflow: hidden;
+        border: 7px solid #07080b;
+        border-radius: 18px;
+        box-shadow:
+          0 40px 80px -30px rgb(0 0 0 / 0.8),
+          0 0 0 1px rgb(255 255 255 / 0.08);
+      }
+      .screen iframe {
+        border: 0;
+        transform-origin: 0 0;
+      }
+      .name {
+        position: absolute;
+        font-size: 15px;
+        font-weight: 600;
+        opacity: 0.8;
+      }
+    </style>
+  </head>
+  <body>
+    <script type="module" src="./compose.ts"></script>
+  </body>
+</html>

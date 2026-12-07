@@ -32,7 +32,9 @@ function wallpaper(kind: string) {
   const [sky, horizon, far, middle, near] =
     kind === "light"
       ? ["#bcd7ee", "#f4ede1", "#a8bfd3", "#8aa5bd", "#6d89a3"]
-      : ["#14202f", "#52697c", "#2b3d50", "#1d2b3c", "#111b28"];
+      : kind === "dusk"
+        ? ["#1b1f4b", "#e8927c", "#6b4a78", "#41335f", "#1d1a3a"]
+        : ["#14202f", "#52697c", "#2b3d50", "#1d2b3c", "#111b28"];
   const hills = (color: string, y: number, a: number, b: number) =>
     `<path d="M0 ${y} C 220 ${y - a} 420 ${y + b} 700 ${y - b} S 1240 ${y - a} 1600 ${y - 20} V 1000 H 0 Z" fill="${color}"/>`;
   screen.insertAdjacentHTML(
@@ -40,7 +42,7 @@ function wallpaper(kind: string) {
     `<svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice">
       <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${sky}"/><stop offset=".75" stop-color="${horizon}"/></linearGradient></defs>
       <rect width="1600" height="1000" fill="url(#sky)"/>
-      <circle cx="1180" cy="300" r="56" fill="#fff" opacity="${kind === "light" ? 0.7 : 0.25}"/>
+      <circle cx="1180" cy="${kind === "dusk" ? 520 : 300}" r="${kind === "dusk" ? 96 : 56}" fill="${kind === "dusk" ? "#ffd9a8" : "#fff"}" opacity="${kind === "dusk" ? 0.9 : kind === "light" ? 0.7 : 0.25}"/>
       ${hills(far, 640, 150, 40)}${hills(middle, 760, 90, 90)}${hills(near, 880, 130, 30)}
     </svg>`,
   );
@@ -177,13 +179,13 @@ async function main() {
   wallpaper(get("wall", "dark"));
   if (get("windows", "0") === "1") {
     const portrait = monitor === "display2";
-    const width = portrait ? innerWidth * 0.82 : innerWidth * 0.46;
-    desktopWindow(innerWidth * 0.06, innerHeight * 0.08, width, innerHeight * (portrait ? 0.36 : 0.62), "Browser", 1);
+    const width = portrait ? innerWidth * 0.78 : innerWidth * 0.38;
+    desktopWindow(innerWidth * (portrait ? 0.08 : 0.11), innerHeight * 0.09, width, innerHeight * (portrait ? 0.3 : 0.52), "Browser", 1);
     desktopWindow(
-      portrait ? innerWidth * 0.12 : innerWidth * 0.5,
-      innerHeight * (portrait ? 0.48 : 0.16),
+      portrait ? innerWidth * 0.14 : innerWidth * 0.51,
+      innerHeight * (portrait ? 0.45 : 0.2),
       width,
-      innerHeight * (portrait ? 0.34 : 0.6),
+      innerHeight * (portrait ? 0.3 : 0.52),
       "Code Editor",
       3,
     );

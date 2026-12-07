@@ -27,6 +27,7 @@ Décision du mainteneur (2026-12-05) : **pas de deadline, la qualité d'abord.**
   - [x] Signature : vague d'agrandissement, reflet sur le verre, rebond au lancement, assemblage du dock au démarrage : code en place, vérifié par captures, **à tester**
   - [x] Animations : pop-ups et aperçu, Démarrer, réglages, lecteur ; pop-ups démontés à la fermeture (captures chaque seconde en arrière-plan, bug corrigé) : code en place, **à tester**
   - [x] Défauts vus à l'écran : débordement sur écran étroit, pop-ups décalés de 16 px, vide du lecteur, titres de fenêtres tronqués : code en place, vérifié par captures, **à tester**
+  - [x] Widget météo qui recouvrait le dock sur un petit écran (1080p à 150 %) : version compacte et place réservée par le dock : code en place, **à tester**
   - [x] Galerie de thèmes (cartes avec un mini dock dessiné par le thème) et quatre thèmes fournis (Cristal, Minuit, Aurore, Braise) : code en place, vérifié par captures, **à tester**
   - [x] Écran de bienvenue au premier démarrage (trois étapes : vos écrans, choix du thème en direct, gestes et raccourci d'urgence), à revoir depuis Réglages > Général : code en place, vérifié par captures, **à tester**
   - [ ] Visuels du README

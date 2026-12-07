@@ -603,3 +603,8 @@ hwnd:N`.
 - **Choix** : une fenêtre en trois étapes (ce que fait WindDock, avec les deux orientations ; choix du thème, appliqué en direct ; gestes à connaître, dont le raccourci d'urgence). Elle n'apparaît qu'une fois : `welcome_shown` dans `config.json`, posé dès l'ouverture, et Réglages > Général la rouvre.
 - **Effet à connaître** : toute config existante n'a pas ce champ, la fenêtre s'ouvre donc une fois après la mise à jour.
 - **Pas d'option « lancer au démarrage »** ici : elle est dans l'installeur et les réglages.
+
+## 2026-12-08 : le widget a toujours sa place à côté du dock
+- **Défaut** (vu au banc d'aperçu, écran de 1280 px logiques, soit 1080p à 150 %) : le widget météo, activé par défaut, n'avait plus de place à droite d'un dock centré et était repoussé **par-dessus** (`rect_at` le garde dans l'écran).
+- **Choix**, sans toucher au code qui déplace les fenêtres : le dock principal réserve la largeur du widget des deux côtés (`max_width`, les applis en trop passent dans « ⋯ »), mis à jour quand le widget change de largeur (`bars::make_room`) ; sous 1440 px logiques le widget est compact (icône et température). Un widget laissé libre (déplacé loin du dock) ne réserve rien.
+- **Limite** : un dock poussé hors du centre par l'utilisateur peut encore laisser le widget sans place d'un côté.

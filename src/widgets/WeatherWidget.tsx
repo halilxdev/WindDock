@@ -87,6 +87,7 @@ export function WeatherWidget() {
       ref={root}
       className={styles.widget}
       data-hidden={!visible || undefined}
+      data-compact={context?.compact || undefined}
       title={place?.name}
       onPointerDown={(event) => {
         if (event.button === 0) void invoke("start_widget_drag");

@@ -71,3 +71,13 @@
   color: var(--bar-text-muted);
   white-space: nowrap;
 }
+
+/* A narrow monitor: the tile and the temperature only. */
+.widget[data-compact] {
+  gap: var(--space-md);
+}
+
+.widget[data-compact] .sky,
+.widget[data-compact] .meta {
+  display: none;
+}

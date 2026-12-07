@@ -225,6 +225,8 @@ export interface WidgetContext {
   place: Place | null;
   /** The dock is a hidden dock: the widget appears and leaves with it (`dock-visible`). */
   auto_hide: boolean;
+  /** Narrow monitor: show only the essential. */
+  compact: boolean;
 }
 
 /** The weather widget settings of one monitor (`WeatherWidget` in src-tauri/src/config.rs). */

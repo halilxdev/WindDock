@@ -11,6 +11,8 @@ export const SHOTS = [
   { name: "dock-hover", query: "scene=desktop", ...close, steps: [{ hover: "app2" }] },
   { name: "dock-portrait", query: "scene=desktop&monitor=display2", width: 1080, height: 520, dpr: 1.5, bottom: 170 },
   { name: "dock-narrow", query: "scene=desktop&monitor=display2", width: 720, height: 520, dpr: 1.5, bottom: 170 },
+  // A 1080p laptop at 150%: the widget goes compact and the dock leaves it room.
+  { name: "dock-laptop", query: "scene=desktop", width: 1280, height: 520, dpr: 1.5, bottom: 170 },
   { name: "dock-portrait-hover", query: "scene=desktop&monitor=display2", width: 1080, height: 520, dpr: 1.5, bottom: 170, steps: [{ hover: "app3" }] },
   { name: "dock-hover-edge", query: "scene=desktop", ...close, steps: [{ hover: "app0", dx: -20, dy: -20 }] },
   { name: "dock-calm", query: "scene=desktop", ...close, reducedMotion: true, steps: [{ hover: "app2" }] },
@@ -50,4 +52,9 @@ export const SHOTS = [
   { name: "welcome-3", query: "scene=welcome&lang=fr", ...settings, steps: [{ run: next }, { run: next }] },
   { name: "welcome-en-1", query: "scene=welcome&theme=crystal", ...settings, steps: [{ wait: 1600 }] },
   { name: "welcome-en-3", query: "scene=welcome&theme=aurora", ...settings, steps: [{ run: next }, { run: next }] },
+  // The pictures of the README (copied to docs/images/).
+  { name: "readme-hero", page: "compose.html", query: "layout=hero", width: 1600, height: 840 },
+  { name: "readme-themes", page: "compose.html", query: "layout=themes", width: 1286, height: 684 },
+  { name: "readme-start", query: "scene=start&windows=1&wall=dusk", width: 1600, height: 900 },
+  { name: "readme-settings", query: "scene=settings&page=1&wall=dusk", ...settings },
 ];

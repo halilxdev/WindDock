@@ -27,6 +27,9 @@ const PREFIX: &str = "widget-weather-";
 const SIDE_MARGIN_LOGICAL: f64 = 24.0;
 /// Width before the page has measured its content, in logical pixels.
 const INITIAL_WIDTH_LOGICAL: f64 = 160.0;
+/// On a monitor narrower than this (logical pixels, e.g. 1080p at 150%), a widget shows only the
+/// essential, so that it fits beside the dock.
+const COMPACT_BELOW_LOGICAL: f64 = 1440.0;
 /// Space between the dock and a widget stuck to it, in logical pixels.
 const DOCK_GAP_LOGICAL: f64 = 22.0;
 /// How close to a side of the dock (logical pixels) a dragged widget sticks to it.
@@ -51,6 +54,8 @@ pub struct WidgetContext {
     /// The dock of the monitor is a hidden dock: the widget appears and leaves with it, with
     /// the same animation (`dock-visible` events).
     pub auto_hide: bool,
+    /// Narrow monitor: show only the essential.
+    pub compact: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -298,6 +303,27 @@ pub fn follow_dock(app: &AppHandle, bar: &str, visible: bool) {
     }
 }
 
+/// Room the widgets of the monitor `monitor_id` take beside its dock (logical pixels, the gap
+/// included). The dock leaves it free, or a widget without room would be pushed over it.
+pub fn room_beside_dock(app: &AppHandle, config: &Config, monitor_id: &str) -> f64 {
+    let weather = config.monitor(monitor_id).widgets.weather;
+    if !weather.enabled || weather.anchor == WidgetAnchor::Free {
+        return 0.0;
+    }
+    let width = app
+        .state::<WidgetsState>()
+        .items
+        .lock()
+        .ok()
+        .and_then(|items| {
+            items
+                .get(&format!("{PREFIX}{monitor_id}"))
+                .map(|item| item.width)
+        })
+        .unwrap_or(INITIAL_WIDTH_LOGICAL);
+    DOCK_GAP_LOGICAL + width
+}
+
 /// Creates, updates or removes the widget windows after the bars were placed. Only the main
 /// monitor gets widgets for now, and only while it has a dock.
 pub fn reconcile(app: &AppHandle, config: &Config, primary: Option<&MonitorInfo>) -> Result<()> {
@@ -328,6 +354,7 @@ pub fn reconcile(app: &AppHandle, config: &Config, primary: Option<&MonitorInfo>
         monitor_id: monitor.id.clone(),
         place: weather.place.clone(),
         auto_hide: config.monitor_for(&monitor.id, &monitor.id).auto_hide,
+        compact: f64::from(monitor.width) / monitor.scale_factor < COMPACT_BELOW_LOGICAL,
     };
     let visible = app
         .get_webview_window(&bar)
@@ -393,7 +420,11 @@ pub fn set_widget_width(app: AppHandle, window: WebviewWindow, width: f64) {
             Some(changed)
         })
         .unwrap_or(false);
-    if changed {
+    if changed && let Some(item) = item(&app, window.label()) {
+        // The dock first makes room (it may move), then the widget takes its place beside it.
+        if item.anchor != WidgetAnchor::Free {
+            bars::make_room(&app, &item.monitor, DOCK_GAP_LOGICAL + width);
+        }
         place(&app, window.label());
     }
 }

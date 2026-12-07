@@ -108,7 +108,8 @@ for (const shot of shots) {
     features: [{ name: "prefers-reduced-motion", value: shot.reducedMotion ? "reduce" : "no-preference" }],
   });
   await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1, y: 1 });
-  await send("Page.navigate", { url: `${base}/index.html?${query}` });
+  // A shot may use another page of the preview (the compositions of the README).
+  await send("Page.navigate", { url: `${base}/${shot.page ?? "index.html"}?${query}` });
   await sleep(150);
   await until(() => evaluate("window.__ready === true"), `${name} ready`);
   for (const step of shot.steps ?? []) {

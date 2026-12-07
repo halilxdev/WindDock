@@ -394,9 +394,32 @@ pub fn shadow_space(scale: f64) -> i32 {
     (theme::look().shadow_space * scale).round() as i32
 }
 
-/// Widest a dock may be on `monitor`, in logical pixels: the side margins stay free.
-fn max_dock_width(monitor: &MonitorInfo) -> f64 {
-    f64::from(monitor.width) / monitor.scale_factor - 2.0 * BAR_SIDE_MARGIN_LOGICAL
+/// Widest a dock may be on `monitor`, in logical pixels: the side margins stay free, and `room`
+/// on each side (the dock is centred) for the widgets beside it.
+fn max_dock_width(monitor: &MonitorInfo, room: f64) -> f64 {
+    f64::from(monitor.width) / monitor.scale_factor - 2.0 * (BAR_SIDE_MARGIN_LOGICAL + room)
+}
+
+/// A widget of `monitor` changed width: its dock may show more or fewer apps.
+pub fn make_room(app: &AppHandle, monitor: &MonitorInfo, room: f64) {
+    let label = format!("{LABEL_PREFIX}{}", monitor.id);
+    let max_width = max_dock_width(monitor, room);
+    let updated = app
+        .state::<BarsState>()
+        .contexts
+        .lock()
+        .ok()
+        .and_then(|mut contexts| {
+            let context = contexts.get_mut(&label)?;
+            if (context.max_width - max_width).abs() < 0.5 {
+                return None;
+            }
+            context.max_width = max_width;
+            Some(context.clone())
+        });
+    if let Some(context) = updated {
+        let _ = app.emit_to(label.as_str(), "bar-context", context);
+    }
 }
 
 /// A horizontal place measured by a dock page (from the left of its window, logical pixels)
@@ -788,7 +811,15 @@ pub fn reconcile(app: &AppHandle) -> Result<()> {
             pinned: settings.pinned.clone(),
             app_order: settings.app_order.clone(),
             max_apps: settings.max_apps,
-            max_width: max_dock_width(&monitor),
+            // Widgets live on the main monitor: its dock leaves them room.
+            max_width: max_dock_width(
+                &monitor,
+                if monitor.id == primary_id {
+                    widgets::room_beside_dock(app, &config, &monitor.id)
+                } else {
+                    0.0
+                },
+            ),
             auto_hide: settings.auto_hide,
         };
         wanted.push((

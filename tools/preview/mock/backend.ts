@@ -44,8 +44,11 @@ const barContext = {
   pinned: demo.PINNED,
   app_order: [],
   max_apps: 8,
-  // The side margins of bars.rs, on the screen of the preview.
-  max_width: window.parent.innerWidth - 48,
+  // The margins of bars.rs, on the screen of the preview: the main dock also leaves room for
+  // the widget beside it (about its width, compact or not, and the gap).
+  max_width:
+    window.parent.innerWidth -
+    2 * (24 + (monitor === "display1" && get("widget", "1") === "1" ? 22 + (window.parent.innerWidth < 1440 ? 112 : 176) : 0)),
   auto_hide: false,
 };
 
@@ -164,6 +167,7 @@ const answers: Record<string, (args: Record<string, unknown>) => unknown> = {
     monitor_id: monitor,
     place: { name: "Lyon, France", latitude: 45.76, longitude: 4.84 },
     auto_hide: false,
+    compact: window.parent.innerWidth < 1440,
   }),
   set_bar_width: (args) => resize(Number(args.width)),
   set_widget_width: (args) => resize(Number(args.width)),
