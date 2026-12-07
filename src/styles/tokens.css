@@ -10,6 +10,10 @@
  * A theme (themes/<name>.json) overrides any of them: a role or a primitive changes every
  * component that is built on it, a component token changes only that component.
  *
+ * The same values are declared again on `[data-theme-scope]` (the theme cards of the settings),
+ * so that a card can draw a dock with the variables of another theme: keep new tokens inside
+ * these blocks.
+ *
  * Look: Apple-style glass. A neutral, calm material (no colour cast), a thin bright rim that
  * catches the light on two opposite corners, one flat system blue for what is active, iOS-style
  * green switches, rounded circular icon buttons. Nothing glows, nothing is a rainbow gradient.
@@ -25,7 +29,8 @@
 }
 
 /* ---------------------------------------------------------------- 1. Primitives */
-:root {
+:root,
+[data-theme-scope] {
   /* Spacing scale */
   --space-xs: 2px;
   --space-sm: 6px;
@@ -95,13 +100,18 @@
 }
 
 /* ---------------------------------------------------------------- 2. Roles */
-:root {
+:root,
+[data-theme-scope] {
   /* Accent: the system blue, flat. (`--accent-fill` stays a role so a theme can set a gradient.) */
   --accent: var(--blue);
   --accent-fill: var(--accent);
   --accent-soft: rgb(10 132 255 / 0.28);
   --accent-glow: transparent;
   --on-accent: var(--white-100);
+  /* Text on a red (destructive) background. */
+  --on-danger: var(--white-100);
+  /* Native controls and the title bar follow it: `dark` or `light`. */
+  --color-scheme: dark;
 
   /* Surfaces */
   --surface-glass: var(--ink-glass); /* tint of the dock, the widgets and the popups: deep graphite */
@@ -144,7 +154,8 @@
 
 /* The dock. The two heights are also read by the backend (src-tauri/src/theme.rs) to size
    the window: a theme sets them here, by these exact names. */
-:root {
+:root,
+[data-theme-scope] {
   --bar-height: 72px;
   --bar-height-portrait: 60px;
   /* Room around the dock and the widgets inside their windows, for the drop shadow below. Also
@@ -293,7 +304,8 @@
 }
 
 /* Popups: menus and panels above the dock */
-:root {
+:root,
+[data-theme-scope] {
   --popup-padding: 6px;
   /* Popups carry text and controls: much more opaque than the dock, and a touch lighter. */
   --popup-tint: var(--surface-glass);
@@ -310,13 +322,16 @@
   --popup-title-size: var(--font-md);
   --popup-section-size: var(--font-2xs);
   --popup-tile-size: 26px;
+  /* Popups round like the dock, but never so much that a pill-shaped theme eats the corners. */
+  --popup-radius: min(var(--bar-radius), 24px);
   /* A popup rises from its button as it opens. */
   --popup-in-duration: 280ms;
   --popup-rise: 10px;
 }
 
 /* Start screen: full screen over one monitor, Windows' blur behind it */
-:root {
+:root,
+[data-theme-scope] {
   --start-overlay: rgb(8 8 12 / 0.38);
   --start-padding: 72px;
   --start-gap: 28px;
@@ -372,7 +387,8 @@
 }
 
 /* Shared controls: text fields, sliders, switches */
-:root {
+:root,
+[data-theme-scope] {
   --field-bg: var(--surface-field-strong);
   --field-border: var(--border-field);
   --slider-track-height: 5px;
@@ -386,7 +402,8 @@
 }
 
 /* Settings window */
-:root {
+:root,
+[data-theme-scope] {
   --settings-bg: var(--surface-window);
   --settings-card-bg: rgb(255 255 255 / 0.045);
   /* Cards: the thin rim of the dock, brighter at the top. */
@@ -409,6 +426,10 @@
   --settings-control-width: 200px;
   --settings-textarea-height: 72px;
   --settings-log-height: 160px;
+  /* The theme cards: a small dock over a wallpaper, drawn with the variables of the theme. */
+  --theme-preview-height: 92px;
+  --theme-preview-zoom: 0.52;
+  --theme-preview-wallpaper: linear-gradient(150deg, rgb(104 138 178), rgb(58 70 108) 55%, rgb(104 70 102));
   --settings-small-button: 32px;
   --settings-small-button-padding: var(--space-md);
   --settings-small-text: var(--font-xs);
@@ -429,7 +450,8 @@
 }
 
 /* Thin overlay scrollbar, like macOS: only visible while the pointer is over the page */
-:root {
+:root,
+[data-theme-scope] {
   --scrollbar-width: 12px;
   --scrollbar-inset: 3px;
   --scrollbar-thumb: var(--white-24);
@@ -437,7 +459,8 @@
 }
 
 /* Updates: the dock button, the release notes and the download bar */
-:root {
+:root,
+[data-theme-scope] {
   --update-color: var(--accent);
   --update-gap: var(--space-sm);
   --update-notes-max-height: 140px;

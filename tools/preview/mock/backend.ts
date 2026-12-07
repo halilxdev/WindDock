@@ -18,6 +18,8 @@ const themes = Object.fromEntries(
   Object.entries(themeFiles).map(([path, file]) => [path.split("/").pop()!.replace(".json", ""), file.default.variables]),
 );
 
+const SHIPPED = ["crystal", "midnight", "aurora", "ember"];
+
 export function windowLabel(): string {
   const kind = get("window", "bar");
   if (kind === "bar") return `bar-${monitor}`;
@@ -89,7 +91,9 @@ const settings = {
   language: get("lang", "en"),
   theme,
   hide_native_taskbar: true,
-  themes: ["default", ...Object.keys(themes)],
+  // The order of theme.rs.
+  themes: ["default", ...SHIPPED],
+  read_only_themes: SHIPPED,
   monitors: (["display1", "display2"] as const).map((id, index) => ({
     id,
     primary: index === 0,

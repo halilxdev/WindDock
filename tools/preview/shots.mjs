@@ -35,4 +35,12 @@ export const SHOTS = [
   { name: "settings-appearance", query: "scene=settings&page=1", ...settings },
   { name: "settings-widgets", query: "scene=settings&page=2", ...settings },
   { name: "settings-monitor", query: "scene=settings&page=3", ...settings },
+  // Every shipped theme on the dock, a popup, the Start screen and the settings.
+  ...["crystal", "midnight", "aurora", "ember"].flatMap((theme) => [
+    { name: `theme-${theme}-dock`, query: `scene=desktop&theme=${theme}`, ...close, steps: [{ hover: "app2" }] },
+    { name: `theme-${theme}-popup`, query: `scene=popup&kind=network&theme=${theme}`, ...popup },
+    { name: `theme-${theme}-start`, query: `scene=start&windows=1&theme=${theme}`, width: 1600, height: 900 },
+    { name: `theme-${theme}-settings`, query: `scene=settings&page=1&theme=${theme}`, ...settings },
+  ]),
+  { name: "theme-crystal-light-wall", query: "scene=desktop&theme=crystal&wall=light", ...close },
 ];

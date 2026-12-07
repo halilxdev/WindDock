@@ -50,7 +50,7 @@
 
 .close:hover {
   background: var(--status-danger);
-  color: var(--on-accent);
+  color: var(--on-danger);
 }
 
 .close:focus-visible {

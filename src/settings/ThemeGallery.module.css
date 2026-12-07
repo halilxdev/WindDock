@@ -1,0 +1,147 @@
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--settings-gap);
+}
+
+.choices {
+  display: contents;
+}
+
+/* A narrow window (the settings can shrink): one theme per row. */
+@media (max-width: 640px) {
+  .gallery {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  border-radius: var(--settings-card-radius);
+  background: var(--settings-card-bg);
+  box-shadow: var(--settings-card-ring);
+  transition:
+    translate var(--motion-duration) var(--motion-spring),
+    box-shadow var(--motion-duration) ease;
+  animation: card-in var(--motion-slow) var(--motion-out) backwards;
+  animation-delay: calc(var(--index, 0) * var(--app-stagger));
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--space-md);
+  }
+}
+
+.card:hover {
+  translate: 0 calc(var(--space-xs) * -1);
+}
+
+.card[data-selected] {
+  box-shadow:
+    0 0 0 2px var(--accent),
+    var(--shadow-md);
+}
+
+.card:has(.pick:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
+.stage {
+  display: grid;
+  place-items: center;
+  height: var(--theme-preview-height);
+  overflow: hidden;
+  border-radius: calc(var(--settings-card-radius) - var(--space-sm));
+  background: var(--theme-preview-wallpaper);
+  color: var(--bar-icon-color);
+}
+
+.zoom {
+  zoom: var(--theme-preview-zoom);
+}
+
+/* The dock of the card sits in the card, not at the edge of a window, and does not move. */
+.stage .dock {
+  position: relative;
+  inset: auto;
+  height: var(--bar-height);
+  animation: none;
+}
+
+/* No app open to borrow an icon from. */
+.blank {
+  display: block;
+  border-radius: var(--radius-md);
+  background: var(--surface-pressed);
+}
+
+.name {
+  padding: 0 var(--space-sm) var(--space-xs);
+  font-weight: 600;
+}
+
+.pick {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.pick:focus-visible {
+  outline: none;
+}
+
+/* The last card: make a theme of your own from the one in use. */
+.create {
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+  min-height: var(--theme-preview-height);
+  border: 1px dashed var(--border-edge);
+  background: transparent;
+  box-shadow: none;
+  color: var(--settings-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.create:hover {
+  background: var(--settings-card-bg);
+}
+
+.create:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.plus {
+  display: grid;
+  place-items: center;
+  width: var(--settings-small-button);
+  height: var(--settings-small-button);
+  border-radius: 50%;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  font-size: var(--font-xl);
+  font-weight: 400;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+    transition: none;
+  }
+  .card:hover {
+    translate: none;
+  }
+}

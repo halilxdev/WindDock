@@ -316,6 +316,7 @@
   padding: var(--space-xs) var(--space-sm);
   border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--popup-tint) 88%, transparent);
+  box-shadow: var(--shadow-sm);
   color: var(--text-secondary);
   font-size: var(--start-title-size);
   white-space: nowrap;
@@ -373,7 +374,7 @@
 
 .action[data-armed] {
   background: var(--status-danger);
-  color: var(--on-accent);
+  color: var(--on-danger);
 }
 
 .divider {

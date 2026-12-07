@@ -200,7 +200,8 @@ async function main() {
     await wait(600);
     const index = Number(get("page", "0"));
     if (index) (page.contentDocument?.querySelectorAll("nav button")[index] as HTMLElement | undefined)?.click();
-    const light = getComputedStyle(page.contentDocument!.documentElement).getPropertyValue("color-scheme").includes("light");
+    // The backend sets the title bar from the theme's `--color-scheme`.
+    const light = getComputedStyle(page.contentDocument!.documentElement).getPropertyValue("--color-scheme").trim() === "light";
     if (light) bar.firstElementChild!.setAttribute("data-light", "");
     (window as unknown as { __page: HTMLIFrameElement }).__page = page;
   } else if (scene === "start") {

@@ -9,6 +9,7 @@ import type { BarElementName, SettingsData, SettingsMonitor } from "../types";
 import { AppearanceIcon, GeneralIcon, MonitorIcon, WidgetsIcon } from "./navIcons";
 import { LifecycleSection } from "./LifecycleSection";
 import { ThemeEditor, currentLook } from "./ThemeEditor";
+import { ThemeGallery } from "./ThemeGallery";
 import { WidgetsSection } from "./WidgetsSection";
 import { BugReportSection } from "./BugReportSection";
 import { UpdatesSection } from "./UpdatesSection";
@@ -96,9 +97,11 @@ export function Settings() {
   /** Creates a theme from the look in force, switches to it and opens its editor. */
   const createTheme = async () => {
     try {
+      // A copy of the theme in use (whole, even what the editor does not show).
+      const base = await invoke<Record<string, string>>("theme_variables", { name: data.theme });
       const name = await invoke<string>("create_theme", {
         name: newName.trim() || t("settings.themeDefaultName"),
-        variables: currentLook(),
+        variables: { ...base, ...currentLook() },
       });
       const fresh = await invoke<SettingsData>("get_settings");
       change({ ...fresh, theme: name });
@@ -139,6 +142,8 @@ export function Settings() {
     }
   };
 
+  // The default look and the shipped themes have no file of the user to edit or export.
+  const locked = data.theme === "default" || data.read_only_themes.includes(data.theme);
   const monitorIndex = data.monitors.findIndex((monitor) => page === `monitor:${monitor.id}`);
   const current = monitorIndex >= 0 ? data.monitors[monitorIndex] : null;
   // Widgets live on the main monitor for now (the landscape one).
@@ -204,42 +209,36 @@ export function Settings() {
         )}
 
         {page === "appearance" && (
-          <Page title={t("settings.nav.appearance")}>
-            <Field label={t("settings.theme")}>
-              <Select
-                value={data.theme}
-                onChange={(event) => {
-                  setEditing(false);
-                  change({ ...data, theme: event.target.value });
-                }}
-              >
-                {data.themes.map((theme) => (
-                  <option key={theme} value={theme}>
-                    {theme === "default" ? t("settings.defaultTheme") : theme}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            <div className={styles.actions}>
-              <Button onClick={() => void importTheme()}>{t("settings.themeImport")}</Button>
+          <Page title={t("settings.nav.appearance")} bare>
+            <ThemeGallery
+              themes={data.themes}
+              readOnly={data.read_only_themes}
+              selected={data.theme}
+              onSelect={(theme) => {
+                setEditing(false);
+                change({ ...data, theme });
+              }}
+              onCreate={() => setNaming(true)}
+            />
+            <div className={styles.toolbar}>
               <Button
-                disabled={data.theme === "default"}
-                title={data.theme === "default" ? t("settings.themeExportDefault") : undefined}
-                onClick={() => void exportTheme()}
-              >
-                {t("settings.themeExport")}
-              </Button>
-              <Button onClick={() => setNaming(true)}>{t("settings.themeCreate")}</Button>
-              <Button
-                disabled={data.theme === "default"}
-                title={data.theme === "default" ? t("settings.themeEditDefault") : undefined}
+                disabled={locked}
+                title={locked ? t("settings.themeEditShipped") : undefined}
                 onClick={() => setEditing(!editing)}
               >
                 {editing ? t("settings.themeEditDone") : t("settings.themeEdit")}
               </Button>
+              <Button onClick={() => void importTheme()}>{t("settings.themeImport")}</Button>
+              <Button
+                disabled={locked}
+                title={locked ? t("settings.themeExportShipped") : undefined}
+                onClick={() => void exportTheme()}
+              >
+                {t("settings.themeExport")}
+              </Button>
             </div>
             {naming && (
-              <div className={styles.actions}>
+              <div className={styles.toolbar}>
                 <TextInput
                   autoFocus
                   value={newName}
@@ -255,8 +254,12 @@ export function Settings() {
                 <Button onClick={() => setNaming(false)}>{t("settings.cancel")}</Button>
               </div>
             )}
-            {editing && data.theme !== "default" && (
-              <ThemeEditor name={data.theme} onDelete={() => void deleteTheme()} />
+            {editing && !locked && (
+              <div className={styles.editorCard}>
+                <Card>
+                  <ThemeEditor name={data.theme} onDelete={() => void deleteTheme()} />
+                </Card>
+              </div>
             )}
           </Page>
         )}
@@ -307,14 +310,25 @@ function NavItem({
   );
 }
 
-function Page({ title, meta, children }: { title: string; meta?: string; children: React.ReactNode }) {
+function Page({
+  title,
+  meta,
+  bare,
+  children,
+}: {
+  title: string;
+  meta?: string;
+  /** The page lays out its own blocks (the theme gallery). */
+  bare?: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <section>
       <h2 className={styles.pageTitle}>
         {title}
         {meta && <span className={styles.meta}>{meta}</span>}
       </h2>
-      <Card>{children}</Card>
+      {bare ? children : <Card>{children}</Card>}
     </section>
   );
 }

@@ -41,11 +41,20 @@ Une première direction (dégradés bleu-violet, halos, lueurs) a été refusée
 - **Réglages** (style Réglages Système de macOS) : fond graphite uni, barre latérale avec des carrés d'icône colorés aux coins arrondis, page courante en bleu plein, groupes arrondis sans bordure ni ombre dont les lignes sont séparées par un filet, interrupteurs verts, boutons discrets sans contour.
 - **Les variables existantes gardent leur nom** : un thème écrit avant les refontes continue de marcher. `--accent-fill` reste un rôle séparé de `--accent` pour qu'un thème puisse y mettre un dégradé.
 
+## Les thèmes fournis (`src/themes/`)
+
+Graphite (le look intégré, aucune variable), **Cristal** (verre clair), **Minuit** (indigo et violet, dock en pilule), **Aurore** (sarcelle, voile d'aurore, liseré dégradé), **Braise** (brun chaud, coins plus droits). Même format que les thèmes de l'utilisateur ; embarqués dans le binaire (`theme.rs`), en lecture seule : on crée son thème à partir d'eux.
+
+- **Un thème se change au niveau le plus bas qui suffit** : `--ink-glass` et `--accent` pour la matière et l'accent, puis les quelques variables qui écrivent leur couleur en dur (`--focus-ring`, `--glass-sheen`, `--ring-glass`, `--start-plate*`, `--settings-nav-active-*`).
+- **Thème clair** : l'échelle `--white-*` est en fait la couleur des voiles et du texte. Cristal la redéfinit sombre (sauf `--white-100`, le vrai blanc des pastilles et du texte sur accent) et met `--color-scheme: light` (contrôles natifs et barre de titre).
+- **Valeurs de 200 caractères au plus** : au-delà, une copie faite par l'utilisateur les perdrait (test `the_shipped_themes_load_and_can_be_copied_whole`).
+- **Portée** : les variables de `tokens.css` sont aussi déclarées sur `[data-theme-scope]`, ce qui permet à une carte de la galerie de dessiner un dock avec les variables d'un autre thème.
+
 ## Ce qui n'est pas encore unifié
 
 - **Deux looks de champ** : `TextInput` (panneaux, hauteur `--popup-input-height`) et `Select` / `NumberInput` (réglages). Ils partagent maintenant l'ombre intérieure et l'anneau de focus, mais pas la hauteur ni le rayon.
 - **Boutons d'icône, lignes de liste et lignes d'appareil** des pop-ups (`iconButton`, `row`, `deviceRow`, `tile`, `pill`, `signal` dans `popup/Popup.module.css`) : pas encore des composants de `src/ui/`.
 - **Plusieurs transparences de blanc proches** : l'échelle `--white-*` compte 14 crans, à resserrer.
-- **Mode clair** : seule la variante sombre existe ; le verre clair d'Apple demanderait un jeu de rôles clair (une surcharge de `tokens.css` par thème, à étudier avec « Create my own theme »).
+- **Mode clair** : obtenu par le thème Cristal, qui redéfinit l'échelle `--white-*` ; un vrai niveau « rôles clairs » serait plus lisible (renommer l'échelle).
 - **Tailles de police** : le dock portrait a ses propres variables `-portrait` plutôt qu'une échelle à deux densités.
 - **Animations** : une seule durée et une seule courbe (`--motion-*`) ; le chantier animations est à part (voir `TASKS.md`).

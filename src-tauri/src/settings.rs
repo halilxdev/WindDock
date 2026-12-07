@@ -11,7 +11,7 @@ use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 use crate::config::{BarElement, Config, WindowsScope};
 use crate::monitors::{self, Orientation};
 
-const LABEL: &str = "settings";
+pub const LABEL: &str = "settings";
 const SIZE: (f64, f64) = (760.0, 680.0);
 
 /// One monitor, as the settings window shows it. Mirrored by `SettingsMonitor` in `src/types.ts`.
@@ -42,6 +42,8 @@ pub struct SettingsData {
     pub hide_native_taskbar: bool,
     /// `default` first, then the files of the `themes` folder.
     pub themes: Vec<String>,
+    /// Themes shipped with the app: chosen, but neither edited nor exported.
+    pub read_only_themes: Vec<String>,
     pub monitors: Vec<SettingsMonitor>,
 }
 
@@ -95,6 +97,7 @@ fn read(app: &AppHandle) -> Result<SettingsData> {
         theme: config.theme,
         hide_native_taskbar: config.hide_native_taskbar,
         themes: crate::theme::list(app),
+        read_only_themes: crate::theme::read_only(app),
         monitors,
     })
 }
@@ -162,6 +165,8 @@ pub async fn open_settings(app: AppHandle) -> Result<(), String> {
         .inner_size(SIZE.0, SIZE.1)
         .min_inner_size(520.0, 420.0)
         .center()
+        // The title bar follows the look of the theme, not the setting of Windows.
+        .theme(Some(crate::theme::title_bar(&app)))
         .build()
         .map(|_| ())
         .map_err(|err| err.to_string())

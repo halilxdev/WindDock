@@ -592,3 +592,9 @@ hwnd:N`.
 - **Avant** : croix et pastille « 12 onglets » dans le pied de la tuile, car les anciennes miniatures DWM passaient au-dessus de la page. Elles coupaient les titres (« Mou… »).
 - **Maintenant** que les aperçus sont des images (`shots.rs`), la croix est en haut à droite de l'aperçu (au survol, comme la vue des tâches de Windows) et la pastille en bas à droite. Même règle dans le Démarrer et l'aperçu au survol (`PreviewCard.module.css`).
 - **Dernière rangée centrée** : les tuiles passent d'une grille à des rangées centrées, de largeur fixée par `useFitGrid`.
+
+## 2026-12-08 : galerie de thèmes et thèmes fournis
+- **Choix** : quatre thèmes en plus de Graphite (Cristal clair, Minuit, Aurore, Braise), au même format JSON que ceux de l'utilisateur, dans `src/themes/` et embarqués par `include_str!` : ils ne s'écrivent pas sur le disque et ne se modifient pas (« créer mon thème » en fait une copie complète, y compris ce que l'éditeur ne montre pas). Un fichier de l'utilisateur de même nom les remplace.
+- **Galerie** : une carte par thème avec un vrai mini dock (mêmes classes CSS que le dock, icônes des applis ouvertes) : les variables de `tokens.css` sont déclarées aussi sur `[data-theme-scope]` pour que chaque carte calcule les siennes. La carte « créer » est la sixième.
+- **Ajustements nécessaires** : `--popup-radius` borne l'arrondi des pop-ups (Minuit est en pilule) ; `--on-danger` pour le texte sur fond rouge (l'accent d'Aurore a un texte sombre) ; `--color-scheme` règle les contrôles natifs et la barre de titre (avant : elle suivait le réglage de Windows).
+- **Limite** : sur Cristal, le flou plein écran du Démarrer garde la teinte sombre de `backdrop.rs` sous le voile clair du thème (rendu non vérifié sur Windows).

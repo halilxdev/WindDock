@@ -1,0 +1,25 @@
+{
+  "variables": {
+    "--ink-glass": "rgb(33 21 17)",
+    "--ink-window": "rgb(25 17 14)",
+    "--accent": "rgb(255 134 56)",
+    "--accent-soft": "rgb(255 134 56 / 0.28)",
+    "--focus-ring": "0 0 0 2px rgb(255 134 56 / 0.7)",
+    "--white-55": "rgb(255 224 200 / 0.56)",
+    "--white-72": "rgb(255 234 216 / 0.74)",
+    "--white-94": "rgb(255 244 234 / 0.95)",
+    "--bar-radius-ratio": "0.23",
+    "--glass-sheen": "linear-gradient(180deg, rgb(255 208 160 / 0.1), transparent 55%)",
+    "--ring-glass": "linear-gradient(180deg, rgb(255 200 150 / 0.38), rgb(255 200 150 / 0.08) 45%, rgb(255 134 56 / 0.28))",
+    "--bar-drop-shadow": "0 8px 18px -6px rgb(30 10 0 / 0.7)",
+    "--start-plate": "linear-gradient(160deg, rgb(255 168 72), rgb(228 76 48))",
+    "--start-plate-radius": "11px",
+    "--start-plate-shadow": "0 6px 16px -6px rgb(255 120 50 / 0.85)",
+    "--indicator-color": "rgb(255 202 152 / 0.72)",
+    "--light-rgb": "255 178 110",
+    "--settings-nav-active-bg": "rgb(255 134 56 / 0.17)",
+    "--settings-nav-active-ring": "inset 0 0 0 1px rgb(255 134 56 / 0.42)",
+    "--slider-fill": "rgb(255 150 80)",
+    "--switch-on": "rgb(240 115 40)"
+  }
+}

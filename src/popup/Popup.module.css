@@ -4,7 +4,7 @@
   inset: 0;
   box-sizing: border-box;
   padding: var(--popup-padding);
-  border-radius: var(--bar-radius);
+  border-radius: var(--popup-radius);
   border: 1px solid transparent;
   background:
     var(--glass-sheen),
@@ -412,7 +412,7 @@ button.deviceRow:hover {
 
 .iconButton[data-armed] {
   background: var(--status-danger);
-  color: var(--on-accent);
+  color: var(--on-danger);
 }
 
 .powerRow {

@@ -1,10 +1,12 @@
-//! Look and language chosen by the user: `language` and `theme` in `config.json`, and the
-//! theme files in the `themes` folder next to it.
+//! Look and language chosen by the user: `language` and `theme` in `config.json`, the themes
+//! shipped with the app (`src/themes`) and the user's theme files in the `themes` folder next
+//! to the config.
 //!
 //! A theme is a JSON file `themes/<name>.json`:
 //! `{ "variables": { "--bar-tint": "rgb(30 20 60)", "--bar-opacity": "0.4" } }`.
 //! Its variables are CSS custom properties applied on top of the defaults of `global.css`.
-//! The theme named `default` (or a missing file) changes nothing.
+//! The theme named `default` (or a missing file) changes nothing. A user file with the name of
+//! a shipped theme takes its place.
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -18,6 +20,22 @@ use crate::config::Config;
 
 /// Name of the folder of themes, inside the app config folder.
 pub const THEMES_DIR: &str = "themes";
+
+/// The themes shipped with the app, in the order of the gallery (`default`, the built-in look,
+/// comes first). Read-only: the user makes their own from them.
+const SHIPPED: [(&str, &str); 4] = [
+    ("crystal", include_str!("../../src/themes/crystal.json")),
+    ("midnight", include_str!("../../src/themes/midnight.json")),
+    ("aurora", include_str!("../../src/themes/aurora.json")),
+    ("ember", include_str!("../../src/themes/ember.json")),
+];
+
+fn shipped_text(name: &str) -> Option<&'static str> {
+    SHIPPED
+        .iter()
+        .find(|(shipped, _)| *shipped == name)
+        .map(|(_, text)| *text)
+}
 
 #[derive(Debug, Default, Deserialize)]
 #[serde(default)]
@@ -118,7 +136,8 @@ fn look_from(variables: &HashMap<String, String>) -> Look {
     }
 }
 
-/// `default`, then the names of the `themes` folder (files `<name>.json` with a plain name).
+/// `default`, the shipped themes, then the user's own (files `<name>.json` with a plain name in
+/// the `themes` folder).
 pub fn list(app: &AppHandle) -> Vec<String> {
     let mut names = Vec::new();
     if let Ok(dir) = app.path().app_config_dir()
@@ -130,14 +149,27 @@ pub fn list(app: &AppHandle) -> Vec<String> {
                 && let Some(name) = path.file_stem().and_then(|stem| stem.to_str())
                 && is_plain_name(name)
                 && name != "default"
+                && shipped_text(name).is_none()
             {
                 names.push(name.to_string());
             }
         }
     }
     names.sort();
-    names.insert(0, "default".to_string());
-    names
+    std::iter::once("default")
+        .chain(SHIPPED.iter().map(|(name, _)| *name))
+        .map(String::from)
+        .chain(names)
+        .collect()
+}
+
+/// The shipped themes that no file of the user replaces: they cannot be edited or exported.
+pub fn read_only(app: &AppHandle) -> Vec<String> {
+    SHIPPED
+        .iter()
+        .filter(|(name, _)| !theme_path(app, name).is_ok_and(|path| path.is_file()))
+        .map(|(name, _)| name.to_string())
+        .collect()
 }
 
 fn theme_path(app: &AppHandle, name: &str) -> Result<PathBuf> {
@@ -163,11 +195,18 @@ fn load_variables(app: &AppHandle, name: &str) -> Result<HashMap<String, String>
     let path = theme_path(app, name)?;
     let text = match std::fs::read_to_string(&path) {
         Ok(text) => text,
-        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(HashMap::new()),
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => match shipped_text(name) {
+            Some(text) => text.to_string(),
+            None => return Ok(HashMap::new()),
+        },
         Err(err) => return Err(err).with_context(|| format!("cannot read the theme {name}")),
     };
+    parse_theme(name, &text)
+}
+
+fn parse_theme(name: &str, text: &str) -> Result<HashMap<String, String>> {
     let file: ThemeFile =
-        serde_json::from_str(&text).with_context(|| format!("invalid theme {name}"))?;
+        serde_json::from_str(text).with_context(|| format!("invalid theme {name}"))?;
     // Only CSS custom properties: a theme cannot set anything else.
     Ok(file
         .variables
@@ -374,12 +413,28 @@ pub fn current(app: &AppHandle) -> Option<UiSettings> {
     })
 }
 
+/// `--color-scheme: light` makes a light title bar, anything else a dark one.
+fn scheme(variables: &HashMap<String, String>) -> tauri::Theme {
+    match variables.get("--color-scheme").map(|value| value.trim()) {
+        Some("light") => tauri::Theme::Light,
+        _ => tauri::Theme::Dark,
+    }
+}
+
+/// The title bar that goes with the theme in use.
+pub fn title_bar(app: &AppHandle) -> tauri::Theme {
+    current(app).map_or(tauri::Theme::Dark, |settings| scheme(&settings.variables))
+}
+
 /// Takes the settings into account: the backend keeps the sizes it needs, then every window
 /// gets the settings. Call this before placing the bars again.
 pub fn broadcast(app: &AppHandle) {
     if let Some(settings) = current(app) {
         if let Ok(mut look) = LOOK.lock() {
             *look = look_from(&settings.variables);
+        }
+        if let Some(window) = app.get_webview_window(crate::settings::LABEL) {
+            let _ = window.set_theme(Some(scheme(&settings.variables)));
         }
         let _ = app.emit("ui-settings", settings);
     }
@@ -467,6 +522,18 @@ mod tests {
         assert_eq!(safe.len(), 1);
         assert!(safe.contains_key("--bar-radius"));
         assert!(safe_variables(HashMap::new()).is_err(), "nothing to save");
+    }
+
+    #[test]
+    fn the_shipped_themes_load_and_can_be_copied_whole() {
+        for (name, text) in SHIPPED {
+            assert!(is_plain_name(name), "{name}");
+            let variables = parse_theme(name, text).expect(name);
+            // A copy made by the user goes through these checks: nothing may be dropped.
+            let safe = safe_variables(variables.clone()).expect(name);
+            assert_eq!(safe.len(), variables.len(), "{name}");
+        }
+        assert!(shipped_text("default").is_none());
     }
 
     #[test]

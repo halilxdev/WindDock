@@ -1,6 +1,6 @@
 .window {
-  /* Native controls (the drop-down list of a select, number arrows) follow the dark look. */
-  color-scheme: dark;
+  /* Native controls (the drop-down list of a select, number arrows) follow the look. */
+  color-scheme: var(--color-scheme);
   display: flex;
   height: 100%;
   background: var(--settings-backdrop), var(--settings-bg);
@@ -223,6 +223,18 @@
   gap: var(--space-sm);
   padding-top: calc(var(--settings-gap) - var(--settings-card-padding-y));
   border-top: 1px solid var(--settings-border);
+}
+
+/* Buttons under the theme gallery. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--settings-gap);
+}
+
+.editorCard {
+  margin-top: var(--settings-gap);
 }
 
 /* The last block of a card: as much room under it as on its sides. */

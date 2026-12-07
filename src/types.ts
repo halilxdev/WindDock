@@ -175,6 +175,8 @@ export interface SettingsData {
   theme: string;
   hide_native_taskbar: boolean;
   themes: string[];
+  /** Themes shipped with the app: chosen, but neither edited nor exported. */
+  read_only_themes: string[];
   monitors: SettingsMonitor[];
 }
 

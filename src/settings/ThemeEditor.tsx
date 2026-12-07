@@ -27,12 +27,24 @@ const SAVE_DELAY_MS = 250;
 
 type Values = Record<string, string>;
 
+/** A length written with `calc()` (the corners follow the height), in pixels. */
+function pixels(length: string): number {
+  const probe = document.createElement("div");
+  probe.style.position = "absolute";
+  probe.style.width = length;
+  document.body.append(probe);
+  const width = probe.offsetWidth;
+  probe.remove();
+  return width;
+}
+
 /** The look in force right now, as the variables the editor handles. */
 export function currentLook(): Values {
   const style = getComputedStyle(document.documentElement);
-  const values: Values = {};
-  for (const key of [TINT, ...NUMBERS.map((field) => field.key)]) {
-    values[key] = style.getPropertyValue(key).trim();
+  const values: Values = { [TINT]: style.getPropertyValue(TINT).trim() };
+  for (const { key, unit } of NUMBERS) {
+    const value = style.getPropertyValue(key).trim();
+    values[key] = unit === "px" && value.includes("(") ? `${pixels(value)}px` : value;
   }
   return values;
 }
