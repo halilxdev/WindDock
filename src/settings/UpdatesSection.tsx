@@ -33,17 +33,26 @@ export function UpdatesSection() {
       });
   };
 
+  const hint = !status.configured
+    ? t("settings.updates.notConfigured")
+    : checked === "failed"
+      ? t("settings.updates.failed", { error })
+      : checked === "done" && !status.available
+        ? t("settings.updates.upToDate")
+        : undefined;
+
   return (
     <>
-      <Field as="div" label={t("settings.updates.current", { version: status.current_version })}>
+      <Field as="div" label={t("settings.updates.current", { version: status.current_version })} hint={hint}>
         <Button disabled={!status.configured || checked === "checking" || status.installing} onClick={check}>
           {checked === "checking" ? t("settings.updates.checking") : t("settings.updates.check")}
         </Button>
       </Field>
-      {!status.configured && <p className={styles.note}>{t("settings.updates.notConfigured")}</p>}
-      {checked === "done" && !status.available && <p className={styles.note}>{t("settings.updates.upToDate")}</p>}
-      {checked === "failed" && <p className={styles.note}>{t("settings.updates.failed", { error })}</p>}
-      {status.available && <UpdateDetails info={status.available} installing={status.installing} />}
+      {status.available && (
+        <div className={styles.block}>
+          <UpdateDetails info={status.available} installing={status.installing} />
+        </div>
+      )}
     </>
   );
 }

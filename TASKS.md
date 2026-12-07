@@ -33,6 +33,7 @@ Décision du mainteneur (2026-12-05) : **pas de deadline, la qualité d'abord.**
   - [x] Visuels du README (images de `docs/images/`, faites au banc d'aperçu) : en place, **à valider**
   - [x] Pop-ups à la taille de leur contenu (fini les bandes vides), volume sans icône en double (molette), Wi-Fi sans réseaux grisés, menu des applis complété (« Nouvelle fenêtre », icônes), Maj+clic et clic du milieu : code en place, vérifié par captures, **à tester**
   - [x] Calendrier au clic sur l'horloge : code en place, vérifié par captures, **à tester**
+  - [x] Réglages > Général rangés en quatre groupes (comportement, mises à jour, aide, désinstallation) : code en place, vérifié par captures, **à tester**
 
 - [x] **Démarrer en trois parties** (demande du mainteneur, 2026-12-04) : recherche au clavier en haut ; fenêtres ouvertes au milieu, tuiles calculées pour toutes tenir, plus petites quand il y en a beaucoup ; applis épinglées de l'écran et les plus utilisées en bas (comptage `usage.rs`) : code en place, validé par le mainteneur (2026-12-04) ; ajouts : croix pour fermer une fenêtre depuis sa tuile (une fenêtre qui demande d'enregistrer est montrée), liste des fenêtres en direct ; corrigé : blocage d'environ 1 s à la première lettre tapée (`get_icon` tournait sur le fil principal) ; tuiles qui débordaient de leur colonne (titre long) ; nombre d'onglets sur les tuiles (`tabs.rs`, affiché à partir de 2)
   - Responsable : Claude Code / claude-opus-5-5

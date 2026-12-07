@@ -7,7 +7,7 @@ import { Field, NumberInput, Select, TextInput } from "../ui/Field";
 import { Switch } from "../ui/Switch";
 import type { BarElementName, SettingsData, SettingsMonitor } from "../types";
 import { AppearanceIcon, GeneralIcon, MonitorIcon, WidgetsIcon } from "./navIcons";
-import { LifecycleSection } from "./LifecycleSection";
+import { StartupSetting, UninstallSetting } from "./LifecycleSection";
 import { ThemeEditor, currentLook } from "./ThemeEditor";
 import { ThemeGallery } from "./ThemeGallery";
 import { WidgetsSection } from "./WidgetsSection";
@@ -182,30 +182,48 @@ export function Settings() {
         {notice && <p className={styles.notice}>{notice}</p>}
 
         {page === "general" && (
-          <Page title={t("settings.nav.general")}>
-            <Field label={t("settings.language")}>
-              <Select value={data.language} onChange={(event) => change({ ...data, language: event.target.value })}>
-                {LANGUAGES.map((language) => (
-                  <option key={language} value={language}>
-                    {t(`settings.languages.${language}`)}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            <Field as="div" label={t("settings.hideNativeTaskbar")}>
-              <Switch
-                checked={data.hide_native_taskbar}
-                label={t("settings.hideNativeTaskbar")}
-                onChange={(checked) => change({ ...data, hide_native_taskbar: checked })}
-              />
-            </Field>
-            <div className={styles.actions}>
-              <Button onClick={() => void invoke("open_config_folder")}>{t("settings.openFolder")}</Button>
-              <Button onClick={() => void invoke("open_welcome")}>{t("settings.showWelcome")}</Button>
+          <Page title={t("settings.nav.general")} bare>
+            {/* One card per subject: how WindDock behaves, its version, help, removal. */}
+            <div className={styles.cards}>
+              <Card>
+                <Field label={t("settings.language")}>
+                  <Select value={data.language} onChange={(event) => change({ ...data, language: event.target.value })}>
+                    {LANGUAGES.map((language) => (
+                      <option key={language} value={language}>
+                        {t(`settings.languages.${language}`)}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+                <Field
+                  as="div"
+                  label={t("settings.hideNativeTaskbar")}
+                  hint={t("settings.hideNativeTaskbarHint", { keys: t("welcome.rescue") })}
+                >
+                  <Switch
+                    checked={data.hide_native_taskbar}
+                    label={t("settings.hideNativeTaskbar")}
+                    onChange={(checked) => change({ ...data, hide_native_taskbar: checked })}
+                  />
+                </Field>
+                <StartupSetting />
+              </Card>
+              <Card>
+                <UpdatesSection />
+              </Card>
+              <Card>
+                <Field as="div" label={t("settings.welcomeTour")}>
+                  <Button onClick={() => void invoke("open_welcome")}>{t("settings.show")}</Button>
+                </Field>
+                <Field as="div" label={t("settings.configFolder")}>
+                  <Button onClick={() => void invoke("open_config_folder")}>{t("settings.openAction")}</Button>
+                </Field>
+                <BugReportSection />
+              </Card>
+              <Card>
+                <UninstallSetting />
+              </Card>
             </div>
-            <LifecycleSection />
-            <UpdatesSection />
-            <BugReportSection />
           </Page>
         )}
 

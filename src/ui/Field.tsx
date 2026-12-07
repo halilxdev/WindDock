@@ -2,11 +2,29 @@ import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react
 import { cx } from "./cx";
 import styles from "./Field.module.css";
 
-/** A row of a form: the label on the left, its control on the right. */
-export function Field({ label, children, as: Tag = "label" }: { label: string; children: ReactNode; as?: "label" | "div" }) {
+/** A row of a form: the label on the left (with a quieter `hint` under it), its control on
+ *  the right. */
+export function Field({
+  label,
+  hint,
+  children,
+  as: Tag = "label",
+}: {
+  label: string;
+  hint?: ReactNode;
+  children: ReactNode;
+  as?: "label" | "div";
+}) {
   return (
     <Tag className={styles.field}>
-      <span>{label}</span>
+      {hint ? (
+        <span className={styles.labels}>
+          <span>{label}</span>
+          <span className={styles.hint}>{hint}</span>
+        </span>
+      ) : (
+        <span>{label}</span>
+      )}
       {children}
     </Tag>
   );

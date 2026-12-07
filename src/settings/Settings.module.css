@@ -237,6 +237,24 @@
   margin-top: var(--settings-gap);
 }
 
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--settings-gap);
+}
+
+/* Two buttons on one row ("Uninstall" and "Cancel"). */
+.choices {
+  display: flex;
+  flex: none;
+  gap: var(--space-sm);
+}
+
+/* A block under a row of a card (the update waiting). */
+.block {
+  padding-bottom: var(--space-md);
+}
+
 /* The last block of a card: as much room under it as on its sides. */
 .add:last-child,
 .actions:last-child,

@@ -122,12 +122,13 @@
     "lifecycle": {
       "startWithWindows": "Lancer WindDock au démarrage de Windows",
       "devNote": "Version de développement : le réglage est enregistré, mais seul WindDock installé modifie le démarrage de Windows.",
-      "uninstall": "Désinstaller WindDock…",
       "uninstallConfirm": "Désinstaller WindDock ? La barre des tâches de Windows revient et le programme de désinstallation s'ouvre.",
       "uninstallYes": "Désinstaller",
       "cancel": "Annuler",
       "uninstallUnavailable": "La désinstallation n'est possible que depuis WindDock installé.",
-      "error": "Une erreur est survenue : {{error}}"
+      "error": "Une erreur est survenue : {{error}}",
+      "remove": "Retirer WindDock de ce PC",
+      "uninstallShort": "Désinstaller…"
     },
     "title": "Réglages de WindDock",
     "saveError": "Impossible d'enregistrer : {{error}}",
@@ -146,8 +147,6 @@
       "ember": "Braise"
     },
     "hideNativeTaskbar": "Masquer la barre des tâches de Windows",
-    "showWelcome": "Revoir la visite de bienvenue",
-    "openFolder": "Ouvrir le dossier de configuration",
     "monitor": "Écran {{number}}",
     "orientation": {
       "landscape": "Paysage",
@@ -232,7 +231,6 @@
     "bugReport": {
       "title": "Signaler un bug",
       "intro": "Prépare un ticket GitHub. Vous relisez et modifiez tout avant qu'il s'ouvre dans votre navigateur ; rien n'est envoyé automatiquement.",
-      "open": "Signaler un bug…",
       "review": "Relisez et modifiez le rapport. Votre dossier utilisateur, votre nom d'utilisateur et le nom de l'ordinateur ont été remplacés.",
       "issueTitle": "Titre",
       "issueTitlePlaceholder": "Résumé court du problème",
@@ -248,7 +246,8 @@
       "trimmed": "Le rapport était trop long pour un lien : les lignes de journal les plus anciennes ont été coupées.",
       "send": "Ouvrir sur GitHub",
       "cancel": "Annuler",
-      "error": "Impossible de préparer le rapport de bug."
+      "error": "Impossible de préparer le rapport de bug.",
+      "start": "Signaler…"
     },
     "updates": {
       "current": "WindDock {{version}}",
@@ -257,7 +256,12 @@
       "upToDate": "WindDock est à jour.",
       "failed": "Impossible de rechercher des mises à jour : {{error}}",
       "notConfigured": "Les mises à jour ne sont pas activées dans cette version."
-    }
+    },
+    "hideNativeTaskbarHint": "{{keys}} la rétablit à tout moment et quitte WindDock.",
+    "welcomeTour": "Visite de bienvenue",
+    "show": "Revoir",
+    "configFolder": "Dossier de configuration",
+    "openAction": "Ouvrir"
   },
   "widget": {
     "weather": {

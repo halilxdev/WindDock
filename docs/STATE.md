@@ -28,6 +28,7 @@ Branche `design/graphite-vivant`, à voir sur les **deux écrans** :
 - Démarrer et aperçu au survol : la croix est maintenant **en haut à droite de l'aperçu** (au survol) et le nombre d'onglets en bas à droite de l'image ; dernière rangée de tuiles centrée.
 - **Pop-ups** (volume, Bluetooth, Wi-Fi, menu, mise à jour, « ⋯ ») : à la taille de leur contenu, au-dessus du dock ; un clic dans la zone libre au-dessus les ferme (la fenêtre est plus grande que le panneau : vérifier qu'aucun rectangle n'apparaît autour) ; molette sur le volume.
 - **Clic sur l'horloge** : calendrier (heure, date, un mois à la fois, molette ou flèches, clic sur le mois pour revenir à aujourd'hui).
+- **Réglages > Général** : quatre groupes ; tester « Désinstaller… » jusqu'à la confirmation (puis Annuler) et « Signaler… ».
 - **Menu d'une appli** (clic droit) : « Nouvelle fenêtre » / « Ouvrir » ; **Maj+clic** et **clic du milieu** sur le dock : nouvelle fenêtre (essayer navigateur, explorateur, terminal).
 
 Avant la branche :

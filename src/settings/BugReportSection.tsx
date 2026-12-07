@@ -49,14 +49,13 @@ export function BugReportSection() {
 
   if (!open) {
     return (
-      <>
-        <h3 className={settingsStyles.subTitle}>{t("settings.bugReport.title")}</h3>
-        <p className={settingsStyles.note}>{t("settings.bugReport.intro")}</p>
-        {failed && <p className={settingsStyles.note}>{t("settings.bugReport.error")}</p>}
-        <div className={settingsStyles.actions}>
-          <Button onClick={start}>{t("settings.bugReport.open")}</Button>
-        </div>
-      </>
+      <Field
+        as="div"
+        label={t("settings.bugReport.title")}
+        hint={failed ? t("settings.bugReport.error") : t("settings.bugReport.intro")}
+      >
+        <Button onClick={start}>{t("settings.bugReport.start")}</Button>
+      </Field>
     );
   }
 

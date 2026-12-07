@@ -12,6 +12,19 @@
   border-top: 1px solid var(--settings-border);
 }
 
+.labels {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-sm) 0;
+}
+
+.hint {
+  color: var(--settings-muted);
+  font-size: var(--settings-small-text);
+}
+
 .control,
 .text {
   border: 0;

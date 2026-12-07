@@ -122,12 +122,13 @@
     "lifecycle": {
       "startWithWindows": "Start WindDock with Windows",
       "devNote": "Development build: the setting is saved, but Windows start-up is only changed by the installed app.",
-      "uninstall": "Uninstall WindDock…",
       "uninstallConfirm": "Uninstall WindDock? The Windows taskbar comes back and the uninstaller opens.",
       "uninstallYes": "Uninstall",
       "cancel": "Cancel",
       "uninstallUnavailable": "Uninstalling is only possible from the installed app.",
-      "error": "Something went wrong: {{error}}"
+      "error": "Something went wrong: {{error}}",
+      "remove": "Remove WindDock from this PC",
+      "uninstallShort": "Uninstall…"
     },
     "title": "WindDock settings",
     "saveError": "Could not save: {{error}}",
@@ -146,8 +147,6 @@
       "ember": "Ember"
     },
     "hideNativeTaskbar": "Hide the Windows taskbar",
-    "showWelcome": "Show the welcome tour",
-    "openFolder": "Open the configuration folder",
     "monitor": "Monitor {{number}}",
     "orientation": {
       "landscape": "Landscape",
@@ -232,7 +231,6 @@
     "bugReport": {
       "title": "Report a bug",
       "intro": "Prepare a GitHub issue. You review and edit everything before it opens in your browser; nothing is sent automatically.",
-      "open": "Report a bug…",
       "review": "Check and edit the report. Your user folder, user name and computer name have been replaced.",
       "issueTitle": "Title",
       "issueTitlePlaceholder": "Short summary of the problem",
@@ -248,7 +246,8 @@
       "trimmed": "The report was too long for a link: the oldest log lines were cut.",
       "send": "Open on GitHub",
       "cancel": "Cancel",
-      "error": "Cannot prepare the bug report."
+      "error": "Cannot prepare the bug report.",
+      "start": "Report…"
     },
     "updates": {
       "current": "WindDock {{version}}",
@@ -257,7 +256,12 @@
       "upToDate": "WindDock is up to date.",
       "failed": "Could not check for updates: {{error}}",
       "notConfigured": "Updates are not enabled in this build."
-    }
+    },
+    "hideNativeTaskbarHint": "{{keys}} brings it back at any time, and quits WindDock.",
+    "welcomeTour": "Welcome tour",
+    "show": "Show",
+    "configFolder": "Configuration folder",
+    "openAction": "Open"
   },
   "widget": {
     "weather": {
