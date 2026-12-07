@@ -578,3 +578,7 @@ hwnd:N`.
 - **Animations** : un pop-up et un aperçu montent depuis leur bouton, le Démarrer s'assemble (recherche, tuiles une à une, applis, actions), une page de réglages glisse en place, un nouveau morceau fait entrer pochette et titre. Toutes coupées avec les animations réduites. Pas d'animation de fermeture : la fenêtre est cachée tout de suite, la retarder coûterait de la réactivité.
 - **Bug de performance corrigé** : la fenêtre des pop-ups et celle de l'aperçu gardaient leur contenu une fois cachées. Le Démarrer et l'aperçu continuaient à **photographier chaque fenêtre une fois par seconde**, et les panneaux à interroger le son, le Bluetooth et le réseau, jusqu'au pop-up suivant. Le backend émet maintenant `popup-closed` et `hover-closed`, et la page démonte tout.
 - **Format des textes** : le pourcentage et la ponctuation suivent la langue (`i18n/format.ts`) au lieu de la typographie française partout.
+
+## 2026-12-08 : pop-ups et aperçus recentrés sur leur bouton
+- **Bug** (trouvé à la lecture) : depuis l'ombre portée du dock, la page mesure l'ancre depuis le bord de **sa fenêtre** (marge d'ombre comprise) alors que le backend l'ajoute au bord du **dock visible** : tout s'ouvrait 16 px à droite du bouton, et la zone « souris encore sur le bouton » de l'aperçu était décalée d'autant.
+- **Correction** : `bars::dock_x` convertit l'ancre dans `toggle_popup` et `show_hover_preview`. Les ancres calculées par le backend (Démarrer, Recherche) ne changent pas.

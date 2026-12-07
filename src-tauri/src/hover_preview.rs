@@ -92,9 +92,10 @@ pub fn hover_request(state: tauri::State<'_, HoverState>) -> Option<HoverContent
 pub fn show_hover_preview(
     app: AppHandle,
     window: WebviewWindow,
-    request: HoverRequest,
+    mut request: HoverRequest,
     state: tauri::State<'_, HoverState>,
 ) -> Result<(), String> {
+    request.anchor_x = bars::dock_x(request.anchor_x);
     show(&app, &window, &request, &state).map_err(|err| format!("{err:#}"))
 }
 

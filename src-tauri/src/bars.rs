@@ -391,6 +391,12 @@ pub fn shadow_space(scale: f64) -> i32 {
     (theme::look().shadow_space * scale).round() as i32
 }
 
+/// A horizontal place measured by a dock page (from the left of its window, logical pixels)
+/// as measured from the left of the visible dock, which is what `geometry` gives.
+pub fn dock_x(page_x: f64) -> f64 {
+    page_x - theme::look().shadow_space
+}
+
 /// The visible dock inside its window rectangle (the window holds the shadow around it).
 fn inset(rect: RECT, space: i32) -> RECT {
     RECT {

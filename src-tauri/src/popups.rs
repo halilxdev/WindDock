@@ -97,9 +97,10 @@ pub fn popup_request(state: tauri::State<'_, PopupState>) -> Option<PopupContent
 pub fn toggle_popup(
     app: AppHandle,
     window: WebviewWindow,
-    request: PopupRequest,
+    mut request: PopupRequest,
     state: tauri::State<'_, PopupState>,
 ) -> Result<(), String> {
+    request.anchor_x = bars::dock_x(request.anchor_x);
     show(&app, &window, request, &state, false).map_err(|err| format!("{err:#}"))
 }
 
