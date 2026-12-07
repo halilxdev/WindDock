@@ -5,13 +5,14 @@ import { MuteIcon, SettingsIcon, VolumeIcon } from "../bar/icons";
 import type { VolumeState } from "../types";
 import { percent } from "../i18n/format";
 import { Slider } from "../ui/Slider";
+import { useWheelSteps } from "../ui/useWheelSteps";
 import styles from "./Popup.module.css";
 
 /** How often the panel re-reads the volume, to follow changes made elsewhere. */
 const REFRESH_MS = 600;
 
-/** One notch of the mouse wheel, in volume steps. */
-const WHEEL_STEP = 2;
+/** Wheel travel for one volume point: a notch of a mouse (100) turns two. */
+const WHEEL_UNIT = 50;
 
 /** Master volume: slider, mute button and a shortcut to the Windows sound settings. The mouse
  *  wheel turns it up and down anywhere on the panel. */
@@ -20,6 +21,7 @@ export function VolumePanel() {
   const [state, setState] = useState<VolumeState>({ level: 0, muted: false });
   // While the user drags, the slider shows what they set, not what was last read.
   const dragging = useRef(false);
+  const wheel = useWheelSteps(WHEEL_UNIT);
 
   const refresh = useCallback(async () => {
     if (dragging.current) return;
@@ -54,7 +56,8 @@ export function VolumePanel() {
     <div
       className={styles.panel}
       onWheel={(event) => {
-        if (event.deltaY) setLevel(Math.min(100, Math.max(0, shown - Math.sign(event.deltaY) * WHEEL_STEP)));
+        const steps = wheel(event);
+        if (steps) setLevel(Math.min(100, Math.max(0, shown - steps)));
       }}
     >
       <div className={styles.panelTitle}>

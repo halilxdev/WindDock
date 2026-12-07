@@ -3,11 +3,15 @@ import { useState, type CSSProperties, type WheelEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronLeftIcon, ChevronRightIcon, SettingsIcon } from "../bar/icons";
 import { useNow } from "../bar/useNow";
+import { useWheelSteps } from "../ui/useWheelSteps";
 import popup from "./Popup.module.css";
 import styles from "./CalendarPanel.module.css";
 
 /** Six weeks always, so that the popup keeps its height (its buttons must not move). */
 const CELLS = 42;
+/** Wheel travel that turns a page, and the shortest time between two pages (ms). */
+const WHEEL_UNIT = 24;
+const WHEEL_PAUSE = 150;
 
 type WeekInfo = { firstDay: number };
 
@@ -34,6 +38,7 @@ export function CalendarPanel() {
   // Months away from the current one, and which way the last change went (for the slide).
   const [offset, setOffset] = useState(0);
   const [direction, setDirection] = useState(1);
+  const wheel = useWheelSteps(WHEEL_UNIT, WHEEL_PAUSE);
   const shown = new Date(now.getFullYear(), now.getMonth() + offset, 1);
   const days = monthDays(shown.getFullYear(), shown.getMonth(), firstDayOfWeek());
   const format = (options: Intl.DateTimeFormatOptions, date: Date) =>
@@ -48,7 +53,8 @@ export function CalendarPanel() {
     setOffset(0);
   };
   const onWheel = (event: WheelEvent) => {
-    if (event.deltaY) move(Math.sign(event.deltaY));
+    const step = wheel(event);
+    if (step) move(step);
   };
 
   return (
