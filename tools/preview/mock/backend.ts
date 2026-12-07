@@ -42,6 +42,8 @@ const barContext = {
   pinned: demo.PINNED,
   app_order: [],
   max_apps: 8,
+  // The side margins of bars.rs, on the screen of the preview.
+  max_width: window.parent.innerWidth - 48,
   auto_hide: false,
 };
 

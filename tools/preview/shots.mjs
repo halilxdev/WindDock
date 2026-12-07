@@ -9,6 +9,7 @@ export const SHOTS = [
   { name: "dock-light-wall", query: "scene=desktop&wall=light", ...close },
   { name: "dock-hover", query: "scene=desktop", ...close, steps: [{ hover: "app2" }] },
   { name: "dock-portrait", query: "scene=desktop&monitor=display2", width: 1080, height: 520, dpr: 1.5, bottom: 170 },
+  { name: "dock-narrow", query: "scene=desktop&monitor=display2", width: 720, height: 520, dpr: 1.5, bottom: 170 },
   { name: "dock-portrait-hover", query: "scene=desktop&monitor=display2", width: 1080, height: 520, dpr: 1.5, bottom: 170, steps: [{ hover: "app3" }] },
   { name: "dock-hover-edge", query: "scene=desktop", ...close, steps: [{ hover: "app0", dx: -20, dy: -20 }] },
   { name: "dock-calm", query: "scene=desktop", ...close, reducedMotion: true, steps: [{ hover: "app2" }] },

@@ -66,6 +66,9 @@ pub struct BarContext {
     pub pinned: Vec<PinnedApp>,
     pub app_order: Vec<String>,
     pub max_apps: usize,
+    /// Widest the dock may be on this monitor (logical pixels): past it, the page moves apps to
+    /// its "more" button, or the window would cut the dock.
+    pub max_width: f64,
     /// Hidden dock: the page plays its enter and exit animation on `dock-visible` events.
     pub auto_hide: bool,
 }
@@ -389,6 +392,11 @@ struct DockMetrics {
 /// Room left around the dock inside its window for its drop shadow, physical pixels.
 pub fn shadow_space(scale: f64) -> i32 {
     (theme::look().shadow_space * scale).round() as i32
+}
+
+/// Widest a dock may be on `monitor`, in logical pixels: the side margins stay free.
+fn max_dock_width(monitor: &MonitorInfo) -> f64 {
+    f64::from(monitor.width) / monitor.scale_factor - 2.0 * BAR_SIDE_MARGIN_LOGICAL
 }
 
 /// A horizontal place measured by a dock page (from the left of its window, logical pixels)
@@ -780,6 +788,7 @@ pub fn reconcile(app: &AppHandle) -> Result<()> {
             pinned: settings.pinned.clone(),
             app_order: settings.app_order.clone(),
             max_apps: settings.max_apps,
+            max_width: max_dock_width(&monitor),
             auto_hide: settings.auto_hide,
         };
         wanted.push((

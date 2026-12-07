@@ -88,7 +88,8 @@ function place() {
   const space = token(dock, "--dock-shadow-space", 16);
   const height = token(dock, monitor === "display2" ? "--bar-height-portrait" : "--bar-height", 72);
   const top = innerHeight - MARGIN_BOTTOM - height - space;
-  const width = widths.get(dock)!;
+  // bars.rs never makes a dock wider than its monitor: the rest would be cut.
+  const width = Math.min(widths.get(dock)!, innerWidth - 48);
   const left = Math.round((innerWidth - width) / 2);
   Object.assign(dock.style, {
     left: `${left - space}px`,

@@ -582,3 +582,8 @@ hwnd:N`.
 ## 2026-12-08 : pop-ups et aperçus recentrés sur leur bouton
 - **Bug** (trouvé à la lecture) : depuis l'ombre portée du dock, la page mesure l'ancre depuis le bord de **sa fenêtre** (marge d'ombre comprise) alors que le backend l'ajoute au bord du **dock visible** : tout s'ouvrait 16 px à droite du bouton, et la zone « souris encore sur le bouton » de l'aperçu était décalée d'autant.
 - **Correction** : `bars::dock_x` convertit l'ancre dans `toggle_popup` et `show_hover_preview`. Les ancres calculées par le backend (Démarrer, Recherche) ne changent pas.
+
+## 2026-12-08 : le dock tient toujours sur son écran
+- **Défaut** (vu au banc d'aperçu) : la fenêtre est bornée à la largeur de l'écran moins les marges, mais la page l'ignorait. Écran portrait étroit ou grande échelle : le dock était **coupé** des deux côtés (horloge comprise).
+- **Choix** : le backend envoie `max_width` dans `BarContext` ; la page ne montre que les applis qui tiennent et met les autres derrière « ⋯ », sous le plafond `max_apps` de l'écran. Pas de réduction des icônes : leur taille est un choix du thème.
+- **Limite** : avec un widget à côté d'un dock déjà au maximum, ils peuvent encore se chevaucher.

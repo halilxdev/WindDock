@@ -19,6 +19,8 @@ export interface BarContext {
   pinned: PinnedApp[];
   app_order: string[];
   max_apps: number;
+  /** Widest the dock may be on its monitor, in logical pixels. */
+  max_width: number;
   /** Hidden dock: shown only while the mouse touches the bottom edge of the monitor. */
   auto_hide: boolean;
 }

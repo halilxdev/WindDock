@@ -1,5 +1,14 @@
 import { invoke } from "@tauri-apps/api/core";
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+  type RefObject,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { BarButton } from "./BarButton";
 import { MoreIcon } from "./icons";
@@ -37,6 +46,35 @@ function useLaunching(entries: AppEntry[]) {
 
   const start = (key: string) => setLaunching((keys) => (keys.includes(key) ? keys : [...keys, key]));
   return [launching, start] as const;
+}
+
+/**
+ * How many apps the dock shows: at most `max`, and never so many that the dock outgrows its
+ * monitor (a narrow portrait screen, a large scale). The others go to the "more" button.
+ */
+function useFittingApps(list: RefObject<HTMLDivElement | null>, count: number, max: number, maxWidth: number) {
+  const [fit, setFit] = useState(max);
+  useLayoutEffect(() => {
+    const node = list.current;
+    const dock = node?.parentElement;
+    if (!node || !dock) return;
+    const measure = () => {
+      const button = node.querySelector<HTMLElement>("[data-key]");
+      if (!button || !(maxWidth > 0)) return setFit(max);
+      const gap = parseFloat(getComputedStyle(node).columnGap) || 0;
+      // What the other sections take does not depend on how many apps are shown.
+      const room = maxWidth - (dock.offsetWidth - node.offsetWidth);
+      const slots = Math.floor((room + gap) / (button.offsetWidth + gap));
+      // When something is left out, one slot goes to the "more" button.
+      setFit(count <= Math.min(max, slots) ? max : Math.max(1, Math.min(max, slots - 1)));
+    };
+    measure();
+    // The dock also changes when the media player opens or a device appears.
+    const observer = new ResizeObserver(measure);
+    observer.observe(dock);
+    return () => observer.disconnect();
+  }, [list, count, max, maxWidth]);
+  return fit;
 }
 
 /** True for a moment after the first render. */
@@ -143,12 +181,13 @@ export function AppsList({ context, windows }: { context: BarContext; windows: W
   useDockWave(listRef, !dragging);
   const [launching, startLaunch] = useLaunching(entries);
   const intro = useIntro();
+  const fit = useFittingApps(listRef, entries.length, context.max_apps, context.max_width);
 
   const shown = preview
     ? preview.flatMap((key) => entries.find((entry) => entry.key === key) ?? [])
     : entries;
-  const visible = shown.slice(0, context.max_apps);
-  const rest = shown.slice(context.max_apps);
+  const visible = shown.slice(0, fit);
+  const rest = shown.slice(fit);
 
   const onPointerDown = (event: PointerEvent<HTMLButtonElement>, entry: AppEntry, index: number) => {
     if (event.button !== 0) return;
@@ -170,7 +209,7 @@ export function AppsList({ context, windows }: { context: BarContext; windows: W
     const dx = event.clientX - state.startX;
     if (!state.moved && Math.abs(dx) < DRAG_THRESHOLD) return;
     state.moved = true;
-    const last = Math.min(entries.length, context.max_apps) - 1;
+    const last = Math.min(entries.length, fit) - 1;
     const target = Math.min(Math.max(Math.round(state.startIndex + dx / state.slot), 0), last);
     const order = entries.map((entry) => entry.key).filter((key) => key !== state.key);
     order.splice(target, 0, state.key);

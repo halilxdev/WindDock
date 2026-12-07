@@ -1,6 +1,6 @@
 # État courant
 
-_Dernière mise à jour : 2026-12-07 · Dernier agent : Claude Code / claude-sonnet-5-5_
+_Dernière mise à jour : 2026-12-08 · Dernier agent : Claude Code / claude-sonnet-5-5_
 
 Court et réécrit à chaque session. Détail des tâches : `TASKS.md`. Pourquoi et pièges : `docs/DECISIONS.md`. Code : `docs/ARCHITECTURE.md`.
 
@@ -8,12 +8,22 @@ Court et réécrit à chaque session. Détail des tâches : `TASKS.md`. Pourquoi
 
 - **Validé par le mainteneur** : étapes 0 à 5 ; réglages, thèmes, import/export ; design « verre à l'Apple » ; Démarrer plein écran en trois parties ; recherche ; touche Windows ; dock déplaçable ; dock caché ; widget Météo (première version) ; installation, désinstallation et signalement de bug.
 - **Validé le 2026-12-07** : épingler depuis la recherche, champ de recherche, dock visible au-dessus du Démarrer, réordonner les épinglées.
+- **Branche `design/graphite-vivant`** (travail de nuit en autonomie, **rien de validé à l'écran**, ni poussée ni fusionnée) : voir l'entrée « Graphite vivant » de `TASKS.md`. Vérifiée par compilation, tests et captures du banc d'aperçu (`tools/preview/`), pas dans l'application.
 - **À surveiller** : le menu Démarrer natif est revenu une fois avec la touche Windows ; cause non établie, trace temporaire dans le journal (`keyhook.rs`), à retirer avant la v1.0.
 - **Jalon en cours** : première release publique (v1.0), voir `TASKS.md`.
 
 ## À tester par le mainteneur
 
 Liste à cocher : [`TESTS.md`](TESTS.md).
+
+Branche `design/graphite-vivant`, à voir sur les **deux écrans** :
+
+- Vague d'agrandissement, reflet sur le verre, rebond au lancement d'une appli, assemblage du dock au démarrage ; tout calme avec les animations réduites de Windows.
+- Pop-ups, aperçu au survol, Démarrer, pages de réglages : animation d'ouverture, sans image furtive de l'ancien contenu à la réouverture d'un pop-up.
+- Pop-ups et aperçu centrés sur leur bouton.
+- Écran étroit ou grande échelle avec beaucoup d'applis : le dock reste entier, le surplus est dans « ⋯ ».
+
+Avant la branche :
 
 - Démarrage avec Windows après installation : retour à la clé `Run` (Defender a mis la tâche planifiée en quarantaine, délai accepté), correctif du focus.
 - WindDock figé : garde anti-blocage (`hang_guard.rs`), journal `%LOCALAPPDATA%\com.winddock.app\winddock.log`, sortie forcée par `Ctrl+Alt+Shift+F12`.
