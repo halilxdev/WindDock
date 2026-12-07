@@ -327,6 +327,16 @@ pub fn delete_theme(app: AppHandle, name: String) -> Result<(), String> {
 /// A free theme name built from a file name: plain characters only, never `default`, never
 /// the name of an existing theme.
 fn free_name(app: &AppHandle, wanted: &str) -> String {
+    pick_name(wanted, &list(app))
+}
+
+/// `wanted` made into a plain name that none of `taken` has. Compared without case, as Windows
+/// compares file names: `Midnight.json` would replace the shipped `midnight`.
+fn pick_name(wanted: &str, taken: &[String]) -> String {
+    let is_taken = |name: &str| {
+        let lower = name.to_lowercase();
+        lower == "default" || taken.iter().any(|other| other.to_lowercase() == lower)
+    };
     let cleaned: String = wanted
         .chars()
         .map(|c| {
@@ -337,14 +347,14 @@ fn free_name(app: &AppHandle, wanted: &str) -> String {
             }
         })
         .collect();
-    let base = match cleaned.trim() {
-        "" | "default" => "imported".to_string(),
+    let base: String = match cleaned.trim() {
+        "" => "imported".to_string(),
+        name if name.eq_ignore_ascii_case("default") => "imported".to_string(),
         name => name.chars().take(40).collect(),
     };
-    let taken = list(app);
     let mut name = base.clone();
     let mut number = 2;
-    while taken.contains(&name) || name == "default" {
+    while is_taken(&name) {
         name = format!("{base} {number}");
         number += 1;
     }
@@ -534,6 +544,19 @@ mod tests {
         assert_eq!(safe.len(), 1);
         assert!(safe.contains_key("--bar-radius"));
         assert!(safe_variables(HashMap::new()).is_err(), "nothing to save");
+    }
+
+    #[test]
+    fn a_new_theme_never_replaces_another() {
+        let taken: Vec<String> = ["default", "midnight", "My theme"]
+            .map(String::from)
+            .to_vec();
+        assert_eq!(pick_name("Sunset", &taken), "Sunset");
+        // Windows file names ignore case: these would overwrite the others.
+        assert_eq!(pick_name("Midnight", &taken), "Midnight 2");
+        assert_eq!(pick_name("my THEME", &taken), "my THEME 2");
+        assert_eq!(pick_name("Default", &taken), "imported");
+        assert_eq!(pick_name("a/b.c", &taken), "a-b-c");
     }
 
     #[test]
