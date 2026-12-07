@@ -18,7 +18,7 @@ Liste à cocher : [`TESTS.md`](TESTS.md).
 
 Branche `design/graphite-vivant`, à voir sur les **deux écrans** :
 
-- Vague d'agrandissement, reflet sur le verre, rebond au lancement d'une appli, assemblage du dock au démarrage ; tout calme avec les animations réduites de Windows.
+- Vague d'agrandissement, reflet sur le verre, rebond au lancement d'une appli, assemblage du dock au démarrage, départ d'une appli fermée (elle rétrécit, le dock se resserre) ; tout calme avec les animations réduites de Windows.
 - Pop-ups, aperçu au survol, Démarrer, pages de réglages : animation d'ouverture, sans image furtive de l'ancien contenu à la réouverture d'un pop-up.
 - Pop-ups et aperçu centrés sur leur bouton.
 - Widget météo : ne recouvre plus le dock ; sur un écran principal de moins de 1440 px logiques il est compact (icône et température). Vérifier aussi un grand écran (version complète) et le déplacement du widget.

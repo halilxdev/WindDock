@@ -1,5 +1,8 @@
 // Makes the page deterministic and offline, then starts the real app.
-import { weatherAnswer } from "./demo";
+import { weatherAnswer, WINDOWS } from "./demo";
+
+// For the shots that change the open windows (see `__emit` in event.ts).
+(window as unknown as { __windows: unknown }).__windows = WINDOWS;
 
 const realFetch = window.fetch.bind(window);
 window.fetch = async (input, init) => {

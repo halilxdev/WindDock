@@ -215,7 +215,8 @@ export function AppsList({ context, windows }: { context: BarContext; windows: W
 
   useEffect(() => setPreview(null), [context.app_order, context.pinned]);
   const listRef = useRef<HTMLDivElement>(null);
-  useSlide(listRef, dragging?.key);
+  // The apps left out for lack of room still exist: only a closed one fades away.
+  useSlide(listRef, dragging?.key, entries.map((entry) => entry.key));
   useDockWave(listRef, !dragging);
   const [launching, startLaunch] = useLaunching(everywhere);
   const [hopping, hop] = useHopOnce();

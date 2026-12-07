@@ -5,7 +5,7 @@ Liste à cocher avant la v1.0. Un test coché ici se reporte dans `TASKS.md`.
 ## Avec `npm run tauri dev`
 
 **Graphite vivant (branche `design/graphite-vivant`), sur les deux écrans**
-- [ ] Dock : vague d'agrandissement, reflet, rebond au lancement, assemblage au démarrage ; tout calme avec « Effets d'animation » désactivés dans Windows.
+- [ ] Dock : vague d'agrandissement, reflet, rebond au lancement, assemblage au démarrage, départ d'une appli fermée sans saccade ; tout calme avec « Effets d'animation » désactivés dans Windows.
 - [ ] Beaucoup d'applis sur un écran étroit : le dock reste entier, le surplus est dans « ⋯ ».
 - [ ] Pop-ups : à la taille de leur contenu, centrés sur leur bouton, aucun rectangle autour, un clic au-dessus les ferme, pas d'ancien contenu à la réouverture.
 - [ ] Molette sur le volume et sur le calendrier (et pavé tactile s'il y en a un).

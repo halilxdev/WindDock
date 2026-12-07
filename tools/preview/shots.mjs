@@ -2,6 +2,9 @@
 const close = { width: 1500, height: 520, dpr: 1.5, bottom: 190 };
 const popup = { width: 1500, height: 520, dpr: 1 };
 const settings = { width: 860, height: 800 };
+/** Closes the chat window of the demo: its icon leaves the portrait dock. */
+const closeChat =
+  "(() => { const page = document.querySelector('iframe').contentWindow; page.__emit('windows-changed', page.__windows.filter((item) => item.id !== 6)); })()";
 const next = "document.querySelector('iframe').contentDocument.querySelector('footer button[data-variant=primary]').click()";
 
 export const SHOTS = [
@@ -10,6 +13,8 @@ export const SHOTS = [
   { name: "dock-light-wall", query: "scene=desktop&wall=light", ...close },
   { name: "dock-hover", query: "scene=desktop", ...close, steps: [{ hover: "app2" }] },
   { name: "dock-portrait", query: "scene=desktop&monitor=display2", width: 1080, height: 520, dpr: 1.5, bottom: 170 },
+  // Caught while an app leaves the dock.
+  { name: "dock-leaving", query: "scene=desktop&monitor=display2", width: 1080, height: 520, dpr: 1.5, bottom: 170, steps: [{ run: closeChat, wait: 40 }] },
   { name: "dock-narrow", query: "scene=desktop&monitor=display2", width: 720, height: 520, dpr: 1.5, bottom: 170 },
   // A 1080p laptop at 150%: the widget goes compact and the dock leaves it room.
   { name: "dock-laptop", query: "scene=desktop", width: 1280, height: 520, dpr: 1.5, bottom: 170 },
