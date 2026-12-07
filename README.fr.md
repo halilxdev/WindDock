@@ -25,7 +25,7 @@ On choisit en regardant, dans les réglages. Ou on part de l'un d'eux pour faire
 - **Un dock par écran** : chaque écran a le sien, adapté à son orientation (paysage ou portrait) et à son échelle DPI. Branchement et débranchement d'écran à chaud.
 - **Look verre « graphite profond »** : dock flottant aux coins arrondis et à l'ombre douce, calme au repos et vivant sous la souris (les icônes gonflent au passage, la lumière suit le pointeur, animations « ressort » ; tout est désactivé si Windows demande moins d'animations).
 - **Fenêtres ouvertes** regroupées par application, sur le dock de leur écran ou sur tous ; clic pour mettre au premier plan ou réduire, aperçu au survol.
-- **Apps épinglées**, identiques sur tous les docks : épingler / détacher au clic droit, réordonner par glisser-déposer.
+- **Apps épinglées**, identiques sur tous les docks : épingler / détacher au clic droit, réordonner par glisser-déposer. Maj+clic ou clic du milieu ouvre une nouvelle fenêtre.
 - **Écran Démarrer** (touche Windows ou bouton Démarrer) : recherche au clavier, fenêtres ouvertes en images (avec leur nombre d'onglets, fermeture en un clic), apps épinglées et les plus utilisées, actions d'alimentation.
 - **Lecteur média** dans le dock (titre, pochette, lecture / pause, précédent / suivant).
 - **Volume, Bluetooth et Wi-Fi** : pop-ups rapides, batterie des appareils Bluetooth connectés.

@@ -53,7 +53,7 @@ export function SystemSection() {
   const { t } = useTranslation();
   const load = useCallback(() => invoke<BluetoothState>("bluetooth_state"), []);
   const [bluetooth] = usePolled(load, BATTERY_POLL_MS);
-  /** Opens a popup above the clicked button. */
+  /** Opens a popup above the clicked button; `height` is the most it may take. */
   const panel = (kind: "volume" | "bluetooth" | "network", width: number, height: number) => (event: MouseEvent<HTMLElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
     openPopup({ key: kind, kind, anchor_x: rect.left + rect.width / 2, width, height, payload: null });
@@ -65,13 +65,13 @@ export function SystemSection() {
       key: `device-${device.name}`,
       label: t("bar.system.device", { name: device.name, level: percent(device.battery ?? 0) }),
       icon: DEVICE_ICONS[device.kind](),
-      onClick: panel("bluetooth", 300, 300),
+      onClick: panel("bluetooth", 300, 420),
       color: `var(--battery-${batteryLevel(device.battery ?? 0)}-color)`,
     }));
   const buttons: SystemItem[] = [
-    { key: "wifi", label: t("bar.system.wifi"), icon: <WifiIcon />, onClick: panel("network", 300, 330) },
-    { key: "bluetooth", label: t("bar.system.bluetooth"), icon: <BluetoothIcon />, onClick: panel("bluetooth", 300, 300) },
-    { key: "volume", label: t("bar.system.volume"), icon: <VolumeIcon />, onClick: panel("volume", 280, 134) },
+    { key: "wifi", label: t("bar.system.wifi"), icon: <WifiIcon />, onClick: panel("network", 300, 440) },
+    { key: "bluetooth", label: t("bar.system.bluetooth"), icon: <BluetoothIcon />, onClick: panel("bluetooth", 300, 420) },
+    { key: "volume", label: t("bar.system.volume"), icon: <VolumeIcon />, onClick: panel("volume", 280, 200) },
   ];
   const rows = devices.length > 0 ? [devices, buttons] : [buttons];
 
@@ -95,7 +95,7 @@ export function ConfigIssueButton() {
   const { t } = useTranslation();
   const open = (event: MouseEvent<HTMLElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
-    openPopup({ key: "config-issues", kind: "config-issues", anchor_x: rect.left + rect.width / 2, width: 340, height: 230, payload: null });
+    openPopup({ key: "config-issues", kind: "config-issues", anchor_x: rect.left + rect.width / 2, width: 340, height: 320, payload: null });
   };
   return (
     <div className={styles.warning}>

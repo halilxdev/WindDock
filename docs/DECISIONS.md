@@ -613,3 +613,9 @@ hwnd:N`.
 - **Choix** : `docs/images/` (`hero`, `themes`, `start`) est produit par `tools/preview/` (`compose.html` assemble plusieurs écrans) : la vraie interface, des applis et des fenêtres de démonstration, un fond d'écran dessiné. Reproductible, et sans aucune donnée personnelle (dépôt public). La légende le dit.
 - **Refaire** : lancer les prises `readme-*` de `tools/preview/shots.mjs`, puis recopier les PNG dans `docs/images/`.
 - **Limite** : le flou de Windows derrière le Démarrer est imité.
+
+## 2026-12-08 : les pop-ups prennent la hauteur de leur contenu
+- **Choix** : la taille demandée par le dock devient un maximum ; le panneau de verre est collé en bas de sa fenêtre et prend la hauteur de son contenu, le reste de la fenêtre est transparent. Rien ne redimensionne la fenêtre après coup (pas de saut ni de clignotement).
+- **Conséquence** : la surveillance du clic à côté (`popup_guard.rs`) ne voit pas les clics dans la zone transparente ; la page les reçoit et ferme le pop-up. Le clic n'est pas transmis à la fenêtre derrière.
+- **Exceptions** : la recherche garde toute sa hauteur (son champ ne doit pas bouger quand les résultats changent) et le Démarrer est plein écran.
+- **Menu des applis** : « Nouvelle fenêtre » lance de nouveau le programme (`launch_app`) ; une appli à fenêtre unique revient simplement au premier plan. Pas de liste des fenêtres dans le menu : l'aperçu au survol la donne déjà.

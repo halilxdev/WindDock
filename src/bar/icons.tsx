@@ -108,7 +108,6 @@ export const MoreIcon = (p: SVGProps<SVGSVGElement>) => (
   </Icon>
 );
 
-/** The Windows logo (four panes). */
 /** Sliding something sideways (the dock, by its dividers). */
 export const SlideIcon = (p: SVGProps<SVGSVGElement>) => (
   <Icon {...p}>
@@ -116,6 +115,7 @@ export const SlideIcon = (p: SVGProps<SVGSVGElement>) => (
   </Icon>
 );
 
+/** The Windows logo (four panes). */
 export const WindowsLogo = (p: SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...p}>
     <path d="M2 3.6 10.4 2.5v8.1H2zM11.6 2.3 22 .8v9.8H11.6zM2 11.8h8.4v8.1L2 18.8zM11.6 11.8H22v9.8l-10.4-1.5z" />
@@ -201,6 +201,19 @@ export const WarningIcon = (p: SVGProps<SVGSVGElement>) => (
   <Icon {...p}>
     <path d="M12 4l9 16H3L12 4z" />
     <path d="M12 10v4M12 17h.01" />
+  </Icon>
+);
+
+export const NewWindowIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <rect x="4" y="4" width="16" height="16" rx="3" />
+    <path d="M12 8.5v7M8.5 12h7" />
+  </Icon>
+);
+
+export const UnpinIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6zM12 14v7M4 3l16 18" />
   </Icon>
 );
 

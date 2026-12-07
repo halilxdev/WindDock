@@ -59,26 +59,38 @@ export function Popup() {
 
   if (!content) return null;
 
+  const fullScreen = content.kind === "start";
+
   return (
-    <div
-      key={opened}
-      className={styles.popup}
-      data-full-screen={content.kind === "start" || undefined}
-      onContextMenu={(event) => event.preventDefault()}
-    >
-      {content.kind === "app-menu" && <AppMenu payload={content.payload as AppMenuPayload} />}
-      {content.kind === "start" && <StartScreen payload={content.payload as StartPayload | null} />}
-      {content.kind === "search" && (
-        <SearchMenu initialQuery={(content.payload as { query?: string } | null)?.query ?? ""} />
+    <>
+      {!fullScreen && (
+        <div
+          className={styles.outside}
+          onPointerDown={() => void invoke("hide_popup")}
+          onContextMenu={(event) => event.preventDefault()}
+        />
       )}
-      {content.kind === "volume" && <VolumePanel />}
-      {content.kind === "bluetooth" && <BluetoothPanel />}
-      {content.kind === "network" && <NetworkPanel />}
-      {content.kind === "config-issues" && <ConfigIssuesPanel />}
-      {content.kind === "update" && <UpdatePanel />}
-      {content.kind === "apps-overflow" && (
-        <OverflowList payload={content.payload as OverflowPayload} />
-      )}
-    </div>
+      <div
+        key={opened}
+        className={styles.popup}
+        data-full-screen={fullScreen || undefined}
+        data-fill={content.kind === "search" || undefined}
+        onContextMenu={(event) => event.preventDefault()}
+      >
+        {content.kind === "app-menu" && <AppMenu payload={content.payload as AppMenuPayload} />}
+        {content.kind === "start" && <StartScreen payload={content.payload as StartPayload | null} />}
+        {content.kind === "search" && (
+          <SearchMenu initialQuery={(content.payload as { query?: string } | null)?.query ?? ""} />
+        )}
+        {content.kind === "volume" && <VolumePanel />}
+        {content.kind === "bluetooth" && <BluetoothPanel />}
+        {content.kind === "network" && <NetworkPanel />}
+        {content.kind === "config-issues" && <ConfigIssuesPanel />}
+        {content.kind === "update" && <UpdatePanel />}
+        {content.kind === "apps-overflow" && (
+          <OverflowList payload={content.payload as OverflowPayload} />
+        )}
+      </div>
+    </>
   );
 }

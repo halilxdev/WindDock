@@ -17,14 +17,15 @@ const POPUP_GAP = 10;
 const WIDGET_GAP = 22;
 const EDGE = 8;
 
+/** The sizes the dock asks for: the most a popup may take (it hugs its content). */
 const SIZES: Record<string, [number, number]> = {
-  volume: [280, 134],
-  bluetooth: [300, 300],
-  network: [300, 330],
-  "app-menu": [220, 142],
+  volume: [280, 200],
+  bluetooth: [300, 420],
+  network: [300, 440],
+  "app-menu": [230, 220],
   "apps-overflow": [260, 136],
-  "config-issues": [340, 230],
-  update: [340, 330],
+  "config-issues": [340, 320],
+  update: [340, 420],
   search: [400, 500],
 };
 

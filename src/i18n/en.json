@@ -26,6 +26,8 @@
     "settings": "Sound settings"
   },
   "menu": {
+    "newWindow": "New window",
+    "open": "Open",
     "pin": "Pin to the bar",
     "unpin": "Unpin from the bar",
     "close": "Close window",

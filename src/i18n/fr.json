@@ -26,6 +26,8 @@
     "settings": "Paramètres du son"
   },
   "menu": {
+    "newWindow": "Nouvelle fenêtre",
+    "open": "Ouvrir",
     "pin": "Épingler à la barre",
     "unpin": "Détacher de la barre",
     "close": "Fermer la fenêtre",

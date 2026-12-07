@@ -63,31 +63,35 @@ export function NetworkPanel() {
   };
 
   const active = view?.connection;
-  const ActiveIcon = active?.kind === "ethernet" ? EthernetIcon : WifiIcon;
+  const wired = active?.kind === "ethernet" ? active : null;
+  // A PC without Wi-Fi: the panel is about the cable.
+  const wiredOnly = view != null && wifiOn == null;
 
   return (
     <div className={styles.panel}>
       <div className={styles.panelTitle}>
-        <span className={styles.tile}>
-          <ActiveIcon />
+        <span className={styles.tile} data-quiet={!active || undefined}>
+          {wiredOnly ? <EthernetIcon /> : <WifiIcon />}
         </span>
-        <span className={styles.rowText}>
-          <span className={styles.titleText}>{active ? active.name : t("network.none")}</span>
-          {active && (
-            <span className={styles.sub}>
-              {active.kind === "ethernet" ? t("network.ethernet") : t("network.wifi")}
-            </span>
-          )}
-        </span>
-      </div>
-
-      <div className={styles.sectionHeader}>
-        <span className={styles.titleText}>{t("network.wifi")}</span>
+        <span className={styles.titleText}>{wiredOnly ? t("network.ethernet") : t("network.wifi")}</span>
         {wifiOn != null && <Switch checked={wifiOn} label={t("network.toggle")} onChange={toggleWifi} />}
       </div>
 
       <div className={styles.list}>
-        {view && wifiOn == null && <p className={styles.note}>{t("network.noWifi")}</p>}
+        {wired && (
+          <div className={styles.deviceRow} data-connected>
+            <span className={styles.tile}>
+              <EthernetIcon />
+            </span>
+            <span className={styles.rowText}>
+              <span className={styles.titleText}>{wired.name}</span>
+              <span className={styles.sub} data-accent>
+                {t("network.connected")}
+              </span>
+            </span>
+          </div>
+        )}
+        {wiredOnly && !wired && <p className={styles.note}>{t("network.noWifi")}</p>}
         {wifiOn === false && <p className={styles.note}>{t("network.wifiOff")}</p>}
         {wifiOn && scanning && !view?.networks.length && <p className={styles.note}>{t("network.scanning")}</p>}
         {wifiOn && !scanning && view?.networks.length === 0 && <p className={styles.note}>{t("network.noNetworks")}</p>}
@@ -98,9 +102,13 @@ export function NetworkPanel() {
                 type="button"
                 className={styles.deviceRow}
                 data-connected={network.connected || undefined}
+                data-available
                 onClick={() => (network.connected ? invoke("wifi_disconnect").then(refresh) : connect(network))}
                 title={network.connected ? t("network.disconnect") : t("network.connect")}
               >
+                <span className={styles.tile} data-quiet={!network.connected || undefined}>
+                  <WifiIcon />
+                </span>
                 <span className={styles.rowText}>
                   <span className={styles.titleText}>{network.ssid}</span>
                   <span className={styles.sub} data-accent={network.connected || undefined}>

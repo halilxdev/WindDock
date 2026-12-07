@@ -1,7 +1,13 @@
-/* The popup window is the panel itself: glass like the dock, a little more opaque. */
+/* The glass of the popup window, like the dock's, a little more opaque. A menu or a panel takes
+   the height of its content, at the bottom of its window: the rest of the window stays clear. */
 .popup {
   position: fixed;
-  inset: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
   box-sizing: border-box;
   padding: var(--popup-padding);
   border-radius: var(--popup-radius);
@@ -24,6 +30,27 @@
     translate: 0 var(--popup-rise);
     scale: 0.96;
   }
+}
+
+/* The Start screen and the search fill their window (the search field must not move while the
+   results change). */
+.popup[data-fill],
+.popup[data-full-screen] {
+  top: 0;
+}
+
+.popup > * {
+  min-height: 0;
+}
+
+.popup[data-fill] > * {
+  flex: 1;
+}
+
+/* The clear part of the window: a click there closes the popup. */
+.outside {
+  position: fixed;
+  inset: 0;
 }
 
 /* The Start screen has an entrance of its own. */
@@ -59,7 +86,6 @@
 }
 
 .list {
-  height: 100%;
   overflow-y: auto;
   scrollbar-width: none;
 }
@@ -113,6 +139,12 @@
   background: var(--button-hover-bg);
 }
 
+/* An action that closes something. */
+.row[data-danger]:hover {
+  background: var(--status-danger);
+  color: var(--on-danger);
+}
+
 /* The selected row (keyboard or pointer): the system blue, like a Spotlight result. */
 .appRow[data-selected] {
   background: var(--accent);
@@ -131,7 +163,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--bar-gap);
-  height: 100%;
 }
 
 .panelTitle {
@@ -170,6 +201,27 @@
 .tile svg {
   width: calc(var(--popup-tile-size) * 0.6);
   height: calc(var(--popup-tile-size) * 0.6);
+}
+
+/* A tile that is a button (mute). */
+.tileButton {
+  composes: tile;
+  padding: 0;
+  border: 0;
+  cursor: default;
+  transition:
+    background var(--motion-duration) var(--motion-spring),
+    scale var(--motion-duration) var(--motion-spring);
+}
+
+.tileButton:active {
+  scale: 0.92;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tileButton {
+    transition: none;
+  }
 }
 
 /* Two lines in a row: the name, and a quieter detail under it. */
@@ -283,17 +335,6 @@
   align-self: center;
 }
 
-.sectionHeader {
-  display: flex;
-  align-items: center;
-  gap: var(--bar-gap);
-  padding: 8px var(--popup-row-padding) 6px;
-  color: var(--text-secondary);
-  font-size: var(--popup-section-size);
-  font-weight: 600;
-  border-top: 1px solid var(--line);
-}
-
 .deviceRow {
   box-sizing: border-box;
   display: flex;
@@ -318,7 +359,9 @@ button.deviceRow:hover {
   opacity: 0.9;
 }
 
-.deviceRow[data-connected] {
+/* Connected, or ready to connect (a Wi-Fi network): not dimmed like a device out of reach. */
+.deviceRow[data-connected],
+.deviceRow[data-available] {
   opacity: 1;
 }
 
@@ -346,9 +389,9 @@ button.deviceRow:hover {
   padding-top: 4px;
 }
 
+/* The list is what shrinks (and scrolls) when a panel reaches the height of its window. */
 .panel > .list {
-  flex: 1;
-  height: auto;
+  flex: 1 1 auto;
   min-height: 0;
 }
 

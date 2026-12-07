@@ -3,13 +3,18 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MuteIcon, SettingsIcon, VolumeIcon } from "../bar/icons";
 import type { VolumeState } from "../types";
+import { percent } from "../i18n/format";
 import { Slider } from "../ui/Slider";
 import styles from "./Popup.module.css";
 
 /** How often the panel re-reads the volume, to follow changes made elsewhere. */
 const REFRESH_MS = 600;
 
-/** Master volume: slider, mute button and a shortcut to the Windows sound settings. */
+/** One notch of the mouse wheel, in volume steps. */
+const WHEEL_STEP = 2;
+
+/** Master volume: slider, mute button and a shortcut to the Windows sound settings. The mouse
+ *  wheel turns it up and down anywhere on the panel. */
 export function VolumePanel() {
   const { t } = useTranslation();
   const [state, setState] = useState<VolumeState>({ level: 0, muted: false });
@@ -43,23 +48,29 @@ export function VolumePanel() {
   };
 
   const shown = state.muted ? 0 : state.level;
+  const silent = state.muted || state.level === 0;
 
   return (
-    <div className={styles.panel}>
+    <div
+      className={styles.panel}
+      onWheel={(event) => {
+        if (event.deltaY) setLevel(Math.min(100, Math.max(0, shown - Math.sign(event.deltaY) * WHEEL_STEP)));
+      }}
+    >
       <div className={styles.panelTitle}>
-        <span className={styles.tile}>{state.muted || state.level === 0 ? <MuteIcon /> : <VolumeIcon />}</span>
         <span className={styles.titleText}>{t("volume.title")}</span>
-        <span className={styles.value}>{shown}</span>
+        <span className={styles.value}>{percent(shown)}</span>
       </div>
       <div className={styles.sliderRow}>
         <button
           type="button"
-          className={styles.iconButton}
+          className={styles.tileButton}
+          data-quiet={silent || undefined}
           aria-label={state.muted ? t("volume.unmute") : t("volume.mute")}
           title={state.muted ? t("volume.unmute") : t("volume.mute")}
           onClick={toggleMute}
         >
-          {state.muted || state.level === 0 ? <MuteIcon /> : <VolumeIcon />}
+          {silent ? <MuteIcon /> : <VolumeIcon />}
         </button>
         <Slider
           value={shown}

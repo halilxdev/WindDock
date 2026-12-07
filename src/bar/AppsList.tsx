@@ -12,7 +12,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { BarButton } from "./BarButton";
 import { MoreIcon } from "./icons";
-import { buildApps, clickApp, openPopup, type AppEntry, type AppMenuPayload } from "./apps";
+import { buildApps, canLaunch, clickApp, openNewWindow, openPopup, type AppEntry, type AppMenuPayload } from "./apps";
 import { useHoverPreview } from "./useHoverPreview";
 import { useIcon } from "./useIcon";
 import { useDockWave } from "./useDockWave";
@@ -26,6 +26,21 @@ const DRAG_THRESHOLD = 6;
 const INTRO_MS = 900;
 /** How long an app may hop before we stop waiting for its window (ms). */
 const LAUNCH_TIMEOUT_MS = 8000;
+
+/** How long a running app hops when asked for one more window, in milliseconds (a single-window
+ *  app would never show it). */
+const NEW_WINDOW_HOP_MS = 1500;
+
+/** The app hopping because one more window was asked for. */
+function useHopOnce() {
+  const [key, setKey] = useState<string | null>(null);
+  useEffect(() => {
+    if (!key) return;
+    const timer = globalThis.setTimeout(() => setKey(null), NEW_WINDOW_HOP_MS);
+    return () => globalThis.clearTimeout(timer);
+  }, [key]);
+  return [key, setKey] as const;
+}
 
 /** The apps being launched: from the click until their first window shows. */
 function useLaunching(entries: AppEntry[]) {
@@ -106,6 +121,7 @@ function AppButton({
   onPointerMove,
   onPointerUp,
   onClick,
+  onNewWindow,
   onContextMenu,
 }: {
   entry: AppEntry;
@@ -116,7 +132,9 @@ function AppButton({
   onPointerDown: (event: PointerEvent<HTMLButtonElement>) => void;
   onPointerMove: (event: PointerEvent<HTMLButtonElement>) => void;
   onPointerUp: (event: PointerEvent<HTMLButtonElement>) => void;
-  onClick: () => void;
+  onClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
+  /** Middle click, as on the Windows taskbar. */
+  onNewWindow: () => void;
   onContextMenu: (event: React.MouseEvent<HTMLButtonElement>) => void;
 }) {
   const icon = useIcon(entry.iconKey);
@@ -149,6 +167,9 @@ function AppButton({
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onClick={onClick}
+      // The middle button must not start scrolling the page.
+      onMouseDown={(event) => event.button === 1 && event.preventDefault()}
+      onAuxClick={(event) => event.button === 1 && onNewWindow()}
       onContextMenu={onContextMenu}
     >
       {icon && <img className={styles.icon} src={icon} alt="" draggable={false} />}
@@ -180,6 +201,14 @@ export function AppsList({ context, windows }: { context: BarContext; windows: W
   useSlide(listRef, dragging?.key);
   useDockWave(listRef, !dragging);
   const [launching, startLaunch] = useLaunching(entries);
+  const [hopping, hop] = useHopOnce();
+  /** One more window of a running app; a closed one is launched as by a click. */
+  const newWindow = (entry: AppEntry) => {
+    if (!canLaunch(entry)) return;
+    if (entry.windows.length === 0) startLaunch(entry.key);
+    else hop(entry.key);
+    openNewWindow(entry);
+  };
   const intro = useIntro();
   const fit = useFittingApps(listRef, entries.length, context.max_apps, context.max_width);
 
@@ -247,8 +276,8 @@ export function AppsList({ context, windows }: { context: BarContext; windows: W
       key: `app-menu:${entry.key}`,
       kind: "app-menu",
       anchor_x: rect.left + rect.width / 2,
-      width: 220,
-      height: entry.windows.length > 0 ? 142 : 98,
+      width: 230,
+      height: 220,
       payload,
     });
   };
@@ -274,15 +303,17 @@ export function AppsList({ context, windows }: { context: BarContext; windows: W
           index={index}
           offset={dragging?.key === entry.key ? dragging.offset : 0}
           dragging={dragging?.key === entry.key}
-          launching={launching.includes(entry.key)}
+          launching={launching.includes(entry.key) || hopping === entry.key}
           onPointerDown={(event) => onPointerDown(event, entry, index)}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
-          onClick={() => {
+          onClick={(event) => {
             if (justDragged.current) return;
+            if (event.shiftKey) return newWindow(entry);
             if (entry.windows.length === 0) startLaunch(entry.key);
             clickApp(entry);
           }}
+          onNewWindow={() => newWindow(entry)}
           onContextMenu={(event) => showMenu(event, entry)}
         />
       ))}

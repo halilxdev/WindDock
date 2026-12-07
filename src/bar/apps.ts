@@ -109,6 +109,14 @@ export function clickApp(entry: Pick<AppEntry, "aumid" | "exe" | "windows">) {
   void invoke("activate_window", { id: target.id });
 }
 
+/** Whether the app can be launched (a window of an unknown program cannot). */
+export const canLaunch = (entry: AppIdentity) => Boolean(entry.exe || entry.aumid);
+
+/** One more window of the app (an app made for a single window just comes forward). */
+export function openNewWindow(entry: AppIdentity) {
+  void invoke("launch_app", { aumid: entry.aumid, exe: entry.exe });
+}
+
 export function openPopup(request: PopupRequest) {
   void invoke("toggle_popup", { request });
 }
