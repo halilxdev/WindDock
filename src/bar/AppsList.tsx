@@ -1,17 +1,53 @@
 import { invoke } from "@tauri-apps/api/core";
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { BarButton } from "./BarButton";
 import { MoreIcon } from "./icons";
 import { buildApps, clickApp, openPopup, type AppEntry, type AppMenuPayload } from "./apps";
 import { useHoverPreview } from "./useHoverPreview";
 import { useIcon } from "./useIcon";
+import { useDockWave } from "./useDockWave";
 import { useSlide } from "../ui/useSlide";
 import type { BarContext, WindowInfo } from "../types";
 import styles from "./AppsList.module.css";
 
 /** Pointer movement (px) before a press becomes a drag. */
 const DRAG_THRESHOLD = 6;
+/** How long the dock takes to assemble itself when it appears (ms). */
+const INTRO_MS = 900;
+/** How long an app may hop before we stop waiting for its window (ms). */
+const LAUNCH_TIMEOUT_MS = 8000;
+
+/** The apps being launched: from the click until their first window shows. */
+function useLaunching(entries: AppEntry[]) {
+  const [launching, setLaunching] = useState<string[]>([]);
+
+  useEffect(() => {
+    setLaunching((keys) => {
+      const waiting = keys.filter((key) => !entries.some((entry) => entry.key === key && entry.windows.length > 0));
+      return waiting.length === keys.length ? keys : waiting;
+    });
+  }, [entries]);
+
+  useEffect(() => {
+    if (launching.length === 0) return;
+    const timer = globalThis.setTimeout(() => setLaunching([]), LAUNCH_TIMEOUT_MS);
+    return () => globalThis.clearTimeout(timer);
+  }, [launching]);
+
+  const start = (key: string) => setLaunching((keys) => (keys.includes(key) ? keys : [...keys, key]));
+  return [launching, start] as const;
+}
+
+/** True for a moment after the first render. */
+function useIntro() {
+  const [intro, setIntro] = useState(true);
+  useEffect(() => {
+    const timer = globalThis.setTimeout(() => setIntro(false), INTRO_MS);
+    return () => globalThis.clearTimeout(timer);
+  }, []);
+  return intro;
+}
 
 interface DragState {
   key: string;
@@ -24,8 +60,10 @@ interface DragState {
 
 function AppButton({
   entry,
+  index,
   offset,
   dragging,
+  launching,
   onPointerDown,
   onPointerMove,
   onPointerUp,
@@ -33,8 +71,10 @@ function AppButton({
   onContextMenu,
 }: {
   entry: AppEntry;
+  index: number;
   offset: number;
   dragging: boolean;
+  launching: boolean;
   onPointerDown: (event: PointerEvent<HTMLButtonElement>) => void;
   onPointerMove: (event: PointerEvent<HTMLButtonElement>) => void;
   onPointerUp: (event: PointerEvent<HTMLButtonElement>) => void;
@@ -54,7 +94,8 @@ function AppButton({
       data-running={entry.windows.length > 0}
       data-minimized={minimized}
       data-dragging={dragging || undefined}
-      style={offset ? { transform: `translateX(${offset}px)` } : undefined}
+      data-launching={launching || undefined}
+      style={{ "--index": index, transform: offset ? `translateX(${offset}px)` : undefined } as CSSProperties}
       data-key={entry.key}
       // A running app shows its preview instead of a tooltip, which would cover it.
       title={entry.windows.length === 0 ? entry.name : undefined}
@@ -99,6 +140,9 @@ export function AppsList({ context, windows }: { context: BarContext; windows: W
   useEffect(() => setPreview(null), [context.app_order, context.pinned]);
   const listRef = useRef<HTMLDivElement>(null);
   useSlide(listRef, dragging?.key);
+  useDockWave(listRef, !dragging);
+  const [launching, startLaunch] = useLaunching(entries);
+  const intro = useIntro();
 
   const shown = preview
     ? preview.flatMap((key) => entries.find((entry) => entry.key === key) ?? [])
@@ -183,17 +227,23 @@ export function AppsList({ context, windows }: { context: BarContext; windows: W
   };
 
   return (
-    <div ref={listRef} className={styles.list}>
+    <div ref={listRef} className={styles.list} data-intro={intro || undefined}>
       {visible.map((entry, index) => (
         <AppButton
           key={entry.key}
           entry={entry}
+          index={index}
           offset={dragging?.key === entry.key ? dragging.offset : 0}
           dragging={dragging?.key === entry.key}
+          launching={launching.includes(entry.key)}
           onPointerDown={(event) => onPointerDown(event, entry, index)}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
-          onClick={() => !justDragged.current && clickApp(entry)}
+          onClick={() => {
+            if (justDragged.current) return;
+            if (entry.windows.length === 0) startLaunch(entry.key);
+            clickApp(entry);
+          }}
           onContextMenu={(event) => showMenu(event, entry)}
         />
       ))}

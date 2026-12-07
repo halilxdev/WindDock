@@ -119,7 +119,7 @@
 }
 
 .shortcut[data-dragging] .shortcutIcon {
-  transform: scale(var(--icon-hover-scale));
+  transform: scale(var(--drag-scale));
   filter: var(--drag-shadow);
 }
 

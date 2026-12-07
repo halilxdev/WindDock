@@ -2,6 +2,8 @@
   position: relative;
   z-index: 1;
   flex: none;
+  /* The whole height of the dock drives the wave (`useDockWave`), and is clickable. */
+  align-self: stretch;
   display: flex;
   align-items: center;
   gap: var(--bar-gap);
@@ -10,10 +12,10 @@
 .app {
   position: relative;
   flex: none;
+  align-self: stretch;
   display: grid;
   place-items: center;
   width: var(--button-size);
-  height: var(--button-size);
   padding: 0;
   border: 0;
   border-radius: var(--slot-radius);
@@ -24,28 +26,52 @@
   transition: transform var(--motion-duration) var(--motion-spring);
 }
 
+.app:focus-visible {
+  outline: none;
+  /* The keyboard gets the same cue as the mouse. */
+  --wave: 1;
+}
+
+/* The dock assembles itself: the icons come in one after the other, once. */
+.list[data-intro] .app {
+  animation: app-in var(--motion-slow) var(--motion-bouncy) backwards;
+  animation-delay: calc(var(--index, 0) * var(--app-stagger));
+}
+
+@keyframes app-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--space-md);
+    scale: 0.6;
+  }
+}
+
 /* The dragged app follows the pointer, with no easing. */
 .app[data-dragging] {
   z-index: 2;
   transition: none;
 }
 
-.app[data-dragging] .icon {
-  transform: translateY(var(--icon-lift)) scale(var(--icon-hover-scale));
-  filter: var(--drag-shadow);
-}
-
-/* Dot under a running app; wider under the active one. */
+/* Dot under a running app; a short line under the active one. */
 .app[data-running="true"]::after {
   content: "";
   position: absolute;
-  bottom: var(--indicator-offset);
+  bottom: calc((100% - var(--button-size)) / 2 + var(--indicator-offset));
   width: var(--indicator-dot);
   height: var(--indicator-height);
   border-radius: var(--indicator-height);
   background: var(--indicator-color);
   opacity: 0.7;
-  transition: width var(--motion-duration) var(--motion-spring);
+  transition:
+    width var(--motion-duration) var(--motion-spring),
+    opacity var(--motion-duration) ease;
+  animation: dot-in var(--motion-slow) var(--motion-bouncy);
+}
+
+@keyframes dot-in {
+  from {
+    scale: 0;
+  }
 }
 
 .app[data-active="true"]::after {
@@ -58,33 +84,83 @@
   opacity: var(--minimized-opacity);
 }
 
+/* The icon grows from its bottom edge, by its share of the wave (`--wave`, 0 to 1). */
 .icon {
   width: var(--icon-size);
   height: var(--icon-size);
   object-fit: contain;
   pointer-events: none;
-  /* The icon grows from its bottom edge under the mouse, like the macOS Dock. */
   transform-origin: 50% 100%;
+  transform: translateY(calc(var(--wave, 0) * var(--icon-lift)))
+    scale(calc(1 + var(--wave, 0) * (var(--icon-hover-scale) - 1)));
   transition:
     transform var(--motion-duration) var(--motion-spring),
     filter var(--motion-duration) ease,
     opacity var(--motion-duration) ease;
 }
 
-.app:hover .icon {
-  transform: translateY(var(--icon-lift)) scale(var(--icon-hover-scale));
+/* While the wave follows the pointer: short and without overshoot, or it would wobble. */
+.list[data-waving] .icon {
+  transition:
+    transform var(--wave-follow) ease-out,
+    filter var(--motion-duration) ease,
+    opacity var(--motion-duration) ease;
 }
 
 .app:active .icon {
-  transform: scale(var(--button-press-scale));
+  transform: translateY(calc(var(--wave, 0) * var(--icon-lift) / 2))
+    scale(calc((1 + var(--wave, 0) * (var(--icon-hover-scale) - 1)) * var(--button-press-scale)));
+}
+
+.app[data-dragging] .icon {
+  transform: translateY(var(--icon-lift)) scale(var(--drag-scale));
+  filter: var(--drag-shadow);
+}
+
+/* Being launched: it hops until its window shows. */
+.app[data-launching] .icon {
+  animation: hop var(--bounce-duration) infinite;
+}
+
+@keyframes hop {
+  0% {
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+  }
+  45% {
+    translate: 0 var(--bounce-height);
+    animation-timing-function: cubic-bezier(0.32, 0, 0.67, 0);
+  }
+  90%,
+  100% {
+    translate: 0 0;
+  }
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.45;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .app,
-  .app::after {
+  .app::after,
+  .app[data-running="true"]::after,
+  .list[data-intro] .app,
+  .icon {
     transition: none;
+    animation: none;
   }
-  .app:active {
+  /* No wave: a plain brightening says which icon is under the mouse. */
+  .app:hover .icon,
+  .app:focus-visible .icon {
+    filter: brightness(1.2);
+  }
+  .app:active .icon {
     transform: none;
+  }
+  .app[data-launching] .icon {
+    animation: breathe var(--bounce-duration) ease-in-out infinite;
   }
 }

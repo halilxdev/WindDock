@@ -13,14 +13,34 @@
   box-sizing: border-box;
   border-radius: var(--bar-radius);
   border: 1px solid transparent;
+  /* The first layer is the light that follows the pointer (`usePointerLight`). */
   background:
+    radial-gradient(
+      circle var(--light-radius) at var(--light-x, 50%) var(--light-y, 0px),
+      rgb(var(--light-rgb) / calc(var(--light-strength) * var(--light-surface-alpha))),
+      transparent
+    ),
     var(--bar-sheen),
     color-mix(in srgb, var(--bar-tint) calc(var(--bar-opacity) * 100%), transparent);
   box-shadow: var(--bar-inner-shadow), var(--bar-drop-shadow);
   transform-origin: 50% 100%;
   transition:
     opacity var(--dock-duration) ease,
-    transform var(--dock-duration) var(--motion-spring);
+    transform var(--dock-duration) var(--motion-spring),
+    --light-strength var(--light-fade) ease;
+  /* At start-up the dock rises into place. */
+  animation: dock-in var(--motion-slow) var(--motion-out) backwards;
+}
+
+@keyframes dock-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--dock-slide);
+  }
+}
+
+.bar[data-lit] {
+  --light-strength: 1;
 }
 
 /* A part of the dock that comes and goes (the media player): it opens to its width and fades in,
@@ -90,20 +110,30 @@
   .bar,
   .bar[data-hidden] {
     transition: opacity var(--dock-duration) ease;
+    animation: none;
   }
   .bar[data-hidden] {
     transform: none;
   }
+  .bar[data-lit] {
+    --light-strength: 0;
+  }
 }
 
-/* The 1 px rim of the glass: it catches the light at two opposite corners. */
+/* The 1 px rim of the glass: it catches the light at two opposite corners, and the pointer. */
 .bar::before {
   content: "";
   position: absolute;
   inset: -1px;
   padding: 1px;
   border-radius: inherit;
-  background: var(--bar-ring);
+  background:
+    radial-gradient(
+      circle var(--light-radius) at var(--light-x, 50%) var(--light-y, 0px),
+      rgb(var(--light-rgb) / calc(var(--light-strength) * var(--light-rim-alpha))),
+      transparent
+    ),
+    var(--bar-ring);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);

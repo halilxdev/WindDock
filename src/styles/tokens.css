@@ -17,6 +17,13 @@
  * translucent film over the wallpaper, lifted by its rim and a soft inner shade.)
  */
 
+/* Strength of the light on the glass (0 to 1). Registered so that it can be animated. */
+@property --light-strength {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 /* ---------------------------------------------------------------- 1. Primitives */
 :root {
   /* Spacing scale */
@@ -80,6 +87,11 @@
   /* Motion */
   --motion-duration: 180ms;
   --motion-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* A real spring (one soft overshoot), for the few moments that should feel alive. */
+  --motion-bouncy: linear(0, 0.12 5%, 0.43 11%, 0.84 20%, 1.03 28%, 1.09 34%, 1.08 40%, 1.01 54%, 0.99 66%, 1);
+  /* Fast start, soft landing, no overshoot: things that open. */
+  --motion-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-slow: 360ms;
 }
 
 /* ---------------------------------------------------------------- 2. Roles */
@@ -193,9 +205,28 @@
   /* A part of the dock opening or closing: fast start, soft landing, no overshoot. */
   --collapse-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --dock-slide: 26px;
-  /* Hover: how much an icon grows under the mouse. */
-  --icon-hover-scale: 1.22;
+  /* The wave under the mouse: how much the icon grows and rises at its centre, and how many
+     icon slots around it share the effect (0 = only the hovered icon). */
+  --icon-hover-scale: 1.5;
   --icon-lift: -4px;
+  --icon-wave-radius: 2.2;
+  /* How fast the wave follows the pointer. */
+  --wave-follow: 90ms;
+  /* An icon lifted by drag and drop. */
+  --drag-scale: 1.22;
+  /* An app being launched hops until its window shows. */
+  --bounce-height: -12px;
+  --bounce-duration: 640ms;
+  /* Delay between two icons when the dock assembles itself. */
+  --app-stagger: 28ms;
+  /* Light on the glass: it follows the pointer, only while it is over the dock or a widget.
+     `--light-rgb` is a colour without `rgb()`; an alpha of 0 turns the effect off. */
+  --light-rgb: 255 255 255;
+  --light-radius: 150px;
+  --light-rim-alpha: 0.7;
+  /* The glow on the glass itself follows the rim. */
+  --light-surface-alpha: calc(var(--light-rim-alpha) * 0.1);
+  --light-fade: 420ms;
   /* Under an icon lifted by drag and drop (dock, Start screen). */
   --drag-shadow: drop-shadow(0 8px 10px rgb(0 0 0 / 0.35));
 

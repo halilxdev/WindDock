@@ -566,3 +566,10 @@ hwnd:N`.
 - **Décision** : les vraies pages React, une fausse API Tauri (données inventées, aucune marque, aucun réseau, horloge fixe) et des captures par Edge ou Chrome sans fenêtre, pilotés par le protocole DevTools. Aucune dépendance ajoutée. Rien n'entre dans l'application.
 - **Usage** : `node node_modules/vite/bin/vite.js build --config tools/preview/vite.config.mjs` puis `node tools/preview/shot.mjs <dossier> [préfixe...]` ; la liste des vues est dans `tools/preview/shots.mjs`.
 - **Limites** : pas de vraie fenêtre Windows (flou du Démarrer simulé, DPI réels et branchement à chaud non testés). Vite ne gère pas les chemins réseau (`\\wsl.localhost`) : depuis WSL, construire à partir d'une copie sur un disque Windows.
+
+## 2026-12-08 : « graphite vivant » : vague, reflet sur le verre, rebond au lancement
+- **Choix du mainteneur** parmi trois directions (finitions seulement, nouvelle identité) : garder « graphite profond » et le rendre vivant. Principe : **calme au repos, vivant sous la souris** ; aucun halo ni mouvement permanent.
+- **Vague** (`useDockWave`) : chaque bouton d'app reçoit `--wave` (0 à 1) selon sa distance au pointeur ; seuls des `transform` changent, donc ni mise en page ni fenêtre redimensionnée. Réglages de thème : `--icon-hover-scale` (1,5), `--icon-wave-radius` (2,2 emplacements ; 0 = seule l'icône survolée). Aux valeurs par défaut les voisines ne se chevauchent pas et débordent de quelques pixels au-dessus du dock, dans la marge d'ombre de la fenêtre ; avec de grandes icônes, la vague est réduite pour ne jamais être coupée.
+- **Reflet** (`usePointerLight`) : `--light-x/y` suivent le pointeur sur le dock et les widgets, `--light-strength` (déclarée avec `@property`) fait le fondu. Du CSS seul, aucune capture d'écran. `--light-rim-alpha: 0` l'éteint.
+- **Autres** : l'app lancée rebondit jusqu'à l'apparition de sa fenêtre (8 s au plus), le dock s'assemble au démarrage, les boutons d'apps prennent toute la hauteur du dock (cible plus facile).
+- **Animations réduites** (réglage Windows) : ni vague, ni reflet, ni rebond ; un éclaircissement et un battement discret les remplacent.

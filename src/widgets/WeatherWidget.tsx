@@ -6,6 +6,7 @@ import type { WidgetContext } from "../types";
 import { fetchWeather, type Weather } from "./weather";
 import { SkyIcon } from "./weatherIcons";
 import { useDockVisible } from "../bar/useDockVisible";
+import { usePointerLight } from "../ui/usePointerLight";
 import styles from "./WeatherWidget.module.css";
 
 /** How often the weather is read again, in milliseconds (Open-Meteo updates every 15 min). */
@@ -42,6 +43,7 @@ export function WeatherWidget() {
   const [weather, setWeather] = useState<Weather | null>(null);
   const [failed, setFailed] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  usePointerLight(root);
 
   useEffect(() => {
     setWeather(null);

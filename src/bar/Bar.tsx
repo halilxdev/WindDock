@@ -10,6 +10,7 @@ import { MediaSection, useMedia } from "./MediaSection";
 import { ConfigIssueButton, StartSection, SystemSection } from "./sections";
 import { useConfigIssues } from "../useConfigIssues";
 import { useUpdateStatus } from "../update/useUpdate";
+import { usePointerLight } from "../ui/usePointerLight";
 import { UpdateButton } from "./UpdateButton";
 import type { BarContext, BarElement, WindowInfo } from "../types";
 import styles from "./Bar.module.css";
@@ -42,6 +43,7 @@ export function Bar() {
   const context = useBarContext();
   const windows = useWindows();
   const barRef = useContentWidth<HTMLDivElement>();
+  usePointerLight(barRef);
   const issues = useConfigIssues();
   const [update] = useUpdateStatus();
   const visible = useDockVisible(context?.auto_hide);

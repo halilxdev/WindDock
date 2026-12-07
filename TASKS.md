@@ -24,7 +24,7 @@ Décision du mainteneur (2026-12-05) : **pas de deadline, la qualité d'abord.**
 - [ ] **« Graphite vivant »** (demande du mainteneur, 2026-12-07 : rendre WindDock beau au point de donner envie de l'installer, animations comprises, travail de nuit en autonomie) : direction choisie, « calme au repos, vivant sous la souris » ; ajouts autorisés : galerie de thèmes, écran de bienvenue, visuels du README. Branche `design/graphite-vivant`, un commit par amélioration. **Tout est à valider visuellement.**
   - Responsable : Claude Code / claude-sonnet-5-5
   - [x] Banc d'aperçu (`tools/preview/`) : les vraies pages avec de fausses données, captures par Edge sans fenêtre
-  - [ ] Signature : vague d'agrandissement, reflet sur le verre, rebond au lancement
+  - [x] Signature : vague d'agrandissement, reflet sur le verre, rebond au lancement, assemblage du dock au démarrage : code en place, vérifié par captures, **à tester**
   - [ ] Animations : pop-ups, Démarrer, réglages, lecteur
   - [ ] Défauts vus à l'écran : débordement sur écran étroit, pop-ups décalés de 16 px, vide du lecteur, titres tronqués
   - [ ] Galerie de thèmes et thèmes livrés

@@ -17,6 +17,9 @@ const NUMBERS = [
   { key: "--bar-height-portrait", label: "heightPortrait", min: 48, max: 120, step: 1, unit: "px" },
   { key: "--icon-size", label: "iconSize", min: 24, max: 64, step: 1, unit: "px" },
   { key: "--icon-size-portrait", label: "iconSizePortrait", min: 20, max: 56, step: 1, unit: "px" },
+  // 1 = no magnification, 0 = no reflection.
+  { key: "--icon-hover-scale", label: "magnification", min: 1, max: 1.7, step: 0.05, unit: "" },
+  { key: "--light-rim-alpha", label: "reflection", min: 0, max: 1, step: 0.05, unit: "" },
 ] as const;
 
 /** Wait this long after the last change before saving (the dock follows each save). */
