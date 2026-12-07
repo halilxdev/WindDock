@@ -48,7 +48,7 @@ export interface WindowInfo {
 export interface PopupRequest {
   /** Asking again for the same key closes the popup. */
   key: string;
-  kind: "app-menu" | "apps-overflow" | "volume" | "bluetooth" | "network" | "start" | "search" | "config-issues" | "update";
+  kind: "app-menu" | "apps-overflow" | "volume" | "bluetooth" | "network" | "start" | "search" | "config-issues" | "update" | "calendar";
   /** Horizontal centre of the clicked button, in CSS pixels from the left of its bar. */
   anchor_x: number;
   width: number;

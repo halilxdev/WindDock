@@ -65,7 +65,7 @@ Fichier : `%APPDATA%\com.winddock.app\config.json` (rechargé à chaud : toute m
 
 - `main.tsx` : une seule page pour toutes les fenêtres ; le label `popup` affiche `popup/Popup`, les autres `bar/Bar`.
 - `bar/Bar.tsx` : les éléments de la barre, séparés par des lignes verticales. `bar/sections.tsx` : Démarrer (la recherche se fait dans le pop-up Démarrer), système (anneaux de batterie Bluetooth au-dessus des boutons Wi-Fi / Bluetooth / Volume). `bar/AppsList.tsx` + `bar/apps.ts` : regroupement des fenêtres par app, épinglées, ordre, glisser-déposer, bouton « plus ». `bar/icons.tsx` : icônes SVG. `bar/BarButton.tsx` : bouton verre.
-- `popup/` : `Popup` (reçoit le contenu demandé), `AppMenu` (clic droit), `OverflowList` (apps au-delà de `max_apps`), `StartScreen` (Démarrer plein écran : recherche, fenêtres ouvertes avec miniatures, actions), `SearchMenu` (aussi intégré à `StartScreen`), `VolumePanel`, `BluetoothPanel`, `NetworkPanel` (+ `Switch`, `usePolled`).
+- `popup/` : `Popup` (reçoit le contenu demandé), `AppMenu` (clic droit), `OverflowList` (apps au-delà de `max_apps`), `StartScreen` (Démarrer plein écran : recherche, fenêtres ouvertes avec miniatures, actions), `SearchMenu` (aussi intégré à `StartScreen`), `VolumePanel`, `BluetoothPanel`, `NetworkPanel` (+ `Switch`, `usePolled`), `CalendarPanel` (clic sur l'horloge, `bar/useNow.ts` partagé avec elle).
 - Ordre des apps : `bar/order.ts` (logique pure, commune au dock et au Démarrer), `ui/useSlide.ts` (animation de glissement partagée), `popup/useGridReorder.ts` (glisser-déposer des épinglées du Démarrer, sur plusieurs lignes).
 - `i18n/` : `fr.json`, `en.json` (langue de Windows).
 

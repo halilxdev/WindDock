@@ -321,6 +321,9 @@
   --popup-input-height: 30px;
   --popup-title-size: var(--font-md);
   --popup-tile-size: 26px;
+  /* Calendar popup */
+  --calendar-time-size: 30px;
+  --calendar-day-size: 30px;
   /* Popups round like the dock, but never so much that a pill-shaped theme eats the corners. */
   --popup-radius: min(var(--bar-radius), 24px);
   /* A popup rises from its button as it opens. */

@@ -8,6 +8,7 @@ import { OverflowList } from "./OverflowList";
 import { SearchMenu } from "./SearchMenu";
 import { StartScreen } from "./StartScreen";
 import { BluetoothPanel } from "./BluetoothPanel";
+import { CalendarPanel } from "./CalendarPanel";
 import { ConfigIssuesPanel } from "./ConfigIssuesPanel";
 import { NetworkPanel } from "./NetworkPanel";
 import { UpdatePanel } from "./UpdatePanel";
@@ -87,6 +88,7 @@ export function Popup() {
         {content.kind === "network" && <NetworkPanel />}
         {content.kind === "config-issues" && <ConfigIssuesPanel />}
         {content.kind === "update" && <UpdatePanel />}
+        {content.kind === "calendar" && <CalendarPanel />}
         {content.kind === "apps-overflow" && (
           <OverflowList payload={content.payload as OverflowPayload} />
         )}

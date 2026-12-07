@@ -24,6 +24,8 @@ export const SHOTS = [
   { name: "popup-search", query: "scene=popup&kind=search&anchor=Start", width: 1500, height: 640 },
   { name: "popup-overflow", query: "scene=popup&kind=apps-overflow&anchor=Browser", ...popup },
   { name: "popup-issues", query: "scene=popup&kind=config-issues&issues=1&anchor=Wi-Fi", ...popup },
+  { name: "popup-calendar", query: "scene=popup&kind=calendar", width: 1500, height: 640 },
+  { name: "popup-calendar-fr", query: "scene=popup&kind=calendar&lang=fr&anchor=Afficher le calendrier", width: 1500, height: 640 },
   { name: "popup-update", query: "scene=popup&kind=update&update=1&anchor=Wi-Fi", ...popup },
   { name: "hover", query: "scene=hover", ...popup },
   { name: "start", query: "scene=start&windows=1", width: 1600, height: 900 },

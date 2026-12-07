@@ -29,6 +29,7 @@ Pick one by looking, in the settings. Or start from any of them and make yours i
 - **Start screen** (Windows key or Start button): keyboard search, open windows as pictures (with their tab count, close in one click), pinned and most used apps, power actions.
 - **Media player** in the dock (title, cover, play / pause, previous / next).
 - **Volume, Bluetooth and Wi-Fi**: quick popups, battery of connected Bluetooth devices.
+- **Calendar** a click away on the clock.
 - **Hidden dock** (per monitor): it only shows up when the mouse touches the bottom of the screen. The dock also steps aside for full-screen apps (video, games).
 - **Movable dock**: drag it horizontally, it snaps to the centre, its position is remembered per monitor.
 - **Weather widget** attached to the dock (Open-Meteo data, only the chosen city is sent), compact on small screens.

@@ -285,9 +285,47 @@
   /* Same space between the text and the dock edge as between the separator and the text:
      separator margin + gap, minus what the dock already keeps on its side. */
   padding: 0 max(0px, calc(var(--section-gap) + var(--bar-gap) - var(--bar-padding))) 0 0;
+  border: 0;
+  background: transparent;
   color: var(--bar-icon-color);
+  font: inherit;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+/* The plate under the time on hover: wider than the text without moving it. */
+.clockFace {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 calc(var(--space-sm) * -1);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--slot-radius);
+  transition:
+    background var(--motion-duration) var(--motion-spring),
+    scale var(--motion-duration) var(--motion-spring);
+}
+
+button.clock:hover .clockFace {
+  background: var(--button-hover-bg);
+}
+
+button.clock:active .clockFace {
+  scale: 0.96;
+}
+
+button.clock:focus-visible {
+  outline: none;
+}
+
+button.clock:focus-visible .clockFace {
+  box-shadow: var(--focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clockFace {
+    transition: none;
+  }
 }
 
 .clockTime {

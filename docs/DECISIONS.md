@@ -619,3 +619,7 @@ hwnd:N`.
 - **Conséquence** : la surveillance du clic à côté (`popup_guard.rs`) ne voit pas les clics dans la zone transparente ; la page les reçoit et ferme le pop-up. Le clic n'est pas transmis à la fenêtre derrière.
 - **Exceptions** : la recherche garde toute sa hauteur (son champ ne doit pas bouger quand les résultats changent) et le Démarrer est plein écran.
 - **Menu des applis** : « Nouvelle fenêtre » lance de nouveau le programme (`launch_app`) ; une appli à fenêtre unique revient simplement au premier plan. Pas de liste des fenêtres dans le menu : l'aperçu au survol la donne déjà.
+
+## 2026-12-08 : un calendrier sur l'horloge
+- **Pourquoi** : dans Windows, cliquer sur l'heure montre le calendrier ; l'horloge du dock ne faisait rien.
+- **Choix** : le pop-up partagé (`calendar`), six semaines toujours affichées pour que ses flèches ne bougent pas, premier jour de la semaine de la région Windows (`Intl.Locale`, lundi à défaut), langue de l'interface pour les noms. Lecture seule : ni événements ni notifications.

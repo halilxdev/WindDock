@@ -1,5 +1,6 @@
 {
   "bar": {
+    "clock": "Afficher le calendrier",
     "start": "Démarrer",
     "apps": {
       "more": "Autres applications"
@@ -24,6 +25,12 @@
     "mute": "Couper le son",
     "unmute": "Réactiver le son",
     "settings": "Paramètres du son"
+  },
+  "calendar": {
+    "previous": "Mois précédent",
+    "next": "Mois suivant",
+    "today": "Revenir à aujourd'hui",
+    "settings": "Paramètres de date et heure"
   },
   "menu": {
     "newWindow": "Nouvelle fenêtre",

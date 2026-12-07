@@ -26,6 +26,7 @@ const SIZES: Record<string, [number, number]> = {
   "apps-overflow": [260, 136],
   "config-issues": [340, 320],
   update: [340, 420],
+  calendar: [280, 440],
   search: [400, 500],
 };
 
@@ -134,6 +135,7 @@ function dockButton(label: string): Element | null {
   return (
     dock?.contentDocument?.querySelector(`[aria-label="${label}"]`) ??
     dock?.contentDocument?.querySelector(`[aria-label^="${label}"]`) ??
+    dock?.contentDocument?.querySelector(`[title="${label}"]`) ??
     null
   );
 }
@@ -217,7 +219,7 @@ async function main() {
     if (scene === "popup") {
       const kind = get("kind", "volume");
       const [width, height] = SIZES[kind] ?? [280, 200];
-      const labels: Record<string, string> = { volume: "Volume", bluetooth: "Bluetooth", network: "Wi-Fi", "app-menu": "Browser" };
+      const labels: Record<string, string> = { volume: "Volume", bluetooth: "Bluetooth", network: "Wi-Fi", "app-menu": "Browser", calendar: "Show the calendar" };
       const node = over(get("anchor", labels[kind] ?? "Volume"), { window: "popup", kind }, width, height);
       if (node) await loaded(node);
     }

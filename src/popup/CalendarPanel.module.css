@@ -1,0 +1,103 @@
+/* The calendar popup: the time and date of today, then one month. */
+.now {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-xs) var(--popup-row-padding) var(--space-sm);
+  border-bottom: 1px solid var(--line);
+}
+
+.time {
+  font-size: var(--calendar-time-size);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.date {
+  color: var(--text-secondary);
+}
+
+.date::first-letter {
+  text-transform: uppercase;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.month {
+  flex: 1;
+  padding: var(--space-xs) var(--popup-row-padding);
+  border: 0;
+  border-radius: var(--slot-radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: default;
+}
+
+.month::first-letter {
+  text-transform: uppercase;
+}
+
+.month:hover {
+  background: var(--button-hover-bg);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
+  row-gap: 2px;
+}
+
+.weekday {
+  color: var(--text-muted);
+  font-size: var(--popup-detail-size);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+/* A month comes from the side of the arrow used. */
+.grid[data-month] {
+  animation: month-in var(--motion-slow) var(--motion-out);
+}
+
+@keyframes month-in {
+  from {
+    opacity: 0;
+    translate: calc(var(--slide, 1) * var(--space-lg)) 0;
+  }
+}
+
+.day {
+  display: grid;
+  place-items: center;
+  width: var(--calendar-day-size);
+  height: var(--calendar-day-size);
+  border-radius: 50%;
+  font-variant-numeric: tabular-nums;
+}
+
+.day[data-outside] {
+  color: var(--text-muted);
+  opacity: 0.55;
+}
+
+.day[aria-current="date"] {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  font-weight: 600;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grid[data-month] {
+    animation: none;
+  }
+}

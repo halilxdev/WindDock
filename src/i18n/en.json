@@ -1,5 +1,6 @@
 {
   "bar": {
+    "clock": "Show the calendar",
     "start": "Start",
     "apps": {
       "more": "More apps"
@@ -24,6 +25,12 @@
     "mute": "Mute",
     "unmute": "Unmute",
     "settings": "Sound settings"
+  },
+  "calendar": {
+    "previous": "Previous month",
+    "next": "Next month",
+    "today": "Back to today",
+    "settings": "Date and time settings"
   },
   "menu": {
     "newWindow": "New window",
