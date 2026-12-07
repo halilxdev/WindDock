@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import type { WidgetContext } from "../types";
 import { fetchWeather, type Weather } from "./weather";
 import { SkyIcon } from "./weatherIcons";
+import { openDockMenu } from "../bar/apps";
 import { useDockVisible } from "../bar/useDockVisible";
 import { usePointerLight } from "../ui/usePointerLight";
 import styles from "./WeatherWidget.module.css";
@@ -95,6 +96,7 @@ export function WeatherWidget() {
       onClick={() => {
         if (!place) void invoke("open_settings");
       }}
+      onContextMenu={openDockMenu}
     >
       {!place ? (
         <>

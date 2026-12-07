@@ -12,7 +12,7 @@ use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindo
 use windows::Win32::Foundation::RECT;
 
 use crate::bars::{self, Placement};
-use crate::{appbar, backdrop, popup_guard};
+use crate::{appbar, backdrop, popup_guard, widgets};
 
 const LABEL: &str = "popup";
 /// Free space between a bar and the popup above it (logical pixels).
@@ -191,7 +191,11 @@ fn show(
         return Ok(());
     }
 
-    let geometry = bars::geometry(app, bar.label()).context("unknown bar geometry")?;
+    // `bar` may also be a widget: its popup is anchored to it and belongs to its dock.
+    let (geometry, owner) = bars::geometry(app, bar.label())
+        .map(|geometry| (geometry, bar.label().to_string()))
+        .or_else(|| widgets::geometry(app, bar))
+        .context("unknown bar geometry")?;
     let scale = geometry.scale;
     let width = (request.width * scale).round() as i32;
     let height = (request.height * scale).round() as i32;
@@ -216,7 +220,7 @@ fn show(
     };
 
     if let Ok(mut origin) = state.origin.lock() {
-        *origin = Some((bar.label().to_string(), request.anchor_x));
+        *origin = Some((owner, request.anchor_x));
     }
     let content = PopupContent {
         key: request.key,

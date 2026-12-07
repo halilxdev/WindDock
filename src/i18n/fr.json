@@ -38,7 +38,9 @@
     "pin": "Épingler à la barre",
     "unpin": "Détacher de la barre",
     "close": "Fermer la fenêtre",
-    "closeAll": "Fermer toutes les fenêtres"
+    "closeAll": "Fermer toutes les fenêtres",
+    "taskManager": "Gestionnaire des tâches",
+    "settings": "Réglages de WindDock"
   },
   "bluetooth": {
     "title": "Bluetooth",

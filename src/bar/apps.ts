@@ -1,4 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
+import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
+import type { MouseEvent } from "react";
 import type { PinnedApp, PopupRequest, WindowInfo } from "../types";
 import { byOrder } from "./order";
 
@@ -119,6 +121,20 @@ export function openNewWindow(entry: AppIdentity) {
 
 export function openPopup(request: PopupRequest) {
   void invoke("toggle_popup", { request });
+}
+
+/** Right click on the dock or a widget, away from the app buttons (they have their own menu). */
+export function openDockMenu(event: MouseEvent<HTMLElement>) {
+  if (event.defaultPrevented) return;
+  event.preventDefault();
+  openPopup({
+    key: `dock-menu:${getCurrentWebviewWindow().label}`,
+    kind: "dock-menu",
+    anchor_x: event.clientX,
+    width: 250,
+    height: 140,
+    payload: null,
+  });
 }
 
 /** Payload of the `app-menu` popup. */

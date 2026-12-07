@@ -38,7 +38,9 @@
     "pin": "Pin to the bar",
     "unpin": "Unpin from the bar",
     "close": "Close window",
-    "closeAll": "Close all windows"
+    "closeAll": "Close all windows",
+    "taskManager": "Task Manager",
+    "settings": "WindDock settings"
   },
   "bluetooth": {
     "title": "Bluetooth",

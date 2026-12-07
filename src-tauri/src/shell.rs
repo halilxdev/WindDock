@@ -23,6 +23,13 @@ pub fn open_target(target: String) -> Result<(), String> {
     Ok(())
 }
 
+/// Opens the Task Manager of the Windows folder (not any `Taskmgr.exe` found on the PATH).
+#[tauri::command]
+pub fn open_task_manager() {
+    let windows = std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".into());
+    shell_open(&format!(r"{windows}\System32\Taskmgr.exe"));
+}
+
 /// ShellExecute "open" on `target` (a URL, a path, or `shell:AppsFolder\<AppUserModelID>`).
 pub fn shell_open(target: &str) {
     let wide: Vec<u16> = target.encode_utf16().chain(std::iter::once(0)).collect();

@@ -58,6 +58,12 @@ export const CloseIcon = (p: SVGProps<SVGSVGElement>) => (
   </Icon>
 );
 
+export const ActivityIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="M3 12.5h4l2.5-6 4.5 11 2.5-5H21" />
+  </Icon>
+);
+
 export const SearchIcon = (p: SVGProps<SVGSVGElement>) => (
   <Icon {...p}>
     <circle cx="11" cy="11" r="6.5" />

@@ -623,3 +623,8 @@ hwnd:N`.
 ## 2026-12-08 : un calendrier sur l'horloge
 - **Pourquoi** : dans Windows, cliquer sur l'heure montre le calendrier ; l'horloge du dock ne faisait rien.
 - **Choix** : le pop-up partagé (`calendar`), six semaines toujours affichées pour que ses flèches ne bougent pas, premier jour de la semaine de la région Windows (`Intl.Locale`, lundi à défaut), langue de l'interface pour les noms. Lecture seule : ni événements ni notifications.
+
+## 2026-12-08 : un menu au clic droit sur le dock et le widget
+- **Pourquoi** : WindDock remplace la barre des tâches, où le clic droit ouvre le Gestionnaire des tâches ; le dock ne répondait pas au clic droit hors des applis.
+- **Choix** : le pop-up partagé (`dock-menu`) avec « Gestionnaire des tâches » (celui du dossier Windows, `open_task_manager`) et « Réglages de WindDock ». Le widget a le même menu (règle dock ⇄ widgets) : les pop-ups peuvent s'ancrer à un widget, et gardent alors son dock affiché.
+- **Écarté** : « Afficher le bureau » (il faudrait simuler `Win+D`, avec le risque d'interférer avec la capture de la touche Windows).

@@ -132,6 +132,7 @@ pub fn run() {
             hover_preview::hide_hover_preview,
             window_tracker::close_window,
             shell::launch_app,
+            shell::open_task_manager,
             shell::open_target,
             bug_report::bug_report_info,
             window_tracker::list_windows,

@@ -18,7 +18,7 @@ use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
 use windows::Win32::Foundation::{POINT, RECT};
 
 use crate::appbar;
-use crate::bars::{self, Placement};
+use crate::bars::{self, BarGeometry, Placement};
 use crate::config::{Config, Place, WeatherWidget, WidgetAnchor};
 use crate::monitors::MonitorInfo;
 
@@ -102,15 +102,35 @@ fn limits(item: &Item) -> (i32, i32, i32) {
 /// Read from the dock window itself, not from where it was asked to go: whatever moved it last
 /// (a theme change, the shell, a drag), the widget lines up with the dock as it really is.
 fn dock_rect(app: &AppHandle, item: &Item) -> Option<RECT> {
-    let window = app.get_webview_window(&item.bar)?;
+    visible_rect(
+        &app.get_webview_window(&item.bar)?,
+        item.monitor.scale_factor,
+    )
+}
+
+/// What a dock or widget window shows (physical pixels): the window without its shadow room.
+fn visible_rect(window: &WebviewWindow, scale: f64) -> Option<RECT> {
     let (position, size) = (window.outer_position().ok()?, window.outer_size().ok()?);
-    let space = bars::shadow_space(item.monitor.scale_factor);
+    let space = bars::shadow_space(scale);
     Some(RECT {
         left: position.x + space,
         top: position.y + space,
         right: position.x + size.width as i32 - space,
         bottom: position.y + size.height as i32 - space,
     })
+}
+
+/// Where a popup opened from the widget `window` goes (over it, as over a dock), and the dock
+/// it belongs to, which stays on screen meanwhile.
+pub fn geometry(app: &AppHandle, window: &WebviewWindow) -> Option<(BarGeometry, String)> {
+    let item = item(app, window.label())?;
+    let geometry = BarGeometry {
+        rect: visible_rect(window, item.monitor.scale_factor)?,
+        scale: item.monitor.scale_factor,
+        monitor: bars::monitor_rect(&item.monitor),
+        monitor_id: item.monitor.id,
+    };
+    Some((geometry, item.bar))
 }
 
 /// A widget of the dock `bar` is being dragged: the hidden dock must stay meanwhile.

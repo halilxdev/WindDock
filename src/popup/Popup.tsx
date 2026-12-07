@@ -10,6 +10,7 @@ import { StartScreen } from "./StartScreen";
 import { BluetoothPanel } from "./BluetoothPanel";
 import { CalendarPanel } from "./CalendarPanel";
 import { ConfigIssuesPanel } from "./ConfigIssuesPanel";
+import { DockMenu } from "./DockMenu";
 import { NetworkPanel } from "./NetworkPanel";
 import { UpdatePanel } from "./UpdatePanel";
 import { VolumePanel } from "./VolumePanel";
@@ -89,6 +90,7 @@ export function Popup() {
         {content.kind === "config-issues" && <ConfigIssuesPanel />}
         {content.kind === "update" && <UpdatePanel />}
         {content.kind === "calendar" && <CalendarPanel />}
+        {content.kind === "dock-menu" && <DockMenu />}
         {content.kind === "apps-overflow" && (
           <OverflowList payload={content.payload as OverflowPayload} />
         )}

@@ -300,7 +300,7 @@ pub fn bar_context(
     state.contexts.lock().ok()?.get(window.label()).cloned()
 }
 
-fn monitor_rect(m: &MonitorInfo) -> RECT {
+pub fn monitor_rect(m: &MonitorInfo) -> RECT {
     RECT {
         left: m.x,
         top: m.y,

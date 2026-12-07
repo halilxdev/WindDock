@@ -4,6 +4,7 @@ import { useContentWidth } from "./useContentWidth";
 import { useDockDrag } from "./useDockDrag";
 import { useDockVisible } from "./useDockVisible";
 import { useWindows } from "./useWindows";
+import { openDockMenu } from "./apps";
 import { AppsList } from "./AppsList";
 import { Clock } from "./Clock";
 import { MediaSection, useMedia } from "./MediaSection";
@@ -75,6 +76,7 @@ export function Bar() {
       data-position={context?.position}
       data-hidden={!visible || undefined}
       data-dragging={drag.dragging || undefined}
+      onContextMenu={openDockMenu}
     >
       {elements.map((element, index) =>
         element === "media" ? (
