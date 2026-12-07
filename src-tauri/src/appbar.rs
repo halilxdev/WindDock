@@ -206,6 +206,22 @@ pub fn is_shown(hwnd: HWND) -> bool {
     unsafe { IsWindowVisible(hwnd).as_bool() }
 }
 
+/// Puts a window above the other topmost ones, without showing or activating it.
+pub fn raise_window(hwnd: HWND) {
+    // SAFETY: `hwnd` is a live window of this process; only its z-order changes.
+    unsafe {
+        let _ = SetWindowPos(
+            hwnd,
+            Some(HWND_TOPMOST),
+            0,
+            0,
+            0,
+            0,
+            SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE,
+        );
+    }
+}
+
 /// Really hides a window that `place_window` showed. Tauri's own `hide()` does nothing for
 /// such a window: it believes the window is still hidden since it never showed it.
 pub fn hide_window(hwnd: HWND) {

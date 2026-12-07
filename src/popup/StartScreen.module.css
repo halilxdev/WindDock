@@ -6,7 +6,8 @@
   gap: var(--start-gap);
   box-sizing: border-box;
   height: 100%;
-  padding: var(--start-padding) var(--start-padding) calc(var(--start-padding) / 2);
+  padding: var(--start-padding) var(--start-padding)
+    calc(var(--start-padding) / 2 + var(--start-dock-space, 0px));
   color: var(--text-primary);
   animation: appear var(--dock-duration) var(--motion-spring);
 }

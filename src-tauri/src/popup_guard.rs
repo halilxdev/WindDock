@@ -14,7 +14,7 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
 };
 use windows::Win32::UI::WindowsAndMessaging::{GetCursorPos, GetWindowRect};
 
-use crate::popups;
+use crate::{bars, popups, widgets};
 
 const POLL: Duration = Duration::from_millis(15);
 
@@ -41,9 +41,25 @@ fn cursor_over(hwnd: HWND) -> bool {
         && point.y < rect.bottom
 }
 
+/// Whether the mouse is on the dock `label` or one of its widgets, which stay over the Start
+/// screen: a click there is a click outside of it.
+fn cursor_on_dock(app: &AppHandle, label: &str) -> bool {
+    let mut point = POINT::default();
+    // SAFETY: `point` is a valid out-pointer for the duration of the call.
+    if unsafe { GetCursorPos(&mut point) }.is_err() {
+        return false;
+    }
+    let on_bar = bars::geometry(app, label).is_some_and(|geometry| {
+        let rect = geometry.rect;
+        point.x >= rect.left && point.x < rect.right && point.y >= rect.top && point.y < rect.bottom
+    });
+    on_bar || widgets::holds_dock(app, label, point)
+}
+
 /// Starts watching for the popup opened as `generation`. The thread ends by itself as soon
-/// as the popup closes or another one opens (the generation changes).
-pub fn start(app: &AppHandle, hwnd: HWND, generation: u64) {
+/// as the popup closes or another one opens (the generation changes). `dock` is the bar shown
+/// over a full-screen popup.
+pub fn start(app: &AppHandle, hwnd: HWND, generation: u64, dock: Option<String>) {
     let app = app.clone();
     // A raw window handle is not `Send`: pass it as a number and rebuild it in the thread.
     let raw = hwnd.0 as isize;
@@ -60,7 +76,22 @@ pub fn start(app: &AppHandle, hwnd: HWND, generation: u64) {
             }
             let down = any_button_down();
             let escape = is_down(VK_ESCAPE);
-            let clicked_outside = down && !was_down && !cursor_over(hwnd);
+            let on_dock = dock
+                .as_deref()
+                .is_some_and(|label| cursor_on_dock(&app, label));
+            let clicked_outside = down && !was_down && (on_dock || !cursor_over(hwnd));
+            // A click in the Start screen may bring it in front of the dock: put the dock back.
+            if !down
+                && was_down
+                && let Some(label) = dock.clone()
+            {
+                let target = app.clone();
+                let _ = app.run_on_main_thread(move || {
+                    if target.state::<popups::PopupState>().generation() == generation {
+                        bars::raise(&target, &label);
+                    }
+                });
+            }
             let escape_pressed = escape && !escape_was_down;
             was_down = down;
             escape_was_down = escape;

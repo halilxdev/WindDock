@@ -120,6 +120,8 @@ export interface AppUsage {
 export interface StartPayload {
   pinned: PinnedApp[];
   app_order: string[];
+  /** Height the dock takes at the bottom of the monitor, in logical pixels. */
+  dock_space: number;
 }
 
 /** An installed app of our Start menu (`StartApp` in src-tauri/src/start_menu.rs). */

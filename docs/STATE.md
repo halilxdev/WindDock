@@ -13,7 +13,7 @@ Court et réécrit à chaque session. Détail des tâches : `TASKS.md`. Pourquoi
 
 Liste à cocher : [`TESTS.md`](TESTS.md).
 
-- Branche `feat/pin-from-search` : épingler depuis la recherche, champ de recherche agrandi.
+- Branche `feat/pin-from-search` : épinglage validé ; restent la taille du champ de recherche et le dock visible au-dessus du Démarrer.
 - Démarrage avec Windows après installation : retour à la clé `Run` (Defender a mis la tâche planifiée en quarantaine, délai accepté), correctif du focus.
 - WindDock figé : garde anti-blocage (`hang_guard.rs`), journal `%LOCALAPPDATA%\com.winddock.app\winddock.log`, sortie forcée par `Ctrl+Alt+Shift+F12`.
 - Une seule instance : relancer ouvre les réglages.

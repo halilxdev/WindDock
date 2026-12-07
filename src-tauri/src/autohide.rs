@@ -57,8 +57,8 @@ pub fn start(app: &AppHandle) {
                 };
                 let revealed = bars::is_revealed(&app, &label);
 
-                // Never over a video or a game in full screen.
-                if fullscreen::is_covered(&label) {
+                // Never over a video or a game in full screen, unless its Start screen is up.
+                if fullscreen::is_covered(&label) && !popups::is_open_for(&app, &label) {
                     if revealed {
                         bars::conceal(&app, &label, false);
                     }

@@ -543,3 +543,7 @@ hwnd:N`.
 - **Problème** : un résultat de recherche est connu par son identifiant du menu Démarrer, ses fenêtres par leur exécutable. Comparer les clés seules donnerait deux boutons dans le dock.
 - **Décision** : `isSameApp` (`src/bar/apps.ts`) compare la clé, puis l'AppUserModelID, puis le fichier exe quand l'identifiant est un chemin. Utilisée par le dock, le Démarrer et (via `refersTo`) l'aperçu au survol.
 - **Limite** : une app dont l'identifiant du menu Démarrer n'a aucun lien avec sa fenêtre apparaîtrait deux fois.
+
+## 2026-12-07 : le dock reste visible au-dessus du Démarrer
+- **Demande du mainteneur** : voir le dock même dans le Démarrer, y compris en « Dock caché ».
+- **Décision** : le Démarrer reste plein écran (flou partout), le dock et ses widgets passent au-dessus (`bars::show_over_start`), le contenu du Démarrer réserve leur hauteur. Un clic sur le dock ferme le Démarrer. Vaut aussi au-dessus d'une fenêtre en plein écran.

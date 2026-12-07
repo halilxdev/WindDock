@@ -305,7 +305,12 @@ export function StartScreen({ payload }: { payload: StartPayload | null }) {
   };
 
   return (
-    <div className={styles.screen} onClick={dismiss}>
+    <div
+      className={styles.screen}
+      // The dock shows over the bottom of this screen.
+      style={{ "--start-dock-space": `${payload?.dock_space ?? 0}px` } as CSSProperties}
+      onClick={dismiss}
+    >
       <div className={styles.search}>
         <SearchMenu
           initialQuery=""

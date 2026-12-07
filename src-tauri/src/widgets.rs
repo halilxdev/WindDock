@@ -111,6 +111,27 @@ fn dock_rect(app: &AppHandle, item: &Item) -> Option<RECT> {
 /// A widget of the dock `bar` is being dragged: the hidden dock must stay meanwhile.
 static DRAGGING: AtomicBool = AtomicBool::new(false);
 
+/// Puts the widgets of the dock `bar` above the other topmost windows.
+pub fn raise(app: &AppHandle, bar: &str) {
+    let Ok(items) = app.state::<WidgetsState>().items.lock().map(|items| {
+        items
+            .iter()
+            .filter(|(_, item)| item.bar == bar)
+            .map(|(label, _)| label.clone())
+            .collect::<Vec<_>>()
+    }) else {
+        return;
+    };
+    for window in items
+        .iter()
+        .filter_map(|label| app.get_webview_window(label))
+    {
+        if let Ok(hwnd) = window.hwnd() {
+            crate::appbar::raise_window(hwnd);
+        }
+    }
+}
+
 /// Whether a hidden dock must stay on screen for its widgets: the mouse is on one of them, or one
 /// is being dragged. (Otherwise reaching for the widget would hide the dock, and the widget.)
 pub fn holds_dock(app: &AppHandle, bar: &str, point: POINT) -> bool {

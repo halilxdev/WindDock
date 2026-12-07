@@ -239,8 +239,18 @@ fn show(
         crate::log_error!("no blur behind the Start screen: {err:#}");
     }
     let generation = state.generation.fetch_add(1, Ordering::SeqCst) + 1;
-    popup_guard::start(app, hwnd, generation);
+    popup_guard::start(
+        app,
+        hwnd,
+        generation,
+        full_screen.then(|| bar.label().to_string()),
+    );
     popup.emit_to(LABEL, "popup-open", &content)?;
+    // The dock stays visible and usable over the Start screen.
+    if full_screen {
+        bars::show_over_start(app, bar.label());
+    }
+    let dock = full_screen.then(|| bar.label().to_string());
     // The clicked bar takes the focus when the mouse button is released, which is after
     // this command runs: ask for the focus a moment later so that the popup keeps it (it
     // needs it for Escape and for closing when the user clicks elsewhere).
@@ -254,6 +264,10 @@ fn show(
                 if let Ok(hwnd) = popup.hwnd() {
                     appbar::force_foreground(hwnd);
                 }
+            }
+            // Taking the focus put the popup in front: the dock goes back over it.
+            if let Some(dock) = dock {
+                bars::raise(&target, &dock);
             }
         });
     });
@@ -293,7 +307,12 @@ fn open_kind(
 /// What the Start screen needs from its bar: the pinned apps and the order of the dock.
 fn start_payload(app: &AppHandle, bar: &WebviewWindow) -> serde_json::Value {
     let (pinned, app_order) = bars::pinned_apps(app, bar.label());
-    serde_json::json!({ "pinned": pinned, "app_order": app_order })
+    // Height taken by the dock at the bottom of the monitor, in logical pixels: the Start
+    // screen keeps its content above it.
+    let dock_space = bars::geometry(app, bar.label()).map_or(0.0, |geometry| {
+        f64::from(geometry.monitor.bottom - geometry.rect.top) / geometry.scale
+    });
+    serde_json::json!({ "pinned": pinned, "app_order": app_order, "dock_space": dock_space })
 }
 
 /// The Start button of a bar.
@@ -359,14 +378,6 @@ pub fn open_start_from_keyboard(app: &AppHandle) {
     let Some(bar) = app.get_webview_window(&label) else {
         return;
     };
-    // A hidden dock comes up under its Start popup (it stays while the popup is open), except
-    // over a full-screen window.
-    if bars::is_auto_hide(app, &label)
-        && !bars::is_revealed(app, &label)
-        && !crate::fullscreen::is_covered(&label)
-    {
-        bars::reveal(app, &label);
-    }
     let state = app.state::<PopupState>();
     if let Err(err) = open_kind(app, &bar, "start", start_payload(app, &bar), &state) {
         crate::log_error!("cannot open the Start popup: {err:#}");

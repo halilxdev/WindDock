@@ -285,10 +285,10 @@
   --start-padding: 72px;
   --start-gap: 28px;
   --start-content-width: 1400px;
-  --start-search-width: 720px;
-  --start-search-height: 64px;
-  --start-search-font-size: 26px;
-  --start-search-glyph-size: 32px;
+  --start-search-width: 600px;
+  --start-search-height: 48px;
+  --start-search-font-size: 18px;
+  --start-search-glyph-size: 22px;
   --start-results-height: 420px;
   --start-section-size: var(--font-sm);
   /* The preview over a dock app: its tiles (a window each) and their arrangement. */

@@ -33,6 +33,14 @@ Liste à cocher avant la v1.0. Un test coché ici se reporte dans `TASKS.md`.
 - [ ] Ouvrir l'app épinglée : un seul bouton dans le dock, avec son aperçu au survol (essayer une app classique, une app du Store, un jeu ou Steam).
 - [ ] Une app déjà épinglée depuis le dock apparaît comme épinglée dans la recherche.
 
+**Dock visible dans le Démarrer**
+- [ ] Le champ de recherche a la bonne taille.
+- [ ] Le dock reste visible au-dessus du Démarrer, sans cacher les boutons du bas (paysage et portrait).
+- [ ] Idem en « Dock caché », puis il se recache après la fermeture.
+- [ ] Après un clic dans le vide ou sur une punaise du Démarrer, le dock reste devant.
+- [ ] Clic sur une app du dock depuis le Démarrer : le Démarrer se ferme et l'app vient (essayer aussi l'app qui était déjà active).
+- [ ] Touche Windows pendant une vidéo en plein écran : le dock apparaît avec le Démarrer, puis disparaît.
+
 ## Avec l'app installée (`npm run tauri build`)
 
 - [ ] L'icône (exe, raccourci, réglages).

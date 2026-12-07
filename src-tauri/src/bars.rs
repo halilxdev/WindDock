@@ -922,6 +922,34 @@ pub fn show_bar(app: &AppHandle, window: &WebviewWindow) -> Result<()> {
     apply_layout(app, window)
 }
 
+/// Brings the dock `label` and its widgets up over the Start screen, showing them if they were
+/// hidden (hidden dock, or a full-screen window on the monitor).
+pub fn show_over_start(app: &AppHandle, label: &str) {
+    let Some(window) = app.get_webview_window(label) else {
+        return;
+    };
+    if is_auto_hide(app, label) {
+        if !is_revealed(app, label) {
+            reveal(app, label);
+        }
+    } else if crate::fullscreen::is_covered(label) {
+        let _ = show_bar(app, &window);
+        widgets::follow_dock(app, label, true);
+    }
+    raise(app, label);
+}
+
+/// Puts the dock `label` and its widgets above the other topmost windows.
+pub fn raise(app: &AppHandle, label: &str) {
+    if let Some(hwnd) = app
+        .get_webview_window(label)
+        .and_then(|window| window.hwnd().ok())
+    {
+        appbar::raise_window(hwnd);
+    }
+    widgets::raise(app, label);
+}
+
 /// Label of the bar on the monitor the mouse cursor is on (any bar if there is no match).
 pub fn bar_under_cursor(app: &AppHandle) -> Option<String> {
     use windows::Win32::Foundation::POINT;
