@@ -587,3 +587,8 @@ hwnd:N`.
 - **Défaut** (vu au banc d'aperçu) : la fenêtre est bornée à la largeur de l'écran moins les marges, mais la page l'ignorait. Écran portrait étroit ou grande échelle : le dock était **coupé** des deux côtés (horloge comprise).
 - **Choix** : le backend envoie `max_width` dans `BarContext` ; la page ne montre que les applis qui tiennent et met les autres derrière « ⋯ », sous le plafond `max_apps` de l'écran. Pas de réduction des icônes : leur taille est un choix du thème.
 - **Limite** : avec un widget à côté d'un dock déjà au maximum, ils peuvent encore se chevaucher.
+
+## 2026-12-08 : croix et nombre d'onglets sur l'aperçu des fenêtres
+- **Avant** : croix et pastille « 12 onglets » dans le pied de la tuile, car les anciennes miniatures DWM passaient au-dessus de la page. Elles coupaient les titres (« Mou… »).
+- **Maintenant** que les aperçus sont des images (`shots.rs`), la croix est en haut à droite de l'aperçu (au survol, comme la vue des tâches de Windows) et la pastille en bas à droite. Même règle dans le Démarrer et l'aperçu au survol (`PreviewCard.module.css`).
+- **Dernière rangée centrée** : les tuiles passent d'une grille à des rangées centrées, de largeur fixée par `useFitGrid`.

@@ -77,7 +77,7 @@ function appName(apps: StartApp[], aumid: string, exe: string): string {
 
 /**
  * Columns and tile width so that `count` tiles fill the grid box as large as possible,
- * without ever scrolling (the previews are drawn by Windows at fixed places). The tile chrome
+ * without ever scrolling (all the windows at a glance). The tile chrome
  * (padding, title) is measured on a rendered tile; ratio and maximum come from the theme.
  */
 /** How much smaller (fraction of the largest) the tiles may get to stand side by side. */
@@ -169,7 +169,7 @@ function WindowTile({
   const { t } = useTranslation();
   const icon = useIcon(info.icon_key);
   return (
-    <div className={styles.tileHolder} style={{ "--index": index } as CSSProperties}>
+    <div className={cx(card.holder, styles.tileHolder)} style={{ "--index": index } as CSSProperties}>
       <button
         type="button"
         className={cx(card.card, styles.tile)}
@@ -188,19 +188,19 @@ function WindowTile({
           ) : (
             <WindowShot id={info.id} />
           )}
-        </div>
-        <div className={styles.tileFooter}>
-          {icon && <img className={styles.icon} src={icon} alt="" draggable={false} />}
-          <span className={styles.tileTitle}>{info.title}</span>
           {/* One tab says nothing more than the window itself. */}
           {tabs !== undefined && tabs > 1 && (
             <span className={styles.tabCount}>{t("start.tabs", { count: tabs })}</span>
           )}
         </div>
+        <div className={styles.tileFooter}>
+          {icon && <img className={styles.icon} src={icon} alt="" draggable={false} />}
+          <span className={styles.tileTitle}>{info.title}</span>
+        </div>
       </button>
       <button
         type="button"
-        className={styles.closeWindow}
+        className={cx(card.close, styles.closeWindow)}
         title={t("menu.close")}
         aria-label={t("menu.close")}
         onClick={() => onClose(info.id)}
@@ -352,15 +352,17 @@ export function StartScreen({ payload }: { payload: StartPayload | null }) {
           style={{ "--fit-columns": fit.columns, "--fit-width": `${fit.width}px` } as CSSProperties}
           onClick={dismiss}
         >
-          {windows.map((info, index) => (
-            <WindowTile
-              key={info.id}
-              index={index}
-              window={info}
-              tabs={tabs[info.id]}
-              onClose={closeWindow}
-            />
-          ))}
+          <div className={styles.rows} onClick={dismiss}>
+            {windows.map((info, index) => (
+              <WindowTile
+                key={info.id}
+                index={index}
+                window={info}
+                tabs={tabs[info.id]}
+                onClose={closeWindow}
+              />
+            ))}
+          </div>
         </div>
       </section>
 

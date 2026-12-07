@@ -21,6 +21,8 @@ export const SHOTS = [
   { name: "popup-update", query: "scene=popup&kind=update&update=1&anchor=Wi-Fi", ...popup },
   { name: "hover", query: "scene=hover", ...popup },
   { name: "start", query: "scene=start&windows=1", width: 1600, height: 900 },
+  // The second tile under the mouse: it rises and shows its close button.
+  { name: "start-hover", query: "scene=start&windows=1", width: 1600, height: 900, steps: [{ hover: "tile", x: 399, y: 345 }] },
   {
     name: "start-search",
     query: "scene=start&windows=1",

@@ -12,8 +12,55 @@
   transition: filter var(--motion-duration) ease;
 }
 
-.card:hover {
+/* The holder of a card and its close button: the card stays lit while the mouse is on either. */
+.holder:hover > .card {
   filter: brightness(1.15);
+}
+
+/* The close button of a window, on the top right corner of its picture (like the task view of
+   Windows). Each tile places it; it shows when the mouse is on the tile. */
+.close {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--preview-close-size);
+  height: var(--preview-close-size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--popup-tint) 88%, transparent);
+  box-shadow: var(--shadow-sm);
+  color: var(--bar-icon-color);
+  cursor: default;
+  opacity: 0;
+  scale: 0.8;
+  transition:
+    opacity var(--motion-duration) ease,
+    scale var(--motion-duration) var(--motion-spring),
+    translate var(--motion-duration) var(--motion-spring),
+    background var(--motion-duration) ease;
+}
+
+.holder:hover > .close,
+.close:focus-visible {
+  opacity: 1;
+  scale: 1;
+}
+
+.close:hover {
+  background: var(--status-danger);
+  color: var(--on-accent);
+}
+
+.close:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.close svg {
+  width: 62%;
+  height: 62%;
 }
 
 .card::before {
@@ -39,7 +86,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card {
+  .card,
+  .close {
     transition: none;
   }
 }

@@ -361,6 +361,8 @@
   --start-tile-active: var(--accent-soft);
   --start-footer-height: 32px;
   --start-icon-size: 22px;
+  /* The close button of a window preview (Start and hover). */
+  --preview-close-size: 26px;
   --start-big-icon-size: 56px;
   --start-title-size: var(--font-sm);
   --start-action-size: 44px;

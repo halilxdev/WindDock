@@ -73,7 +73,7 @@
   gap: var(--space-lg);
   width: min(100%, var(--start-content-width));
   min-height: 0;
-  /* Previews are drawn by Windows at fixed places: the list never scrolls. */
+  /* All the windows at a glance: the list never scrolls. */
   overflow: hidden;
 }
 
@@ -195,65 +195,41 @@
 
 /* Columns and tile width are computed to fit every window in the box (`useFitGrid`). */
 .grid {
-  display: grid;
+  display: flex;
   flex: 1;
+  flex-direction: column;
   min-height: 0;
-  grid-template-columns: repeat(var(--fit-columns), var(--fit-width));
-  justify-content: center;
+  align-items: center;
   /* "safe": if the tiles were ever taller than the box, they start at its top instead of
      spilling over the title above. */
-  align-content: safe center;
+  justify-content: safe center;
+  /* Read by `useFitGrid`, which measures this box. */
+  column-gap: var(--start-gap);
+}
+
+/* The rows of tiles, each one centred: a last row with fewer windows stays in the middle. */
+.rows {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: var(--start-gap);
+  width: calc(var(--fit-columns) * var(--fit-width) + (var(--fit-columns) - 1) * var(--start-gap));
 }
 
 /* Holds a tile and its close button (a button cannot hold another one). */
 .tileHolder {
   position: relative;
   display: grid;
-  /* A grid item is never narrower than its content by default: a long title would widen
-     the tile past its column (and its preview, kept in proportion, past its row). */
-  min-width: 0;
+  flex: none;
+  width: var(--fit-width);
+  /* Never narrower than its content by default: a long title would widen the tile past its
+     width (and its preview, kept in proportion, past its row). */
+  grid-template-columns: minmax(0, 1fr);
 }
 
-/* In the footer, right: the preview is drawn over the page, nothing can go on top of it. */
 .closeWindow {
-  position: absolute;
-  right: var(--start-tile-padding);
-  bottom: var(--start-tile-padding);
-  display: grid;
-  place-items: center;
-  width: var(--start-icon-size);
-  height: var(--start-icon-size);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--surface-hover);
-  color: inherit;
-  cursor: default;
-  opacity: 0;
-  transition:
-    opacity var(--motion-duration) ease,
-    background var(--motion-duration) ease;
-}
-
-.tileHolder:hover .closeWindow,
-.closeWindow:focus-visible {
-  opacity: 1;
-}
-
-.closeWindow:hover {
-  background: var(--status-danger);
-  color: var(--on-accent);
-}
-
-.closeWindow:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.closeWindow svg {
-  width: 70%;
-  height: 70%;
+  top: calc(var(--start-tile-padding) + var(--space-sm));
+  right: calc(var(--start-tile-padding) + var(--space-sm));
 }
 
 .tile {
@@ -290,7 +266,8 @@
     translate var(--motion-duration) var(--motion-spring);
 }
 
-.tileHolder:hover .tile {
+.tileHolder:hover .tile,
+.tileHolder:hover .closeWindow {
   translate: 0 calc(var(--space-xs) * -2);
 }
 
@@ -298,7 +275,8 @@
   .tileHolder .tile {
     transition: none;
   }
-  .tileHolder:hover .tile {
+  .tileHolder:hover .tile,
+  .tileHolder:hover .closeWindow {
     translate: none;
   }
 }
@@ -321,8 +299,6 @@
   gap: var(--space-sm);
   min-width: 0;
   height: var(--start-footer-height);
-  /* Room for the close button. */
-  padding-right: calc(var(--start-icon-size) + var(--space-sm));
 }
 
 .icon {
@@ -331,13 +307,15 @@
   height: var(--start-icon-size);
 }
 
-/* "14 onglets": a discreet pill after the title. */
+/* "14 onglets": a discreet pill on the corner of the picture. */
 .tabCount {
-  flex: none;
-  margin-left: auto;
+  position: absolute;
+  z-index: 1;
+  right: var(--space-sm);
+  bottom: var(--space-sm);
   padding: var(--space-xs) var(--space-sm);
-  border-radius: var(--radius-sm);
-  background: var(--surface-hover);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--popup-tint) 88%, transparent);
   color: var(--text-secondary);
   font-size: var(--start-title-size);
   white-space: nowrap;

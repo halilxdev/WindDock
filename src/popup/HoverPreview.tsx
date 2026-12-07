@@ -25,7 +25,7 @@ function Tile({ window: info }: { window: WindowInfo }) {
   const { t } = useTranslation();
   const icon = useIcon(info.icon_key);
   return (
-    <div className={styles.holder}>
+    <div className={cx(card.holder, styles.holder)}>
       <button
         type="button"
         className={cx(card.card, styles.tile)}
@@ -51,7 +51,7 @@ function Tile({ window: info }: { window: WindowInfo }) {
       </button>
       <button
         type="button"
-        className={styles.close}
+        className={cx(card.close, styles.close)}
         title={t("menu.close")}
         aria-label={t("menu.close")}
         onClick={() => void invoke("close_window", { id: info.id })}

@@ -26,7 +26,7 @@ Décision du mainteneur (2026-12-05) : **pas de deadline, la qualité d'abord.**
   - [x] Banc d'aperçu (`tools/preview/`) : les vraies pages avec de fausses données, captures par Edge sans fenêtre
   - [x] Signature : vague d'agrandissement, reflet sur le verre, rebond au lancement, assemblage du dock au démarrage : code en place, vérifié par captures, **à tester**
   - [x] Animations : pop-ups et aperçu, Démarrer, réglages, lecteur ; pop-ups démontés à la fermeture (captures chaque seconde en arrière-plan, bug corrigé) : code en place, **à tester**
-  - [ ] Défauts vus à l'écran : ~~débordement sur écran étroit~~, ~~pop-ups décalés de 16 px~~, ~~vide du lecteur~~ (code en place, **à tester**), titres tronqués
+  - [x] Défauts vus à l'écran : débordement sur écran étroit, pop-ups décalés de 16 px, vide du lecteur, titres de fenêtres tronqués : code en place, vérifié par captures, **à tester**
   - [ ] Galerie de thèmes et thèmes livrés
   - [ ] Écran de bienvenue
   - [ ] Visuels du README

@@ -84,8 +84,6 @@
   min-width: 0;
   height: var(--hover-footer-height);
   padding: 0 var(--space-sm);
-  /* Room for the close button. */
-  padding-right: calc(var(--popup-icon-size) + var(--space-md));
 }
 
 .icon {
@@ -101,43 +99,7 @@
   white-space: nowrap;
 }
 
-/* In the footer, right: the thumbnail is drawn over the page, nothing can go on top of it. */
 .close {
-  position: absolute;
-  right: var(--space-sm);
-  bottom: calc((var(--hover-footer-height) - var(--popup-icon-size)) / 2);
-  display: grid;
-  place-items: center;
-  width: var(--popup-icon-size);
-  height: var(--popup-icon-size);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--surface-hover);
-  color: inherit;
-  cursor: default;
-  opacity: 0;
-  transition:
-    opacity var(--motion-duration) ease,
-    background var(--motion-duration) ease;
-}
-
-.holder:hover .close,
-.close:focus-visible {
-  opacity: 1;
-}
-
-.close:hover {
-  background: var(--status-danger);
-  color: var(--on-accent);
-}
-
-.close:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.close svg {
-  width: 70%;
-  height: 70%;
+  top: calc(var(--hover-card-padding) + var(--space-sm));
+  right: calc(var(--hover-card-padding) + var(--space-sm));
 }
