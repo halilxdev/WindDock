@@ -43,8 +43,46 @@
 .text {
   display: flex;
   flex-direction: column;
-  width: var(--media-text-width);
-  min-width: 0;
+  min-width: var(--media-text-min);
+  max-width: var(--media-text-width);
+  animation: track-in var(--motion-slow) var(--motion-out);
+}
+
+/* A new track: the cover settles and the words slide in. */
+.cover img {
+  animation: cover-in var(--motion-slow) var(--motion-out);
+}
+
+.controls button[data-primary] svg {
+  animation: pop var(--motion-slow) var(--motion-bouncy);
+}
+
+@keyframes track-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--space-sm);
+  }
+}
+
+@keyframes cover-in {
+  from {
+    opacity: 0;
+    scale: 1.25;
+  }
+}
+
+@keyframes pop {
+  from {
+    scale: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text,
+  .cover img,
+  .controls button[data-primary] svg {
+    animation: none;
+  }
 }
 
 .title,

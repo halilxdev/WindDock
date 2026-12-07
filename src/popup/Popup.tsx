@@ -14,7 +14,10 @@ import { UpdatePanel } from "./UpdatePanel";
 import { VolumePanel } from "./VolumePanel";
 import styles from "./Popup.module.css";
 
-/** Content of the shared popup window: asked once, then kept in sync by events. */
+/**
+ * Content of the shared popup window: asked once, then kept in sync by events. Cleared when the
+ * window closes: a panel left mounted would go on polling (and photographing windows) unseen.
+ */
 function usePopupContent(): { content: PopupContent | null; opened: number } {
   const [content, setContent] = useState<PopupContent | null>(null);
   // Counts the opens: a panel is remounted (search text, scroll...) at each of them.
@@ -28,12 +31,14 @@ function usePopupContent(): { content: PopupContent | null; opened: number } {
         setOpened((count) => count + 1);
       },
     );
+    const closed = getCurrentWebviewWindow().listen("popup-closed", () => setContent(null));
     invoke<PopupContent | null>("popup_request").then((initial) => {
       if (!cancelled && initial) setContent((current) => current ?? initial);
     });
     return () => {
       cancelled = true;
       unlisten.then((off) => off());
+      closed.then((off) => off());
     };
   }, []);
 
@@ -52,24 +57,26 @@ export function Popup() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  if (!content) return null;
+
   return (
     <div
       key={opened}
       className={styles.popup}
-      data-full-screen={content?.kind === "start" || undefined}
+      data-full-screen={content.kind === "start" || undefined}
       onContextMenu={(event) => event.preventDefault()}
     >
-      {content?.kind === "app-menu" && <AppMenu payload={content.payload as AppMenuPayload} />}
-      {content?.kind === "start" && <StartScreen payload={content.payload as StartPayload | null} />}
-      {content?.kind === "search" && (
+      {content.kind === "app-menu" && <AppMenu payload={content.payload as AppMenuPayload} />}
+      {content.kind === "start" && <StartScreen payload={content.payload as StartPayload | null} />}
+      {content.kind === "search" && (
         <SearchMenu initialQuery={(content.payload as { query?: string } | null)?.query ?? ""} />
       )}
-      {content?.kind === "volume" && <VolumePanel />}
-      {content?.kind === "bluetooth" && <BluetoothPanel />}
-      {content?.kind === "network" && <NetworkPanel />}
-      {content?.kind === "config-issues" && <ConfigIssuesPanel />}
-      {content?.kind === "update" && <UpdatePanel />}
-      {content?.kind === "apps-overflow" && (
+      {content.kind === "volume" && <VolumePanel />}
+      {content.kind === "bluetooth" && <BluetoothPanel />}
+      {content.kind === "network" && <NetworkPanel />}
+      {content.kind === "config-issues" && <ConfigIssuesPanel />}
+      {content.kind === "update" && <UpdatePanel />}
+      {content.kind === "apps-overflow" && (
         <OverflowList payload={content.payload as OverflowPayload} />
       )}
     </div>

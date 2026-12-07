@@ -154,10 +154,13 @@ function AppShortcut({
  * One open window: its picture, icon, title and a close button.
  */
 function WindowTile({
+  index,
   window: info,
   tabs,
   onClose,
 }: {
+  /** Place in the grid: the tiles come in one after the other. */
+  index: number;
   window: WindowInfo;
   /** Number of tabs, when the window has a tab strip. */
   tabs: number | undefined;
@@ -166,7 +169,7 @@ function WindowTile({
   const { t } = useTranslation();
   const icon = useIcon(info.icon_key);
   return (
-    <div className={styles.tileHolder}>
+    <div className={styles.tileHolder} style={{ "--index": index } as CSSProperties}>
       <button
         type="button"
         className={cx(card.card, styles.tile)}
@@ -349,9 +352,10 @@ export function StartScreen({ payload }: { payload: StartPayload | null }) {
           style={{ "--fit-columns": fit.columns, "--fit-width": `${fit.width}px` } as CSSProperties}
           onClick={dismiss}
         >
-          {windows.map((info) => (
+          {windows.map((info, index) => (
             <WindowTile
               key={info.id}
+              index={index}
               window={info}
               tabs={tabs[info.id]}
               onClose={closeWindow}
@@ -427,7 +431,7 @@ export function StartScreen({ payload }: { payload: StartPayload | null }) {
         <span className={styles.divider} />
         {pending && (
           <span className={styles.confirm}>
-            {t("start.confirm")} : {t(`start.${pending}`)}
+            {t("start.confirm", { action: t(`start.${pending}`) })}
           </span>
         )}
         {POWER.map(({ action, Icon, confirm }) => (

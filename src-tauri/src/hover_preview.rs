@@ -210,6 +210,8 @@ pub fn hide(app: &AppHandle) {
         && let Ok(hwnd) = window.hwnd()
     {
         appbar::hide_window(hwnd);
+        // The page forgets its windows: unseen, it would go on taking their pictures.
+        let _ = window.emit_to(LABEL, "hover-closed", ());
     }
 }
 

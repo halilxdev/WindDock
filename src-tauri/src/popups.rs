@@ -121,6 +121,8 @@ pub fn hide(app: &AppHandle) -> Result<()> {
         let hwnd = popup.hwnd()?;
         appbar::hide_window(hwnd);
         appbar::give_back_foreground(hwnd, crate::window_tracker::foreground_app());
+        // The page drops its panel: unseen, it would go on polling and taking pictures.
+        popup.emit_to(LABEL, "popup-closed", ())?;
     }
     Ok(())
 }

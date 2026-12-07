@@ -172,7 +172,7 @@ export function Settings() {
         ))}
       </nav>
 
-      <main className={styles.content}>
+      <main key={page} className={styles.content}>
         {error && <p className={styles.error}>{error}</p>}
         {notice && <p className={styles.notice}>{notice}</p>}
 

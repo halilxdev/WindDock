@@ -72,10 +72,14 @@ export function MediaSection({
   return (
     <div className={styles.media} data-compact={compact || undefined} title={label}>
       <div className={styles.cover}>
-        {shown?.cover ? <img src={shown.cover} alt="" draggable={false} /> : <MusicIcon className={styles.coverIcon} />}
+        {shown?.cover ? (
+          <img key={shown.state.track} src={shown.cover} alt="" draggable={false} />
+        ) : (
+          <MusicIcon className={styles.coverIcon} />
+        )}
       </div>
       {!compact && (
-        <div className={styles.text}>
+        <div key={shown?.state.track} className={styles.text}>
           <span className={styles.title}>{shown ? shown.state.title : t("bar.media.none")}</span>
           {shown?.state.artist && <span className={styles.artist}>{shown.state.artist}</span>}
         </div>

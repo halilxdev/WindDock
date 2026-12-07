@@ -7,7 +7,8 @@
     "system": {
       "wifi": "Wi-Fi",
       "bluetooth": "Bluetooth",
-      "volume": "Volume"
+      "volume": "Volume",
+      "device": "{{name}}: {{level}}"
     },
     "media": {
       "none": "Nothing is playing",
@@ -67,7 +68,7 @@
     "signout": "Sign out",
     "restart": "Restart",
     "shutdown": "Shut down",
-    "confirm": "Confirm",
+    "confirm": "Click again: {{action}}",
     "options": "WindDock options",
     "windowsSettings": "Windows settings",
     "quit": "Quit WindDock",

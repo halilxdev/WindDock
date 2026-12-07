@@ -7,6 +7,7 @@ import styles from "./Popup.module.css";
 import { DEVICE_ICONS, batteryLevel } from "../bar/devices";
 import { Switch } from "../ui/Switch";
 import { usePolled } from "./usePolled";
+import { percent } from "../i18n/format";
 
 /** Bluetooth: radio switch and paired devices, with the battery of those that are connected. */
 export function BluetoothPanel() {
@@ -54,7 +55,7 @@ export function BluetoothPanel() {
               </span>
               {device.connected && device.battery != null && (
                 <span className={styles.pill} data-level={batteryLevel(device.battery)}>
-                  {device.battery} %
+                  {percent(device.battery)}
                 </span>
               )}
             </div>

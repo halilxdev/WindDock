@@ -72,6 +72,8 @@ export function HoverPreview() {
   const [windows, setWindows] = useState<WindowInfo[]>([]);
   // How many windows the opened preview was sized for: another number means it is stale.
   const sizedFor = useRef(0);
+  // Counts the opens: the cards play their entrance again each time.
+  const [opens, setOpens] = useState(0);
 
   const load = useCallback((next: string) => {
     invoke<WindowInfo[]>("list_windows")
@@ -82,12 +84,21 @@ export function HoverPreview() {
   useEffect(() => {
     const opened = (content: HoverContent) => {
       sizedFor.current = 0;
+      setOpens((count) => count + 1);
       setKey(content.key);
       load(content.key);
     };
     const unlisten = getCurrentWebviewWindow().listen<HoverContent>("hover-open", (event) => opened(event.payload));
+    // Closed: forget the windows, or their pictures would be taken again and again unseen.
+    const closed = getCurrentWebviewWindow().listen("hover-closed", () => {
+      setKey(null);
+      setWindows([]);
+    });
     void invoke<HoverContent | null>("hover_request").then((initial) => initial && opened(initial));
-    return () => void unlisten.then((off) => off());
+    return () => {
+      void unlisten.then((off) => off());
+      void closed.then((off) => off());
+    };
   }, [load]);
 
   // Live: a window of the app opens or closes while the preview is up.
@@ -110,7 +121,7 @@ export function HoverPreview() {
   }, [windows]);
 
   return (
-    <div className={styles.panel}>
+    <div key={opens} className={styles.panel}>
       <div className={styles.grid}>
         {windows.map((info) => (
           <Tile key={info.id} window={info} />

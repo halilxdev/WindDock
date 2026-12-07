@@ -19,8 +19,45 @@
   }
 }
 
+/* Then its parts settle in turn: the search, the windows one by one, the apps, the actions. */
+.search {
+  animation: settle-down var(--motion-slow) var(--motion-out) backwards;
+}
+
+.tileHolder {
+  animation: settle-up var(--motion-slow) var(--motion-out) backwards;
+  animation-delay: calc(60ms + min(var(--index, 0), 12) * var(--start-stagger));
+}
+
+.apps {
+  animation: settle-up var(--motion-slow) var(--motion-out) 140ms backwards;
+}
+
+.actions {
+  animation: settle-up var(--motion-slow) var(--motion-out) 200ms backwards;
+}
+
+@keyframes settle-up {
+  from {
+    opacity: 0;
+    translate: 0 var(--start-rise);
+    scale: 0.96;
+  }
+}
+
+@keyframes settle-down {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--start-rise) * -1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .screen {
+  .screen,
+  .search,
+  .tileHolder,
+  .apps,
+  .actions {
     animation: none;
   }
 }
@@ -244,6 +281,26 @@
 .tile:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
+}
+
+/* A tile rises a little under the mouse. */
+.tileHolder .tile {
+  transition:
+    filter var(--motion-duration) ease,
+    translate var(--motion-duration) var(--motion-spring);
+}
+
+.tileHolder:hover .tile {
+  translate: 0 calc(var(--space-xs) * -2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tileHolder .tile {
+    transition: none;
+  }
+  .tileHolder:hover .tile {
+    translate: none;
+  }
 }
 
 .preview {

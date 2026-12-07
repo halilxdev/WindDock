@@ -15,6 +15,7 @@ import {
 import { openPopup } from "./apps";
 import { DEVICE_ICONS, batteryLevel } from "./devices";
 import styles from "./Bar.module.css";
+import { percent } from "../i18n/format";
 
 /** The Start button. (Searching is done by typing in the Start popup.) */
 export function StartSection() {
@@ -62,7 +63,7 @@ export function SystemSection() {
     .filter((device) => device.connected && device.battery != null)
     .map((device) => ({
       key: `device-${device.name}`,
-      label: `${device.name} : ${device.battery} %`,
+      label: t("bar.system.device", { name: device.name, level: percent(device.battery ?? 0) }),
       icon: DEVICE_ICONS[device.kind](),
       onClick: panel("bluetooth", 300, 300),
       color: `var(--battery-${batteryLevel(device.battery ?? 0)}-color)`,
