@@ -196,6 +196,8 @@
   /* Hover: how much an icon grows under the mouse. */
   --icon-hover-scale: 1.22;
   --icon-lift: -4px;
+  /* Under an icon lifted by drag and drop (dock, Start screen). */
+  --drag-shadow: drop-shadow(0 8px 10px rgb(0 0 0 / 0.35));
 
   /* System section (devices, Wi-Fi, Bluetooth, volume) */
   --system-button-size: 34px;

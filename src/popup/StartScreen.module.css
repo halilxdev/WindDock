@@ -67,6 +67,8 @@
 }
 
 .shortcuts {
+  /* The reference of the positions the drag and drop animates (`useSlide`). */
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -86,6 +88,7 @@
   color: inherit;
   font: inherit;
   cursor: default;
+  touch-action: none;
   transition:
     background var(--motion-duration) ease,
     transform var(--motion-duration) var(--motion-spring);
@@ -101,15 +104,34 @@
   box-shadow: var(--focus-ring);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .shortcut:hover {
-    transform: none;
-  }
-}
-
 .shortcutIcon {
   width: var(--start-shortcut-icon);
   height: var(--start-shortcut-icon);
+  transition:
+    transform var(--motion-duration) var(--motion-spring),
+    filter var(--motion-duration) ease;
+}
+
+/* The dragged app follows the pointer, with no easing, lifted like on the dock. */
+.shortcut[data-dragging] {
+  z-index: 2;
+  transition: background var(--motion-duration) ease;
+}
+
+.shortcut[data-dragging] .shortcutIcon {
+  transform: scale(var(--icon-hover-scale));
+  filter: var(--drag-shadow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shortcut,
+  .shortcutIcon {
+    transition: none;
+  }
+
+  .shortcut:hover {
+    transform: none;
+  }
 }
 
 .shortcutName {

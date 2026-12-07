@@ -54,6 +54,9 @@ Décision du mainteneur (2026-12-05) : **pas de deadline, la qualité d'abord.**
 
 ## À faire
 
+- [ ] **Réordonner les épinglées dans le Démarrer** (demande du mainteneur, 2026-12-07) : glisser-déposer avec les animations du dock, ordre commun avec les docks : code en place, **à tester**
+  - Responsable : Claude Code / claude-sonnet-5-5
+
 - [ ] **La touche Windows ouvre de nouveau le menu natif** (signalé par le mainteneur, 2026-12-07) : un défaut corrigé (relâchement non vu), cause du signalement **pas encore confirmée** ; diagnostic temporaire dans le journal, à retirer
   - Responsable : Claude Code / claude-sonnet-5-5
 

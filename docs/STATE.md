@@ -11,6 +11,7 @@ Court et réécrit à chaque session. Détail des tâches : `TASKS.md`. Pourquoi
 
 ## À tester par le mainteneur
 
+- Réordonner les épinglées dans le Démarrer (même ordre que le dock).
 - **Touche Windows** : le menu natif revient (signalé le 2026-12-07) ; correctif partiel et diagnostic dans le journal.
 Liste à cocher : [`TESTS.md`](TESTS.md).
 

@@ -46,6 +46,12 @@ Liste à cocher avant la v1.0. Un test coché ici se reporte dans `TASKS.md`.
 - [ ] Après `Win+L` puis déverrouillage, le premier appui aussi.
 - [ ] Les raccourcis (`Win+E`, `Win+D`) marchent toujours.
 
+**Réordonner les épinglées dans le Démarrer**
+- [ ] Glisser une app épinglée : les autres s'écartent, le dock suit le même ordre (paysage et portrait, sur plusieurs lignes).
+- [ ] Un simple clic ouvre toujours l'app ; un glisser ne l'ouvre pas.
+- [ ] Réordonner depuis le dock puis rouvrir le Démarrer : même ordre.
+- [ ] Le glisser du dock a la même animation qu'avant.
+
 ## Avec l'app installée (`npm run tauri build`)
 
 - [ ] L'icône (exe, raccourci, réglages).

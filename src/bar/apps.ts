@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { PinnedApp, PopupRequest, WindowInfo } from "../types";
+import { byOrder } from "./order";
 
 /** One button of the apps section: an app, pinned and/or running. */
 export interface AppEntry {
@@ -90,14 +91,7 @@ export function buildApps(windows: WindowInfo[], pinned: PinnedApp[], order: str
     entry.windows.push(window);
   }
 
-  const rank = (key: string) => {
-    const index = order.indexOf(key);
-    return index < 0 ? Number.MAX_SAFE_INTEGER : index;
-  };
-  return [...entries.values()]
-    .map((entry, index) => ({ entry, index }))
-    .sort((a, b) => rank(a.entry.key) - rank(b.entry.key) || a.index - b.index)
-    .map(({ entry }) => entry);
+  return byOrder([...entries.values()], (entry) => entry.key, order);
 }
 
 /** Click on an app: launch it, bring its window forward (cycling), or minimise it. */

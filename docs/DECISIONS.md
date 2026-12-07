@@ -556,3 +556,7 @@ hwnd:N`.
 - **Signalé par le mainteneur.** Le processus auxiliaire tournait ; cause non établie.
 - **Défaut trouvé à la lecture et corrigé** : un relâchement jamais vu (`Win+L`) laissait la touche « enfoncée » avec un raccourci en cours, et l'appui suivant ouvrait le menu natif. Un appui de plus de 1,5 s après le précédent est désormais un nouvel appui. Non reproduit : rien ne prouve que c'est le cas signalé.
 - **Diagnostic temporaire** (`trace_lone_key` dans `keyhook.rs`) : le journal note ce que devient chaque touche Windows (jamais les autres touches). **À retirer** une fois la cause établie.
+
+## 2026-12-07 : un seul ordre pour les épinglées, dans le Démarrer et les docks
+- **Demande du mainteneur** : réordonner les apps épinglées dans le Démarrer comme sur le dock.
+- **Décision** : le Démarrer affiche les épinglées dans l'ordre du dock (`app_order`) et les glisser change cet ordre ; les apps ouvertes non épinglées gardent leur place. Les « plus utilisées » restent triées par usage.

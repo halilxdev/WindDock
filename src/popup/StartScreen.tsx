@@ -6,7 +6,9 @@ import { useTranslation } from "react-i18next";
 import { CloseIcon, LockIcon, PowerIcon, RestartIcon, SettingsIcon, SignOutIcon, SleepIcon } from "../bar/icons";
 import { useIcon } from "../bar/useIcon";
 import { appKey, exeStem, isSameApp } from "../bar/apps";
-import type { AppUsage, StartApp, StartPayload, WindowInfo } from "../types";
+import { byOrder, mergeOrder } from "../bar/order";
+import { useGridReorder } from "./useGridReorder";
+import type { AppUsage, PinnedApp, StartApp, StartPayload, WindowInfo } from "../types";
 import { SearchMenu } from "./SearchMenu";
 import { cx } from "../ui/cx";
 import { WindowShot } from "./WindowShot";
@@ -24,6 +26,10 @@ const POWER: { action: PowerAction; Icon: typeof LockIcon; confirm: boolean }[] 
 ];
 
 const close = () => invoke("hide_popup");
+
+/** Saves the pinned apps and the dock order. Shared by every dock: the monitor does not matter. */
+const saveApps = (pinned: PinnedApp[], appOrder: string[]) =>
+  invoke("set_apps", { monitorId: "", pinned, appOrder });
 
 /** A window that is still there this long after being asked to close is asking something. */
 const CLOSE_CHECK_MS = 1500;
@@ -119,11 +125,14 @@ function AppShortcut({
   aumid,
   exe,
   windows,
+  drag,
 }: {
   name: string;
   aumid: string;
   exe: string;
   windows: WindowInfo[];
+  /** Reordering by drag and drop (pinned apps only). */
+  drag?: ReturnType<ReturnType<typeof useGridReorder>["bind"]>;
 }) {
   const icon = useIcon(`${aumid}\n${exe}\n`);
   const open = () => {
@@ -134,7 +143,7 @@ function AppShortcut({
     void done.finally(close);
   };
   return (
-    <button type="button" className={styles.shortcut} title={name} onClick={open}>
+    <button type="button" className={styles.shortcut} title={name} onClick={open} {...drag}>
       {icon ? <img className={styles.shortcutIcon} src={icon} alt="" draggable={false} /> : <span className={styles.shortcutIcon} />}
       <span className={styles.shortcutName}>{name}</span>
     </button>
@@ -260,6 +269,7 @@ export function StartScreen({ payload }: { payload: StartPayload | null }) {
 
   // Kept here: the payload is only read when the screen opens, pinning changes it meanwhile.
   const [pinned, setPinned] = useState(payload?.pinned ?? []);
+  const [order, setOrder] = useState(payload?.app_order ?? []);
   // The most used apps that are not pinned already. Each is shown as its Start menu entry when
   // there is one (name, icon, launch), and two windows of the same app make one button.
   const frequent = useMemo(() => {
@@ -282,11 +292,19 @@ export function StartScreen({ payload }: { payload: StartPayload | null }) {
     const others = pinned.filter((other) => !isSameApp(other, app));
     const next =
       others.length < pinned.length ? others : [...pinned, { aumid: app.aumid, exe: app.exe, name: app.name }];
-    // The apps are shared by every dock: the monitor does not matter.
-    void invoke("set_apps", { monitorId: "", pinned: next, appOrder: payload?.app_order ?? [] }).then(() =>
-      setPinned(next),
-    );
+    void saveApps(next, order).then(() => setPinned(next));
   };
+
+  // The pinned apps in the order of the dock: dragging them here reorders the docks too.
+  const pinnedKeys = byOrder(pinned, (app) => appKey(app.aumid, app.exe), order).map((app) =>
+    appKey(app.aumid, app.exe),
+  );
+  const reorder = useGridReorder(pinnedKeys, (keys) => {
+    const next = mergeOrder(order, keys);
+    // At once, so that the dropped app stays where it was put.
+    setOrder(next);
+    void saveApps(pinned, next).catch(() => setOrder(order));
+  });
 
   const onQueryChange = useCallback((query: string) => setSearching(query.trim() !== ""), []);
 
@@ -347,7 +365,7 @@ export function StartScreen({ payload }: { payload: StartPayload | null }) {
           {pinned.length > 0 && (
             <div className={styles.appGroup}>
               <h2 className={styles.sectionTitle}>{t("start.pinned")}</h2>
-              <div className={styles.shortcuts}>
+              <div ref={reorder.container} className={styles.shortcuts}>
                 {pinned.map((app) => (
                   <AppShortcut
                     key={appKey(app.aumid, app.exe)}
@@ -355,6 +373,7 @@ export function StartScreen({ payload }: { payload: StartPayload | null }) {
                     aumid={app.aumid}
                     exe={app.exe}
                     windows={windows}
+                    drag={reorder.bind(appKey(app.aumid, app.exe))}
                   />
                 ))}
               </div>
