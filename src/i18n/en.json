@@ -225,7 +225,7 @@
       "noResult": "No city found",
       "searchError": "Search failed (offline?)",
       "privacy": "Weather comes from Open-Meteo: only the location of the chosen city is sent.",
-      "hint": "A widget sticks to the right of the dock. Drag it to move it: near the dock, it snaps to its left or right side and follows it.",
+      "hint": "A widget sticks to the right of the dock. Drag it to move it: near the dock, it snaps to its left or right side and follows it. Click it to see the next days.",
       "choose": "Choose",
       "primaryOnly": "On the main monitor for now"
     },
