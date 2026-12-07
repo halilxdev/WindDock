@@ -458,8 +458,11 @@ pub fn broadcast(app: &AppHandle) {
         if let Ok(mut look) = LOOK.lock() {
             *look = look_from(&settings.variables);
         }
-        if let Some(window) = app.get_webview_window(crate::settings::LABEL) {
-            let _ = window.set_theme(Some(scheme(&settings.variables)));
+        // The title bars of the windows that have one follow the look.
+        for label in [crate::settings::LABEL, crate::welcome::LABEL] {
+            if let Some(window) = app.get_webview_window(label) {
+                let _ = window.set_theme(Some(scheme(&settings.variables)));
+            }
         }
         let _ = app.emit("ui-settings", settings);
     }

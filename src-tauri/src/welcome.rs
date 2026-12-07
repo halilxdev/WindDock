@@ -5,7 +5,7 @@ use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder}
 
 use crate::config::Config;
 
-const LABEL: &str = "welcome";
+pub const LABEL: &str = "welcome";
 
 /// Logical size: fits above the dock on a small screen (1280 x 720 and up).
 const SIZE: (f64, f64) = (760.0, 580.0);
