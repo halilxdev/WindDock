@@ -3,9 +3,9 @@ import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { WidgetContext } from "../types";
-import { fetchWeather, type Weather } from "./weather";
+import { fetchWeather, tileSky, type Weather } from "./weather";
 import { SkyIcon } from "./weatherIcons";
-import { openDockMenu } from "../bar/apps";
+import { openDockMenu, openPopup } from "../bar/apps";
 import { useDockVisible } from "../bar/useDockVisible";
 import { usePointerLight } from "../ui/usePointerLight";
 import styles from "./WeatherWidget.module.css";
@@ -14,11 +14,8 @@ import styles from "./WeatherWidget.module.css";
 const REFRESH_MS = 15 * 60 * 1000;
 /** After a failure (offline at startup), the next try, in milliseconds. */
 const RETRY_MS = 60 * 1000;
-
-/** The colour of the tile: the sky, or the night for a clear or partly cloudy night. */
-function tileSky(weather: Weather): string {
-  return !weather.isDay && (weather.sky === "clear" || weather.sky === "partly") ? "night" : weather.sky;
-}
+/** Pointer travel (on screen) under which a press is a click, not the start of a drag. */
+const CLICK_SLOP = 4;
 
 /** The widget context: asked once, then updated by the backend. */
 function useWidgetContext(): WidgetContext | null {
@@ -34,7 +31,8 @@ function useWidgetContext(): WidgetContext | null {
 }
 
 /** The weather widget: sky, temperature, today's low and high (the city is in the tooltip). Dragged sideways
- *  like the dock (the backend moves the window); a click without a city opens the settings. */
+ *  like the dock (the backend moves the window); a click shows the forecast, or without a city opens
+ *  the settings. */
 export function WeatherWidget() {
   const { t } = useTranslation();
   const context = useWidgetContext();
@@ -44,6 +42,8 @@ export function WeatherWidget() {
   const [weather, setWeather] = useState<Weather | null>(null);
   const [failed, setFailed] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  // Where the press started: the end of a drag also fires a click.
+  const pressed = useRef(0);
   usePointerLight(root);
 
   useEffect(() => {
@@ -91,10 +91,25 @@ export function WeatherWidget() {
       data-compact={context?.compact || undefined}
       title={place?.name}
       onPointerDown={(event) => {
-        if (event.button === 0) void invoke("start_widget_drag");
+        if (event.button !== 0) return;
+        pressed.current = event.screenX;
+        void invoke("start_widget_drag");
       }}
-      onClick={() => {
-        if (!place) void invoke("open_settings");
+      onClick={(event) => {
+        if (Math.abs(event.screenX - pressed.current) > CLICK_SLOP) return;
+        if (!place) {
+          void invoke("open_settings");
+          return;
+        }
+        const rect = event.currentTarget.getBoundingClientRect();
+        openPopup({
+          key: `forecast:${getCurrentWebviewWindow().label}`,
+          kind: "forecast",
+          anchor_x: rect.left + rect.width / 2,
+          width: 320,
+          height: 440,
+          payload: { place },
+        });
       }}
       onContextMenu={openDockMenu}
     >

@@ -28,6 +28,7 @@ const SIZES: Record<string, [number, number]> = {
   update: [340, 420],
   calendar: [280, 440],
   "dock-menu": [250, 140],
+  forecast: [320, 440],
   search: [400, 500],
 };
 
@@ -152,7 +153,9 @@ function centre(node: HTMLIFrameElement, target: Element) {
 function over(label: string, params: Record<string, string>, width: number, height: number) {
   if (!dock) return null;
   const button = dockButton(label);
-  const x = button ? centre(dock, button).x : innerWidth / 2;
+  // "widget": a popup of the weather widget.
+  const card = label === "widget" ? widget?.contentDocument?.querySelector("#root > div") : null;
+  const x = card ? centre(widget!, card).x : button ? centre(dock, button).x : innerWidth / 2;
   const space = token(dock, "--dock-shadow-space", 16);
   const bottom = dock.getBoundingClientRect().top + space - POPUP_GAP;
   const left = Math.min(Math.max(x - width / 2, EDGE), innerWidth - EDGE - width);
@@ -220,7 +223,7 @@ async function main() {
     if (scene === "popup") {
       const kind = get("kind", "volume");
       const [width, height] = SIZES[kind] ?? [280, 200];
-      const labels: Record<string, string> = { volume: "Volume", bluetooth: "Bluetooth", network: "Wi-Fi", "app-menu": "Browser", calendar: "Show the calendar" };
+      const labels: Record<string, string> = { volume: "Volume", bluetooth: "Bluetooth", network: "Wi-Fi", "app-menu": "Browser", calendar: "Show the calendar", forecast: "widget" };
       const node = over(get("anchor", labels[kind] ?? "Volume"), { window: "popup", kind }, width, height);
       if (node) await loaded(node);
     }

@@ -25,27 +25,76 @@ export function skyOf(code: number): Sky {
   return "cloudy";
 }
 
-/** The weather now at `place`, from Open-Meteo (free, no API key). Only the coordinates of the
- *  city the user chose are sent. */
-export async function fetchWeather(place: Place): Promise<Weather> {
+/** The colour of a sky tile: the sky, or the night for a clear or partly cloudy night. */
+export function tileSky(weather: Pick<Weather, "sky" | "isDay">): string {
+  return !weather.isDay && (weather.sky === "clear" || weather.sky === "partly") ? "night" : weather.sky;
+}
+
+/** One day of the forecast. */
+export interface Day {
+  /** `2026-03-12`, in the time zone of the place. */
+  date: string;
+  sky: Sky;
+  min: number;
+  max: number;
+  /** Chance of rain or snow, in percent. */
+  rain: number;
+}
+
+export interface Forecast {
+  now: Weather;
+  /** Today first. */
+  days: Day[];
+}
+
+/** Days of the forecast, today included. */
+export const FORECAST_DAYS = 6;
+
+/** Open-Meteo (free, no API key). Only the coordinates of the city the user chose are sent. */
+async function openMeteo(place: Place, daily: string, days: number) {
   const url = new URL("https://api.open-meteo.com/v1/forecast");
   url.search = new URLSearchParams({
     latitude: String(place.latitude),
     longitude: String(place.longitude),
     current: "temperature_2m,weather_code,is_day",
-    daily: "temperature_2m_max,temperature_2m_min",
-    forecast_days: "1",
+    daily,
+    forecast_days: String(days),
     timezone: "auto",
   }).toString();
   const response = await fetch(url);
   if (!response.ok) throw new Error(`weather: HTTP ${response.status}`);
-  const data = await response.json();
+  return response.json();
+}
+
+/** The current weather of an answer, with the low and high of today. */
+function weatherNow(data: Awaited<ReturnType<typeof openMeteo>>): Weather {
   return {
     temperature: Math.round(data.current.temperature_2m),
     min: Math.round(data.daily.temperature_2m_min[0]),
     max: Math.round(data.daily.temperature_2m_max[0]),
     sky: skyOf(data.current.weather_code),
     isDay: data.current.is_day === 1,
+  };
+}
+
+/** The weather now at `place`. */
+export async function fetchWeather(place: Place): Promise<Weather> {
+  return weatherNow(await openMeteo(place, "temperature_2m_max,temperature_2m_min", 1));
+}
+
+/** The weather now and over the next days at `place`. */
+export async function fetchForecast(place: Place): Promise<Forecast> {
+  const daily = "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max";
+  const data = await openMeteo(place, daily, FORECAST_DAYS);
+  return {
+    now: weatherNow(data),
+    days: (data.daily.time as string[]).map((date, index) => ({
+      date,
+      sky: skyOf(data.daily.weather_code[index]),
+      min: Math.round(data.daily.temperature_2m_min[index]),
+      max: Math.round(data.daily.temperature_2m_max[index]),
+      rain: data.daily.precipitation_probability_max[index] ?? 0,
+    })),
   };
 }
 

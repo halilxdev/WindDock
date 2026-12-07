@@ -178,6 +178,12 @@ export function weatherAnswer(url: string) {
   if (url.includes("geocoding")) return { results: [] };
   return {
     current: { temperature_2m: 18, weather_code: 2, is_day: 1 },
-    daily: { temperature_2m_max: [21], temperature_2m_min: [11] },
+    daily: {
+      time: ["2026-03-12", "2026-03-13", "2026-03-14", "2026-03-15", "2026-03-16", "2026-03-17"],
+      weather_code: [2, 61, 3, 0, 1, 95],
+      temperature_2m_max: [21, 16, 17, 22, 23, 18],
+      temperature_2m_min: [11, 9, 8, 10, 12, 11],
+      precipitation_probability_max: [10, 80, 20, 0, 5, 60],
+    },
   };
 }

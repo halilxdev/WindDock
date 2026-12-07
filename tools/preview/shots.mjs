@@ -22,6 +22,8 @@ export const SHOTS = [
   { name: "popup-network", query: "scene=popup&kind=network", ...popup },
   { name: "popup-app-menu", query: "scene=popup&kind=app-menu", ...popup },
   { name: "popup-dock-menu", query: "scene=popup&kind=dock-menu&lang=fr&anchor=Volume", ...popup },
+  { name: "popup-forecast", query: "scene=popup&kind=forecast&lang=fr", width: 1500, height: 640 },
+  { name: "popup-forecast-crystal", query: "scene=popup&kind=forecast&theme=crystal", width: 1500, height: 640 },
   { name: "popup-search", query: "scene=popup&kind=search&anchor=Start", width: 1500, height: 640 },
   { name: "popup-overflow", query: "scene=popup&kind=apps-overflow&anchor=Browser", ...popup },
   { name: "popup-issues", query: "scene=popup&kind=config-issues&issues=1&anchor=Wi-Fi", ...popup },

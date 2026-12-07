@@ -2,7 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { useEffect, useState } from "react";
 import type { AppMenuPayload, OverflowPayload } from "../bar/apps";
-import type { PopupContent, StartPayload } from "../types";
+import type { Place, PopupContent, StartPayload } from "../types";
 import { AppMenu } from "./AppMenu";
 import { OverflowList } from "./OverflowList";
 import { SearchMenu } from "./SearchMenu";
@@ -11,6 +11,7 @@ import { BluetoothPanel } from "./BluetoothPanel";
 import { CalendarPanel } from "./CalendarPanel";
 import { ConfigIssuesPanel } from "./ConfigIssuesPanel";
 import { DockMenu } from "./DockMenu";
+import { ForecastPanel } from "./ForecastPanel";
 import { NetworkPanel } from "./NetworkPanel";
 import { UpdatePanel } from "./UpdatePanel";
 import { VolumePanel } from "./VolumePanel";
@@ -91,6 +92,7 @@ export function Popup() {
         {content.kind === "update" && <UpdatePanel />}
         {content.kind === "calendar" && <CalendarPanel />}
         {content.kind === "dock-menu" && <DockMenu />}
+        {content.kind === "forecast" && <ForecastPanel place={(content.payload as { place: Place }).place} />}
         {content.kind === "apps-overflow" && (
           <OverflowList payload={content.payload as OverflowPayload} />
         )}

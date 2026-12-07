@@ -32,7 +32,7 @@ On choisit en regardant, dans les réglages. Ou on part de l'un d'eux pour faire
 - **Calendrier** d'un clic sur l'horloge ; **Gestionnaire des tâches** d'un clic droit sur le dock.
 - **Dock caché** (par écran) : il n'apparaît que lorsque la souris touche le bas de l'écran. Le dock s'efface aussi devant une application en plein écran (vidéo, jeu).
 - **Dock déplaçable** horizontalement, aimanté au centre, position mémorisée par écran.
-- **Widget Météo** collé au dock (données Open-Meteo, seule la ville choisie est envoyée), compact sur les petits écrans.
+- **Widget Météo** collé au dock, avec les prévisions sur six jours au clic (données Open-Meteo, seule la ville choisie est envoyée), compact sur les petits écrans.
 - **Réglages et thèmes** : galerie avec cinq thèmes fournis, créateur de thèmes, import / export, choix par écran (dock actif, éléments affichés et leur ordre) avec un aperçu de chaque écran, rechargement à chaud de la configuration.
 - **Visite de bienvenue** au premier lancement : vos écrans, votre thème, les quelques gestes à connaître.
 - **Remplacement de la barre native** : WindDock masque la barre des tâches de Windows (option désactivable), avec un raccourci d'urgence **`Ctrl+Alt+Shift+F12`** qui la restaure et quitte l'app.

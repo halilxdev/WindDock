@@ -29,6 +29,7 @@ Branche `design/graphite-vivant`, à voir sur les **deux écrans** :
 - **Pop-ups** (volume, Bluetooth, Wi-Fi, menu, mise à jour, « ⋯ ») : à la taille de leur contenu, au-dessus du dock ; un clic dans la zone libre au-dessus les ferme (la fenêtre est plus grande que le panneau : vérifier qu'aucun rectangle n'apparaît autour) ; molette sur le volume.
 - **Clic sur l'horloge** : calendrier (heure, date, un mois à la fois, molette ou flèches, clic sur le mois pour revenir à aujourd'hui).
 - **Réglages > Général** : quatre groupes ; tester « Désinstaller… » jusqu'à la confirmation (puis Annuler) et « Signaler… ».
+- **Clic sur le widget météo** : prévisions (aujourd'hui + 5 jours) ; glisser le widget ne doit pas les ouvrir ; un second clic les ferme.
 - **Clic droit** sur le fond du dock et sur le widget météo : « Gestionnaire des tâches » et « Réglages de WindDock » (sur les deux écrans, et avec le dock caché : il doit rester tant que le menu est ouvert).
 - **Réglages > page d'un écran** : l'aperçu en haut suit les interrupteurs et l'ordre des éléments ; l'aperçu de l'écran 2 « identique au 1 » suit aussi les changements de l'écran 1.
 - **Menu d'une appli** (clic droit) : « Nouvelle fenêtre » / « Ouvrir » ; **Maj+clic** et **clic du milieu** sur le dock : nouvelle fenêtre (essayer navigateur, explorateur, terminal).

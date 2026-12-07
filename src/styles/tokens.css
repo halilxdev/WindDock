@@ -292,6 +292,19 @@
   --weather-rain: linear-gradient(160deg, rgb(72 120 170), rgb(36 64 104));
   --weather-snow: linear-gradient(160deg, rgb(170 196 224), rgb(104 132 170));
   --weather-storm: linear-gradient(160deg, rgb(120 84 190), rgb(56 36 110));
+  /* The forecast: every day on the same cold-to-warm scale of the week. */
+  --forecast-scale: linear-gradient(90deg, rgb(90 170 255), rgb(100 216 178) 40%, rgb(255 204 92) 72%, rgb(255 132 72));
+  --forecast-track: var(--white-10);
+  --forecast-dot: rgb(255 255 255);
+  --forecast-dot-shadow: 0 0 0 2px rgb(0 0 0 / 0.45);
+  --forecast-row-height: 34px;
+  --forecast-name-width: 74px;
+  --forecast-sky-width: 40px;
+  --forecast-temp-width: 28px;
+  --forecast-glyph-size: 18px;
+  --forecast-range-height: 5px;
+  --forecast-dot-size: 9px;
+  --forecast-now-size: 32px;
   --bar-gap-portrait: 5px;
   --system-button-size-portrait: 28px;
   --system-glyph-size-portrait: 18px;

@@ -65,6 +65,7 @@ function popupContent() {
     "apps-overflow": { entries: entries.slice(5) },
     start: { pinned: demo.PINNED, app_order: [], dock_space: Number(get("dock_space", "92")) },
     search: { query: get("q", "co") },
+    forecast: { place: { name: "Lyon, Auvergne-Rhône-Alpes, France", latitude: 45.76, longitude: 4.84 } },
   };
   return { key: kind, kind, monitor_id: monitor, payload: payloads[kind] ?? null };
 }

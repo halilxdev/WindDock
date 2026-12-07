@@ -628,3 +628,8 @@ hwnd:N`.
 - **Pourquoi** : WindDock remplace la barre des tâches, où le clic droit ouvre le Gestionnaire des tâches ; le dock ne répondait pas au clic droit hors des applis.
 - **Choix** : le pop-up partagé (`dock-menu`) avec « Gestionnaire des tâches » (celui du dossier Windows, `open_task_manager`) et « Réglages de WindDock ». Le widget a le même menu (règle dock ⇄ widgets) : les pop-ups peuvent s'ancrer à un widget, et gardent alors son dock affiché.
 - **Écarté** : « Afficher le bureau » (il faudrait simuler `Win+D`, avec le risque d'interférer avec la capture de la touche Windows).
+
+## 2026-12-08 : les prévisions au clic sur le widget météo
+- **Pourquoi** : une fois la ville choisie, un clic sur le widget ne faisait rien, alors qu'on attend d'y voir la suite.
+- **Choix** : le pop-up partagé (`forecast`), aujourd'hui et cinq jours, minimales et maximales sur une même échelle, chance de pluie à partir de 30 %. Mêmes données et même confidentialité que le widget (Open-Meteo, seules les coordonnées de la ville), demandées au clic, avec la mention de la source.
+- **Clic ou glisser** : un clic ne compte que si la souris n'a presque pas bougé entre l'appui et le relâchement, puisque la fin d'un glisser envoie aussi un clic.

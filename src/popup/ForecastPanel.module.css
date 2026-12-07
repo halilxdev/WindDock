@@ -1,0 +1,153 @@
+/* Now: the tile of the widget, the temperature large, the city and the sky. */
+.now {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--popup-row-padding);
+}
+
+.tile {
+  composes: tile from "../widgets/WeatherWidget.module.css";
+}
+
+.tileGlyph {
+  width: 60%;
+  height: 60%;
+}
+
+.temperature {
+  font-size: var(--forecast-now-size);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.where {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin-left: auto;
+  text-align: right;
+}
+
+.days {
+  margin: 0;
+  padding: 0 var(--popup-row-padding);
+  list-style: none;
+}
+
+.day {
+  display: grid;
+  grid-template-columns:
+    var(--forecast-name-width) var(--forecast-sky-width) var(--forecast-temp-width) 1fr
+    var(--forecast-temp-width);
+  align-items: center;
+  column-gap: var(--space-sm);
+  min-height: var(--forecast-row-height);
+  font-variant-numeric: tabular-nums;
+  animation: day-in var(--motion-slow) var(--motion-out) backwards;
+}
+
+/* The days come one after the other. */
+.day:nth-child(2) {
+  animation-delay: var(--app-stagger);
+}
+.day:nth-child(3) {
+  animation-delay: calc(var(--app-stagger) * 2);
+}
+.day:nth-child(4) {
+  animation-delay: calc(var(--app-stagger) * 3);
+}
+.day:nth-child(5) {
+  animation-delay: calc(var(--app-stagger) * 4);
+}
+.day:nth-child(6) {
+  animation-delay: calc(var(--app-stagger) * 5);
+}
+
+.day + .day {
+  border-top: 1px solid var(--line);
+}
+
+@keyframes day-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--space-sm);
+  }
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.sky {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.glyph {
+  width: var(--forecast-glyph-size);
+  height: var(--forecast-glyph-size);
+}
+
+.rain {
+  color: var(--accent);
+  font-size: var(--font-2xs);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.min {
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.max {
+  text-align: right;
+}
+
+.range {
+  position: relative;
+  height: var(--forecast-range-height);
+  border-radius: var(--forecast-range-height);
+  background: var(--forecast-track);
+}
+
+/* One scale for the whole week, cut to the low and high of the day. */
+.fill {
+  position: absolute;
+  inset: 0;
+  background: var(--forecast-scale);
+  clip-path: inset(0 calc(100% - var(--to)) 0 var(--from) round var(--forecast-range-height));
+}
+
+/* The temperature now, on today's bar. */
+.dot {
+  position: absolute;
+  top: 50%;
+  width: var(--forecast-dot-size);
+  height: var(--forecast-dot-size);
+  border-radius: 50%;
+  background: var(--forecast-dot);
+  box-shadow: var(--forecast-dot-shadow);
+  translate: -50% -50%;
+}
+
+.source {
+  margin: 0;
+  padding: var(--space-xs) var(--popup-row-padding) 0;
+  color: var(--text-muted);
+  font-size: var(--font-2xs);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .day {
+    animation: none;
+  }
+}
