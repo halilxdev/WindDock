@@ -538,3 +538,8 @@ hwnd:N`.
 - **Corrections** : instance unique (entrée précédente) ; `force_foreground` ne s'attache jamais à une fenêtre figée (`IsHungAppWindow`) ; clic du dock en `ShowWindowAsync` ; pas de capture d'une fenêtre figée.
 - **Filets** : `hang_guard.rs` : un fil demande chaque seconde un signe de vie au fil principal ; après 10 s sans réponse, la barre native est réaffichée (règle n° 1 : une appli figée n'est pas morte, le gardien n'agissait pas) et l'événement est écrit au journal ; au retour, le réglage de `config.json` est réappliqué. `Ctrl+Alt+Shift+F12` termine le processus 3 s après sa demande de fermeture si celle-ci n'aboutit pas.
 - **Journal sur disque** : chaque ligne de journal (erreurs, démarrage, fermeture, panic, second lancement, blocage) est aussi ajoutée, avec l'heure UTC et le pid, à `%LOCALAPPDATA%\com.winddock.app\winddock.log`, renommé en `winddock.old.log` au-delà de 512 Ko. Le fichier ne quitte jamais l'ordinateur ; le signalement de bug continue d'utiliser les lignes en mémoire, nettoyées des données perso.
+
+## 2026-12-07 : épingler depuis la recherche, une même app reconnue sous deux identités
+- **Problème** : un résultat de recherche est connu par son identifiant du menu Démarrer, ses fenêtres par leur exécutable. Comparer les clés seules donnerait deux boutons dans le dock.
+- **Décision** : `isSameApp` (`src/bar/apps.ts`) compare la clé, puis l'AppUserModelID, puis le fichier exe quand l'identifiant est un chemin. Utilisée par le dock, le Démarrer et (via `refersTo`) l'aperçu au survol.
+- **Limite** : une app dont l'identifiant du menu Démarrer n'a aucun lien avec sa fenêtre apparaîtrait deux fois.

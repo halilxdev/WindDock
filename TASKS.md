@@ -54,6 +54,9 @@ Décision du mainteneur (2026-12-05) : **pas de deadline, la qualité d'abord.**
 
 ## À faire
 
+- [ ] **Épingler depuis la recherche du Démarrer et champ de recherche agrandi** (demande du mainteneur, 2026-12-07) : bouton punaise sur chaque résultat, champ de recherche plus de deux fois plus grand : code en place sur la branche `feat/pin-from-search`, **à tester** (`docs/TESTS.md`)
+  - Responsable : Claude Code / claude-sonnet-5-5
+
 - [x] **Dock caché** (demande du mainteneur, 2026-12-04) : réglage par écran, le dock n'apparaît que lorsque la souris touche le bas de l'écran, jamais pendant une vidéo en plein écran : code en place (`autohide.rs`), animation d'entrée et de sortie, mise à jour immédiate depuis les réglages : validé par le mainteneur (2026-12-04)
   - Responsable : Claude Code / claude-sonnet-5-5
 

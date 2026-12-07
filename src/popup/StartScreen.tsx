@@ -5,7 +5,7 @@ import { listen } from "@tauri-apps/api/event";
 import { useTranslation } from "react-i18next";
 import { CloseIcon, LockIcon, PowerIcon, RestartIcon, SettingsIcon, SignOutIcon, SleepIcon } from "../bar/icons";
 import { useIcon } from "../bar/useIcon";
-import { appKey, exeStem } from "../bar/apps";
+import { appKey, exeStem, isSameApp } from "../bar/apps";
 import type { AppUsage, StartApp, StartPayload, WindowInfo } from "../types";
 import { SearchMenu } from "./SearchMenu";
 import { cx } from "../ui/cx";
@@ -127,8 +127,7 @@ function AppShortcut({
 }) {
   const icon = useIcon(`${aumid}\n${exe}\n`);
   const open = () => {
-    const key = appKey(aumid, exe);
-    const window = windows.find((info) => appKey(info.aumid, info.exe) === key);
+    const window = windows.find((info) => isSameApp({ aumid, exe }, info));
     const done = window
       ? invoke("activate_window", { id: window.id, toggle: false })
       : invoke("launch_app", { aumid, exe });
@@ -259,7 +258,8 @@ export function StartScreen({ payload }: { payload: StartPayload | null }) {
     }, CLOSE_CHECK_MS);
   }, []);
 
-  const pinned = useMemo(() => payload?.pinned ?? [], [payload]);
+  // Kept here: the payload is only read when the screen opens, pinning changes it meanwhile.
+  const [pinned, setPinned] = useState(payload?.pinned ?? []);
   // The most used apps that are not pinned already. Each is shown as its Start menu entry when
   // there is one (name, icon, launch), and two windows of the same app make one button.
   const frequent = useMemo(() => {
@@ -271,11 +271,22 @@ export function StartScreen({ payload }: { payload: StartPayload | null }) {
       const exe = start ? start.exe : used.exe;
       const key = appKey(aumid, exe);
       if (seen.has(key) || seen.has(appKey(used.aumid, used.exe))) continue;
+      if (pinned.some((app) => isSameApp(app, { aumid, exe }))) continue;
       seen.add(key);
       shown.push({ name: start ? start.name : appName(apps, used.aumid, used.exe), aumid, exe });
     }
     return shown.slice(0, FREQUENT_COUNT);
   }, [pinned, usage, apps]);
+
+  const togglePin = (app: StartApp) => {
+    const others = pinned.filter((other) => !isSameApp(other, app));
+    const next =
+      others.length < pinned.length ? others : [...pinned, { aumid: app.aumid, exe: app.exe, name: app.name }];
+    // The apps are shared by every dock: the monitor does not matter.
+    void invoke("set_apps", { monitorId: "", pinned: next, appOrder: payload?.app_order ?? [] }).then(() =>
+      setPinned(next),
+    );
+  };
 
   const onQueryChange = useCallback((query: string) => setSearching(query.trim() !== ""), []);
 
@@ -296,7 +307,14 @@ export function StartScreen({ payload }: { payload: StartPayload | null }) {
   return (
     <div className={styles.screen} onClick={dismiss}>
       <div className={styles.search}>
-        <SearchMenu initialQuery="" embedded onQueryChange={onQueryChange} apps={apps} />
+        <SearchMenu
+          initialQuery=""
+          embedded
+          onQueryChange={onQueryChange}
+          apps={apps}
+          pinned={pinned}
+          onTogglePin={togglePin}
+        />
       </div>
 
       <section className={styles.windows} onClick={dismiss} hidden={searching}>

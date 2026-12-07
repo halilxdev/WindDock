@@ -274,13 +274,17 @@ pub fn set_apps(
     Ok(())
 }
 
-/// The apps pinned on a bar (empty if the bar is unknown).
-pub fn pinned_apps(app: &AppHandle, label: &str) -> Vec<crate::config::PinnedApp> {
+/// The apps pinned on a bar and their order (empty if the bar is unknown).
+pub fn pinned_apps(app: &AppHandle, label: &str) -> (Vec<PinnedApp>, Vec<String>) {
     app.state::<BarsState>()
         .contexts
         .lock()
         .ok()
-        .and_then(|contexts| contexts.get(label).map(|context| context.pinned.clone()))
+        .and_then(|contexts| {
+            contexts
+                .get(label)
+                .map(|context| (context.pinned.clone(), context.app_order.clone()))
+        })
         .unwrap_or_default()
 }
 

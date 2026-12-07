@@ -119,6 +119,7 @@ export interface AppUsage {
 /** Payload of the `start` popup: the apps pinned on the monitor it opened on. */
 export interface StartPayload {
   pinned: PinnedApp[];
+  app_order: string[];
 }
 
 /** An installed app of our Start menu (`StartApp` in src-tauri/src/start_menu.rs). */

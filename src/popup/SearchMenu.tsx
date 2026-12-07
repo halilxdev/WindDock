@@ -1,8 +1,9 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { SearchIcon } from "../bar/icons";
-import type { StartApp } from "../types";
+import { isSameApp } from "../bar/apps";
+import { PinIcon, SearchIcon } from "../bar/icons";
+import type { PinnedApp, StartApp } from "../types";
 import { LazyIcon } from "./LazyIcon";
 import styles from "./Popup.module.css";
 
@@ -31,19 +32,23 @@ function matchRank(app: StartApp, needle: string): number | null {
 /**
  * Search: type to filter the installed apps. On its own in a popup, or `embedded` at the top of
  * the Start screen, where the results only show once something is typed (`onQueryChange` tells
- * the Start screen when to hide its windows).
+ * the Start screen when to hide its windows). With `onTogglePin`, each result can be pinned.
  */
 export function SearchMenu({
   initialQuery,
   embedded = false,
   onQueryChange,
   apps: givenApps,
+  pinned = [],
+  onTogglePin,
 }: {
   initialQuery: string;
   embedded?: boolean;
   onQueryChange?: (query: string) => void;
   /** The installed apps, when the parent already has them. */
   apps?: StartApp[];
+  pinned?: PinnedApp[];
+  onTogglePin?: (app: StartApp) => void;
 }) {
   const { t } = useTranslation();
   const [loadedApps, setApps] = useState<StartApp[]>([]);
@@ -126,20 +131,41 @@ export function SearchMenu({
 
       <div ref={list} className={styles.list} hidden={!showList}>
         {shown.length === 0 && apps.length > 0 && <p className={styles.note}>{t("start.empty")}</p>}
-        {shown.map((app, index) => (
-          <button
-            key={app.aumid || app.exe}
-            type="button"
-            tabIndex={-1}
-            className={styles.appRow}
-            data-selected={index === selected || undefined}
-            onClick={() => launch(app)}
-            onMouseMove={() => setSelected(index)}
-          >
-            <LazyIcon iconKey={`${app.aumid}\n${app.exe}\n`} />
-            <span className={styles.titleText}>{app.name}</span>
-          </button>
-        ))}
+        {shown.map((app, index) => {
+          const isPinned = pinned.some((other) => isSameApp(other, app));
+          const pinLabel = isPinned ? t("menu.unpin") : t("menu.pin");
+          return (
+            <div key={app.aumid || app.exe} className={styles.appItem} onMouseMove={() => setSelected(index)}>
+              <button
+                type="button"
+                tabIndex={-1}
+                className={styles.appRow}
+                data-selected={index === selected || undefined}
+                onClick={() => launch(app)}
+              >
+                <LazyIcon iconKey={`${app.aumid}\n${app.exe}\n`} />
+                <span className={styles.titleText}>{app.name}</span>
+              </button>
+              {onTogglePin && (
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  className={styles.pinButton}
+                  data-pinned={isPinned || undefined}
+                  data-selected={index === selected || undefined}
+                  title={pinLabel}
+                  aria-label={pinLabel}
+                  aria-pressed={isPinned}
+                  // The keyboard stays in the search field.
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => onTogglePin(app)}
+                >
+                  <PinIcon />
+                </button>
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );

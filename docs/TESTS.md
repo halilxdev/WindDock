@@ -1,0 +1,45 @@
+# Tests manuels du mainteneur
+
+Liste à cocher avant la v1.0. Un test coché ici se reporte dans `TASKS.md`.
+
+## Avec `npm run tauri dev`
+
+**Stabilité**
+- [ ] Usage prolongé avec beaucoup de fenêtres : pas de blocage.
+- [ ] `Ctrl+Alt+Shift+F12` : la barre Windows revient et l'app quitte.
+- [ ] Relancer WindDock pendant qu'il tourne : les réglages s'ouvrent, sans second dock.
+
+**Les deux écrans**
+- [ ] Portrait et paysage : dock, Démarrer, pop-ups, aperçus.
+- [ ] Débrancher et rebrancher un écran (ou `Win+P`).
+- [ ] Une app épinglée et son ordre sont identiques sur les deux docks.
+
+**Apparence**
+- [ ] Look « graphite profond » : dock, widget, pop-ups, réglages, ombre, marges.
+- [ ] Créer, modifier et supprimer un thème : le dock et le widget suivent.
+
+**Widgets**
+- [ ] Glisser le widget : il s'aimante aux côtés du dock sans jamais se poser dessus.
+- [ ] La page « Widgets » des réglages.
+- [ ] Il se cache avec le dock (dock caché, vidéo en plein écran).
+
+**Bonus**
+- [ ] Lecteur média, y compris un Short pendant qu'une musique est chargée.
+- [ ] Aperçus au survol et miniatures du Démarrer.
+
+**Épingler depuis la recherche**
+- [ ] Le champ de recherche du Démarrer est assez grand (paysage et portrait).
+- [ ] Épingler puis détacher depuis un résultat : le dock et « Épinglées » suivent.
+- [ ] Ouvrir l'app épinglée : un seul bouton dans le dock, avec son aperçu au survol (essayer une app classique, une app du Store, un jeu ou Steam).
+- [ ] Une app déjà épinglée depuis le dock apparaît comme épinglée dans la recherche.
+
+## Avec l'app installée (`npm run tauri build`)
+
+- [ ] L'icône (exe, raccourci, réglages).
+- [ ] Redémarrer le PC : WindDock se lance tout seul.
+- [ ] Juste après, ouvrir le Démarrer avec la touche Windows et taper : le texte va dans la recherche.
+- [ ] Installation et désinstallation sur un compte Windows neuf.
+
+## Plus tard
+
+- [ ] Mise à jour automatique de bout en bout (après la clé, voir `RELEASE.md`).

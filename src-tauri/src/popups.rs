@@ -290,9 +290,10 @@ fn open_kind(
     show(app, bar, request, state, kind == "start")
 }
 
-/// What the Start screen needs from its bar: the apps pinned on this monitor.
+/// What the Start screen needs from its bar: the pinned apps and the order of the dock.
 fn start_payload(app: &AppHandle, bar: &WebviewWindow) -> serde_json::Value {
-    serde_json::json!({ "pinned": bars::pinned_apps(app, bar.label()) })
+    let (pinned, app_order) = bars::pinned_apps(app, bar.label());
+    serde_json::json!({ "pinned": pinned, "app_order": app_order })
 }
 
 /// The Start button of a bar.

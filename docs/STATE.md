@@ -11,6 +11,9 @@ Court et réécrit à chaque session. Détail des tâches : `TASKS.md`. Pourquoi
 
 ## À tester par le mainteneur
 
+Liste à cocher : [`TESTS.md`](TESTS.md).
+
+- Branche `feat/pin-from-search` : épingler depuis la recherche, champ de recherche agrandi.
 - Démarrage avec Windows après installation : retour à la clé `Run` (Defender a mis la tâche planifiée en quarantaine, délai accepté), correctif du focus.
 - WindDock figé : garde anti-blocage (`hang_guard.rs`), journal `%LOCALAPPDATA%\com.winddock.app\winddock.log`, sortie forcée par `Ctrl+Alt+Shift+F12`.
 - Une seule instance : relancer ouvre les réglages.

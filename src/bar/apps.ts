@@ -17,6 +17,32 @@ export function appKey(aumid: string, exe: string): string {
   return exe ? exe.toLowerCase() : aumid;
 }
 
+type AppIdentity = { aumid: string; exe: string };
+
+const fileName = (path: string) => (path.split("\\").pop() ?? path).toLowerCase();
+
+/**
+ * Whether `entry`, known only by an AppsFolder id that is a path ("{folder id}\\App\\app.exe"),
+ * designates the executable `exe`.
+ */
+export function refersTo(entry: AppIdentity, exe: string): boolean {
+  if (entry.exe || !exe || !/\.exe$/i.test(entry.aumid)) return false;
+  return /^[a-z]:\\/i.test(entry.aumid)
+    ? entry.aumid.toLowerCase() === exe.toLowerCase()
+    : fileName(entry.aumid) === fileName(exe);
+}
+
+/**
+ * Whether two descriptions are the same app. An app pinned from the search is known by its Start
+ * menu id, its windows by their executable: comparing keys alone would show it twice.
+ */
+export function isSameApp(a: AppIdentity, b: AppIdentity): boolean {
+  const key = appKey(a.aumid, a.exe).toLowerCase();
+  if (key && key === appKey(b.aumid, b.exe).toLowerCase()) return true;
+  if (a.aumid && a.aumid === b.aumid) return true;
+  return refersTo(a, b.exe) || refersTo(b, a.exe);
+}
+
 export function exeStem(exe: string): string {
   const file = exe.split("\\").pop() ?? exe;
   // "WindowsTerminal" -> "Windows Terminal"
@@ -45,7 +71,8 @@ export function buildApps(windows: WindowInfo[], pinned: PinnedApp[], order: str
   }
   for (const window of windows) {
     const key = appKey(window.aumid, window.exe) || `window:${window.id}`;
-    let entry = entries.get(key);
+    let entry =
+      entries.get(key) ?? [...entries.values()].find((app) => app.pinned && isSameApp(app, window));
     if (!entry) {
       entry = {
         key,

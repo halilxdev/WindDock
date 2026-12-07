@@ -439,6 +439,71 @@ button.deviceRow:hover {
   display: none;
 }
 
+/* The Start screen's search field is the main thing on it: much larger than in a popup. */
+.embeddedSearch .searchBox {
+  gap: var(--space-md);
+  height: var(--start-search-height);
+  padding: 0 var(--space-lg);
+  border-radius: var(--radius-lg);
+  font-size: var(--start-search-font-size);
+}
+
+.embeddedSearch .searchBox .rowGlyph {
+  width: var(--start-search-glyph-size);
+  height: var(--start-search-glyph-size);
+}
+
+/* A result and its pin button, side by side so that neither is inside the other. */
+.appItem {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+}
+
+.appItem .appRow {
+  flex: 1;
+  min-width: 0;
+}
+
+.pinButton {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--popup-row-height);
+  height: var(--popup-row-height);
+  padding: 0;
+  border: 0;
+  border-radius: var(--slot-radius);
+  background: transparent;
+  color: inherit;
+  opacity: 0;
+}
+
+.pinButton svg {
+  width: var(--popup-glyph-size);
+  height: var(--popup-glyph-size);
+}
+
+/* Shown on the selected result, and always on a pinned one. */
+.pinButton[data-selected] {
+  opacity: 0.6;
+}
+
+.pinButton[data-pinned] {
+  color: var(--accent);
+  opacity: 1;
+}
+
+.pinButton[data-pinned] svg {
+  fill: currentColor;
+}
+
+.pinButton:hover {
+  background: var(--button-hover-bg);
+  opacity: 1;
+}
+
 /* The Start screen fills a monitor: no panel, no rim, the blurred desktop shows through. */
 .popup[data-full-screen] {
   padding: 0;

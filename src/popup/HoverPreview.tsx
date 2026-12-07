@@ -3,7 +3,7 @@ import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { listen } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { appKey } from "../bar/apps";
+import { appKey, refersTo } from "../bar/apps";
 import { CloseIcon } from "../bar/icons";
 import { useIcon } from "../bar/useIcon";
 import type { HoverContent, WindowInfo } from "../types";
@@ -12,8 +12,11 @@ import { WindowShot } from "./WindowShot";
 import card from "./PreviewCard.module.css";
 import styles from "./HoverPreview.module.css";
 
-/** The window's key among the dock apps (the same as `buildApps`). */
-const windowKey = (info: WindowInfo) => appKey(info.aumid, info.exe) || `window:${info.id}`;
+/** Whether a window belongs to the dock app of this key (the same grouping as `buildApps`). */
+const belongsTo = (info: WindowInfo, key: string) =>
+  (appKey(info.aumid, info.exe) || `window:${info.id}`) === key ||
+  info.aumid === key ||
+  refersTo({ aumid: key, exe: "" }, info.exe);
 
 const hide = () => invoke("hide_hover_preview");
 
@@ -72,7 +75,7 @@ export function HoverPreview() {
 
   const load = useCallback((next: string) => {
     invoke<WindowInfo[]>("list_windows")
-      .then((list) => setWindows(list.filter((info) => windowKey(info) === next)))
+      .then((list) => setWindows(list.filter((info) => belongsTo(info, next))))
       .catch(() => setWindows([]));
   }, []);
 
@@ -91,7 +94,7 @@ export function HoverPreview() {
   useEffect(() => {
     if (!key) return;
     const unlisten = listen<WindowInfo[]>("windows-changed", (event) => {
-      const mine = event.payload.filter((info) => windowKey(info) === key);
+      const mine = event.payload.filter((info) => belongsTo(info, key));
       if (sizedFor.current > 0 && mine.length !== sizedFor.current) {
         // The preview has the wrong size now: close it, the next hover sizes it again.
         void hide();
