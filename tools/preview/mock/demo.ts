@@ -107,15 +107,33 @@ export const COVER = svg(
     '<path d="M0 44 18 26l14 15 9-8 23 19v12H0Z" fill="#2f6f8f"/><path d="M0 54 22 38l24 18 18-8v16H0Z" fill="#0f2238"/>',
 );
 
-/** A drawn picture standing for the content of a window. */
-export function shot(id: number): string | null {
+/** A drawn picture standing for the content of a window (`calm`: even a minimized one). */
+export function shot(id: number, calm = false): string | null {
   const info = WINDOWS.find((item) => item.id === id);
-  if (!info || info.minimized) return null;
+  if (!info || (info.minimized && !calm)) return null;
   const line = (x: number, y: number, width: number, color: string, height = 10) =>
     `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="${height / 2}" fill="${color}"/>`;
   const frame = (background: string, bar: string, body: string) =>
     svg(`<rect width="640" height="400" fill="${background}"/><rect width="640" height="38" fill="${bar}"/>${body}`, "0 0 640 400");
   const app = info.exe.split("\\").pop()?.replace(".exe", "");
+  if (app === "files") {
+    const colors = ["#6f9fc4", "#d9925f", "#7fb38a", "#b08bd0", "#d0b45c", "#5fb0b7", "#c9707f", "#8c9bd6"];
+    return frame(
+      "#202328",
+      "#2b2f36",
+      colors
+        .map((color, i) => {
+          const x = 40 + (i % 4) * 144;
+          const y = 66 + Math.floor(i / 4) * 160;
+          return (
+            `<rect x="${x}" y="${y}" width="128" height="104" rx="12" fill="${color}"/>` +
+            `<path d="M${x} ${y + 92}l42-44 32 32 20-16 34 30v-2a12 12 0 0 1-12 12H${x + 12}a12 12 0 0 1-12-12Z" fill="#000" opacity="0.3"/>` +
+            line(x + 24, y + 116, 80, "#6b7383", 10)
+          );
+        })
+        .join(""),
+    );
+  }
   if (app === "editor")
     return frame(
       "#1b1f2a",

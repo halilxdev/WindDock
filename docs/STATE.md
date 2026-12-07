@@ -56,4 +56,4 @@ Avant la branche :
 ## Blocage et prochaine action
 
 - **Blocage pour publier** : la clé publique de mise à jour de `tauri.conf.json` est encore provisoire ; le mainteneur doit générer la clé et créer les secrets GitHub (`docs/RELEASE.md`).
-- **Prochaine action** : le mainteneur teste la liste ci-dessus ; puis build release sur un compte Windows neuf, captures du README, publication.
+- **Prochaine action** : le mainteneur teste la liste ci-dessus ; puis build release sur un compte Windows neuf, publication. Les images du README (`docs/images/`) sortent du banc d'aperçu : à valider, ou à remplacer par de vraies captures.

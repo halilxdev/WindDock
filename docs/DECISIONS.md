@@ -608,3 +608,8 @@ hwnd:N`.
 - **Défaut** (vu au banc d'aperçu, écran de 1280 px logiques, soit 1080p à 150 %) : le widget météo, activé par défaut, n'avait plus de place à droite d'un dock centré et était repoussé **par-dessus** (`rect_at` le garde dans l'écran).
 - **Choix**, sans toucher au code qui déplace les fenêtres : le dock principal réserve la largeur du widget des deux côtés (`max_width`, les applis en trop passent dans « ⋯ »), mis à jour quand le widget change de largeur (`bars::make_room`) ; sous 1440 px logiques le widget est compact (icône et température). Un widget laissé libre (déplacé loin du dock) ne réserve rien.
 - **Limite** : un dock poussé hors du centre par l'utilisateur peut encore laisser le widget sans place d'un côté.
+
+## 2026-12-08 : images du README faites au banc d'aperçu
+- **Choix** : `docs/images/` (`hero`, `themes`, `start`) est produit par `tools/preview/` (`compose.html` assemble plusieurs écrans) : la vraie interface, des applis et des fenêtres de démonstration, un fond d'écran dessiné. Reproductible, et sans aucune donnée personnelle (dépôt public). La légende le dit.
+- **Refaire** : lancer les prises `readme-*` de `tools/preview/shots.mjs`, puis recopier les PNG dans `docs/images/`.
+- **Limite** : le flou de Windows derrière le Démarrer est imité.

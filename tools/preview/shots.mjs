@@ -53,8 +53,7 @@ export const SHOTS = [
   { name: "welcome-en-1", query: "scene=welcome&theme=crystal", ...settings, steps: [{ wait: 1600 }] },
   { name: "welcome-en-3", query: "scene=welcome&theme=aurora", ...settings, steps: [{ run: next }, { run: next }] },
   // The pictures of the README (copied to docs/images/).
-  { name: "readme-hero", page: "compose.html", query: "layout=hero", width: 1600, height: 840 },
-  { name: "readme-themes", page: "compose.html", query: "layout=themes", width: 1286, height: 684 },
-  { name: "readme-start", query: "scene=start&windows=1&wall=dusk", width: 1600, height: 900 },
-  { name: "readme-settings", query: "scene=settings&page=1&wall=dusk", ...settings },
+  { name: "readme-hero", page: "compose.html", query: "layout=hero", width: 1600, height: 840, dpr: 1.25 },
+  { name: "readme-themes", page: "compose.html", query: "layout=themes", width: 1280, height: 670, dpr: 1.25 },
+  { name: "readme-start", query: "scene=start&windows=1&wall=dusk&calm=1", width: 1600, height: 900, dpr: 1.25 },
 ];

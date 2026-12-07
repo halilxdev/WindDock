@@ -6,19 +6,34 @@ A Windows 11 taskbar replacement: an Apple-style glass dock, **one dock per moni
 
 > **Status: in development.** Nothing is released yet. The first versions will be published in [GitHub Releases](https://github.com/halilxdev/WindDock/releases).
 
+![WindDock on a landscape and a portrait monitor, each with its own dock](docs/images/hero.png)
+
+*One dock per monitor, each adapted to its screen. The pictures show WindDock's real interface with demo apps and a drawn wallpaper (see `tools/preview/`).*
+
+## Five themes, or your own
+
+![The dock in its five built-in themes: Graphite, Crystal, Midnight, Aurora and Ember](docs/images/themes.png)
+
+Pick one by looking, in the settings. Or start from any of them and make yours in the theme editor, then export it to share.
+
+## A Start screen that shows your windows
+
+![The Start screen: search, open windows as pictures, pinned and most used apps, power actions](docs/images/start.png)
+
 ## Features
 
 - **One dock per monitor**: each monitor gets its own, adapted to its orientation (landscape or portrait) and DPI scale. Monitors can be plugged in and out while it runs.
-- **"Deep graphite" glass look**: floating dock with rounded corners, soft shadow, spring animations (turned off when Windows asks for fewer animations).
+- **"Deep graphite" glass look**: floating dock with rounded corners and soft shadow, calm at rest and alive under the mouse (icons swell as you pass, light follows the pointer, spring animations; all turned off when Windows asks for fewer animations).
 - **Open windows** grouped by app, on the dock of their monitor or on every dock; click to bring to front or minimize, preview on hover.
 - **Pinned apps**, the same on every dock: pin / unpin with a right click, reorder by drag and drop.
-- **Start screen** (Windows key or Start button): keyboard search, open windows as thumbnails, pinned and most used apps, power actions.
+- **Start screen** (Windows key or Start button): keyboard search, open windows as pictures (with their tab count, close in one click), pinned and most used apps, power actions.
 - **Media player** in the dock (title, cover, play / pause, previous / next).
 - **Volume, Bluetooth and Wi-Fi**: quick popups, battery of connected Bluetooth devices.
 - **Hidden dock** (per monitor): it only shows up when the mouse touches the bottom of the screen. The dock also steps aside for full-screen apps (video, games).
 - **Movable dock**: drag it horizontally, it snaps to the centre, its position is remembered per monitor.
-- **Weather widget** attached to the dock (Open-Meteo data, only the chosen city is sent).
-- **Settings and themes**: settings window (language, theme, and per monitor: dock on/off, shown elements and their order), theme editor, import / export, live reload of the configuration.
+- **Weather widget** attached to the dock (Open-Meteo data, only the chosen city is sent), compact on small screens.
+- **Settings and themes**: theme gallery with five built-in themes, theme editor, import / export, per monitor choices (dock on/off, shown elements and their order), live reload of the configuration.
+- **Welcome tour** on the first start: your screens, your theme, the few gestures to know.
 - **Native taskbar replacement**: WindDock hides the Windows taskbar (can be turned off), with an emergency shortcut **`Ctrl+Alt+Shift+F12`** that restores it and quits the app.
 - **Report a bug** from the settings: a pre-filled GitHub issue that you review before it opens in your browser.
 - **English and French** interface (Windows language by default).

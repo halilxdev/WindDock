@@ -6,19 +6,34 @@ Un remplaçant de la barre des tâches de Windows 11 : un dock en verre façon A
 
 > **Statut : en développement.** Aucune version n'est encore publiée. Les premières versions arriveront dans les [Releases GitHub](https://github.com/halilxdev/WindDock/releases).
 
+![WindDock sur un écran paysage et un écran portrait, chacun avec son dock](docs/images/hero.png)
+
+*Un dock par écran, adapté à chaque écran. Les images montrent la vraie interface de WindDock avec des applis de démonstration et un fond d'écran dessiné (voir `tools/preview/`).*
+
+## Cinq thèmes, ou le vôtre
+
+![Le dock dans ses cinq thèmes fournis : Graphite, Cristal, Minuit, Aurore et Braise](docs/images/themes.png)
+
+On choisit en regardant, dans les réglages. Ou on part de l'un d'eux pour faire le sien dans le créateur de thèmes, puis on l'exporte pour le partager.
+
+## Un écran Démarrer qui montre vos fenêtres
+
+![L'écran Démarrer : recherche, fenêtres ouvertes en images, apps épinglées et les plus utilisées, actions d'alimentation](docs/images/start.png)
+
 ## Fonctionnalités
 
 - **Un dock par écran** : chaque écran a le sien, adapté à son orientation (paysage ou portrait) et à son échelle DPI. Branchement et débranchement d'écran à chaud.
-- **Look verre « graphite profond »** : dock flottant aux coins arrondis, ombre douce, animations « ressort » (désactivées si Windows demande moins d'animations).
+- **Look verre « graphite profond »** : dock flottant aux coins arrondis et à l'ombre douce, calme au repos et vivant sous la souris (les icônes gonflent au passage, la lumière suit le pointeur, animations « ressort » ; tout est désactivé si Windows demande moins d'animations).
 - **Fenêtres ouvertes** regroupées par application, sur le dock de leur écran ou sur tous ; clic pour mettre au premier plan ou réduire, aperçu au survol.
 - **Apps épinglées**, identiques sur tous les docks : épingler / détacher au clic droit, réordonner par glisser-déposer.
-- **Écran Démarrer** (touche Windows ou bouton Démarrer) : recherche au clavier, fenêtres ouvertes en miniatures, apps épinglées et les plus utilisées, actions d'alimentation.
+- **Écran Démarrer** (touche Windows ou bouton Démarrer) : recherche au clavier, fenêtres ouvertes en images (avec leur nombre d'onglets, fermeture en un clic), apps épinglées et les plus utilisées, actions d'alimentation.
 - **Lecteur média** dans le dock (titre, pochette, lecture / pause, précédent / suivant).
 - **Volume, Bluetooth et Wi-Fi** : pop-ups rapides, batterie des appareils Bluetooth connectés.
 - **Dock caché** (par écran) : il n'apparaît que lorsque la souris touche le bas de l'écran. Le dock s'efface aussi devant une application en plein écran (vidéo, jeu).
 - **Dock déplaçable** horizontalement, aimanté au centre, position mémorisée par écran.
-- **Widget Météo** collé au dock (données Open-Meteo, seule la ville choisie est envoyée).
-- **Réglages et thèmes** : fenêtre de réglages (langue, thème, et par écran : dock actif, éléments affichés et leur ordre), créateur de thèmes, import / export, rechargement à chaud de la configuration.
+- **Widget Météo** collé au dock (données Open-Meteo, seule la ville choisie est envoyée), compact sur les petits écrans.
+- **Réglages et thèmes** : galerie avec cinq thèmes fournis, créateur de thèmes, import / export, choix par écran (dock actif, éléments affichés et leur ordre), rechargement à chaud de la configuration.
+- **Visite de bienvenue** au premier lancement : vos écrans, votre thème, les quelques gestes à connaître.
 - **Remplacement de la barre native** : WindDock masque la barre des tâches de Windows (option désactivable), avec un raccourci d'urgence **`Ctrl+Alt+Shift+F12`** qui la restaure et quitte l'app.
 - **Signaler un bug** depuis les réglages : un ticket GitHub pré-rempli que vous relisez avant de l'ouvrir dans le navigateur.
 - Interface en **français et en anglais** (langue de Windows par défaut).

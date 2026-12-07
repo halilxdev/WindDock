@@ -48,9 +48,10 @@ function wave(stage: HTMLIFrameElement, index: number) {
 async function main() {
   let hero: HTMLIFrameElement | null = null;
   if (layout === "hero") {
-    // A 1080p screen at 150%, then the same one turned upright.
-    hero = screen("scene=desktop&windows=1&wall=dusk&monitor=display1", 1280, 720, 48, 132, 1040);
-    screen("scene=desktop&windows=1&wall=dusk&monitor=display2", 720, 1280, 1130, 40, 420);
+    // A 1080p screen at 150%, and a second one turned upright at 125%. Nothing minimized
+    // (`calm`): a dimmed icon would read as a broken one in a picture.
+    hero = screen("scene=desktop&windows=1&wall=dusk&calm=1&monitor=display1", 1280, 720, 48, 132, 1040);
+    screen("scene=desktop&windows=1&wall=dusk&calm=1&monitor=display2", 864, 1536, 1130, 40, 420);
   } else {
     const names: Record<string, [string, string]> = {
       default: ["Graphite", "Graphite"],
@@ -61,7 +62,9 @@ async function main() {
     };
     Object.entries(names).forEach(([theme, [en, fr]], row) => {
       const y = 24 + row * 132;
-      screen(`scene=desktop&theme=${theme}&wall=dusk&widget=0&monitor=display1`, 1100, 112, 150, y, 1100);
+      const strip = screen(`scene=desktop&theme=${theme}&wall=dusk&widget=0&monitor=display1`, 1100, 112, 150, y, 1100);
+      // A plain strip of wallpaper, not a monitor.
+      strip.parentElement!.style.border = "none";
       label(lang === "fr" ? fr : en, 36, y + 52);
     });
   }

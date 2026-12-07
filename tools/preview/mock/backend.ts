@@ -116,13 +116,14 @@ const answers: Record<string, (args: Record<string, unknown>) => unknown> = {
   ui_settings: () => ({ language: get("lang", "en"), theme, variables: themes[theme] ?? {} }),
   theme_variables: (args) => themes[String(args.name)] ?? {},
   bar_context: () => barContext,
-  list_windows: () => demo.WINDOWS,
+  // `calm=1`: nothing minimized (for the pictures of the README).
+  list_windows: () => (flag("calm", false) ? demo.WINDOWS.map((item) => ({ ...item, minimized: false })) : demo.WINDOWS),
   get_icon: (args) => {
     const key = String(args.key);
     const id = Object.keys(demo.ICONS).find((name) => key.includes(`\\${name}.exe`) || key.startsWith(`demo.${name}`));
     return id ? demo.ICONS[id] : null;
   },
-  capture_window: (args) => demo.shot(Number(args.id)),
+  capture_window: (args) => demo.shot(Number(args.id), flag("calm", false)),
   window_tabs: (args) => ({ 1: 12, 2: 4 })[Number(args.id) as 1 | 2] ?? null,
   media_state: (args) => ({
     available: flag("media", true),
