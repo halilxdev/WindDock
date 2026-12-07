@@ -7,15 +7,14 @@ Court et réécrit à chaque session. Détail des tâches : `TASKS.md`. Pourquoi
 ## Où on en est
 
 - **Validé par le mainteneur** : étapes 0 à 5 ; réglages, thèmes, import/export ; design « verre à l'Apple » ; Démarrer plein écran en trois parties ; recherche ; touche Windows ; dock déplaçable ; dock caché ; widget Météo (première version) ; installation, désinstallation et signalement de bug.
+- **Validé le 2026-12-07** : épingler depuis la recherche, champ de recherche, dock visible au-dessus du Démarrer, réordonner les épinglées.
+- **À surveiller** : le menu Démarrer natif est revenu une fois avec la touche Windows ; cause non établie, trace temporaire dans le journal (`keyhook.rs`), à retirer avant la v1.0.
 - **Jalon en cours** : première release publique (v1.0), voir `TASKS.md`.
 
 ## À tester par le mainteneur
 
-- Réordonner les épinglées dans le Démarrer (même ordre que le dock).
-- **Touche Windows** : le menu natif revient (signalé le 2026-12-07) ; correctif partiel et diagnostic dans le journal.
 Liste à cocher : [`TESTS.md`](TESTS.md).
 
-- Branche `feat/pin-from-search` : épinglage validé ; restent la taille du champ de recherche et le dock visible au-dessus du Démarrer.
 - Démarrage avec Windows après installation : retour à la clé `Run` (Defender a mis la tâche planifiée en quarantaine, délai accepté), correctif du focus.
 - WindDock figé : garde anti-blocage (`hang_guard.rs`), journal `%LOCALAPPDATA%\com.winddock.app\winddock.log`, sortie forcée par `Ctrl+Alt+Shift+F12`.
 - Une seule instance : relancer ouvre les réglages.

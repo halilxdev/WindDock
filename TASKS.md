@@ -54,16 +54,16 @@ Décision du mainteneur (2026-12-05) : **pas de deadline, la qualité d'abord.**
 
 ## À faire
 
-- [ ] **Réordonner les épinglées dans le Démarrer** (demande du mainteneur, 2026-12-07) : glisser-déposer avec les animations du dock, ordre commun avec les docks : code en place, **à tester**
+- [x] **Réordonner les épinglées dans le Démarrer** (demande du mainteneur, 2026-12-07) : glisser-déposer avec les animations du dock, ordre commun avec les docks : validé par le mainteneur (2026-12-07)
   - Responsable : Claude Code / claude-sonnet-5-5
 
-- [ ] **La touche Windows ouvre de nouveau le menu natif** (signalé par le mainteneur, 2026-12-07) : un défaut corrigé (relâchement non vu), cause du signalement **pas encore confirmée** ; diagnostic temporaire dans le journal, à retirer
+- [ ] **La touche Windows ouvre de nouveau le menu natif** (signalé par le mainteneur, 2026-12-07) : un défaut corrigé (relâchement non vu) ; test du mainteneur du 2026-12-07 sans menu natif, cause d'origine **non établie** ; diagnostic temporaire dans le journal (`trace_lone_key`), **à retirer avant la v1.0**
   - Responsable : Claude Code / claude-sonnet-5-5
 
-- [ ] **Épingler depuis la recherche du Démarrer et champ de recherche agrandi** (demande du mainteneur, 2026-12-07) : bouton punaise sur chaque résultat, champ de recherche plus de deux fois plus grand : code en place sur la branche `feat/pin-from-search`, **à tester** (`docs/TESTS.md`)
+- [x] **Épingler depuis la recherche du Démarrer et champ de recherche agrandi** (demande du mainteneur, 2026-12-07) : bouton punaise sur chaque résultat, champ de recherche agrandi : validé par le mainteneur et fusionné dans `main` (2026-12-07)
   - Responsable : Claude Code / claude-sonnet-5-5
   - [x] Épingler depuis la recherche : validé par le mainteneur (2026-12-07)
-  - [ ] Champ de recherche réduit (jugé trop gros) et dock visible au-dessus du Démarrer, même caché : code en place, **à tester**
+  - [x] Champ de recherche réduit (jugé trop gros) et dock visible au-dessus du Démarrer, même caché : validé par le mainteneur (2026-12-07) ; cas détaillés restant à cocher dans `docs/TESTS.md`
 
 - [x] **Dock caché** (demande du mainteneur, 2026-12-04) : réglage par écran, le dock n'apparaît que lorsque la souris touche le bas de l'écran, jamais pendant une vidéo en plein écran : code en place (`autohide.rs`), animation d'entrée et de sortie, mise à jour immédiate depuis les réglages : validé par le mainteneur (2026-12-04)
   - Responsable : Claude Code / claude-sonnet-5-5
