@@ -598,3 +598,8 @@ hwnd:N`.
 - **Galerie** : une carte par thème avec un vrai mini dock (mêmes classes CSS que le dock, icônes des applis ouvertes) : les variables de `tokens.css` sont déclarées aussi sur `[data-theme-scope]` pour que chaque carte calcule les siennes. La carte « créer » est la sixième.
 - **Ajustements nécessaires** : `--popup-radius` borne l'arrondi des pop-ups (Minuit est en pilule) ; `--on-danger` pour le texte sur fond rouge (l'accent d'Aurore a un texte sombre) ; `--color-scheme` règle les contrôles natifs et la barre de titre (avant : elle suivait le réglage de Windows).
 - **Limite** : sur Cristal, le flou plein écran du Démarrer garde la teinte sombre de `backdrop.rs` sous le voile clair du thème (rendu non vérifié sur Windows).
+
+## 2026-12-08 : écran de bienvenue au premier démarrage
+- **Choix** : une fenêtre en trois étapes (ce que fait WindDock, avec les deux orientations ; choix du thème, appliqué en direct ; gestes à connaître, dont le raccourci d'urgence). Elle n'apparaît qu'une fois : `welcome_shown` dans `config.json`, posé dès l'ouverture, et Réglages > Général la rouvre.
+- **Effet à connaître** : toute config existante n'a pas ce champ, la fenêtre s'ouvre donc une fois après la mise à jour.
+- **Pas d'option « lancer au démarrage »** ici : elle est dans l'installeur et les réglages.

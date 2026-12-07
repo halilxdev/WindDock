@@ -109,6 +109,13 @@ export const MoreIcon = (p: SVGProps<SVGSVGElement>) => (
 );
 
 /** The Windows logo (four panes). */
+/** Sliding something sideways (the dock, by its dividers). */
+export const SlideIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="M8 8l-4 4 4 4M16 8l4 4-4 4M12 5v14" />
+  </Icon>
+);
+
 export const WindowsLogo = (p: SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...p}>
     <path d="M2 3.6 10.4 2.5v8.1H2zM11.6 2.3 22 .8v9.8H11.6zM2 11.8h8.4v8.1L2 18.8zM11.6 11.8H22v9.8l-10.4-1.5z" />

@@ -89,6 +89,26 @@
       "theme": "Thème"
     }
   },
+  "welcome": {
+    "title": "Bienvenue dans WindDock",
+    "text": "Un dock pour chaque écran, adapté à son orientation, à la place de la barre des tâches de Windows.",
+    "styleTitle": "Choisissez votre style",
+    "styleText": "Vos docks changent tout de suite. Vous pourrez changer d'avis dans les réglages.",
+    "gesturesTitle": "Bon à savoir",
+    "gesturesText": "Les réglages sont dans le Démarrer, derrière le bouton aux curseurs.",
+    "windowsKey": "Touche Windows",
+    "windowsKeyText": "Ouvre le Démarrer : recherche, fenêtres ouvertes et applis.",
+    "pin": "Clic droit",
+    "pinText": "Sur une appli du dock, pour l'épingler ou fermer ses fenêtres.",
+    "move": "Traits de séparation",
+    "moveText": "Faites-en glisser un pour déplacer le dock en bas de son écran.",
+    "rescue": "Ctrl + Alt + Maj + F12",
+    "rescueText": "Rend la barre des tâches de Windows et quitte WindDock, à tout moment.",
+    "back": "Retour",
+    "next": "Continuer",
+    "start": "C'est parti",
+    "step": "Étape {{number}} sur {{total}}"
+  },
   "settings": {
     "lifecycle": {
       "startWithWindows": "Lancer WindDock au démarrage de Windows",
@@ -117,6 +137,7 @@
       "ember": "Braise"
     },
     "hideNativeTaskbar": "Masquer la barre des tâches de Windows",
+    "showWelcome": "Revoir la visite de bienvenue",
     "openFolder": "Ouvrir le dossier de configuration",
     "monitor": "Écran {{number}}",
     "orientation": {

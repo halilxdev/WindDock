@@ -1,0 +1,250 @@
+.window {
+  color-scheme: var(--color-scheme);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--settings-backdrop), var(--settings-bg);
+  color: var(--settings-text);
+  font-size: var(--bar-font-size);
+  user-select: none;
+}
+
+.step {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  /* "safe": a long list of themes starts at the top instead of being cut. */
+  justify-content: safe center;
+  gap: var(--welcome-gap);
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--welcome-padding) var(--welcome-padding) 0;
+  scrollbar-width: none;
+  animation: step-in var(--motion-slow) var(--motion-out);
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    translate: var(--welcome-slide) 0;
+  }
+}
+
+.heading {
+  text-align: center;
+}
+
+.title {
+  margin: 0 0 var(--space-md);
+  font-size: var(--welcome-title-size);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.text {
+  max-width: 52ch;
+  margin: 0;
+  color: var(--settings-muted);
+  font-size: var(--welcome-text-size);
+  line-height: 1.5;
+}
+
+/* The two screens of the first step. */
+.screens {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2xl);
+}
+
+.screen {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: var(--space-sm);
+  border: var(--welcome-bezel) solid var(--welcome-bezel-color);
+  border-radius: var(--radius-lg);
+  background: var(--theme-preview-wallpaper);
+  box-shadow: var(--shadow-lg);
+  color: var(--bar-icon-color);
+  animation: screen-in var(--motion-slow) var(--motion-out) backwards;
+}
+
+.screen[data-orientation="landscape"] {
+  --mini-dock-zoom: var(--welcome-dock-zoom);
+  width: var(--welcome-screen-width);
+  height: var(--welcome-screen-height);
+}
+
+.screen[data-orientation="portrait"] {
+  --mini-dock-zoom: var(--welcome-dock-zoom-portrait);
+  width: var(--welcome-portrait-width);
+  height: var(--welcome-portrait-height);
+  animation-delay: 90ms;
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--welcome-slide);
+    scale: 0.94;
+  }
+}
+
+/* The docks rise once the screens are there, then a wave runs along their icons. */
+.screen > div {
+  animation: dock-rise var(--motion-slow) var(--motion-bouncy) 380ms backwards;
+}
+
+.screen[data-orientation="portrait"] > div {
+  animation-delay: 520ms;
+}
+
+@keyframes dock-rise {
+  from {
+    opacity: 0;
+    translate: 0 var(--space-2xl);
+  }
+}
+
+.screen img {
+  animation: ripple 620ms var(--motion-out) 900ms;
+}
+
+.screen [data-running]:nth-child(2) img {
+  animation-delay: 990ms;
+}
+
+.screen [data-running]:nth-child(3) img {
+  animation-delay: 1080ms;
+}
+
+.screen [data-running]:nth-child(4) img {
+  animation-delay: 1170ms;
+}
+
+@keyframes ripple {
+  45% {
+    translate: 0 var(--icon-lift);
+    scale: var(--icon-hover-scale);
+  }
+}
+
+/* The themes: the gallery of the settings, three in a row. */
+.gallery {
+  width: 100%;
+  padding-bottom: var(--space-md);
+}
+
+.gestures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--settings-gap);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gesture {
+  display: flex;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  border-radius: var(--settings-card-radius);
+  background: var(--settings-card-bg);
+  box-shadow: var(--settings-card-ring);
+  line-height: 1.45;
+  animation: screen-in var(--motion-slow) var(--motion-out) backwards;
+}
+
+.tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--welcome-tile-size);
+  height: var(--welcome-tile-size);
+  border-radius: var(--radius-md);
+  background: var(--settings-tile-light), var(--blue);
+  color: var(--white-100);
+}
+
+.tile[data-tone="purple"] {
+  background: var(--settings-tile-light), var(--purple);
+}
+
+.tile[data-tone="orange"] {
+  background: var(--settings-tile-light), var(--orange);
+}
+
+.tile[data-tone="red"] {
+  background: var(--settings-tile-light), var(--red);
+}
+
+.tile svg {
+  width: 60%;
+  height: 60%;
+}
+
+.gestureName {
+  display: block;
+}
+
+.gestureText {
+  color: var(--settings-muted);
+}
+
+.footer {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: var(--welcome-padding);
+}
+
+.back {
+  justify-self: start;
+}
+
+/* On the first step there is nothing to go back to. */
+.back:disabled {
+  visibility: hidden;
+}
+
+.next {
+  justify-self: end;
+  min-width: var(--welcome-button-width);
+  height: var(--welcome-button-height);
+}
+
+.dots {
+  display: flex;
+  gap: var(--space-md);
+}
+
+.dots span {
+  width: var(--space-sm);
+  height: var(--space-sm);
+  border-radius: var(--space-sm);
+  background: var(--border-edge);
+  transition:
+    width var(--motion-duration) var(--motion-spring),
+    background var(--motion-duration) ease;
+}
+
+.dots span[data-current] {
+  width: var(--space-xl);
+  background: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step,
+  .screen,
+  .screen > div,
+  .screen img,
+  .gesture {
+    animation: none;
+  }
+  .dots span {
+    transition: none;
+  }
+}

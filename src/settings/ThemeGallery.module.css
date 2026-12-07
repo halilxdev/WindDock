@@ -8,6 +8,10 @@
   display: contents;
 }
 
+.gallery[data-compact] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 /* A narrow window (the settings can shrink): one theme per row. */
 @media (max-width: 640px) {
   .gallery {
@@ -60,25 +64,6 @@
   border-radius: calc(var(--settings-card-radius) - var(--space-sm));
   background: var(--theme-preview-wallpaper);
   color: var(--bar-icon-color);
-}
-
-.zoom {
-  zoom: var(--theme-preview-zoom);
-}
-
-/* The dock of the card sits in the card, not at the edge of a window, and does not move. */
-.stage .dock {
-  position: relative;
-  inset: auto;
-  height: var(--bar-height);
-  animation: none;
-}
-
-/* No app open to borrow an icon from. */
-.blank {
-  display: block;
-  border-radius: var(--radius-md);
-  background: var(--surface-pressed);
 }
 
 .name {

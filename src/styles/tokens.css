@@ -386,6 +386,27 @@
   --start-rise: 18px;
 }
 
+/* The welcome window of the first start */
+:root,
+[data-theme-scope] {
+  --welcome-padding: var(--space-2xl);
+  --welcome-gap: var(--space-2xl);
+  --welcome-slide: 28px;
+  --welcome-title-size: 28px;
+  --welcome-text-size: var(--font-md);
+  --welcome-screen-width: 384px;
+  --welcome-screen-height: 216px;
+  --welcome-portrait-width: 136px;
+  --welcome-portrait-height: 242px;
+  --welcome-dock-zoom: 0.62;
+  --welcome-dock-zoom-portrait: 0.47;
+  --welcome-bezel: 6px;
+  --welcome-bezel-color: rgb(8 9 12);
+  --welcome-tile-size: 36px;
+  --welcome-button-width: 130px;
+  --welcome-button-height: 36px;
+}
+
 /* Shared controls: text fields, sliders, switches */
 :root,
 [data-theme-scope] {

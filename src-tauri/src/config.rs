@@ -210,6 +210,8 @@ pub struct Config {
     pub theme: String,
     /// Start WindDock when the user signs in to Windows (on by default; see `autostart.rs`).
     pub start_with_windows: bool,
+    /// The welcome window of the first start has been shown (see `welcome.rs`).
+    pub welcome_shown: bool,
 }
 
 impl Default for Config {
@@ -220,6 +222,7 @@ impl Default for Config {
             language: "auto".into(),
             theme: "default".into(),
             start_with_windows: true,
+            welcome_shown: false,
         }
     }
 }

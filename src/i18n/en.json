@@ -89,6 +89,26 @@
       "theme": "Theme"
     }
   },
+  "welcome": {
+    "title": "Welcome to WindDock",
+    "text": "One dock for each screen, shaped to the way it stands, in place of the Windows taskbar.",
+    "styleTitle": "Pick your style",
+    "styleText": "Your docks change at once. You can change your mind later in the settings.",
+    "gesturesTitle": "Good to know",
+    "gesturesText": "The settings are in the Start screen, behind the sliders button.",
+    "windowsKey": "Windows key",
+    "windowsKeyText": "Opens the Start screen: search, open windows and apps.",
+    "pin": "Right-click",
+    "pinText": "On an app of the dock, to pin it or close its windows.",
+    "move": "Dividers",
+    "moveText": "Drag one to slide the dock along the bottom of its screen.",
+    "rescue": "Ctrl + Alt + Shift + F12",
+    "rescueText": "Brings back the Windows taskbar and quits WindDock, at any time.",
+    "back": "Back",
+    "next": "Continue",
+    "start": "Get started",
+    "step": "Step {{number}} of {{total}}"
+  },
   "settings": {
     "lifecycle": {
       "startWithWindows": "Start WindDock with Windows",
@@ -117,6 +137,7 @@
       "ember": "Ember"
     },
     "hideNativeTaskbar": "Hide the Windows taskbar",
+    "showWelcome": "Show the welcome tour",
     "openFolder": "Open the configuration folder",
     "monitor": "Monitor {{number}}",
     "orientation": {

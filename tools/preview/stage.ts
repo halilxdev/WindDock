@@ -190,7 +190,7 @@ async function main() {
   }
 
   if (scene === "settings" || scene === "welcome") {
-    const [width, height] = scene === "settings" ? [760, 680] : [760, 560];
+    const [width, height] = scene === "settings" ? [760, 680] : [760, 580];
     const left = Math.round((innerWidth - width) / 2);
     const top = Math.round((innerHeight - height) / 2);
     const bar = element("div", { left: `${left}px`, top: `${top - 34}px`, width: `${width}px`, height: `${height + 34}px` }, "window");

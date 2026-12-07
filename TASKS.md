@@ -28,7 +28,7 @@ Décision du mainteneur (2026-12-05) : **pas de deadline, la qualité d'abord.**
   - [x] Animations : pop-ups et aperçu, Démarrer, réglages, lecteur ; pop-ups démontés à la fermeture (captures chaque seconde en arrière-plan, bug corrigé) : code en place, **à tester**
   - [x] Défauts vus à l'écran : débordement sur écran étroit, pop-ups décalés de 16 px, vide du lecteur, titres de fenêtres tronqués : code en place, vérifié par captures, **à tester**
   - [x] Galerie de thèmes (cartes avec un mini dock dessiné par le thème) et quatre thèmes fournis (Cristal, Minuit, Aurore, Braise) : code en place, vérifié par captures, **à tester**
-  - [ ] Écran de bienvenue
+  - [x] Écran de bienvenue au premier démarrage (trois étapes : vos écrans, choix du thème en direct, gestes et raccourci d'urgence), à revoir depuis Réglages > Général : code en place, vérifié par captures, **à tester**
   - [ ] Visuels du README
 
 - [x] **Démarrer en trois parties** (demande du mainteneur, 2026-12-04) : recherche au clavier en haut ; fenêtres ouvertes au milieu, tuiles calculées pour toutes tenir, plus petites quand il y en a beaucoup ; applis épinglées de l'écran et les plus utilisées en bas (comptage `usage.rs`) : code en place, validé par le mainteneur (2026-12-04) ; ajouts : croix pour fermer une fenêtre depuis sa tuile (une fenêtre qui demande d'enregistrer est montrée), liste des fenêtres en direct ; corrigé : blocage d'environ 1 s à la première lettre tapée (`get_icon` tournait sur le fil principal) ; tuiles qui débordaient de leur colonne (titre long) ; nombre d'onglets sur les tuiles (`tabs.rs`, affiché à partir de 2)

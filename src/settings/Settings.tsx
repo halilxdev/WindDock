@@ -201,6 +201,7 @@ export function Settings() {
             </Field>
             <div className={styles.actions}>
               <Button onClick={() => void invoke("open_config_folder")}>{t("settings.openFolder")}</Button>
+              <Button onClick={() => void invoke("open_welcome")}>{t("settings.showWelcome")}</Button>
             </div>
             <LifecycleSection />
             <UpdatesSection />

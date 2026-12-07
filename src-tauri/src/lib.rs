@@ -31,6 +31,7 @@ mod tabs;
 mod theme;
 mod updates;
 mod usage;
+mod welcome;
 mod widgets;
 mod window_tracker;
 mod winrt;
@@ -113,6 +114,9 @@ pub fn run() {
             settings::get_settings,
             settings::save_settings,
             settings::open_settings,
+            welcome::open_welcome,
+            welcome::close_welcome,
+            theme::choose_theme,
             lifecycle::lifecycle_state,
             lifecycle::set_start_with_windows,
             lifecycle::start_uninstall,
@@ -186,6 +190,8 @@ pub fn run() {
 
             window_tracker::start(app.handle())?;
             hang_guard::start(app.handle());
+            // Before the watcher, so that remembering it was shown reloads nothing.
+            welcome::show_first_time(app.handle());
 
             // Hot reload: any change of config.json updates the bars, no restart needed.
             let handle = app.handle().clone();

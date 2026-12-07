@@ -1,0 +1,22 @@
+.zoom {
+  zoom: var(--mini-dock-zoom, var(--theme-preview-zoom));
+}
+
+/* A dock inside a page: not at the edge of a window of its own, and it does not move. */
+.zoom .dock {
+  position: relative;
+  inset: auto;
+  height: var(--bar-height);
+  animation: none;
+}
+
+.zoom .dock[data-orientation="portrait"] {
+  height: var(--bar-height-portrait);
+}
+
+/* No app open to borrow an icon from. */
+.blank {
+  display: block;
+  border-radius: var(--radius-md);
+  background: var(--surface-pressed);
+}

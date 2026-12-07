@@ -2,6 +2,7 @@
 const close = { width: 1500, height: 520, dpr: 1.5, bottom: 190 };
 const popup = { width: 1500, height: 520, dpr: 1 };
 const settings = { width: 860, height: 800 };
+const next = "document.querySelector('iframe').contentDocument.querySelector('footer button[data-variant=primary]').click()";
 
 export const SHOTS = [
   { name: "desktop", query: "scene=desktop&windows=1", width: 1600, height: 900 },
@@ -43,4 +44,10 @@ export const SHOTS = [
     { name: `theme-${theme}-settings`, query: `scene=settings&page=1&theme=${theme}`, ...settings },
   ]),
   { name: "theme-crystal-light-wall", query: "scene=desktop&theme=crystal&wall=light", ...close },
+  // The welcome of the first start, step by step.
+  { name: "welcome-1", query: "scene=welcome&lang=fr", ...settings, steps: [{ wait: 1600 }] },
+  { name: "welcome-2", query: "scene=welcome&lang=fr", ...settings, steps: [{ run: next }] },
+  { name: "welcome-3", query: "scene=welcome&lang=fr", ...settings, steps: [{ run: next }, { run: next }] },
+  { name: "welcome-en-1", query: "scene=welcome&theme=crystal", ...settings, steps: [{ wait: 1600 }] },
+  { name: "welcome-en-3", query: "scene=welcome&theme=aurora", ...settings, steps: [{ run: next }, { run: next }] },
 ];

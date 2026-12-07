@@ -263,6 +263,18 @@ pub fn theme_variables(app: AppHandle, name: String) -> Result<HashMap<String, S
     load_variables(&app, &name).map_err(|err| format!("{err:#}"))
 }
 
+/// Switches to a theme at once (the welcome screen; the settings save their whole page).
+#[tauri::command]
+pub fn choose_theme(app: AppHandle, name: String) -> Result<(), String> {
+    let choose = || -> Result<()> {
+        anyhow::ensure!(list(&app).contains(&name), "unknown theme");
+        let mut config = Config::read(&app)?;
+        config.theme = name;
+        config.write(&app)
+    };
+    choose().map_err(|err| format!("{err:#}"))
+}
+
 /// Creates a theme from the editor. The name is made free (`My theme 2` if taken); returns the
 /// name it got.
 #[tauri::command]

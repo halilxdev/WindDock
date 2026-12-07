@@ -22,6 +22,7 @@ Branche `design/graphite-vivant`, à voir sur les **deux écrans** :
 - Pop-ups, aperçu au survol, Démarrer, pages de réglages : animation d'ouverture, sans image furtive de l'ancien contenu à la réouverture d'un pop-up.
 - Pop-ups et aperçu centrés sur leur bouton.
 - Écran étroit ou grande échelle avec beaucoup d'applis : le dock reste entier, le surplus est dans « ⋯ ».
+- **Écran de bienvenue** : s'ouvre une fois au prochain lancement (la config n'a pas encore `welcome_shown`) ; le choix d'un thème change les docks derrière ; « Revoir la visite » dans Réglages > Général.
 - Réglages > Apparence : **galerie de thèmes**, quatre nouveaux thèmes (essayer Cristal, clair, sur les deux écrans : dock, widget, pop-ups, Démarrer, réglages), « créer mon thème » copie le thème en cours ; la barre de titre des réglages suit le thème.
 - Démarrer et aperçu au survol : la croix est maintenant **en haut à droite de l'aperçu** (au survol) et le nombre d'onglets en bas à droite de l'image ; dernière rangée de tuiles centrée.
 

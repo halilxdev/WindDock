@@ -6,6 +6,7 @@ import { DockTarget } from "./bar/DockTarget";
 import { HoverPreview } from "./popup/HoverPreview";
 import { Popup } from "./popup/Popup";
 import { Settings } from "./settings/Settings";
+import { Welcome } from "./welcome/Welcome";
 import { WeatherWidget } from "./widgets/WeatherWidget";
 import "./styles/tokens.css";
 import "./styles/global.css";
@@ -16,14 +17,15 @@ import { useUiSettings } from "./useUiSettings";
 // working with the keyboard.
 document.addEventListener("contextmenu", (event) => event.preventDefault());
 
-// One page for every window: the settings window, the shared popup panel, the frame that marks
-// the middle of the monitor, or a bar.
+// One page for every window: the settings window, the welcome of the first start, the shared
+// popup panel, the frame that marks the middle of the monitor, or a bar.
 const label = getCurrentWebviewWindow().label;
 
 /** Applies the language and the theme, then shows the window's content. */
 function App() {
   useUiSettings();
   if (label === "settings") return <Settings />;
+  if (label === "welcome") return <Welcome />;
   if (label === "dock-target") return <DockTarget />;
   if (label === "hover-preview") return <HoverPreview />;
   if (label.startsWith("widget-")) return <WeatherWidget />;
