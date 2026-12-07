@@ -1,0 +1,63 @@
+/* The monitor over the same wallpaper as the theme cards: whole in landscape, its bottom part
+   in portrait (a whole tall screen would leave the dock too small to read). */
+.screen {
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0 auto var(--settings-gap);
+  border: var(--welcome-bezel) solid var(--welcome-bezel-color);
+  border-radius: var(--settings-card-radius);
+  background: var(--theme-preview-wallpaper);
+  color: var(--bar-icon-color);
+  /* The real size, scaled by the box around it. */
+  --mini-dock-zoom: 1;
+  transition: filter var(--motion-slow) ease;
+}
+
+.screen[data-orientation="landscape"] {
+  width: var(--monitor-preview-width);
+}
+
+.screen[data-orientation="portrait"] {
+  width: var(--monitor-preview-portrait-width);
+  height: var(--monitor-preview-portrait-height);
+  border-top: 0;
+  border-radius: 0 0 var(--settings-card-radius) var(--settings-card-radius);
+  mask-image: linear-gradient(transparent, black 45%);
+}
+
+.dock {
+  position: absolute;
+  bottom: var(--space-sm);
+  left: 50%;
+  width: max-content;
+  transform-origin: 50% 100%;
+  translate: -50% 0;
+  scale: var(--fit, 0.5);
+  transition:
+    translate var(--motion-slow) var(--motion-spring),
+    opacity var(--motion-slow) ease;
+}
+
+/* A hidden dock waits below the edge, barely showing. */
+.screen[data-auto-hide] .dock {
+  opacity: 0.55;
+  translate: -50% 55%;
+}
+
+.screen[data-off] {
+  filter: saturate(0.3) brightness(0.6);
+}
+
+.screen[data-off] .dock {
+  opacity: 0;
+  translate: -50% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen,
+  .dock {
+    transition: none;
+  }
+}

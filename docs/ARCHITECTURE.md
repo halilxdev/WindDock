@@ -71,6 +71,7 @@ Fichier : `%APPDATA%\com.winddock.app\config.json` (rechargé à chaud : toute m
 
 - `useUiSettings.ts` (appelé par `main.tsx` pour chaque fenêtre) : applique la langue (`i18n.changeLanguage`) et les variables CSS du thème sur la racine.
 - `settings/Settings.tsx` : fenêtre de réglages avec barre latérale (Général, Apparence, un écran par page) ; `main.tsx` l'affiche pour le label `settings`.
+- `settings/MiniDock.tsx` : dock miniature dessiné avec les styles du vrai dock, pour les cartes de la galerie de thèmes, l'écran de bienvenue et l'aperçu des pages d'écran (`settings/MonitorPreview.tsx`).
 - `settings/BugReportSection.tsx` + `settings/bugReport.ts` (page Général) : l'utilisateur relit et modifie le rapport (titre, description, étapes, système, journal seulement s'il active l'option), puis `open_target` ouvre la page GitHub `issues/new` pré-remplie (URL < 7000 caractères : les lignes de journal les plus anciennes sont coupées d'abord). Rien n'est envoyé automatiquement. Modèle : `.github/ISSUE_TEMPLATE/bug_report.md`.
 - `styles/tokens.css` : variables de design en trois niveaux ; `styles/global.css` : styles de base. `ui/` : composants communs (`Button`, `Switch`, `Slider`, `Field`, `Card`). Voir `docs/DESIGN.md`.
 - `src/bar/devices.tsx` : icône par type d'appareil Bluetooth et niveau de batterie (`good|medium|low`), partagés par le dock et le pop-up Bluetooth.

@@ -1,12 +1,13 @@
 import { invoke } from "@tauri-apps/api/core";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import apps from "../bar/AppsList.module.css";
 import dock from "../bar/Bar.module.css";
 import button from "../bar/BarButton.module.css";
-import { WindowsLogo } from "../bar/icons";
+import media from "../bar/MediaSection.module.css";
+import { BluetoothIcon, MusicIcon, NextIcon, PlayIcon, PreviousIcon, VolumeIcon, WifiIcon, WindowsLogo } from "../bar/icons";
 import { useIcon } from "../bar/useIcon";
-import type { Orientation, WindowInfo } from "../types";
+import type { BarElement, Orientation, WindowInfo } from "../types";
 import { cx } from "../ui/cx";
 import styles from "./MiniDock.module.css";
 
@@ -39,32 +40,107 @@ function MiniApp({ iconKey, active }: { iconKey: string; active: boolean }) {
   );
 }
 
+/** What a miniature shows unless told otherwise. */
+const ELEMENTS: BarElement[] = ["start", "windows", "clock"];
+
+/** A button of the dock, which is what its styles target. */
+function Glyph({ children, primary }: { children: ReactNode; primary?: boolean }) {
+  return (
+    <button type="button" className={button.button} data-primary={primary || undefined}>
+      {children}
+    </button>
+  );
+}
+
 /**
- * A dock in small, drawn with the dock's own styles (so it is the real look), for the theme cards
- * and the welcome screen. Decoration only: put it in an `inert` and `aria-hidden` box.
+ * A dock in small, drawn with the dock's own styles (so it is the real look), for the theme cards,
+ * the welcome screen and the monitor pages. Decoration only: put it in an `inert` and
+ * `aria-hidden` box.
  */
-export function MiniDock({ icons, time, orientation }: { icons: string[]; time: string; orientation?: Orientation }) {
+export function MiniDock({
+  icons,
+  time,
+  orientation,
+  elements = ELEMENTS,
+}: {
+  icons: string[];
+  time: string;
+  orientation?: Orientation;
+  elements?: BarElement[];
+}) {
+  const compact = orientation === "portrait";
+  const section = (element: BarElement) => {
+    switch (element) {
+      case "start":
+        return (
+          <div className={dock.section}>
+            <div className={dock.startLogo}>
+              <Glyph>
+                <WindowsLogo />
+              </Glyph>
+            </div>
+          </div>
+        );
+      case "windows":
+        return (
+          <div className={apps.list}>
+            {icons.map((iconKey, index) => (
+              <MiniApp key={index} iconKey={iconKey} active={index === 1} />
+            ))}
+          </div>
+        );
+      case "media":
+        return (
+          <div className={media.media} data-compact={compact || undefined}>
+            <div className={media.cover}>
+              <MusicIcon className={media.coverIcon} />
+            </div>
+            <div className={media.controls}>
+              <Glyph>
+                <PreviousIcon />
+              </Glyph>
+              <Glyph primary>
+                <PlayIcon />
+              </Glyph>
+              <Glyph>
+                <NextIcon />
+              </Glyph>
+            </div>
+          </div>
+        );
+      case "system":
+        return (
+          <div className={dock.systemGrid} data-solo>
+            <div className={dock.systemRow}>
+              <Glyph>
+                <WifiIcon />
+              </Glyph>
+              <Glyph>
+                <BluetoothIcon />
+              </Glyph>
+              <Glyph>
+                <VolumeIcon />
+              </Glyph>
+            </div>
+          </div>
+        );
+      case "clock":
+        return (
+          <div className={dock.clock}>
+            <span className={dock.clockTime}>{time}</span>
+          </div>
+        );
+    }
+  };
   return (
     <div className={styles.zoom}>
       <div className={cx(dock.bar, styles.dock)} data-orientation={orientation}>
-        <div className={dock.section}>
-          <div className={dock.startLogo}>
-            {/* A button, as in the dock: that is what the Start tile styles. */}
-            <button type="button" className={button.button}>
-              <WindowsLogo />
-            </button>
-          </div>
-        </div>
-        <div className={dock.separator} />
-        <div className={apps.list}>
-          {icons.map((iconKey, index) => (
-            <MiniApp key={index} iconKey={iconKey} active={index === 1} />
-          ))}
-        </div>
-        <div className={dock.separator} />
-        <div className={dock.clock}>
-          <span className={dock.clockTime}>{time}</span>
-        </div>
+        {elements.map((element, index) => (
+          <Fragment key={element}>
+            {index > 0 && <div className={dock.separator} />}
+            {section(element)}
+          </Fragment>
+        ))}
       </div>
     </div>
   );

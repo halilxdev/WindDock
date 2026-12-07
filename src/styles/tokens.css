@@ -449,6 +449,10 @@
   --settings-control-width: 200px;
   --settings-textarea-height: 72px;
   --settings-log-height: 160px;
+  /* The screen on a monitor page: whole in landscape, its bottom part in portrait. */
+  --monitor-preview-width: 340px;
+  --monitor-preview-portrait-width: 240px;
+  --monitor-preview-portrait-height: 220px;
   /* The theme cards: a small dock over a wallpaper, drawn with the variables of the theme. */
   --theme-preview-height: 92px;
   --theme-preview-zoom: 0.52;

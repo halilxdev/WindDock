@@ -9,6 +9,7 @@ import { Switch } from "../ui/Switch";
 import type { BarElementName, SettingsData, SettingsMonitor } from "../types";
 import { AppearanceIcon, GeneralIcon, MonitorIcon, WidgetsIcon } from "./navIcons";
 import { StartupSetting, UninstallSetting } from "./LifecycleSection";
+import { MonitorPreview } from "./MonitorPreview";
 import { ThemeEditor, currentLook } from "./ThemeEditor";
 import { ThemeGallery } from "./ThemeGallery";
 import { WidgetsSection } from "./WidgetsSection";
@@ -80,11 +81,25 @@ export function Settings() {
     return <div className={styles.window}>{error && <p className={styles.error}>{error}</p>}</div>;
   }
 
-  const updateMonitor = (id: string, patch: Partial<SettingsMonitor>) =>
+  const updateMonitor = (id: string, patch: Partial<SettingsMonitor>) => {
+    const monitors = data.monitors.map((monitor) => (monitor.id === id ? { ...monitor, ...patch } : monitor));
+    const first = monitors.find((monitor) => monitor.primary);
     change({
       ...data,
-      monitors: data.monitors.map((monitor) => (monitor.id === id ? { ...monitor, ...patch } : monitor)),
+      // A monitor that follows the first one shows its settings at once (`Config::monitor_for`).
+      monitors: monitors.map((monitor) =>
+        monitor.same_as_primary && first
+          ? {
+              ...monitor,
+              auto_hide: first.auto_hide,
+              windows_scope: first.windows_scope,
+              elements: first.elements,
+              max_apps: first.max_apps,
+            }
+          : monitor,
+      ),
     });
+  };
 
   /** Imports a theme file, then switches to it. */
   const importTheme = async () => {
@@ -386,101 +401,104 @@ function MonitorPage({
   const meta = `${t(`settings.orientation.${monitor.orientation}`)} · ${monitor.width}×${monitor.height}`;
 
   return (
-    <Page title={title} meta={monitor.primary ? `${meta} · ${t("settings.primary")}` : meta}>
-      <Field as="div" label={t("settings.barEnabled")}>
-        <Switch
-          checked={monitor.enabled}
-          label={t("settings.barEnabled")}
-          onChange={(checked) => onChange({ enabled: checked })}
-        />
-      </Field>
-
-      {!monitor.primary && (
-        <Field as="div" label={t("settings.differentFromFirst")}>
+    <Page title={title} meta={monitor.primary ? `${meta} · ${t("settings.primary")}` : meta} bare>
+      <MonitorPreview monitor={monitor} />
+      <Card>
+        <Field as="div" label={t("settings.barEnabled")}>
           <Switch
-            checked={!monitor.same_as_primary}
-            label={t("settings.differentFromFirst")}
-            onChange={(different) => onChange({ same_as_primary: !different })}
+            checked={monitor.enabled}
+            label={t("settings.barEnabled")}
+            onChange={(checked) => onChange({ enabled: checked })}
           />
         </Field>
-      )}
 
-      {monitor.same_as_primary ? (
-        <p className={styles.note}>{t("settings.followsFirst")}</p>
-      ) : (
-        <>
-          <Field as="div" label={t("settings.autoHide")}>
+        {!monitor.primary && (
+          <Field as="div" label={t("settings.differentFromFirst")}>
             <Switch
-              checked={monitor.auto_hide}
-              label={t("settings.autoHide")}
-              onChange={(checked) => onChange({ auto_hide: checked })}
+              checked={!monitor.same_as_primary}
+              label={t("settings.differentFromFirst")}
+              onChange={(different) => onChange({ same_as_primary: !different })}
             />
           </Field>
-          {monitor.auto_hide && <p className={styles.note}>{t("settings.autoHideHint")}</p>}
-          <Field label={t("settings.windowsScope")}>
-            <Select
-              value={monitor.windows_scope}
-              onChange={(event) => onChange({ windows_scope: event.target.value as SettingsMonitor["windows_scope"] })}
-            >
-              <option value="all">{t("settings.scope.all")}</option>
-              <option value="monitor">{t("settings.scope.monitor")}</option>
-            </Select>
-          </Field>
-          <Field label={t("settings.maxApps")}>
-            <NumberInput
-              min={1}
-              max={30}
-              value={monitor.max_apps}
-              onChange={(event) => onChange({ max_apps: Math.min(30, Math.max(1, Number(event.target.value) || 1)) })}
-            />
-          </Field>
+        )}
 
-          <h3 className={styles.subTitle}>{t("settings.elements")}</h3>
-          <ul className={styles.list}>
-            {shown.map((element, index) => (
-              <li key={element} className={styles.item}>
-                <span className={styles.itemName}>{t(`settings.element.${element}`)}</span>
-                <Button
-                  size="small"
-                  disabled={index === 0}
-                  aria-label={t("settings.moveUp")}
-                  title={t("settings.moveUp")}
-                  onClick={() => move(index, -1)}
-                >
-                  ↑
-                </Button>
-                <Button
-                  size="small"
-                  disabled={index === shown.length - 1}
-                  aria-label={t("settings.moveDown")}
-                  title={t("settings.moveDown")}
-                  onClick={() => move(index, 1)}
-                >
-                  ↓
-                </Button>
-                <Button
-                  size="small"
-                  aria-label={t("settings.remove")}
-                  title={t("settings.remove")}
-                  onClick={() => onChange({ elements: shown.filter((other) => other !== element) })}
-                >
-                  ✕
-                </Button>
-              </li>
-            ))}
-            {shown.length === 0 && <li className={styles.empty}>{t("settings.noElement")}</li>}
-          </ul>
-          {hidden.length > 0 && (
-            <div className={styles.add}>
-              {hidden.map((element) => (
-                <Button key={element} onClick={() => onChange({ elements: [...shown, element] })}>
-                  + {t(`settings.element.${element}`)}
-                </Button>
+        {monitor.same_as_primary ? (
+          <p className={styles.note}>{t("settings.followsFirst")}</p>
+        ) : (
+          <>
+            <Field as="div" label={t("settings.autoHide")}>
+              <Switch
+                checked={monitor.auto_hide}
+                label={t("settings.autoHide")}
+                onChange={(checked) => onChange({ auto_hide: checked })}
+              />
+            </Field>
+            {monitor.auto_hide && <p className={styles.note}>{t("settings.autoHideHint")}</p>}
+            <Field label={t("settings.windowsScope")}>
+              <Select
+                value={monitor.windows_scope}
+                onChange={(event) => onChange({ windows_scope: event.target.value as SettingsMonitor["windows_scope"] })}
+              >
+                <option value="all">{t("settings.scope.all")}</option>
+                <option value="monitor">{t("settings.scope.monitor")}</option>
+              </Select>
+            </Field>
+            <Field label={t("settings.maxApps")}>
+              <NumberInput
+                min={1}
+                max={30}
+                value={monitor.max_apps}
+                onChange={(event) => onChange({ max_apps: Math.min(30, Math.max(1, Number(event.target.value) || 1)) })}
+              />
+            </Field>
+
+            <h3 className={styles.subTitle}>{t("settings.elements")}</h3>
+            <ul className={styles.list}>
+              {shown.map((element, index) => (
+                <li key={element} className={styles.item}>
+                  <span className={styles.itemName}>{t(`settings.element.${element}`)}</span>
+                  <Button
+                    size="small"
+                    disabled={index === 0}
+                    aria-label={t("settings.moveUp")}
+                    title={t("settings.moveUp")}
+                    onClick={() => move(index, -1)}
+                  >
+                    ↑
+                  </Button>
+                  <Button
+                    size="small"
+                    disabled={index === shown.length - 1}
+                    aria-label={t("settings.moveDown")}
+                    title={t("settings.moveDown")}
+                    onClick={() => move(index, 1)}
+                  >
+                    ↓
+                  </Button>
+                  <Button
+                    size="small"
+                    aria-label={t("settings.remove")}
+                    title={t("settings.remove")}
+                    onClick={() => onChange({ elements: shown.filter((other) => other !== element) })}
+                  >
+                    ✕
+                  </Button>
+                </li>
               ))}
-            </div>
-          )}
-        </>
-      )}
+              {shown.length === 0 && <li className={styles.empty}>{t("settings.noElement")}</li>}
+            </ul>
+            {hidden.length > 0 && (
+              <div className={styles.add}>
+                {hidden.map((element) => (
+                  <Button key={element} onClick={() => onChange({ elements: [...shown, element] })}>
+                    + {t(`settings.element.${element}`)}
+                  </Button>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+      </Card>
     </Page>
   );
 }

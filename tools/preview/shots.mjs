@@ -43,6 +43,7 @@ export const SHOTS = [
   { name: "settings-appearance", query: "scene=settings&page=1", ...settings },
   { name: "settings-widgets", query: "scene=settings&page=2", ...settings },
   { name: "settings-monitor", query: "scene=settings&page=3", ...settings },
+  { name: "settings-monitor-portrait", query: "scene=settings&page=4", ...settings },
   // Every shipped theme on the dock, a popup, the Start screen and the settings.
   ...["crystal", "midnight", "aurora", "ember"].flatMap((theme) => [
     { name: `theme-${theme}-dock`, query: `scene=desktop&theme=${theme}`, ...close, steps: [{ hover: "app2" }] },
