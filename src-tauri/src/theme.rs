@@ -54,8 +54,8 @@ pub struct UiSettings {
     pub variables: HashMap<String, String>,
 }
 
-/// Sizes the backend needs from the theme: the dock window itself has this height. Logical
-/// pixels. (The corner radius is drawn by the page alone: a window region would cut the corners
+/// What the backend needs from the theme. Sizes, in logical pixels: the dock window itself has
+/// this height. (The corner radius is drawn by the page alone: a window region would cut the corners
 /// without anti-aliasing and leave a staircase.)
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Look {
@@ -64,6 +64,8 @@ pub struct Look {
     /// Free room around the dock and the widgets inside their windows, for their drop shadow
     /// (`--dock-shadow-space`): the windows are this much larger on every side.
     pub shadow_space: f64,
+    /// A light theme (`--color-scheme: light`): the blur behind the Start screen is tinted light.
+    pub light: bool,
 }
 
 impl Default for Look {
@@ -73,6 +75,7 @@ impl Default for Look {
             height_landscape: 72.0,
             height_portrait: 60.0,
             shadow_space: 16.0,
+            light: false,
         }
     }
 }
@@ -81,9 +84,10 @@ static LOOK: Mutex<Look> = Mutex::new(Look {
     height_landscape: 72.0,
     height_portrait: 60.0,
     shadow_space: 16.0,
+    light: false,
 });
 
-/// The sizes of the current theme.
+/// What the current theme tells the backend.
 pub fn look() -> Look {
     LOOK.lock().map(|look| *look).unwrap_or_default()
 }
@@ -133,6 +137,7 @@ fn look_from(variables: &HashMap<String, String>) -> Look {
             0.0,
             20.0,
         ),
+        light: scheme(variables) == tauri::Theme::Light,
     }
 }
 
@@ -519,6 +524,8 @@ mod tests {
             Look::default().height_landscape,
             "not a number: the default"
         );
+        variables.insert("--color-scheme".to_string(), " light ".to_string());
+        assert!(look_from(&variables).light);
     }
 
     #[test]

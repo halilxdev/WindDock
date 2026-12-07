@@ -16,8 +16,10 @@ use windows::core::{s, w};
 const WCA_ACCENT_POLICY: u32 = 19;
 const ACCENT_DISABLED: u32 = 0;
 const ACCENT_ACRYLIC_BLUR_BEHIND: u32 = 4;
-/// Tint (RGBA) handed to the compositor; the CSS overlay adds the rest of the shade.
-const TINT: (u8, u8, u8, u8) = (14, 14, 18, 70);
+/// Tints (RGBA) handed to the compositor for dark and light themes; the CSS overlay
+/// (`--start-overlay`) adds the rest of the shade.
+const TINT_DARK: (u8, u8, u8, u8) = (14, 14, 18, 70);
+const TINT_LIGHT: (u8, u8, u8, u8) = (236, 238, 244, 70);
 
 #[repr(C)]
 struct AccentPolicy {
@@ -37,10 +39,10 @@ struct WindowCompositionAttribData {
 type SetWindowCompositionAttribute =
     unsafe extern "system" fn(HWND, *mut WindowCompositionAttribData) -> i32;
 
-/// Turns the blur behind `hwnd` on or off. Call it once the window is shown: Windows resets
-/// the accent of a window that is shown afterwards.
-pub fn set_blur(hwnd: HWND, on: bool) -> Result<()> {
-    let (r, g, b, a) = TINT;
+/// Turns the blur behind `hwnd` on or off, tinted for a `light` or a dark theme. Call it once
+/// the window is shown: Windows resets the accent of a window that is shown afterwards.
+pub fn set_blur(hwnd: HWND, on: bool, light: bool) -> Result<()> {
+    let (r, g, b, a) = if light { TINT_LIGHT } else { TINT_DARK };
     let mut policy = AccentPolicy {
         accent_state: if on {
             ACCENT_ACRYLIC_BLUR_BEHIND

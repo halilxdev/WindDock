@@ -233,12 +233,12 @@ fn show(
     // The blur is only for the full-screen Start screen (a rectangle): a small rounded popup
     // would show it as a square around its corners.
     if !full_screen {
-        let _ = backdrop::set_blur(hwnd, false);
+        let _ = backdrop::set_blur(hwnd, false, false);
     }
     // Placed twice for the DPI change when the popup moves between monitors.
     appbar::place_window(hwnd, placement, true)?;
     appbar::place_window(hwnd, placement, true)?;
-    if full_screen && let Err(err) = backdrop::set_blur(hwnd, true) {
+    if full_screen && let Err(err) = backdrop::set_blur(hwnd, true, crate::theme::look().light) {
         crate::log_error!("no blur behind the Start screen: {err:#}");
     }
     let generation = state.generation.fetch_add(1, Ordering::SeqCst) + 1;
