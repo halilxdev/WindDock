@@ -109,7 +109,10 @@ Liste à cocher avant la v1.0. Un test coché ici se reporte dans `TASKS.md`.
 - [ ] Glisser le widget : il s'aimante aux côtés du dock sans jamais se poser dessus.
 - [ ] Widget collé à gauche, dock glissé tout à gauche : le dock s'arrête quand le widget touche la marge (pareil à droite) ; widget libre près d'un bord : le dock le fait passer de l'autre côté sans le recouvrir.
 - [ ] Dock au bord, activer le widget ou changer sa ville : le dock se décale pour lui laisser la place, et la reprend quand le widget est désactivé.
-- [ ] La page « Widgets » des réglages.
+- [ ] La page « Widgets » des réglages : un onglet par écran, ordre (↑ ↓), ajout et retrait ; l'ordre se voit tout de suite dans le dock des widgets.
+- [ ] « Un seul dock » coupé : un dock par widget. Les glisser : ils s'empilent de chaque côté du dock (entre deux autres aussi), ou restent libres sans se chevaucher ; le dock se pousse pour eux.
+- [ ] Glisser un widget jusqu'à l'autre écran : il passe sur la ligne de son dock (DPI différent compris), y reste après un redémarrage, et sa ville ou son minuteur le suivent.
+- [ ] Écran portrait avec des widgets : tailles du dock portrait, compact si l'écran est étroit.
 - [ ] Il se cache avec le dock (dock caché, vidéo en plein écran).
 
 **Bonus**

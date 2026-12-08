@@ -401,7 +401,7 @@ pub fn shadow_space(scale: f64) -> i32 {
 }
 
 /// Widest a dock may be on `monitor`, in logical pixels: the side margins stay free, and `room`
-/// for the widgets beside it. They are on one side: a wide dock moves over to leave it to them
+/// for the widgets stuck to it (both sides together): a wide dock moves over to leave it to them
 /// (`dock_metrics`), a narrower one stays centred.
 fn max_dock_width(monitor: &MonitorInfo, room: f64) -> f64 {
     f64::from(monitor.width) / monitor.scale_factor - 2.0 * BAR_SIDE_MARGIN_LOGICAL - room
@@ -495,6 +495,43 @@ fn dock_rect_at(layout: &Layout, logical_width: f64, left: i32) -> RECT {
         right: left + metrics.width,
         bottom,
     }
+}
+
+/// What decides where a dock goes, frozen, to work out where it would be if the widgets
+/// beside it needed more or less room: the dock moves over to leave it to them.
+pub struct DockLine {
+    layout: Layout,
+    logical_width: f64,
+}
+
+impl DockLine {
+    /// The visible dock (without the shadow room of its window) when the widgets stuck to its
+    /// left and right need `room` (physical pixels, gaps included).
+    pub fn rect(&self, room: (i32, i32)) -> RECT {
+        let layout = Layout {
+            room,
+            ..self.layout.clone()
+        };
+        let space = shadow_space(layout.monitor.scale_factor);
+        inset(dock_rect(&layout, self.logical_width, layout.offset), space)
+    }
+}
+
+/// The dock `label` as it is laid out, `None` if there is no such dock.
+pub fn dock_line(app: &AppHandle, label: &str) -> Option<DockLine> {
+    let state = app.state::<BarsState>();
+    let layout = state.layouts.lock().ok()?.get(label).cloned()?;
+    let logical_width = state
+        .widths
+        .lock()
+        .ok()?
+        .get(label)
+        .copied()
+        .unwrap_or(BAR_INITIAL_WIDTH_LOGICAL);
+    Some(DockLine {
+        layout,
+        logical_width,
+    })
 }
 
 /// The dock rectangle for a horizontal offset (logical pixels from the centred place).
@@ -682,10 +719,15 @@ fn drag_loop(drag: &Drag, generation: u64, grab_cursor: i32, start_left: i32) ->
 
 /// Reads the horizontal position of the mouse cursor, in physical pixels.
 pub(crate) fn cursor_x() -> Option<i32> {
+    cursor().map(|point| point.x)
+}
+
+/// Reads the position of the mouse cursor, in physical pixels.
+pub(crate) fn cursor() -> Option<POINT> {
     let mut point = POINT::default();
     // SAFETY: `point` is a valid out-pointer for the duration of the call.
     unsafe { GetCursorPos(&mut point).ok()? };
-    Some(point.x)
+    Some(point)
 }
 
 /// Whether the left mouse button is held down right now.
@@ -821,11 +863,7 @@ pub fn reconcile(app: &AppHandle) -> Result<()> {
     let mut wanted = Vec::new();
     let monitor_list = monitors::list(app)?;
     let primary_id = monitors::primary_id(&monitor_list).unwrap_or_default();
-    let primary = monitor_list
-        .iter()
-        .find(|monitor| monitor.id == primary_id)
-        .cloned();
-    for monitor in monitor_list {
+    for monitor in monitor_list.clone() {
         let settings = config.monitor_for(&monitor.id, &primary_id);
         if !settings.enabled {
             continue;
@@ -840,14 +878,10 @@ pub fn reconcile(app: &AppHandle) -> Result<()> {
             pinned: settings.pinned.clone(),
             app_order: settings.app_order.clone(),
             max_apps: settings.max_apps,
-            // Widgets live on the main monitor: its dock leaves them room.
+            // The dock leaves room to the widgets stuck to it.
             max_width: max_dock_width(
                 &monitor,
-                if monitor.id == primary_id {
-                    widgets::room_beside_dock(app, &config, &monitor.id)
-                } else {
-                    0.0
-                },
+                widgets::room_beside_dock(app, &config, &monitor, monitor.id == primary_id),
             ),
             auto_hide: settings.auto_hide,
             media_glow: settings.media_glow,
@@ -910,7 +944,7 @@ pub fn reconcile(app: &AppHandle) -> Result<()> {
         }
     }
     // Widgets sit on the dock line: placed once the docks are.
-    widgets::reconcile(app, &config, primary.as_ref())?;
+    widgets::reconcile(app, &config, &monitor_list, &primary_id)?;
     Ok(())
 }
 

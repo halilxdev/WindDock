@@ -1,32 +1,75 @@
 import { invoke } from "@tauri-apps/api/core";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/Button";
+import { Card } from "../ui/Card";
 import { Field, Select, TextInput } from "../ui/Field";
+import { Segmented } from "../ui/Segmented";
 import { Switch } from "../ui/Switch";
-import type { Place, WidgetsConfig } from "../types";
+import type { Place, SettingsMonitor, WidgetKind, WidgetSettings } from "../types";
 import { searchPlaces } from "../widgets/weather";
 import styles from "./Settings.module.css";
+import own from "./WidgetsSection.module.css";
 
 /** Waiting time after the last key before searching, in milliseconds. */
 const SEARCH_DELAY_MS = 350;
 /** Lengths of a focus session offered in the list, in minutes. */
 const SESSIONS = [10, 15, 20, 25, 30, 45, 50, 60, 90];
+/** Every widget, in the order they are offered. */
+const KINDS: WidgetKind[] = ["weather", "system", "batteries", "timer"];
 
-/** The Widgets page: the widgets of one monitor (for now the main one): the weather and its city,
- *  the system meters and the focus timer. */
-export function WidgetsSection({ monitorId }: { monitorId: string }) {
+/** The Widgets page: the widgets of each screen (which, in what order, in one dock or each in its
+ *  own) and their settings. */
+export function WidgetsSection({ monitors }: { monitors: SettingsMonitor[] }) {
+  const { t } = useTranslation();
+  const [monitorId, setMonitorId] = useState(
+    () => (monitors.find((monitor) => monitor.primary) ?? monitors[0])?.id ?? "",
+  );
+  const monitor = monitors.find((candidate) => candidate.id === monitorId);
+  if (!monitor) return null;
+
+  return (
+    <div className={own.page}>
+      {monitors.length > 1 && (
+        <Segmented
+          label={t("settings.widgets.screen")}
+          value={monitorId}
+          onChange={setMonitorId}
+          options={monitors.map((candidate, index) => ({
+            value: candidate.id,
+            label: t("settings.monitor", { number: index + 1 }),
+          }))}
+        />
+      )}
+      {/* Remounted for each screen: its own settings, read afresh. */}
+      <MonitorWidgets key={monitor.id} monitor={monitor} />
+    </div>
+  );
+}
+
+function MonitorWidgets({ monitor }: { monitor: SettingsMonitor }) {
   const { t, i18n } = useTranslation();
-  const [widgets, setWidgets] = useState<WidgetsConfig | null>(null);
+  const monitorId = monitor.id;
+  const [widgets, setWidgets] = useState<WidgetSettings | null>(null);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Place[] | null>(null);
   const [failed, setFailed] = useState(false);
 
+  const read = useCallback(
+    () =>
+      invoke<WidgetSettings>("get_widgets", { monitorId })
+        .then(setWidgets)
+        .catch(() => setWidgets(null)),
+    [monitorId],
+  );
+
   useEffect(() => {
-    invoke<WidgetsConfig>("get_widgets", { monitorId })
-      .then(setWidgets)
-      .catch(() => setWidgets(null));
-  }, [monitorId]);
+    void read();
+    // A widget may have been dragged to another screen meanwhile.
+    const back = () => void read();
+    window.addEventListener("focus", back);
+    return () => window.removeEventListener("focus", back);
+  }, [read]);
 
   // Search as the user types, once they pause.
   useEffect(() => {
@@ -47,60 +90,106 @@ export function WidgetsSection({ monitorId }: { monitorId: string }) {
     };
   }, [query, i18n.language]);
 
-  const save = (enabled: boolean, place?: Place) => {
-    setWidgets((old) => old && { ...old, weather: { ...old.weather, enabled, place: place ?? old.weather.place } });
-    void invoke("save_weather_widget", { monitorId, enabled, place: place ?? null });
-  };
+  if (!widgets) return null;
+  const { shown, grouped, timer, place } = widgets;
+  const hidden = KINDS.filter((kind) => !shown.includes(kind));
 
-  /** The widgets without settings of their own, and the timer: saved together. */
-  const saveOthers = (change: Partial<Pick<WidgetsConfig, "system" | "batteries" | "timer">>) => {
-    if (!widgets) return;
+  const save = (change: Partial<WidgetSettings>) => {
     const next = { ...widgets, ...change };
     setWidgets(next);
-    void invoke("save_widgets", {
-      monitorId,
-      system: next.system,
-      batteries: next.batteries,
-      timer: next.timer,
-    });
+    void invoke("save_widgets", { monitorId, shown: next.shown, grouped: next.grouped, timer: next.timer });
   };
 
-  if (!widgets) return null;
-  const { weather, system, batteries, timer } = widgets;
+  const move = (index: number, step: number) => {
+    const next = [...shown];
+    [next[index], next[index + step]] = [next[index + step], next[index]];
+    save({ shown: next });
+  };
+
+  const choose = (chosen: Place) => {
+    setWidgets({ ...widgets, place: chosen });
+    setQuery("");
+    void invoke("save_weather_place", { monitorId, place: chosen });
+  };
 
   return (
     <>
-      <Field as="div" label={t("settings.widgets.weather")}>
-        <Switch
-          checked={weather.enabled}
-          label={t("settings.widgets.weather")}
-          onChange={(checked) => save(checked)}
-        />
-      </Field>
-      {weather.enabled && (
-        <>
+      <Card>
+        {!monitor.enabled && <p className={styles.note}>{t("settings.widgets.noDock")}</p>}
+        <Field
+          as="div"
+          label={t("settings.widgets.grouped")}
+          hint={t(grouped ? "settings.widgets.groupedOn" : "settings.widgets.groupedOff")}
+        >
+          <Switch checked={grouped} label={t("settings.widgets.grouped")} onChange={(on) => save({ grouped: on })} />
+        </Field>
+
+        <h3 className={styles.subTitle}>{t("settings.widgets.shown")}</h3>
+        <ul className={styles.list}>
+          {shown.map((kind, index) => (
+            <li key={kind} className={styles.item}>
+              <span className={styles.itemName}>{t(`settings.widgets.${kind}`)}</span>
+              <Button
+                size="small"
+                disabled={index === 0}
+                aria-label={t("settings.moveUp")}
+                title={t("settings.moveUp")}
+                onClick={() => move(index, -1)}
+              >
+                ↑
+              </Button>
+              <Button
+                size="small"
+                disabled={index === shown.length - 1}
+                aria-label={t("settings.moveDown")}
+                title={t("settings.moveDown")}
+                onClick={() => move(index, 1)}
+              >
+                ↓
+              </Button>
+              <Button
+                size="small"
+                aria-label={t("settings.remove")}
+                title={t("settings.remove")}
+                onClick={() => save({ shown: shown.filter((other) => other !== kind) })}
+              >
+                ✕
+              </Button>
+            </li>
+          ))}
+          {shown.length === 0 && <li className={styles.empty}>{t("settings.widgets.none")}</li>}
+        </ul>
+        {hidden.length > 0 && (
+          <div className={styles.add}>
+            {hidden.map((kind) => (
+              <Button key={kind} onClick={() => save({ shown: [...shown, kind] })}>
+                + {t(`settings.widgets.${kind}`)}
+              </Button>
+            ))}
+          </div>
+        )}
+        <p className={styles.note}>{t("settings.widgets.hint")}</p>
+      </Card>
+
+      {shown.includes("weather") && (
+        <Card>
+          <h3 className={styles.subTitle}>{t("settings.widgets.weather")}</h3>
           <Field label={t("settings.widgets.city")}>
             <TextInput
               // No city yet: typing starts one right away.
-              autoFocus={!weather.place}
+              autoFocus={!place}
               value={query}
-              placeholder={weather.place?.name ?? t("settings.widgets.cityPlaceholder")}
+              placeholder={place?.name ?? t("settings.widgets.cityPlaceholder")}
               onChange={(event) => setQuery(event.target.value)}
             />
           </Field>
           {failed && <p className={styles.note}>{t("settings.widgets.searchError")}</p>}
           {results && !failed && (
             <ul className={styles.list}>
-              {results.map((place) => (
-                <li key={`${place.latitude},${place.longitude}`} className={styles.item}>
-                  <span className={styles.itemName}>{place.name}</span>
-                  <Button
-                    size="small"
-                    onClick={() => {
-                      save(true, place);
-                      setQuery("");
-                    }}
-                  >
+              {results.map((result) => (
+                <li key={`${result.latitude},${result.longitude}`} className={styles.item}>
+                  <span className={styles.itemName}>{result.name}</span>
+                  <Button size="small" onClick={() => choose(result)}>
                     {t("settings.widgets.choose")}
                   </Button>
                 </li>
@@ -109,31 +198,16 @@ export function WidgetsSection({ monitorId }: { monitorId: string }) {
             </ul>
           )}
           <p className={styles.note}>{t("settings.widgets.privacy")}</p>
-        </>
+        </Card>
       )}
-      <Field as="div" label={t("settings.widgets.system")}>
-        <Switch checked={system} label={t("settings.widgets.system")} onChange={(on) => saveOthers({ system: on })} />
-      </Field>
-      <Field as="div" label={t("settings.widgets.batteries")}>
-        <Switch
-          checked={batteries}
-          label={t("settings.widgets.batteries")}
-          onChange={(on) => saveOthers({ batteries: on })}
-        />
-      </Field>
-      <Field as="div" label={t("settings.widgets.timer")}>
-        <Switch
-          checked={timer.enabled}
-          label={t("settings.widgets.timer")}
-          onChange={(enabled) => saveOthers({ timer: { ...timer, enabled } })}
-        />
-      </Field>
-      {timer.enabled && (
-        <>
+
+      {shown.includes("timer") && (
+        <Card>
+          <h3 className={styles.subTitle}>{t("settings.widgets.timer")}</h3>
           <Field label={t("settings.widgets.duration")}>
             <Select
               value={timer.minutes}
-              onChange={(event) => saveOthers({ timer: { ...timer, minutes: Number(event.target.value) } })}
+              onChange={(event) => save({ timer: { ...timer, minutes: Number(event.target.value) } })}
             >
               {/* A length set by hand in config.json stays in the list. */}
               {[...new Set([...SESSIONS, timer.minutes])]
@@ -149,12 +223,11 @@ export function WidgetsSection({ monitorId }: { monitorId: string }) {
             <Switch
               checked={timer.sound}
               label={t("settings.widgets.sound")}
-              onChange={(sound) => saveOthers({ timer: { ...timer, sound } })}
+              onChange={(sound) => save({ timer: { ...timer, sound } })}
             />
           </Field>
-        </>
+        </Card>
       )}
-      <p className={styles.note}>{t("settings.widgets.hint")}</p>
     </>
   );
 }

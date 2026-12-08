@@ -2,7 +2,7 @@
 //!
 //! Everything about a bar is per monitor: whether it exists and what it shows.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::ffi::OsStr;
 use std::path::PathBuf;
 
@@ -130,9 +130,48 @@ impl Default for TimerWidget {
     }
 }
 
-/// The widgets of one monitor. They share one small window next to the dock, on its line; its
-/// place is kept under `weather`, where it was before there were other widgets.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+/// A widget a monitor can show.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum WidgetKind {
+    Weather,
+    /// Processor and memory use.
+    System,
+    /// Charge of the computer and its Bluetooth devices.
+    Batteries,
+    /// Focus timer.
+    Timer,
+    /// A name written by a later version: ignored rather than making the file invalid.
+    #[serde(other)]
+    Unknown,
+}
+
+impl WidgetKind {
+    pub const ALL: [WidgetKind; 4] = [Self::Weather, Self::System, Self::Batteries, Self::Timer];
+}
+
+/// Where one widget dock sits on the line of its monitor's dock.
+#[derive(Debug, Clone, Copy, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct WidgetPlace {
+    pub anchor: WidgetAnchor,
+    /// Left edge of a free dock, in logical pixels from the left of its monitor.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub x: Option<f64>,
+    /// Among the docks stuck to the same side, how far from the dock (0 = right next to it).
+    #[serde(skip_serializing_if = "is_zero")]
+    pub rank: u32,
+}
+
+fn is_zero(rank: &u32) -> bool {
+    *rank == 0
+}
+
+/// The widgets of one monitor. They sit on the line of its dock: all in one small dock (the
+/// default), or each in its own. Files written before widgets could be ordered or moved to
+/// another monitor have no `shown`: their switches (`weather.enabled`, `system`...) decide, on
+/// the main monitor only, and the group's place is under `weather`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct WidgetsConfig {
     pub weather: WeatherWidget,
@@ -141,12 +180,103 @@ pub struct WidgetsConfig {
     /// Charge of the computer and its Bluetooth devices.
     pub batteries: bool,
     pub timer: TimerWidget,
+    /// The widgets shown on this monitor, in order (see above when missing).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shown: Option<Vec<WidgetKind>>,
+    /// One dock for all the widgets of the monitor, or one dock each.
+    pub grouped: bool,
+    /// Place of the group's dock; missing: `weather.anchor` and `weather.x`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub group: Option<WidgetPlace>,
+    /// Places of the separate docks.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub places: BTreeMap<WidgetKind, WidgetPlace>,
+}
+
+impl Default for WidgetsConfig {
+    fn default() -> Self {
+        Self {
+            weather: WeatherWidget::default(),
+            system: false,
+            batteries: false,
+            timer: TimerWidget::default(),
+            shown: None,
+            grouped: true,
+            group: None,
+            places: BTreeMap::new(),
+        }
+    }
 }
 
 impl WidgetsConfig {
-    /// Whether the monitor has any widget to show.
-    pub fn any(&self) -> bool {
-        self.weather.enabled || self.system || self.batteries || self.timer.enabled
+    /// The widgets this monitor shows, in order, each once. `primary`: whether it is the main
+    /// monitor, the only one with widgets in older files.
+    pub fn kinds(&self, primary: bool) -> Vec<WidgetKind> {
+        let listed = match &self.shown {
+            Some(shown) => shown.clone(),
+            None if primary => WidgetKind::ALL
+                .into_iter()
+                .filter(|kind| match kind {
+                    WidgetKind::Weather => self.weather.enabled,
+                    WidgetKind::System => self.system,
+                    WidgetKind::Batteries => self.batteries,
+                    WidgetKind::Timer => self.timer.enabled,
+                    WidgetKind::Unknown => false,
+                })
+                .collect(),
+            None => Vec::new(),
+        };
+        let mut kinds: Vec<WidgetKind> = Vec::new();
+        for kind in listed {
+            if kind != WidgetKind::Unknown && !kinds.contains(&kind) {
+                kinds.push(kind);
+            }
+        }
+        kinds
+    }
+
+    /// Shows exactly `kinds`, in that order. The switches of older files are kept in step, so
+    /// that an older version still finds the same widgets.
+    pub fn set_kinds(&mut self, kinds: &[WidgetKind]) {
+        let mut shown: Vec<WidgetKind> = Vec::new();
+        for kind in kinds {
+            if *kind != WidgetKind::Unknown && !shown.contains(kind) {
+                shown.push(*kind);
+            }
+        }
+        self.weather.enabled = shown.contains(&WidgetKind::Weather);
+        self.system = shown.contains(&WidgetKind::System);
+        self.batteries = shown.contains(&WidgetKind::Batteries);
+        self.timer.enabled = shown.contains(&WidgetKind::Timer);
+        self.places.retain(|kind, _| shown.contains(kind));
+        self.shown = Some(shown);
+    }
+
+    /// Where the group's dock sits.
+    pub fn group_place(&self) -> WidgetPlace {
+        self.group.unwrap_or(WidgetPlace {
+            anchor: self.weather.anchor,
+            x: self.weather.x,
+            rank: 0,
+        })
+    }
+
+    /// Where the separate dock of `kind` sits: remembered, or stuck right of the dock after
+    /// the others, in the order of the widgets.
+    pub fn place_of(&self, kind: WidgetKind, primary: bool) -> WidgetPlace {
+        self.places.get(&kind).copied().unwrap_or_else(|| {
+            let index = self
+                .kinds(primary)
+                .iter()
+                .position(|other| *other == kind)
+                .unwrap_or(0);
+            WidgetPlace {
+                anchor: WidgetAnchor::Right,
+                x: None,
+                // After every remembered place.
+                rank: 1000 + index as u32,
+            }
+        })
     }
 }
 
@@ -185,7 +315,7 @@ pub struct MonitorConfig {
     /// (positive = right), set by dragging it. `0` = centred, which is the default.
     #[serde(skip_serializing_if = "offset_is_centred")]
     pub dock_offset: f64,
-    /// Widgets of this monitor (for now only the main monitor shows them).
+    /// Widgets of this monitor, on the line of its dock. Never copied from the main monitor.
     pub widgets: WidgetsConfig,
 }
 
@@ -369,11 +499,54 @@ mod tests {
         assert_eq!(widgets.weather.anchor, WidgetAnchor::Left);
         // Without the weather, another widget still wants the window.
         let timer_only = r#"{ "weather": { "enabled": false }, "timer": { "enabled": true } }"#;
-        assert!(
-            serde_json::from_str::<WidgetsConfig>(timer_only)
-                .expect("valid")
-                .any()
+        let timer_only = serde_json::from_str::<WidgetsConfig>(timer_only).expect("valid");
+        assert_eq!(timer_only.kinds(true), [WidgetKind::Timer]);
+        assert!(timer_only.grouped);
+    }
+
+    #[test]
+    fn older_files_have_widgets_on_the_main_monitor_only() {
+        // An older version wrote the whole entry, weather switched on, for every monitor.
+        let widgets = WidgetsConfig::default();
+        assert_eq!(widgets.kinds(true), [WidgetKind::Weather]);
+        assert!(widgets.kinds(false).is_empty());
+        // Once listed, the list decides, on any monitor, in its order and each once.
+        let listed = r#"{ "shown": ["timer", "weather", "clock", "timer"] }"#;
+        let listed = serde_json::from_str::<WidgetsConfig>(listed).expect("valid");
+        assert_eq!(
+            listed.kinds(false),
+            [WidgetKind::Timer, WidgetKind::Weather]
         );
+    }
+
+    #[test]
+    fn listing_widgets_keeps_the_older_switches_in_step() {
+        let mut widgets = WidgetsConfig::default();
+        widgets
+            .places
+            .insert(WidgetKind::Weather, WidgetPlace::default());
+        widgets.set_kinds(&[WidgetKind::Batteries, WidgetKind::System]);
+        assert!(!widgets.weather.enabled && widgets.system && widgets.batteries);
+        assert!(
+            widgets.places.is_empty(),
+            "the place of a removed widget goes"
+        );
+        assert_eq!(
+            widgets.kinds(false),
+            [WidgetKind::Batteries, WidgetKind::System]
+        );
+    }
+
+    #[test]
+    fn the_group_keeps_its_older_place() {
+        let text = r#"{ "weather": { "anchor": "free", "x": 300 } }"#;
+        let widgets = serde_json::from_str::<WidgetsConfig>(text).expect("valid");
+        assert_eq!(widgets.group_place().anchor, WidgetAnchor::Free);
+        assert_eq!(widgets.group_place().x, Some(300.0));
+        // A separate dock without a place goes right of the dock, after the others.
+        let mut widgets = widgets;
+        widgets.set_kinds(&[WidgetKind::Weather, WidgetKind::Timer]);
+        assert_eq!(widgets.place_of(WidgetKind::Timer, false).rank, 1001);
     }
 
     #[test]

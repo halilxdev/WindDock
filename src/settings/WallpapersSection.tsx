@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "../ui/Button";
 import { Card } from "../ui/Card";
 import { Field } from "../ui/Field";
+import { Segmented } from "../ui/Segmented";
 import { cx } from "../ui/cx";
 import type { ImportedWallpaper, SettingsMonitor, WallpaperGallery, WallpaperMonitor } from "../types";
 import { BUILT_IN, momentOf } from "../wallpapers/catalog";
@@ -181,22 +182,18 @@ export function WallpapersSection({ monitors }: { monitors: SettingsMonitor[] })
   return (
     <>
       {gallery.monitors.length > 1 && (
-        <div className={styles.targets} role="radiogroup" aria-label={t("settings.wallpapers.target")}>
-          {[ALL, ...gallery.monitors.map((monitor) => monitor.id)].map((id) => (
-            <button
-              key={id}
-              type="button"
-              role="radio"
-              aria-checked={target === id}
-              className={styles.target}
-              onClick={() => setTarget(id)}
-            >
-              {id === ALL
+        <Segmented
+          label={t("settings.wallpapers.target")}
+          value={target}
+          onChange={setTarget}
+          options={[ALL, ...gallery.monitors.map((monitor) => monitor.id)].map((id) => ({
+            value: id,
+            label:
+              id === ALL
                 ? t("settings.wallpapers.all")
-                : t("settings.monitor", { number: monitors.findIndex((monitor) => monitor.id === id) + 1 })}
-            </button>
-          ))}
-        </div>
+                : t("settings.monitor", { number: monitors.findIndex((monitor) => monitor.id === id) + 1 }),
+          }))}
+        />
       )}
       <p className={styles.lead}>{t("settings.wallpapers.sized")}</p>
       {gallery.slideshow && <p className={styles.lead}>{t("settings.wallpapers.slideshow")}</p>}

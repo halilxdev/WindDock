@@ -123,7 +123,8 @@ const widths = new Map<HTMLIFrameElement, number>();
 type Plate = { x: number; y: number; width: number; height: number; radius: number; opacity: number; saturation: number; feather: number };
 const plates = new Map<HTMLIFrameElement, { plate: Plate; node: HTMLDivElement }>();
 let dock: HTMLIFrameElement | null = null;
-let widget: HTMLIFrameElement | null = null;
+/** The widget docks, and the side of the dock each is stuck to (`sides=left,right`). */
+let widgets: { node: HTMLIFrameElement; side: "left" | "right" }[] = [];
 
 /** Windows' blur behind a page (`glass.rs`), drawn under its frame with a CSS backdrop filter. */
 function drawGlass() {
@@ -148,7 +149,8 @@ function drawGlass() {
   }
 }
 
-/** Places the dock and its widget the way bars.rs and widgets.rs do. */
+/** Places the dock and its widgets the way bars.rs and widgets.rs do: the widgets stacked
+ *  outwards from each side of the dock, which moves over to leave them room. */
 function place() {
   if (!dock || !widths.has(dock)) return;
   const space = token(dock, "--dock-shadow-space", 16);
@@ -156,23 +158,32 @@ function place() {
   const top = innerHeight - MARGIN_BOTTOM - height - space;
   // bars.rs never makes a dock wider than its monitor: the rest would be cut.
   const width = Math.min(widths.get(dock)!, innerWidth - 48);
-  // Centred, unless the widgets on its right need it to move over.
-  const room = widget && widths.has(widget) ? WIDGET_GAP + widths.get(widget)! : 0;
-  const left = Math.round(Math.max(24, Math.min((innerWidth - width) / 2, innerWidth - 24 - room - width)));
-  Object.assign(dock.style, {
-    left: `${left - space}px`,
-    top: `${top}px`,
-    width: `${width + 2 * space}px`,
-    height: `${height + 2 * space}px`,
-  });
-  if (widget && widths.has(widget)) {
-    const own = widths.get(widget)!;
-    Object.assign(widget.style, {
-      left: `${Math.min(left + width + WIDGET_GAP, innerWidth - own - 24) - space}px`,
+  const measured = widgets.filter(({ node }) => widths.has(node));
+  const room = (side: "left" | "right") =>
+    measured.filter((one) => one.side === side).reduce((sum, { node }) => sum + WIDGET_GAP + widths.get(node)!, 0);
+  // Centred, unless the widgets beside it need it to move over.
+  const left = Math.round(
+    Math.max(24 + room("left"), Math.min((innerWidth - width) / 2, innerWidth - 24 - room("right") - width)),
+  );
+  const show = (node: HTMLIFrameElement, x: number, own: number) =>
+    Object.assign(node.style, {
+      left: `${x - space}px`,
       top: `${top}px`,
       width: `${own + 2 * space}px`,
       height: `${height + 2 * space}px`,
     });
+  show(dock, left, width);
+  let right = left + width + WIDGET_GAP;
+  let leftEdge = left - WIDGET_GAP;
+  for (const { node, side } of measured) {
+    const own = widths.get(node)!;
+    if (side === "right") {
+      show(node, Math.min(right, innerWidth - own - 24), own);
+      right += own + WIDGET_GAP;
+    } else {
+      show(node, Math.max(leftEdge - own, 24), own);
+      leftEdge -= own + WIDGET_GAP;
+    }
   }
   drawGlass();
 }
@@ -214,8 +225,20 @@ async function addDock() {
   dock = frame({ window: "bar" }, { left: "0", top: "-400px", width: "400px", height: "104px", zIndex: "5" });
   await loaded(dock);
   if (get("widget", monitor === "display1" ? "1" : "0") === "1") {
-    widget = frame({ window: "widget" }, { left: "0", top: "-400px", width: "192px", height: "104px", zIndex: "5" });
-    await loaded(widget);
+    // `split=1`: one dock per widget; otherwise one for all of them.
+    const kinds = get("split", "0") === "1" ? get("widgets", "weather").split(",") : [null];
+    const sides = get("sides", "").split(",");
+    widgets = kinds.map((kind, index) => ({
+      node: frame(kind ? { window: "widget", holds: kind } : { window: "widget" }, {
+        left: "0",
+        top: "-400px",
+        width: "192px",
+        height: "104px",
+        zIndex: "5",
+      }),
+      side: sides[index] === "left" ? "left" : "right",
+    }));
+    await Promise.all(widgets.map(({ node }) => loaded(node)));
   }
   await wait(700);
   place();
@@ -243,6 +266,7 @@ function over(label: string, params: Record<string, string>, width: number, heig
   if (!dock) return null;
   const button = dockButton(label);
   // "widget": a popup of the weather widget.
+  const widget = widgets[0]?.node;
   const card = label === "widget" ? widget?.contentDocument?.querySelector("#root > div") : null;
   const x = card ? centre(widget!, card).x : button ? centre(dock, button).x : innerWidth / 2;
   const space = token(dock, "--dock-shadow-space", 16);
@@ -268,7 +292,7 @@ function targets() {
   for (let index = 0; index < apps; index++) add(`app${index}`, dock, "[data-key]", index);
   add("clock", dock, "button[title] span span");
   add("dock", dock, "#root > div");
-  add("widget", widget, "#root > div");
+  widgets.forEach(({ node }, index) => add(index ? `widget${index}` : "widget", node, "#root > div"));
   return found;
 }
 

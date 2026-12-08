@@ -25,18 +25,22 @@ const themes = Object.fromEntries(
 const SHIPPED = ["limpid", "invisible", "chameleon", "horizon", "crystal", "midnight", "aurora", "ember", "neon", "holo", "brut", "phosphor"];
 const LYON = { name: "Lyon, France", latitude: 45.76, longitude: 4.84 };
 const widgetList = () => get("widgets", "weather").split(",");
-const has = (widget: string) => widgetList().includes(widget);
+/** `split=1`: each widget in its own dock (`holds=<widget>` names the one of a frame). */
+const split = flag("split", false);
+const holds = query.get("holds");
 /** As `is_compact` in widgets.rs. */
 const compact = () => window.parent.innerWidth < 1440 + 200 * (widgetList().length - 1);
 /** Rings of the batteries are narrower than a picture with two lines of text. */
-const widgetsWidth = () => widgetList().reduce((sum, name) => sum + (name === "batteries" ? 140 : compact() ? 112 : 160), 0);
+const widgetsWidth = () =>
+  widgetList().reduce((sum, name) => sum + (name === "batteries" ? 140 : compact() ? 112 : 160), 0) +
+  (split ? 22 * (widgetList().length - 1) : 0);
 /** A first start: nothing pinned, nothing open. */
 const fresh = flag("fresh", false);
 
 export function windowLabel(): string {
   const kind = get("window", "bar");
   if (kind === "bar") return `bar-${monitor}`;
-  if (kind === "widget") return `widget-${monitor}`;
+  if (kind === "widget") return `widget-${holds ?? monitor}`;
   if (kind === "hover") return "hover-preview";
   return kind;
 }
@@ -218,20 +222,19 @@ const answers: Record<string, Answer> = {
     can_uninstall: flag("installed", true),
   }),
   bug_report_info: () => ({ version: "1.0.0", windows: "Windows 11 (26100)", log: ["[info] WindDock started"] }),
-  // `widgets=weather,system,batteries,timer`: which ones are on (the weather alone by default).
+  // `widgets=weather,system,batteries,timer`: which ones are on and in what order (the weather
+  // alone by default).
   get_widgets: () => ({
-    weather: { enabled: has("weather"), place: LYON, anchor: "right" },
-    system: has("system"),
-    batteries: has("batteries"),
-    timer: { enabled: has("timer"), minutes: 25, sound: true },
+    shown: widgetList(),
+    grouped: !split,
+    place: LYON,
+    timer: { enabled: widgetList().includes("timer"), minutes: 25, sound: true },
   }),
   widget_context: () => ({
     monitor_id: monitor,
     orientation,
-    weather: has("weather"),
-    system: has("system"),
-    batteries: has("batteries"),
-    timer: has("timer") ? { enabled: true, minutes: 25, sound: false } : null,
+    widgets: holds ? [holds] : widgetList(),
+    timer: { enabled: true, minutes: 25, sound: false },
     place: fresh ? null : LYON,
     auto_hide: false,
     compact: compact(),

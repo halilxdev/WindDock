@@ -1,0 +1,40 @@
+/* A pill of choices, the chosen one lit like the current page of the settings. */
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+  border-radius: var(--radius-md);
+  background: var(--settings-card-bg);
+  box-shadow: var(--settings-card-ring);
+}
+
+.option {
+  padding: var(--settings-field-padding);
+  border: 0;
+  border-radius: calc(var(--radius-md) - var(--space-xs));
+  background: transparent;
+  color: var(--settings-muted);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration) ease,
+    color var(--motion-duration) ease;
+}
+
+.option[aria-checked="true"] {
+  background: var(--settings-nav-active-bg);
+  box-shadow: var(--settings-nav-active-ring);
+  color: var(--settings-text);
+}
+
+.option:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .option {
+    transition: none;
+  }
+}

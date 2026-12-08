@@ -719,3 +719,11 @@ Les textes disaient tantôt « barre » (bar), tantôt « dock » pour la même 
 - Comme tout fond choisi dans WindDock, il reste tel quel quand l'app est fermée : il ne bouge plus jusqu'au prochain lancement.
 - À vérifier sur un vrai bureau : le fondu de Windows à chaque changement, et la liste « images récentes » des réglages de Windows (elle ne doit pas se remplir de nos dessins).
 
+## 2026-12-08 : widgets séparés ou groupés, sur chaque écran (demande du mainteneur)
+
+- **Demande** : « des docks séparés pour chaque widget + transposables entre chaque écran […] Faut que les deux soient possibles. » Et le dock des widgets ne se déplaçait plus.
+- **Cause du glissement cassé** : le placement cherchait une place collée au dock en prenant le dock **où il était** ; une fois le widget d'un côté, l'autre côté n'avait plus la place (le dock ne s'y était pas encore poussé) et n'était plus proposé, et le widget restait bloqué. Le choix se fait maintenant avec la place qu'aurait le dock **après** s'être poussé (`bars::DockLine::rect`), et chaque étape est couverte par un test.
+- **Modèle** : par écran, `widgets.shown` (liste ordonnée), `grouped` (un seul dock, par défaut) et les places (`group`, ou `places` par widget : côté, rang dans la pile, ou position libre). Une config ancienne (interrupteurs par widget, sur l'écran principal) se lit telle quelle.
+- **Fenêtres numérotées** (`widget-1`, `widget-2`…) et non nommées d'après l'écran : un dock de widgets glissé sur l'autre écran garde sa fenêtre (son verre, sa page, son minuteur en cours).
+- **Passage d'un écran à l'autre** : seulement vers un écran qui a un dock (la ligne du dock est la seule place d'un widget). Les widgets y emportent leurs réglages (ville, minuteur). Lâché sur un écran dont les widgets sont groupés, un widget rejoint leur dock.
+- **Réglages** : la page Widgets a un onglet par écran (composant commun `ui/Segmented`, aussi utilisé par Fonds d'écran).

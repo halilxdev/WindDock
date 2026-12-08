@@ -183,7 +183,6 @@ export function Settings() {
   const monitorIndex = data.monitors.findIndex((monitor) => page === `monitor:${monitor.id}`);
   const current = monitorIndex >= 0 ? data.monitors[monitorIndex] : null;
   // Widgets live on the main monitor for now (the landscape one).
-  const primary = data.monitors.find((monitor) => monitor.primary) ?? null;
 
   return (
     <div className={styles.window}>
@@ -328,9 +327,9 @@ export function Settings() {
           </Page>
         )}
 
-        {page === "widgets" && primary && (
-          <Page title={t("settings.nav.widgets")} meta={t("settings.widgets.primaryOnly")}>
-            <WidgetsSection monitorId={primary.id} />
+        {page === "widgets" && (
+          <Page title={t("settings.nav.widgets")} bare>
+            <WidgetsSection monitors={data.monitors} />
           </Page>
         )}
 

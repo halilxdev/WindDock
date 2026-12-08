@@ -92,7 +92,7 @@ pub fn run() {
             widgets::start_widget_drag,
             widgets::get_widgets,
             widgets::save_widgets,
-            widgets::save_weather_widget,
+            widgets::save_weather_place,
             system_stats::system_stats,
             wallpaper::wallpaper,
             wallpaper_gallery::wallpaper_gallery,

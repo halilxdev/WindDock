@@ -31,9 +31,9 @@ function useWidgetContext(): WidgetContext | null {
 }
 
 /**
- * The widget window of a monitor: a small dock next to the dock, one section per widget turned
- * on. Dragged sideways like the dock (the backend moves the window); a click on a section does
- * what that widget offers.
+ * A widget dock: a small dock on the line of the dock, holding one widget or all those of its
+ * monitor. Dragged along the line like the dock, or to another monitor (the backend moves the
+ * window); a click on a section does what that widget offers.
  */
 export function WidgetPanel() {
   const context = useWidgetContext();
@@ -60,13 +60,25 @@ export function WidgetPanel() {
 
   const isClick = (event: MouseEvent) => Math.abs(event.screenX - pressed.current) <= CLICK_SLOP;
 
-  const sections: ReactElement[] = [];
-  if (context?.weather) sections.push(<WeatherSection key="weather" place={context.place} isClick={isClick} />);
-  if (context?.system) sections.push(<SystemMeters key="system" visible={visible} isClick={isClick} />);
-  if (context?.batteries) sections.push(<Batteries key="batteries" isClick={isClick} />);
-  if (context?.timer) {
-    sections.push(<FocusTimer key="timer" monitorId={context.monitor_id} settings={context.timer} isClick={isClick} />);
-  }
+  const sections: ReactElement[] = (context?.widgets ?? []).map((kind) => {
+    switch (kind) {
+      case "weather":
+        return <WeatherSection key={kind} place={context?.place ?? null} isClick={isClick} />;
+      case "system":
+        return <SystemMeters key={kind} visible={visible} isClick={isClick} />;
+      case "batteries":
+        return <Batteries key={kind} isClick={isClick} />;
+      case "timer":
+        return (
+          <FocusTimer
+            key={kind}
+            monitorId={context?.monitor_id ?? ""}
+            settings={context?.timer ?? { enabled: true, minutes: 25, sound: true }}
+            isClick={isClick}
+          />
+        );
+    }
+  });
 
   return (
     <div

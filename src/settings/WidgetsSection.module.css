@@ -1,0 +1,10 @@
+/* The screen chosen above, then one card per block. */
+.page {
+  display: grid;
+  justify-items: stretch;
+  gap: var(--space-lg);
+}
+
+.page > :first-child {
+  justify-self: start;
+}

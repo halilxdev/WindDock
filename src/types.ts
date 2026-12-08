@@ -251,16 +251,17 @@ export interface Place {
   longitude: number;
 }
 
-/** What the widget window shows (`WidgetContext` in src-tauri/src/widgets.rs). */
+/** A widget a screen can show (`WidgetKind` in src-tauri/src/config.rs). */
+export type WidgetKind = "weather" | "system" | "batteries" | "timer";
+
+/** What a widget dock shows (`WidgetContext` in src-tauri/src/widgets.rs). */
 export interface WidgetContext {
   monitor_id: string;
   /** The way its monitor stands: the widget takes the sizes of the dock there. */
   orientation: Orientation;
-  /** Which widgets the window holds. */
-  weather: boolean;
-  system: boolean;
-  batteries: boolean;
-  timer: TimerSettings | null;
+  /** The widgets this dock holds, in order. */
+  widgets: WidgetKind[];
+  timer: TimerSettings;
   place: Place | null;
   /** The dock is a hidden dock: the widget appears and leaves with it (`dock-visible`). */
   auto_hide: boolean;
@@ -276,12 +277,14 @@ export interface TimerSettings {
   sound: boolean;
 }
 
-/** The widget settings of one monitor (`WidgetsConfig` in src-tauri/src/config.rs). */
-export interface WidgetsConfig {
-  weather: WeatherWidgetConfig;
-  system: boolean;
-  /** Charge rings of the devices. */
-  batteries: boolean;
+/** The widget settings of one screen (`WidgetSettings` in src-tauri/src/widgets.rs). */
+export interface WidgetSettings {
+  /** The widgets shown, in order. */
+  shown: WidgetKind[];
+  /** One dock for all of them, or one each. */
+  grouped: boolean;
+  /** The city of the weather. */
+  place: Place | null;
   timer: TimerSettings;
 }
 
@@ -338,14 +341,6 @@ export interface SystemStats {
 }
 
 /** The weather widget settings of one monitor (`WeatherWidget` in src-tauri/src/config.rs). */
-export interface WeatherWidgetConfig {
-  enabled: boolean;
-  place?: Place;
-  /** Stuck to a side of the dock, or free at `x`. */
-  anchor?: "right" | "left" | "free";
-  x?: number;
-}
-
 /** A newer version found on GitHub (`UpdateInfo` in src-tauri/src/updates.rs). */
 export interface UpdateInfo {
   version: string;

@@ -93,6 +93,10 @@ export const SHOTS = [
     { name: `widgets-batteries-${theme}`, query: `scene=desktop&widgets=batteries,system&theme=${theme}&wall=colour`, ...close })),
   ...["crystal", "neon", "brut", "phosphor", "midnight", "invisible"].map((theme) => (
     { name: `widgets-theme-${theme}`, query: `scene=desktop&widgets=weather,system,timer&left=870&media=0&devices=0&theme=${theme}&wall=dusk`, width: 1700, height: 520, dpr: 1.5, bottom: 170 })),
+  // Each widget in its own dock: on both sides of the dock, and all on one side.
+  { name: "widgets-split", query: "scene=desktop&widgets=weather,system,timer&split=1&sides=left,right,right&media=0&devices=0", width: 1900, height: 520, dpr: 1.25, bottom: 170 },
+  { name: "widgets-split-laptop", query: "scene=desktop&widgets=system,batteries&split=1&media=0", width: 1366, height: 520, dpr: 1.25, bottom: 170 },
+  { name: "settings-widgets-split", query: "scene=settings&page=3&widgets=weather,system,timer&split=1&lang=fr", width: 860, height: 1100 },
   { name: "widgets-portrait", query: "scene=desktop&monitor=display2&widget=1&widgets=system,timer&left=870&media=0&devices=0&elements=start,windows,clock", width: 1080, height: 520, dpr: 1.5, bottom: 170 },
   { name: "popup-volume", query: "scene=popup&kind=volume", ...popup },
   { name: "popup-bluetooth", query: "scene=popup&kind=bluetooth", ...popup },
