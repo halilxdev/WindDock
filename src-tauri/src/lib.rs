@@ -133,6 +133,7 @@ pub fn run() {
             window_tracker::close_window,
             shell::launch_app,
             shell::open_task_manager,
+            keyhook::open_notification_center,
             shell::open_target,
             bug_report::bug_report_info,
             window_tracker::list_windows,

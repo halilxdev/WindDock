@@ -33,6 +33,7 @@ Décision du mainteneur (2026-12-05) : **pas de deadline, la qualité d'abord.**
   - [x] Visuels du README (images de `docs/images/`, faites au banc d'aperçu) : en place, **à valider**
   - [x] Pop-ups à la taille de leur contenu (fini les bandes vides), volume sans icône en double (molette), Wi-Fi sans réseaux grisés, menu des applis complété (« Nouvelle fenêtre », icônes), Maj+clic et clic du milieu : code en place, vérifié par captures, **à tester**
   - [x] Calendrier au clic sur l'horloge : code en place, vérifié par captures, **à tester**
+  - [x] « Centre de notifications » dans le calendrier (la barre de Windows est masquée) : envoie Win+N ; **à tester : vérifier qu'il s'ouvre bien avec la barre masquée**
   - [x] Réglages > Général rangés en quatre groupes (comportement, mises à jour, aide, désinstallation) : code en place, vérifié par captures, **à tester**
   - [x] Clic droit sur le dock ou le widget : Gestionnaire des tâches et réglages : code en place, vérifié par captures, **à tester**
   - [x] Textes : « dock » partout pour la barre de WindDock (« barre des tâches » désigne celle de Windows) : en place

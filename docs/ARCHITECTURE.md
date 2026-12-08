@@ -15,7 +15,7 @@ Voir « Architecture cible » dans [`AGENTS.md`](../AGENTS.md) pour ce qui reste
 | `bluetooth.rs` | Radio Bluetooth, appareils associés (connecté, batterie) via SetupAPI |
 | `network.rs` | Connexion active, réseaux Wi-Fi, connexion / déconnexion |
 | `radios.rs`, `winrt.rs` | Radios Windows (on / off) ; `blocking` exécute un appel bloquant hors du thread principal |
-| `keyhook.rs` | Touche Windows seule = pop-up Démarrer de WindDock. Le hook clavier tourne dans un processus auxiliaire (ce même exécutable lancé avec `--key-helper <pid>`, sans fenêtre, qui quitte avec l'app) ; il prévient l'app par un événement nommé `Local\WindDock.WindowsKey.<pid>` |
+| `keyhook.rs` | Touche Windows seule = pop-up Démarrer de WindDock. Le hook clavier tourne dans un processus auxiliaire (ce même exécutable lancé avec `--key-helper <pid>`, sans fenêtre, qui quitte avec l'app) ; il prévient l'app par un événement nommé `Local\WindDock.WindowsKey.<pid>`. Commande `open_notification_center` : envoie Win+N avec la marque des touches de WindDock (le hook les laisse passer) |
 | `start_menu.rs` | Menu Démarrer : liste des apps (AppsFolder, thread STA, plus les programmes installés sans raccourci, registre en lecture seule), actions d'alimentation (liste fixe) |
 | `tabs.rs` | Nombre d'onglets d'une fenêtre (navigateurs, Explorateur, Terminal, Bloc-notes) par UI Automation, sur un fil à part, sans jamais lire le contenu des pages ; commande `window_tabs` |
 | `hover_preview.rs` | Aperçu au survol d'une appli du dock : fenêtre à part, jamais active (`hover-preview`), images des fenêtres via `shots.rs`, fermée par un fil qui surveille le curseur ; commandes `show_hover_preview`, `hide_hover_preview`, `hover_request` |

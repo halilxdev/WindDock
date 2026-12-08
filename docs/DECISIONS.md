@@ -644,3 +644,7 @@ Les textes disaient tantôt « barre » (bar), tantôt « dock » pour la même 
 ## 2026-12-08 : la recherche trouve les pages des Paramètres Windows
 - **Pourquoi** : un remplaçant du Démarrer doit répondre à « écran », « son » ou « mise à jour » comme la recherche de Windows.
 - **Choix** : une liste fixe d'adresses `ms-settings:` (documentées par Microsoft), cherchées par le début des mots de leur nom et de mots-clés traduits, à partir de deux lettres, au plus cinq, après les applis. Ouvertes par `open_target`, déjà limitée à `ms-settings:` : aucune nouvelle commande, aucun accès au registre.
+
+## 2026-12-08 : le centre de notifications depuis l'horloge
+- **Pourquoi** : son bouton est dans la barre des tâches de Windows, masquée par WindDock ; seul le raccourci Win+N restait.
+- **Choix** : une entrée dans le calendrier qui envoie Win+N (`SendInput`, marqué comme touche de WindDock pour que le hook de la touche Windows le laisse passer). Pas d'adresse `ms-actioncenter:`, dont le comportement sous Windows 11 n'est pas documenté. À vérifier sur la machine : si Windows ne l'ouvre pas quand sa barre est masquée, retirer l'entrée.

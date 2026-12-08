@@ -30,7 +30,8 @@
     "previous": "Previous month",
     "next": "Next month",
     "today": "Back to today",
-    "settings": "Date and time settings"
+    "settings": "Date and time settings",
+    "notifications": "Notification center"
   },
   "menu": {
     "newWindow": "New window",

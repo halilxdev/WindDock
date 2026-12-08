@@ -51,6 +51,21 @@ const USED_WINDOWS_KEY: u32 = WM_APP + 2;
 /// A held key repeats at least this often (Windows' longest repeat delay is 1 s).
 const REPEAT_GAP_MS: u32 = 1500;
 
+/// Win+N: the notification center, whose button lives in the Windows taskbar, hidden under
+/// WindDock. Sent with our marker, so that the key helper lets the keys through.
+#[tauri::command]
+pub fn open_notification_center() {
+    let n = VIRTUAL_KEY(u16::from(b'N'));
+    let inputs = [
+        key(VK_LWIN, false),
+        key(n, false),
+        key(n, true),
+        key(VK_LWIN, true),
+    ];
+    // SAFETY: a valid slice of INPUT structs, given with the size of one INPUT.
+    unsafe { SendInput(&inputs, size_of::<INPUT>() as i32) };
+}
+
 /// Name of the event the helper sets when the Windows key was pressed alone.
 fn event_name(app_pid: u32) -> HSTRING {
     HSTRING::from(format!("Local\\WindDock.WindowsKey.{app_pid}"))

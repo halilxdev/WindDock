@@ -64,6 +64,13 @@ export const ActivityIcon = (p: SVGProps<SVGSVGElement>) => (
   </Icon>
 );
 
+export const BellIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="M6 16.5V10.8a6 6 0 0 1 12 0v5.7l1.5 1.5h-15L6 16.5Z" />
+    <path d="M10 20.5a2.2 2.2 0 0 0 4 0" />
+  </Icon>
+);
+
 export const SearchIcon = (p: SVGProps<SVGSVGElement>) => (
   <Icon {...p}>
     <circle cx="11" cy="11" r="6.5" />

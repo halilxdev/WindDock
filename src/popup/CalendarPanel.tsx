@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useState, type CSSProperties, type WheelEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronLeftIcon, ChevronRightIcon, SettingsIcon } from "../bar/icons";
+import { BellIcon, ChevronLeftIcon, ChevronRightIcon, SettingsIcon } from "../bar/icons";
 import { useNow } from "../bar/useNow";
 import { useWheelSteps } from "../ui/useWheelSteps";
 import popup from "./Popup.module.css";
@@ -31,7 +31,8 @@ function monthDays(year: number, month: number, weekStart: number): Date[] {
   return Array.from({ length: CELLS }, (_, index) => new Date(year, month, 1 - lead + index));
 }
 
-/** The calendar under the clock: today, one month at a time (arrows or mouse wheel). */
+/** The calendar under the clock: today, one month at a time (arrows or mouse wheel), and the way
+ *  to the notifications, as the clock of the Windows taskbar opens them. */
 export function CalendarPanel() {
   const { t, i18n } = useTranslation();
   const now = useNow();
@@ -106,6 +107,18 @@ export function CalendarPanel() {
       </div>
 
       <div className={popup.footerRow}>
+        <button
+          type="button"
+          className={popup.row}
+          onClick={async () => {
+            // The popup closes first: the notification center must keep the focus it takes.
+            await invoke("hide_popup");
+            void invoke("open_notification_center");
+          }}
+        >
+          <BellIcon className={popup.rowGlyph} />
+          <span className={popup.titleText}>{t("calendar.notifications")}</span>
+        </button>
         <button
           type="button"
           className={popup.row}

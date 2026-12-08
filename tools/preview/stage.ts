@@ -26,7 +26,7 @@ const SIZES: Record<string, [number, number]> = {
   "apps-overflow": [260, 136],
   "config-issues": [340, 320],
   update: [340, 420],
-  calendar: [280, 440],
+  calendar: [280, 480],
   "dock-menu": [250, 140],
   forecast: [320, 440],
   search: [400, 500],

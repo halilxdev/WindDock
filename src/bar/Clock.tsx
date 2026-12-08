@@ -4,7 +4,7 @@ import { useNow } from "./useNow";
 import styles from "./Bar.module.css";
 
 /** Size of the calendar popup, in logical pixels (the height is the most it may take). */
-const CALENDAR = { width: 280, height: 440 };
+const CALENDAR = { width: 280, height: 480 };
 
 /** Time, and the date under it unless the monitor is compact (portrait), in the interface
  *  language. A click shows the calendar. */
