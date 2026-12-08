@@ -236,12 +236,29 @@
   background: var(--accent);
 }
 
+/* "Start with Windows", the same switch as in the settings, in a card of its own. */
+.startup {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--space-xs) var(--space-lg);
+  border-radius: var(--settings-card-radius);
+  background: var(--settings-card-bg);
+  box-shadow: var(--settings-card-ring);
+  animation: screen-in var(--motion-slow) var(--motion-out) calc(var(--app-stagger) * 12) backwards;
+}
+
+/* Nothing to show yet (the state is being read): no empty card. */
+.startup:empty {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .step,
   .screen,
   .screen > div,
   .screen img,
-  .gesture {
+  .gesture,
+  .startup {
     animation: none;
   }
   .dots span {

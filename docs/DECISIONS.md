@@ -652,3 +652,7 @@ Les textes disaient tantôt « barre » (bar), tantôt « dock » pour la même 
 ## 2026-12-08 : une animation du dock dans le README
 - **Pourquoi** : la vague et le reflet sont ce qui donne envie, et une image fixe ne les montre pas.
 - **Choix** : un PNG animé (`docs/images/wave.png`, ~1,6 Mo), que GitHub affiche, enregistré au banc d'aperçu (prise `readme-wave` : la souris balaie le dock, curseur dessiné) et encodé par `tools/preview/png.mjs` sans dépendance (seuls les changements visibles sont stockés). Pas de GIF : 256 couleurs dégraderaient le verre.
+
+## 2026-12-08 : la visite propose le démarrage avec Windows
+- **Pourquoi** : la roadmap veut l'option décochable dans l'assistant, mais l'installeur n'a pas de case (il faudrait un modèle NSIS personnalisé), et elle est activée par défaut : le nouvel utilisateur doit le savoir.
+- **Choix** : à la dernière étape de la visite de bienvenue, le même interrupteur que dans les réglages (`StartupSetting`), sans nouvelle écriture dans le registre.

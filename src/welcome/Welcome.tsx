@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { KeyboardIcon, MouseIcon, SlideIcon, WindowsLogo } from "../bar/icons";
+import { StartupSetting } from "../settings/LifecycleSection";
 import { MiniDock, useClockTime, useOpenIcons } from "../settings/MiniDock";
 import { ThemeGallery } from "../settings/ThemeGallery";
 import type { SettingsData } from "../types";
@@ -92,6 +93,10 @@ function Gestures() {
           </li>
         ))}
       </ul>
+      {/* On by default: the first start is the moment to say so, and to say no. */}
+      <div className={styles.startup}>
+        <StartupSetting />
+      </div>
     </>
   );
 }

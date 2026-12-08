@@ -7,6 +7,7 @@ Liste à cocher avant la v1.0. Un test coché ici se reporte dans `TASKS.md`.
 **Graphite vivant (branche `design/graphite-vivant`), sur les deux écrans**
 - [ ] Dock : vague d'agrandissement, reflet, rebond au lancement, assemblage au démarrage, départ d'une appli fermée sans saccade ; tout calme avec « Effets d'animation » désactivés dans Windows.
 - [ ] Beaucoup d'applis sur un écran étroit : le dock reste entier, le surplus est dans « ⋯ ».
+- [ ] Visite, dernière étape : couper « Lancer au démarrage » le coupe aussi dans les réglages (et, avec WindDock installé, au prochain démarrage de Windows).
 - [ ] Démarrer sans rien d'épinglé ni d'applis fréquentes : la carte « Épinglées » explique comment épingler.
 - [ ] Aucune appli (rien d'épinglé, aucune fenêtre sur l'écran) : le dock se resserre sans double trait ; une appli qui s'ouvre y revient.
 - [ ] Pop-ups : à la taille de leur contenu, centrés sur leur bouton, aucun rectangle autour, un clic au-dessus les ferme, pas d'ancien contenu à la réouverture.

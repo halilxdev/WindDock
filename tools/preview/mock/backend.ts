@@ -162,7 +162,12 @@ const answers: Record<string, (args: Record<string, unknown>) => unknown> = {
   }),
   check_for_update: () => answers.update_status({}),
   get_settings: () => settings,
-  lifecycle_state: () => ({ start_with_windows: true, autostart_active: true, can_uninstall: true }),
+  // `installed=0`: as in a development build.
+  lifecycle_state: () => ({
+    start_with_windows: true,
+    autostart_active: flag("installed", true),
+    can_uninstall: flag("installed", true),
+  }),
   bug_report_info: () => ({ version: "1.0.0", windows: "Windows 11 (26100)", log: ["[info] WindDock started"] }),
   get_weather_widget: () => ({
     enabled: true,

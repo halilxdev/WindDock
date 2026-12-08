@@ -97,6 +97,8 @@ export const SHOTS = [
   { name: "welcome-1", query: "scene=welcome&lang=fr", ...settings, steps: [{ wait: 1600 }] },
   { name: "welcome-2", query: "scene=welcome&lang=fr", ...settings, steps: [{ run: next }] },
   { name: "welcome-3", query: "scene=welcome&lang=fr", ...settings, steps: [{ run: next }, { run: next }] },
+  // A development build says that only the installed app changes the Windows start-up.
+  { name: "welcome-3-dev", query: "scene=welcome&lang=fr&installed=0", ...settings, steps: [{ run: next }, { run: next }] },
   { name: "welcome-en-1", query: "scene=welcome&theme=crystal", ...settings, steps: [{ wait: 1600 }] },
   { name: "welcome-en-3", query: "scene=welcome&theme=aurora", ...settings, steps: [{ run: next }, { run: next }] },
   // The pictures of the README (copied to docs/images/).
