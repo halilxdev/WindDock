@@ -25,6 +25,7 @@ Branche `design/graphite-vivant`, à voir sur les **deux écrans**. Pour essayer
 - Pop-ups, aperçu au survol, Démarrer, pages de réglages : animation d'ouverture, sans image furtive de l'ancien contenu à la réouverture d'un pop-up.
 - Pop-ups et aperçu centrés sur leur bouton.
 - Widget météo : ne recouvre plus le dock ; sur un écran principal de moins de 1440 px logiques il est compact (icône et température). Vérifier aussi un grand écran (version complète) et le déplacement du widget.
+- **Widget Système personnalisable** (2026-12-08, nouveau) : GPU, espace disque, réseau en plus du processeur et de la mémoire ; comparer au Gestionnaire des tâches.
 - **Widgets sur chaque écran, séparés ou groupés** (2026-12-08, nouveau) : Réglages > Widgets, un onglet par écran ; « Un seul dock » coupé, chaque widget a sa barre. Glisser un widget le long du dock (il s'aimante entre deux autres), puis jusqu'à l'autre écran : il y reste après un redémarrage de WindDock.
 - **Dock glissé vers un widget** (retour du 2026-12-08, corrigé) : le dock s'arrête quand le widget collé touche la marge ; un widget libre au bord passe de l'autre côté.
 - **Verre dépoli** (demande du 2026-12-08) : flou derrière le dock et le widget, sur les deux écrans : coins propres (pas de carré ni d'escalier), flou qui suit l'entrée, le dock caché, le glissement ; thème Cristal ; interrupteur « Verre dépoli » dans « créer mon thème » ; effets de transparence de Windows coupés : le dock redevient opaque.

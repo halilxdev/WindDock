@@ -728,3 +728,12 @@ Les textes disaient tantôt « barre » (bar), tantôt « dock » pour la même 
 - **Passage d'un écran à l'autre** : seulement vers un écran qui a un dock (la ligne du dock est la seule place d'un widget). Les widgets y emportent leurs réglages (ville, minuteur). Lâché sur un écran dont les widgets sont groupés, un widget rejoint leur dock.
 - **Réglages** : la page Widgets a un onglet par écran (composant commun `ui/Segmented`, aussi utilisé par Fonds d'écran).
 - **Batteries en double** (demande du mainteneur) : un écran qui affiche le widget Batteries ne les montre plus dans son dock (`BarContext.batteries_widget`). Par écran : le dock de l'autre écran, sans le widget, les garde.
+
+## 2026-12-08 : widget Système personnalisable (demande du mainteneur : « GPU, SSD %, etc. »)
+
+- **Mesures** : processeur, mémoire, carte graphique, espace d'un disque, débit réseau reçu ; quatre au plus, par écran, dans l'ordre choisi (`widgets.system_meters`, `system_disk`). Un nom inconnu dans `config.json` est ignoré au lieu de rendre la config invalide.
+- **Un seul fil de lecture** pour tous les widgets, qui ne tourne que si l'un d'eux demande (dock affiché) et s'arrête 10 s après : les compteurs du GPU coûtent quelques millisecondes et ne doivent rien coûter quand personne ne regarde. Les commandes ne font que rendre la dernière lecture.
+- **GPU** : les compteurs du Gestionnaire des tâches (PDH, « GPU Engine »), par leur **nom anglais** : Windows traduit les noms, et un nom français ne marcherait pas sur un Windows anglais (et inversement). Le chiffre est celui du moteur le plus occupé, comme le Gestionnaire des tâches. Absents (machine virtuelle, bureau à distance) : « — » et « non disponible ».
+- **Disque** : seulement les disques fixes (un disque réseau ou amovible peut bloquer la lecture), relu toutes les 30 s. La santé ou la température d'un SSD demandent des droits administrateur : hors de portée (règle n° 2). Pareil pour la température du processeur.
+- **Réseau** : `GetIfTable2`, cartes physiques en service seulement (les filtres que Windows empile dessus compteraient deux fois les mêmes octets). L'anneau compare le débit à la vitesse de la liaison.
+- **Dépendances** : aucune crate ajoutée ; trois features de la crate `windows` déjà utilisée : `Win32_System_Performance` (PDH), `Win32_NetworkManagement_IpHelper` et `Win32_NetworkManagement_Ndis` (table des cartes réseau).

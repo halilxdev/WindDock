@@ -93,6 +93,11 @@ export const SHOTS = [
     { name: `widgets-batteries-${theme}`, query: `scene=desktop&widgets=batteries,system&theme=${theme}&wall=colour`, ...close })),
   ...["crystal", "neon", "brut", "phosphor", "midnight", "invisible"].map((theme) => (
     { name: `widgets-theme-${theme}`, query: `scene=desktop&widgets=weather,system,timer&left=870&media=0&devices=0&theme=${theme}&wall=dusk`, width: 1700, height: 520, dpr: 1.5, bottom: 170 })),
+  // The widget System with more figures: one ring each, in French, on a laptop, and a card without counters.
+  { name: "widgets-meters", query: "scene=desktop&widgets=system,weather&meters=processor,memory,gpu,disk&media=0&devices=0", width: 1900, height: 520, dpr: 1.25, bottom: 170 },
+  { name: "widgets-meters-network", query: "scene=desktop&widgets=system&meters=gpu,network&lang=fr&media=0&devices=0&theme=chameleon&wall=dusk", width: 1900, height: 520, dpr: 1.25, bottom: 170 },
+  { name: "widgets-meters-laptop", query: "scene=desktop&widgets=system,timer&meters=processor,memory,gpu,network&gpu=0&media=0&devices=0", width: 1366, height: 520, dpr: 1.25, bottom: 170 },
+  { name: "settings-widgets-meters", query: "scene=settings&page=3&widgets=system,timer&meters=processor,gpu,disk&lang=fr", width: 860, height: 1300 },
   // Each widget in its own dock: on both sides of the dock, and all on one side.
   { name: "widgets-split", query: "scene=desktop&widgets=weather,system,timer&split=1&sides=left,right,right&media=0&devices=0", width: 1900, height: 520, dpr: 1.25, bottom: 170 },
   { name: "widgets-split-laptop", query: "scene=desktop&widgets=system,batteries&split=1&media=0", width: 1366, height: 520, dpr: 1.25, bottom: 170 },

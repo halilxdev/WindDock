@@ -106,6 +106,7 @@ Liste à cocher avant la v1.0. Un test coché ici se reporte dans `TASKS.md`.
 - [ ] Minuteur : un clic lance, un autre met en pause ; la molette change la durée (à l'arrêt) ; le bouton remet à zéro sans déplacer la barre ; à la fin, l'anneau passe au vert, rebondit et un son discret retentit.
 - [ ] Batteries : un anneau par appareil connecté qui donne sa charge (vert, orange, rouge), pourcentages identiques au panneau Bluetooth ; clic : panneau Bluetooth au-dessus du widget ; tout déconnecter : « Aucun appareil ».
 - [ ] Les quatre ensemble, puis le minuteur seul (météo désactivée).
+- [ ] Widget Système : Réglages > Widgets, ajouter Carte graphique, Espace disque, Réseau ; plus de deux mesures donnent un anneau chacune. Lancer un jeu ou une vidéo : le GPU monte comme dans le Gestionnaire des tâches ; un téléchargement : le débit suit. Choisir un autre disque.
 - [ ] Widget Batteries sur un écran : le dock de cet écran n'affiche plus les batteries des appareils, celui de l'autre écran (sans le widget) les garde.
 - [ ] Glisser le widget : il s'aimante aux côtés du dock sans jamais se poser dessus.
 - [ ] Widget collé à gauche, dock glissé tout à gauche : le dock s'arrête quand le widget touche la marge (pareil à droite) ; widget libre près d'un bord : le dock le fait passer de l'autre côté sans le recouvrir.

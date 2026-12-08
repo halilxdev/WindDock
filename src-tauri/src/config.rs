@@ -191,6 +191,43 @@ pub struct WidgetsConfig {
     /// Places of the separate docks.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub places: BTreeMap<WidgetKind, WidgetPlace>,
+    /// What the widget System shows, in order; missing: the processor and the memory.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub system_meters: Option<Vec<SystemMeter>>,
+    /// The drive whose space the widget System shows (`D:`); missing: the one of Windows.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub system_disk: Option<String>,
+}
+
+/// A figure the widget System can show. Mirrored by `SystemMeter` in `src/types.ts`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SystemMeter {
+    Processor,
+    Memory,
+    /// The busiest graphics card, as the Task Manager counts it.
+    Gpu,
+    /// Space used on a drive.
+    Disk,
+    /// What comes in from the network, against the speed of the link.
+    Network,
+    /// A name this version does not know (a typo, or a later version's): ignored.
+    #[serde(other)]
+    Unknown,
+}
+
+impl SystemMeter {
+    /// The most a widget shows: beyond, it would push the dock too far.
+    pub const MOST: usize = 4;
+}
+
+/// A drive name as `D:`, from what the user or the page gave; `None` if it is not one.
+pub fn drive_name(text: &str) -> Option<String> {
+    let mut chars = text.trim().chars();
+    let letter = chars.next().filter(char::is_ascii_alphabetic)?;
+    let rest: String = chars.collect();
+    matches!(rest.as_str(), "" | ":" | ":\\" | ":/")
+        .then(|| format!("{}:", letter.to_ascii_uppercase()))
 }
 
 impl Default for WidgetsConfig {
@@ -204,11 +241,33 @@ impl Default for WidgetsConfig {
             grouped: true,
             group: None,
             places: BTreeMap::new(),
+            system_meters: None,
+            system_disk: None,
         }
     }
 }
 
 impl WidgetsConfig {
+    /// What the widget System shows, in order, each once, those known only, at most `MOST`.
+    pub fn meters(&self) -> Vec<SystemMeter> {
+        let Some(listed) = &self.system_meters else {
+            return vec![SystemMeter::Processor, SystemMeter::Memory];
+        };
+        let mut meters: Vec<SystemMeter> = Vec::new();
+        for meter in listed {
+            if *meter != SystemMeter::Unknown && !meters.contains(meter) {
+                meters.push(*meter);
+            }
+        }
+        meters.truncate(SystemMeter::MOST);
+        meters
+    }
+
+    /// The drive of the widget System, `None` for the one of Windows.
+    pub fn disk(&self) -> Option<String> {
+        self.system_disk.as_deref().and_then(drive_name)
+    }
+
     /// The widgets this monitor shows, in order, each once. `primary`: whether it is the main
     /// monitor, the only one with widgets in older files.
     pub fn kinds(&self, primary: bool) -> Vec<WidgetKind> {
@@ -485,6 +544,38 @@ impl Config {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn system_meters_are_cleaned_up() {
+        let widgets: WidgetsConfig = serde_json::from_str(
+            r#"{ "system_meters": ["gpu", "temperature", "gpu", "disk", "processor", "memory", "network"] }"#,
+        )
+        .expect("valid widgets");
+        // The unknown one and the double are dropped, and four at most are kept.
+        assert_eq!(
+            widgets.meters(),
+            [
+                SystemMeter::Gpu,
+                SystemMeter::Disk,
+                SystemMeter::Processor,
+                SystemMeter::Memory
+            ]
+        );
+        assert_eq!(
+            WidgetsConfig::default().meters(),
+            [SystemMeter::Processor, SystemMeter::Memory]
+        );
+    }
+
+    #[test]
+    fn drive_names_are_checked() {
+        assert_eq!(drive_name("d").as_deref(), Some("D:"));
+        assert_eq!(drive_name(" e:\\").as_deref(), Some("E:"));
+        assert_eq!(drive_name("C:/").as_deref(), Some("C:"));
+        assert_eq!(drive_name("\\\\server\\share"), None);
+        assert_eq!(drive_name("12"), None);
+        assert_eq!(drive_name(""), None);
+    }
 
     #[test]
     fn widgets_added_later_are_off_in_older_configs() {

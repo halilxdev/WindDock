@@ -85,6 +85,7 @@
   --orange: rgb(255 159 10);
   --red: rgb(255 69 58);
   --purple: rgb(191 90 242);
+  --cyan: rgb(100 210 255);
   --gray: rgb(142 142 147);
 
   /* Shadows */
@@ -348,6 +349,9 @@
   --meter-track: var(--white-14);
   --meter-processor: var(--accent);
   --meter-memory: var(--purple);
+  --meter-gpu: var(--green);
+  --meter-disk: var(--orange);
+  --meter-network: var(--cyan);
   --meter-high: var(--status-danger);
   --meter-stroke: 4;
   --meter-ease: 800ms;

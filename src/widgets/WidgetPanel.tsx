@@ -65,7 +65,15 @@ export function WidgetPanel() {
       case "weather":
         return <WeatherSection key={kind} place={context?.place ?? null} isClick={isClick} />;
       case "system":
-        return <SystemMeters key={kind} visible={visible} isClick={isClick} />;
+        return (
+          <SystemMeters
+            key={kind}
+            visible={visible}
+            meters={context?.system_meters ?? ["processor", "memory"]}
+            disk={context?.system_disk ?? null}
+            isClick={isClick}
+          />
+        );
       case "batteries":
         return <Batteries key={kind} isClick={isClick} />;
       case "timer":

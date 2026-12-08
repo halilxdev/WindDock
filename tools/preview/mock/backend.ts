@@ -25,6 +25,8 @@ const themes = Object.fromEntries(
 const SHIPPED = ["limpid", "invisible", "chameleon", "horizon", "crystal", "midnight", "aurora", "ember", "neon", "holo", "brut", "phosphor"];
 const LYON = { name: "Lyon, France", latitude: 45.76, longitude: 4.84 };
 const widgetList = () => get("widgets", "weather").split(",");
+/** `meters=processor,gpu,disk,network`: what the widget System shows. */
+const meters = () => get("meters", "processor,memory").split(",");
 /** `split=1`: each widget in its own dock (`holds=<widget>` names the one of a frame). */
 const split = flag("split", false);
 const holds = query.get("holds");
@@ -230,6 +232,8 @@ const answers: Record<string, Answer> = {
     shown: widgetList(),
     grouped: !split,
     place: LYON,
+    meters: meters(),
+    disk: null,
     timer: { enabled: widgetList().includes("timer"), minutes: 25, sound: true },
   }),
   widget_context: () => ({
@@ -237,6 +241,8 @@ const answers: Record<string, Answer> = {
     orientation,
     widgets: holds ? [holds] : widgetList(),
     timer: { enabled: true, minutes: 25, sound: false },
+    system_meters: meters(),
+    system_disk: null,
     place: fresh ? null : LYON,
     auto_hide: false,
     compact: compact(),
@@ -265,7 +271,13 @@ const answers: Record<string, Answer> = {
     memory: 46,
     memory_used_gb: 7.4,
     memory_total_gb: 16,
+    gpu: 38,
+    disk: { drive: "C:", used: 64, used_gb: 305, total_gb: 476 },
+    network: { down: 2_400_000, up: 180_000, share: 2 },
+    // `gpu=0`: a computer without the counters of the graphics card.
+    unavailable: flag("gpu", true) ? [] : ["gpu"],
   }),
+  system_drives: () => ["C:", "D:"],
   set_bar_width: (args) => resize(Number(args.width)),
   // The stage blurs the wallpaper under the glass, as Windows would (`blur=0`: no blur).
   set_glass: (args) => {

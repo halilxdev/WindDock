@@ -392,7 +392,7 @@
       "privacy": "La météo vient d'Open-Meteo : seule la position de la ville choisie est envoyée.",
       "hint": "Glissez un widget pour le déplacer le long du dock, ou jusqu'à un autre écran. Près du dock, il s'aimante à ses côtés et le suit. Un clic sur la météo montre les prochains jours, sur le système ouvre le Gestionnaire des tâches, sur les batteries le panneau Bluetooth, sur le minuteur le lance ou le met en pause (molette : durée).",
       "choose": "Choisir",
-      "system": "Système (processeur et mémoire)",
+      "system": "Système",
       "batteries": "Batteries des appareils",
       "timer": "Minuteur de concentration",
       "duration": "Durée d'une séance",
@@ -404,7 +404,18 @@
       "groupedOff": "Chaque widget a sa propre petite barre, à placer où vous voulez.",
       "shown": "Widgets de cet écran (dans l'ordre)",
       "none": "Aucun widget sur cet écran",
-      "noDock": "Cet écran n'a pas de dock : ses widgets apparaîtront quand il en aura un."
+      "noDock": "Cet écran n'a pas de dock : ses widgets apparaîtront quand il en aura un.",
+      "meters": "Ce que montre le widget Système (dans l'ordre)",
+      "meter": {
+        "processor": "Processeur",
+        "memory": "Mémoire",
+        "gpu": "Carte graphique",
+        "disk": "Espace disque",
+        "network": "Réseau (débit reçu)"
+      },
+      "disk": "Disque",
+      "diskWindows": "Celui de Windows",
+      "metersHint": "{{count}} au plus. Jusqu'à deux, des anneaux l'un dans l'autre ; au-delà, un anneau chacun. Un clic sur le widget ouvre le Gestionnaire des tâches."
     },
     "bugReport": {
       "title": "Signaler un bug",
@@ -500,7 +511,15 @@
       "percent": "{{value}} %",
       "unknown": "…",
       "tooltip": "Mémoire : {{used}} Go sur {{total}} Go",
-      "open": "Ouvrir le Gestionnaire des tâches"
+      "open": "Ouvrir le Gestionnaire des tâches",
+      "gpu": "GPU",
+      "disk": "Disque",
+      "network": "Réseau",
+      "none": "—",
+      "figure": "{{name}} : {{value}}",
+      "unavailable": "{{name}} : non disponible sur cet ordinateur",
+      "diskTooltip": "Disque {{drive}} : {{used}} Go utilisés sur {{total}} Go",
+      "networkTooltip": "Réseau : {{down}} reçus, {{up}} envoyés"
     },
     "timer": {
       "focus": "Concentration",

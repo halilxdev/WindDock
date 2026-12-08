@@ -392,7 +392,7 @@
       "privacy": "Weather comes from Open-Meteo: only the location of the chosen city is sent.",
       "hint": "Drag a widget to move it along the dock, or over to another screen. Near the dock, it snaps to its sides and follows it. A click on the weather shows the coming days, on the system opens the Task Manager, on the batteries the Bluetooth panel, on the timer starts or pauses it (wheel: length).",
       "choose": "Choose",
-      "system": "System (processor and memory)",
+      "system": "System",
       "batteries": "Device batteries",
       "timer": "Focus timer",
       "duration": "Length of a session",
@@ -404,7 +404,18 @@
       "groupedOff": "Each widget has its own small bar, to put wherever you like.",
       "shown": "Widgets on this screen (in order)",
       "none": "No widget on this screen",
-      "noDock": "This screen has no dock: its widgets will show once it has one."
+      "noDock": "This screen has no dock: its widgets will show once it has one.",
+      "meters": "What the System widget shows (in order)",
+      "meter": {
+        "processor": "Processor",
+        "memory": "Memory",
+        "gpu": "Graphics card",
+        "disk": "Disk space",
+        "network": "Network (incoming)"
+      },
+      "disk": "Drive",
+      "diskWindows": "The Windows drive",
+      "metersHint": "{{count}} at most. Up to two, rings one inside the other; more, one ring each. A click on the widget opens the Task Manager."
     },
     "bugReport": {
       "title": "Report a bug",
@@ -500,7 +511,15 @@
       "percent": "{{value}}%",
       "unknown": "…",
       "tooltip": "Memory: {{used}} GB of {{total}} GB",
-      "open": "Open the Task Manager"
+      "open": "Open the Task Manager",
+      "gpu": "GPU",
+      "disk": "Disk",
+      "network": "Network",
+      "none": "—",
+      "figure": "{{name}}: {{value}}",
+      "unavailable": "{{name}}: not available on this computer",
+      "diskTooltip": "Drive {{drive}}: {{used}} GB used of {{total}} GB",
+      "networkTooltip": "Network: {{down}} in, {{up}} out"
     },
     "timer": {
       "focus": "Focus",

@@ -16,25 +16,39 @@
 }
 
 .value {
+  stroke: var(--meter-color);
   stroke-linecap: round;
   transition:
     stroke-dasharray var(--meter-ease) var(--motion-out),
     stroke var(--motion-slow) ease;
 }
 
-.value[data-meter="processor"] {
-  stroke: var(--meter-processor);
+/* The colour of each figure, for its ring and its dot. */
+[data-meter="processor"] {
+  --meter-color: var(--meter-processor);
 }
 
-.value[data-meter="memory"] {
-  stroke: var(--meter-memory);
+[data-meter="memory"] {
+  --meter-color: var(--meter-memory);
+}
+
+[data-meter="gpu"] {
+  --meter-color: var(--meter-gpu);
+}
+
+[data-meter="disk"] {
+  --meter-color: var(--meter-disk);
+}
+
+[data-meter="network"] {
+  --meter-color: var(--meter-network);
 }
 
 .value[data-high] {
   stroke: var(--meter-high);
 }
 
-/* Two lines: a dot of the ring's colour, the figure, its name. */
+/* Up to two figures: a line each, a dot of the ring's colour, the figure, its name. */
 .figures {
   grid-template-columns: auto auto auto;
   align-items: center;
@@ -42,18 +56,15 @@
   row-gap: var(--space-xs);
 }
 
+.row {
+  display: contents;
+}
+
 .dot {
   width: var(--meter-dot);
   height: var(--meter-dot);
   border-radius: 50%;
-}
-
-.dot[data-meter="processor"] {
-  background: var(--meter-processor);
-}
-
-.dot[data-meter="memory"] {
-  background: var(--meter-memory);
+  background: var(--meter-color);
 }
 
 .number {
@@ -62,15 +73,73 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-align: right;
+  white-space: nowrap;
+}
+
+/* More figures: one ring each, side by side, at the sizes of the batteries (one family). */
+.list {
+  gap: var(--batteries-gap);
+}
+
+.meter {
+  display: grid;
+  justify-items: center;
+  gap: var(--batteries-figure-gap);
+  transition: translate var(--motion-duration) var(--motion-spring);
+}
+
+.meter:hover {
+  translate: 0 calc(var(--batteries-lift) * -1);
+}
+
+.ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--batteries-ring);
+  height: var(--batteries-ring);
+}
+
+.ring > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  rotate: -90deg;
+}
+
+.glyph {
+  display: grid;
+  place-items: center;
+  width: var(--batteries-glyph);
+  height: var(--batteries-glyph);
+}
+
+.glyph > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.figure {
+  font-size: var(--batteries-figure-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 /* A narrow monitor: the rings alone. */
-:global([data-compact]) .figures {
+:global([data-compact]) .figures,
+:global([data-compact]) .figure {
   display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .value {
+  .value,
+  .meter {
     transition: none;
+  }
+  .meter:hover {
+    translate: none;
   }
 }

@@ -264,6 +264,9 @@ export interface WidgetContext {
   /** The widgets this dock holds, in order. */
   widgets: WidgetKind[];
   timer: TimerSettings;
+  /** What the widget System shows, in order, and its drive (null: that of Windows). */
+  system_meters: SystemMeter[];
+  system_disk: string | null;
   place: Place | null;
   /** The dock is a hidden dock: the widget appears and leaves with it (`dock-visible`). */
   auto_hide: boolean;
@@ -288,6 +291,9 @@ export interface WidgetSettings {
   /** The city of the weather. */
   place: Place | null;
   timer: TimerSettings;
+  /** What the widget System shows, in order, and its drive (null: that of Windows). */
+  meters: SystemMeter[];
+  disk: string | null;
 }
 
 /** The wallpaper of a monitor (`Wallpaper` in src-tauri/src/wallpaper.rs). */
@@ -333,13 +339,23 @@ export interface ImportedWallpaper {
   image: string;
 }
 
-/** Processor and memory use (`SystemStats` in src-tauri/src/system_stats.rs). */
+/** A figure the widget System can show (`SystemMeter` in src-tauri/src/config.rs). */
+export type SystemMeter = "processor" | "memory" | "gpu" | "disk" | "network";
+
+/** The figures of the computer (`SystemStats` in src-tauri/src/system_stats.rs). */
 export interface SystemStats {
   /** 0 to 100, null until a second reading. */
   processor: number | null;
   memory: number;
   memory_used_gb: number;
   memory_total_gb: number;
+  /** The busiest engine of the graphics cards, 0 to 100. */
+  gpu: number | null;
+  disk: { drive: string; used: number; used_gb: number; total_gb: number } | null;
+  /** Bytes per second, and what comes in against the speed of the link (0 to 100). */
+  network: { down: number; up: number; share: number } | null;
+  /** Asked but not readable on this computer. */
+  unavailable: SystemMeter[];
 }
 
 /** The weather widget settings of one monitor (`WeatherWidget` in src-tauri/src/config.rs). */

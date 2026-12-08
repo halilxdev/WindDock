@@ -94,6 +94,7 @@ pub fn run() {
             widgets::save_widgets,
             widgets::save_weather_place,
             system_stats::system_stats,
+            system_stats::system_drives,
             wallpaper::wallpaper,
             wallpaper_gallery::wallpaper_gallery,
             wallpaper_gallery::apply_wallpaper,

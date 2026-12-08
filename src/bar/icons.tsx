@@ -227,6 +227,43 @@ export const MouseIcon = (p: SVGProps<SVGSVGElement>) => (
   </Icon>
 );
 
+/** The figures of the widget System: a chip, a memory stick, a graphics card, a drive, arrows. */
+export const ProcessorIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <rect x="6" y="6" width="12" height="12" rx="2" />
+    <rect x="9.5" y="9.5" width="5" height="5" rx="1" />
+    <path d="M9.5 3v3M14.5 3v3M9.5 18v3M14.5 18v3M3 9.5h3M3 14.5h3M18 9.5h3M18 14.5h3" />
+  </Icon>
+);
+
+export const MemoryIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <rect x="2.5" y="7" width="19" height="9" rx="1.5" />
+    <path d="M6.5 10v3M10 10v3M13.5 10v3M17 10v3M5 16v2.5M19 16v2.5" />
+  </Icon>
+);
+
+export const GraphicsIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="M2.5 6.5h17a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-17z" />
+    <circle cx="15" cy="12" r="2.8" />
+    <path d="M6 10h3M6 14h3M5 17.5V20" />
+  </Icon>
+);
+
+export const DriveIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <rect x="3" y="5" width="18" height="14" rx="2.5" />
+    <path d="M3 13.5h18M16.5 16.3h.01M7 16.3h5" />
+  </Icon>
+);
+
+export const TrafficIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="M8 4v15M4.5 15.5 8 19l3.5-3.5M16 20V5M12.5 8.5 16 5l3.5 3.5" />
+  </Icon>
+);
+
 export const HeadphonesIcon = (p: SVGProps<SVGSVGElement>) => (
   <Icon {...p}>
     <path d="M4 15v-3a8 8 0 0 1 16 0v3" />

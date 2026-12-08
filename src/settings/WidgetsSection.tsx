@@ -6,7 +6,7 @@ import { Card } from "../ui/Card";
 import { Field, Select, TextInput } from "../ui/Field";
 import { Segmented } from "../ui/Segmented";
 import { Switch } from "../ui/Switch";
-import type { Place, SettingsMonitor, WidgetKind, WidgetSettings } from "../types";
+import type { Place, SettingsMonitor, SystemMeter, WidgetKind, WidgetSettings } from "../types";
 import { searchPlaces } from "../widgets/weather";
 import styles from "./Settings.module.css";
 import own from "./WidgetsSection.module.css";
@@ -17,6 +17,9 @@ const SEARCH_DELAY_MS = 350;
 const SESSIONS = [10, 15, 20, 25, 30, 45, 50, 60, 90];
 /** Every widget, in the order they are offered. */
 const KINDS: WidgetKind[] = ["weather", "system", "batteries", "timer"];
+/** Every figure of the widget System, in the order they are offered, and how many it shows at most. */
+const METERS: SystemMeter[] = ["processor", "memory", "gpu", "disk", "network"];
+const MOST_METERS = 4;
 
 /** The Widgets page: the widgets of each screen (which, in what order, in one dock or each in its
  *  own) and their settings. */
@@ -54,6 +57,11 @@ function MonitorWidgets({ monitor }: { monitor: SettingsMonitor }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Place[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [drives, setDrives] = useState<string[]>([]);
+
+  useEffect(() => {
+    void invoke<string[]>("system_drives").then(setDrives).catch(() => setDrives([]));
+  }, []);
 
   const read = useCallback(
     () =>
@@ -91,19 +99,28 @@ function MonitorWidgets({ monitor }: { monitor: SettingsMonitor }) {
   }, [query, i18n.language]);
 
   if (!widgets) return null;
-  const { shown, grouped, timer, place } = widgets;
+  const { shown, grouped, timer, place, meters, disk } = widgets;
   const hidden = KINDS.filter((kind) => !shown.includes(kind));
+  const spareMeters = meters.length < MOST_METERS ? METERS.filter((meter) => !meters.includes(meter)) : [];
 
   const save = (change: Partial<WidgetSettings>) => {
     const next = { ...widgets, ...change };
     setWidgets(next);
-    void invoke("save_widgets", { monitorId, shown: next.shown, grouped: next.grouped, timer: next.timer });
+    void invoke("save_widgets", {
+      monitorId,
+      shown: next.shown,
+      grouped: next.grouped,
+      timer: next.timer,
+      meters: next.meters,
+      disk: next.disk,
+    });
   };
 
-  const move = (index: number, step: number) => {
-    const next = [...shown];
+  /** `list` with the item at `index` swapped with its neighbour `step` away. */
+  const swap = <T,>(list: T[], index: number, step: number) => {
+    const next = [...list];
     [next[index], next[index + step]] = [next[index + step], next[index]];
-    save({ shown: next });
+    return next;
   };
 
   const choose = (chosen: Place) => {
@@ -134,7 +151,7 @@ function MonitorWidgets({ monitor }: { monitor: SettingsMonitor }) {
                 disabled={index === 0}
                 aria-label={t("settings.moveUp")}
                 title={t("settings.moveUp")}
-                onClick={() => move(index, -1)}
+                onClick={() => save({ shown: swap(shown, index, -1) })}
               >
                 ↑
               </Button>
@@ -143,7 +160,7 @@ function MonitorWidgets({ monitor }: { monitor: SettingsMonitor }) {
                 disabled={index === shown.length - 1}
                 aria-label={t("settings.moveDown")}
                 title={t("settings.moveDown")}
-                onClick={() => move(index, 1)}
+                onClick={() => save({ shown: swap(shown, index, 1) })}
               >
                 ↓
               </Button>
@@ -198,6 +215,73 @@ function MonitorWidgets({ monitor }: { monitor: SettingsMonitor }) {
             </ul>
           )}
           <p className={styles.note}>{t("settings.widgets.privacy")}</p>
+        </Card>
+      )}
+
+      {shown.includes("system") && (
+        <Card>
+          <h3 className={styles.subTitle}>{t("settings.widgets.meters")}</h3>
+          <ul className={styles.list}>
+            {meters.map((meter, index) => (
+              <li key={meter} className={styles.item}>
+                <span className={styles.itemName}>{t(`settings.widgets.meter.${meter}`)}</span>
+                <Button
+                  size="small"
+                  disabled={index === 0}
+                  aria-label={t("settings.moveUp")}
+                  title={t("settings.moveUp")}
+                  onClick={() => save({ meters: swap(meters, index, -1) })}
+                >
+                  ↑
+                </Button>
+                <Button
+                  size="small"
+                  disabled={index === meters.length - 1}
+                  aria-label={t("settings.moveDown")}
+                  title={t("settings.moveDown")}
+                  onClick={() => save({ meters: swap(meters, index, 1) })}
+                >
+                  ↓
+                </Button>
+                <Button
+                  size="small"
+                  // The widget keeps at least one figure.
+                  disabled={meters.length === 1}
+                  aria-label={t("settings.remove")}
+                  title={t("settings.remove")}
+                  onClick={() => save({ meters: meters.filter((other) => other !== meter) })}
+                >
+                  ✕
+                </Button>
+              </li>
+            ))}
+          </ul>
+          {spareMeters.length > 0 && (
+            <div className={styles.add}>
+              {spareMeters.map((meter) => (
+                <Button key={meter} onClick={() => save({ meters: [...meters, meter] })}>
+                  + {t(`settings.widgets.meter.${meter}`)}
+                </Button>
+              ))}
+            </div>
+          )}
+          {meters.includes("disk") && (
+            <Field label={t("settings.widgets.disk")}>
+              <Select
+                value={disk ?? ""}
+                onChange={(event) => save({ disk: event.target.value || null })}
+              >
+                <option value="">{t("settings.widgets.diskWindows")}</option>
+                {/* A drive set by hand, or unplugged since, stays in the list. */}
+                {[...new Set([...drives, ...(disk ? [disk] : [])])].map((drive) => (
+                  <option key={drive} value={drive}>
+                    {drive}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          )}
+          <p className={styles.note}>{t("settings.widgets.metersHint", { count: MOST_METERS })}</p>
         </Card>
       )}
 

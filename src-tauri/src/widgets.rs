@@ -22,7 +22,9 @@ use windows::Win32::Foundation::{POINT, RECT};
 
 use crate::appbar;
 use crate::bars::{self, BarGeometry, Placement};
-use crate::config::{Config, Place, TimerWidget, WidgetAnchor, WidgetKind, WidgetPlace};
+use crate::config::{
+    Config, Place, SystemMeter, TimerWidget, WidgetAnchor, WidgetKind, WidgetPlace,
+};
 use crate::monitors::{self, MonitorInfo, Orientation};
 
 const PREFIX: &str = "widget-";
@@ -61,6 +63,9 @@ pub struct WidgetContext {
     pub widgets: Vec<WidgetKind>,
     /// Settings of the focus timer.
     pub timer: TimerWidget,
+    /// What the widget System shows, in order, and its drive (`None`: that of Windows).
+    pub system_meters: Vec<SystemMeter>,
+    pub system_disk: Option<String>,
     /// The city of the weather widget, `None` until the user picks one.
     pub place: Option<Place>,
     /// The dock of the monitor is a hidden dock: the widget appears and leaves with it, with
@@ -601,12 +606,20 @@ fn wanted_docks(config: &Config, monitors: &[MonitorInfo], primary_id: &str) -> 
             continue;
         }
         let place = widgets.weather.place.clone().or_else(|| any_place(config));
-        let compact = is_compact(f64::from(monitor.width) / monitor.scale_factor, kinds.len());
+        let meters = widgets.meters();
+        // A System widget with more than two figures is about as wide as one more widget.
+        let extra = usize::from(kinds.contains(&WidgetKind::System) && meters.len() > 2);
+        let compact = is_compact(
+            f64::from(monitor.width) / monitor.scale_factor,
+            kinds.len() + extra,
+        );
         let context = |list: Vec<WidgetKind>| WidgetContext {
             monitor_id: monitor.id.clone(),
             orientation: monitor.orientation,
             widgets: list,
             timer: widgets.timer.clone(),
+            system_meters: meters.clone(),
+            system_disk: widgets.disk(),
             place: place.clone(),
             auto_hide: settings.auto_hide,
             compact,
@@ -1059,6 +1072,10 @@ fn save_drop(app: &AppHandle, label: &str, start: &Item, end: &Item) -> Result<(
         if moved_kinds.contains(&WidgetKind::Timer) {
             target.timer = source.timer.clone();
         }
+        if moved_kinds.contains(&WidgetKind::System) {
+            target.system_meters = source.system_meters.clone();
+            target.system_disk = source.system_disk.clone();
+        }
         target.set_kinds(&kinds);
         config
             .monitors
@@ -1115,6 +1132,9 @@ pub struct WidgetSettings {
     /// The city of the weather (that of another monitor if this one has none).
     pub place: Option<Place>,
     pub timer: TimerWidget,
+    /// What the widget System shows, in order, and its drive (`None`: that of Windows).
+    pub meters: Vec<SystemMeter>,
+    pub disk: Option<String>,
 }
 
 /// The widget settings of a monitor, for the settings window.
@@ -1129,13 +1149,16 @@ pub fn get_widgets(app: AppHandle, monitor_id: String) -> Result<WidgetSettings,
             shown: widgets.kinds(primary),
             grouped: widgets.grouped,
             place: widgets.weather.place.clone().or_else(|| any_place(&config)),
+            meters: widgets.meters(),
+            disk: widgets.disk(),
             timer: widgets.timer,
         })
     };
     read().map_err(|err| format!("{err:#}"))
 }
 
-/// Sets which widgets a monitor shows (in order), whether they share one dock, and the timer.
+/// Sets which widgets a monitor shows (in order), whether they share one dock, the timer and
+/// the figures of the widget System.
 #[tauri::command]
 pub fn save_widgets(
     app: AppHandle,
@@ -1143,6 +1166,8 @@ pub fn save_widgets(
     shown: Vec<WidgetKind>,
     grouped: bool,
     timer: TimerWidget,
+    meters: Vec<SystemMeter>,
+    disk: Option<String>,
 ) -> Result<(), String> {
     let save = || -> Result<()> {
         let mut config = Config::read(&app)?;
@@ -1154,6 +1179,8 @@ pub fn save_widgets(
             minutes: timer.minutes.clamp(1, 180),
             sound: timer.sound,
         };
+        widgets.system_meters = Some(meters);
+        widgets.system_disk = disk.as_deref().and_then(crate::config::drive_name);
         config.write(&app)
     };
     // The config watcher then updates the widget windows.
