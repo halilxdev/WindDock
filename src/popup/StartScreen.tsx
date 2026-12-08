@@ -226,7 +226,8 @@ export function StartScreen({ payload }: { payload: StartPayload | null }) {
   const [pending, setPending] = useState<PowerAction | null>(null);
   const grid = useRef<HTMLDivElement>(null);
   const [apps, setApps] = useState<StartApp[]>([]);
-  const [usage, setUsage] = useState<AppUsage[]>([]);
+  // Null until read: the first-start hint must not flash while it loads.
+  const [usage, setUsage] = useState<AppUsage[] | null>(null);
   const fit = useFitGrid(grid, windows.length);
   // Tab counts by window id, read in the background (UI Automation, `tabs.rs`).
   const [tabs, setTabs] = useState<Record<number, number>>({});
@@ -279,7 +280,7 @@ export function StartScreen({ payload }: { payload: StartPayload | null }) {
   const frequent = useMemo(() => {
     const seen = new Set(pinned.map((app) => appKey(app.aumid, app.exe)));
     const shown: { name: string; aumid: string; exe: string }[] = [];
-    for (const used of usage) {
+    for (const used of usage ?? []) {
       const start = findStartApp(apps, used.aumid, used.exe);
       const aumid = start ? start.aumid : used.aumid;
       const exe = start ? start.exe : used.exe;
@@ -369,7 +370,7 @@ export function StartScreen({ payload }: { payload: StartPayload | null }) {
 
       <section className={styles.apps} onClick={dismiss} hidden={searching}>
         {/* A first start: nothing to show yet, so say how to get something here. */}
-        {pinned.length === 0 && frequent.length === 0 && (
+        {usage !== null && pinned.length === 0 && frequent.length === 0 && (
           <div className={styles.appGroup}>
             <h2 className={styles.sectionTitle}>{t("start.pinned")}</h2>
             <p className={styles.empty}>{t("start.pinHint")}</p>
