@@ -20,15 +20,18 @@ import styles from "./Settings.module.css";
 const ALL_ELEMENTS: BarElementName[] = ["start", "windows", "system", "media", "clock"];
 const LANGUAGES = ["auto", "fr", "en"];
 
-/** A page of the sidebar: `general`, `appearance`, or `monitor:<id>`. */
+/** A page of the sidebar: `general`, `appearance`, `widgets`, or `monitor:<id>`. */
 type Page = string;
+
+/** The page the window was opened on (`open_settings` in settings.rs), if one was asked. */
+const requestedPage = () => (window as unknown as { __settingsPage?: Page }).__settingsPage;
 
 /** The settings window: a sidebar to move between pages, and the page itself. */
 export function Settings() {
   const { t } = useTranslation();
   const [data, setData] = useState<SettingsData | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [page, setPage] = useState<Page>("general");
+  const [page, setPage] = useState<Page>(() => requestedPage() ?? "general");
   const [notice, setNotice] = useState<string | null>(null);
   // Theme creation: asking for the name, then the editor of the theme in use.
   const [naming, setNaming] = useState(false);
@@ -39,6 +42,12 @@ export function Settings() {
     invoke<SettingsData>("get_settings")
       .then(setData)
       .catch((err) => setError(String(err)));
+  }, []);
+
+  // Asked while the window was already open.
+  useEffect(() => {
+    const unlisten = getCurrentWebviewWindow().listen<Page>("settings-page", (event) => setPage(event.payload));
+    return () => void unlisten.then((off) => off());
   }, []);
 
   // A theme chosen in the welcome window: shown here too, or the next save would undo it.

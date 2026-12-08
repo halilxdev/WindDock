@@ -41,6 +41,7 @@ Décision du mainteneur (2026-12-05) : **pas de deadline, la qualité d'abord.**
   - [x] Textes : « dock » partout pour la barre de WindDock (« barre des tâches » désigne celle de Windows) : en place
   - [x] Assistant d'installation aux couleurs de WindDock (icône du setup, images latérale et d'en-tête) : en place, images vérifiées par une compilation NSIS d'essai, **à voir au prochain `npm run tauri build`**
   - [x] Une appli fermée quitte le dock en rétrécissant, le dock se resserre en douceur : code en place, vérifié par captures, **à tester**
+  - [x] « Choisir une ville » (widget sans ville) et « Changer de ville » (prévisions) ouvrent directement la page Widgets des réglages : code en place, **à tester**
   - [x] Clic sur le widget météo : prévisions des six prochains jours (barres de température sur une même échelle) : code en place, vérifié par captures, **à tester**
   - [x] La recherche du Démarrer trouve aussi les pages des Paramètres Windows (affichage, son, Bluetooth, mise à jour…), après les applis : code en place, vérifié par captures, **à tester**
   - [x] Page de chaque écran : aperçu de l'écran avec son dock tel que réglé (éléments et ordre, dock caché, dock désactivé), y compris l'écran « identique au premier » : code en place, vérifié par captures, **à tester**

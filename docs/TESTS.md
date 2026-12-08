@@ -16,6 +16,7 @@ Liste à cocher avant la v1.0. Un test coché ici se reporte dans `TASKS.md`.
 - [ ] Recherche du Démarrer : « écran », « son », « wifi », « mise à jour » ouvrent la bonne page des Paramètres Windows (clic et Entrée), et la fenêtre passe devant.
 - [ ] Clic droit sur une appli, Maj+clic, clic du milieu : nouvelle fenêtre (navigateur, explorateur, terminal).
 - [ ] Clic sur le widget météo : prévisions ; un glisser du widget ne les ouvre pas, un second clic les ferme.
+- [ ] Widget sans ville (clic) et « Changer de ville » : les réglages s'ouvrent sur la page Widgets, même s'ils étaient déjà ouverts ailleurs.
 - [ ] Clic droit sur le fond du dock et sur le widget : le Gestionnaire des tâches et les réglages s'ouvrent ; dock caché : il reste tant que le menu est ouvert.
 - [ ] Aperçu au survol et Démarrer : croix en haut à droite de l'aperçu, nombre d'onglets sur l'image.
 - [ ] Les quatre thèmes fournis, dont Cristal (clair) partout : dock, widget, pop-ups, Démarrer, réglages, barre de titre.

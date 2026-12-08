@@ -98,7 +98,7 @@ export function WeatherWidget() {
       onClick={(event) => {
         if (Math.abs(event.screenX - pressed.current) > CLICK_SLOP) return;
         if (!place) {
-          void invoke("open_settings");
+          void invoke("open_settings", { page: "widgets" });
           return;
         }
         const rect = event.currentTarget.getBoundingClientRect();

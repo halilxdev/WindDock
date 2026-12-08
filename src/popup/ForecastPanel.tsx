@@ -90,7 +90,7 @@ export function ForecastPanel({ place }: { place: Place }) {
           type="button"
           className={popup.row}
           onClick={() => {
-            void invoke("open_settings");
+            void invoke("open_settings", { page: "widgets" });
             void invoke("hide_popup");
           }}
         >

@@ -123,7 +123,7 @@ pub fn listen_for_second_launch(app: &AppHandle) {
         while unsafe { WaitForSingleObject(event.0, INFINITE) } == WAIT_OBJECT_0 {
             let app = app.clone();
             tauri::async_runtime::spawn(async move {
-                if let Err(err) = crate::settings::open_settings(app).await {
+                if let Err(err) = crate::settings::open_settings(app, None).await {
                     crate::log_error!("cannot open the settings: {err}");
                 }
             });

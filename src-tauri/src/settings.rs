@@ -6,7 +6,7 @@ use std::collections::HashMap;
 
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
+use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
 
 use crate::config::{BarElement, Config, WindowsScope};
 use crate::monitors::{self, Orientation};
@@ -150,26 +150,35 @@ pub fn save_settings(app: AppHandle, patch: SettingsPatch) -> Result<(), String>
     save().map_err(|err| format!("{err:#}"))
 }
 
-/// Opens the settings window, or brings it to the front. Async: creating a window from a
-/// synchronous command can deadlock on Windows.
+/// Pages of the settings window that can be opened directly (`Settings.tsx`).
+const PAGES: [&str; 1] = ["widgets"];
+
+/// Opens the settings window, or brings it to the front, on `page` if given. Async: creating a
+/// window from a synchronous command can deadlock on Windows.
 #[tauri::command]
-pub async fn open_settings(app: AppHandle) -> Result<(), String> {
+pub async fn open_settings(app: AppHandle, page: Option<String>) -> Result<(), String> {
+    // Only known names: they go into a script.
+    let page = page.filter(|page| PAGES.contains(&page.as_str()));
     if let Some(window) = app.get_webview_window(LABEL) {
         let _ = window.unminimize();
         let _ = window.show();
         let _ = window.set_focus();
+        if let Some(page) = page {
+            let _ = window.emit_to(LABEL, "settings-page", page);
+        }
         return Ok(());
     }
-    WebviewWindowBuilder::new(&app, LABEL, WebviewUrl::default())
+    let mut builder = WebviewWindowBuilder::new(&app, LABEL, WebviewUrl::default())
         .title("WindDock")
         .inner_size(SIZE.0, SIZE.1)
         .min_inner_size(520.0, 420.0)
         .center()
         // The title bar follows the look of the theme, not the setting of Windows.
-        .theme(Some(crate::theme::title_bar(&app)))
-        .build()
-        .map(|_| ())
-        .map_err(|err| err.to_string())
+        .theme(Some(crate::theme::title_bar(&app)));
+    if let Some(page) = page {
+        builder = builder.initialization_script(format!("window.__settingsPage = \"{page}\";"));
+    }
+    builder.build().map(|_| ()).map_err(|err| err.to_string())
 }
 
 #[cfg(test)]
