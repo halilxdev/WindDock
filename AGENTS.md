@@ -100,7 +100,7 @@ src/
 
 ## Le style verre
 
-- **Pas de flou du bureau pour l'instant** : les flous de Windows (acrylique, Mica) ignorent les coins arrondis personnalisés et laissaient des coins carrés (voir `docs/DECISIONS.md`). Le dock est du verre translucide en CSS pur. Il faut `html, body { background: transparent }`. Un flou arrondi (Windows.UI.Composition) pourra être étudié plus tard.
+- **Flou derrière le dock et les widgets** : celui de Windows, par `Windows.UI.Composition` (`glass.rs`), découpé à la forme dessinée par la page (voir `docs/DECISIONS.md`). Les anciens flous (acrylique, Mica) ignoraient les coins arrondis : ne pas y revenir. Il faut `html, body { background: transparent }` ; la teinte, le contour et le grain restent en CSS.
 - **Attention** : en CSS, `backdrop-filter` ne floute PAS le bureau, seulement le contenu de notre fenêtre. On s'en sert uniquement pour les menus et popups au-dessus de la barre.
 - **La couche « Apple » en CSS** : teinte rgba, bordure 1 px en dégradé blanc, reflet lumineux en haut, léger grain, ombre douce, coins arrondis, animations « ressort ». Respecter `prefers-reduced-motion`.
 - **Interdit** : capturer l'écran pour simuler la réfraction façon Liquid Glass (trop lourd pour une barre toujours affichée).
@@ -119,7 +119,7 @@ src/
 
 - **Principe : ultra personnalisable, écran par écran.** L'utilisateur choisit sur quels écrans une barre apparaît (`enabled`) et, pour chaque barre, quels éléments afficher (`elements`, dans l'ordre : `start`, `windows`, `clock`, d'autres viendront). Un écran portrait a moins de place : ses éléments par défaut sont donc plus réduits. Sans entrée de config pour un écran, on applique des valeurs par défaut selon son orientation. Un `<monitor_id>` est le nom d'écran Windows nettoyé (ex. `display1`). Tout nouvel élément ou réglage de barre doit être **par écran**, jamais global. Exception voulue : les apps épinglées et leur ordre sont communs à tous les docks (voir `docs/DECISIONS.md`). Le futur assistant de réglages (étape 6) éditera ce même fichier.
 
-- Un thème est un JSON qui définit des variables CSS : `--bar-tint`, `--bar-opacity`, `--bar-radius`, `--bar-height`, `--bar-border`, `--icon-size`, plus le type de flou (`acrylic` | `mica` | `none`).
+- Un thème est un JSON qui définit des variables CSS : `--bar-tint`, `--bar-opacity`, `--bar-radius`, `--bar-height`, `--bar-border`, `--icon-size`, plus le flou (`--bar-blur` : `glass` | `none`).
 - **Rechargement à chaud** avec `notify`. Si la config est invalide, garder la dernière config valide et afficher une erreur traduite.
 - Import et export de thèmes (étape 6).
 

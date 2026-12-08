@@ -7,6 +7,7 @@ import { fetchWeather, tileSky, type Weather } from "./weather";
 import { SkyIcon } from "./weatherIcons";
 import { openDockMenu, openPopup } from "../bar/apps";
 import { useDockVisible } from "../bar/useDockVisible";
+import { useGlass } from "../ui/useGlass";
 import { usePointerLight } from "../ui/usePointerLight";
 import styles from "./WeatherWidget.module.css";
 
@@ -45,6 +46,7 @@ export function WeatherWidget() {
   // Where the press started: the end of a drag also fires a click.
   const pressed = useRef(0);
   usePointerLight(root);
+  useGlass(root);
 
   useEffect(() => {
     setWeather(null);

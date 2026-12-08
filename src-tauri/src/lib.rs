@@ -12,6 +12,7 @@ mod config_issues;
 mod dock_target;
 mod file_dialog;
 mod fullscreen;
+mod glass;
 mod hang_guard;
 mod hover_preview;
 mod icons;
@@ -142,9 +143,13 @@ pub fn run() {
             bug_report::bug_report_info,
             window_tracker::list_windows,
             window_tracker::activate_window,
-            icons::get_icon
+            icons::get_icon,
+            glass::set_glass
         ])
         .on_window_event(|window, event| {
+            if matches!(event, WindowEvent::Destroyed) {
+                glass::forget(window.label());
+            }
             if popups::is_popup(window.label()) {
                 // Clicking elsewhere closes the popup.
                 if let WindowEvent::Focused(false) = event {
@@ -172,6 +177,7 @@ pub fn run() {
             appbar::wait_for_shell(std::time::Duration::from_secs(60));
             native_taskbar::start(app.handle());
             native_taskbar::apply(app.handle());
+            glass::watch(app.handle());
             lifecycle::listen_for_quit(app.handle());
             lifecycle::listen_for_second_launch(app.handle());
             autostart::apply(app.handle());

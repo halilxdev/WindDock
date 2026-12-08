@@ -80,7 +80,7 @@ Décision du mainteneur (2026-12-05) : **pas de deadline, la qualité d'abord.**
     - Responsable : Claude Code / claude-opus-5-5
   - [x] Menu Démarrer : apps épinglées et plus utilisées (fait, validé)
   - [x] Menu Démarrer : catégories : abandonné (décision du mainteneur, pas de catégories)
-  - [ ] Flou arrondi du dock (Windows.UI.Composition) : à étudier plus tard, aucun flou Windows pour l'instant
+  - [ ] **Verre dépoli** (demande du mainteneur, 2026-12-08 : « transparent mais granuleux et flou, glassmorphism Apple ») : flou de Windows derrière le dock et le widget (`glass.rs`), grain et bords lumineux, réglable dans « créer mon thème » : mesuré avec un programme d'essai (flou réel, coins lissés, derrière WebView2), compilé, **à tester dans l'application** (Claude Code / claude-sonnet-5-5)
   - [x] Test visuel du mainteneur : épinglage / détachement, glisser-déposer, bouton « plus » validés (2026-12-04)
 
 ## À faire

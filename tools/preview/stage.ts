@@ -32,7 +32,26 @@ const SIZES: Record<string, [number, number]> = {
   search: [400, 500],
 };
 
+/** A busy, colourful backdrop: what shows through the glass, and how it blurs. */
+function colourful() {
+  const blobs = [
+    [180, 940, 260, "#ff5f6d"], [430, 880, 190, "#ffc371"], [640, 985, 230, "#42e695"],
+    [860, 900, 210, "#3bb2ff"], [1090, 975, 250, "#a56bff"], [1330, 890, 200, "#ff6fd8"],
+    [1520, 980, 240, "#ffd200"],
+  ];
+  const stripes = Array.from({ length: 24 }, (_, i) => `<rect x="${i * 72}" y="860" width="18" height="160" fill="#fff" opacity=".55"/>`).join("");
+  screen.insertAdjacentHTML(
+    "beforeend",
+    `<svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice">
+      <rect width="1600" height="1000" fill="#1a1730"/>
+      ${blobs.map(([x, y, r, c]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join("")}
+      ${stripes}
+    </svg>`,
+  );
+}
+
 function wallpaper(kind: string) {
+  if (kind === "colour") return colourful();
   const [sky, horizon, far, middle, near] =
     kind === "light"
       ? ["#bcd7ee", "#f4ede1", "#a8bfd3", "#8aa5bd", "#6d89a3"]
@@ -85,8 +104,27 @@ function token(node: HTMLIFrameElement, name: string, fallback: number) {
 }
 
 const widths = new Map<HTMLIFrameElement, number>();
+type Plate = { x: number; y: number; width: number; height: number; radius: number; opacity: number };
+const plates = new Map<HTMLIFrameElement, { plate: Plate; node: HTMLDivElement }>();
 let dock: HTMLIFrameElement | null = null;
 let widget: HTMLIFrameElement | null = null;
+
+/** Windows' blur behind a page (`glass.rs`), drawn under its frame with a CSS backdrop filter. */
+function drawGlass() {
+  for (const [from, { plate, node }] of plates) {
+    // The page sends physical pixels.
+    const scale = from.contentWindow?.devicePixelRatio ?? 1;
+    Object.assign(node.style, {
+      left: `${from.offsetLeft + plate.x / scale}px`,
+      top: `${from.offsetTop + plate.y / scale}px`,
+      width: `${plate.width / scale}px`,
+      height: `${plate.height / scale}px`,
+      borderRadius: `${plate.radius / scale}px`,
+      opacity: `${plate.opacity}`,
+      zIndex: `${Number(from.style.zIndex || 1) - 1}`,
+    });
+  }
+}
 
 /** Places the dock and its widget the way bars.rs and widgets.rs do. */
 function place() {
@@ -112,11 +150,23 @@ function place() {
       height: `${height + 2 * space}px`,
     });
   }
+  drawGlass();
 }
 
 let preview: HTMLIFrameElement | null = null;
 
 (window as unknown as { __stage: unknown }).__stage = {
+  glass(from: HTMLIFrameElement, plate: Plate | null) {
+    const drawn = plates.get(from);
+    if (!plate) {
+      drawn?.node.remove();
+      plates.delete(from);
+      return;
+    }
+    const node = drawn?.node ?? element("div", { position: "absolute", backdropFilter: "blur(30px)", pointerEvents: "none" });
+    plates.set(from, { plate, node });
+    drawGlass();
+  },
   resize(node: HTMLIFrameElement, width: number) {
     widths.set(node, Math.round(width));
     place();

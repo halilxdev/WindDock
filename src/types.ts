@@ -82,6 +82,16 @@ export interface BluetoothDevice {
   kind: "keyboard" | "mouse" | "headphones" | "gamepad" | "phone" | "other";
 }
 
+/** Where Windows' blur goes behind a page, in physical pixels (`GlassPlate` in src-tauri/src/glass.rs). */
+export interface GlassPlate {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  radius: number;
+  opacity: number;
+}
+
 /** The battery of the computer (`BatteryState` in src-tauri/src/power.rs). */
 export interface BatteryState {
   /** 0 to 100. */

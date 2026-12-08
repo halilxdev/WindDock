@@ -202,6 +202,15 @@ const answers: Record<string, (args: Record<string, unknown>) => unknown> = {
     compact: window.parent.innerWidth < 1440,
   }),
   set_bar_width: (args) => resize(Number(args.width)),
+  // The stage blurs the wallpaper under the glass, as Windows would (`blur=0`: no blur).
+  set_glass: (args) => {
+    const on = args.plate !== null && flag("blur", true);
+    (window.parent as unknown as { __stage?: { glass(frame: Element, plate: unknown): void } }).__stage?.glass(
+      window.frameElement as Element,
+      on ? args.plate : null,
+    );
+    return on;
+  },
   // The stage places the preview window as hover_preview.rs would.
   show_hover_preview: (args) =>
     (window.parent as unknown as { __stage?: { hover(frame: Element, request: unknown): void } }).__stage?.hover(

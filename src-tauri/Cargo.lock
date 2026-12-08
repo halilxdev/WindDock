@@ -4381,6 +4381,7 @@ dependencies = [
  "tauri-build",
  "tauri-plugin-updater",
  "windows",
+ "windows-numerics",
 ]
 
 [[package]]

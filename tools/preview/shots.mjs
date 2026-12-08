@@ -35,6 +35,11 @@ export const SHOTS = [
   { name: "desktop", query: "scene=desktop&windows=1", width: 1600, height: 900 },
   { name: "dock", query: "scene=desktop", ...close },
   { name: "dock-light-wall", query: "scene=desktop&wall=light", ...close },
+  // The frosted glass over a colourful wallpaper (the stage blurs as Windows would).
+  { name: "dock-glass", query: "scene=desktop&wall=colour", ...close },
+  { name: "dock-glass-crystal", query: "scene=desktop&wall=colour&theme=crystal", ...close },
+  { name: "dock-glass-off", query: "scene=desktop&wall=colour&blur=0", ...close },
+  { name: "dock-glass-portrait", query: "scene=desktop&wall=colour&monitor=display2", width: 1080, height: 520, dpr: 1.5, bottom: 170 },
   { name: "dock-hover", query: "scene=desktop", ...close, steps: [{ hover: "app2" }] },
   { name: "dock-portrait", query: "scene=desktop&monitor=display2", width: 1080, height: 520, dpr: 1.5, bottom: 170 },
   // Caught while an app leaves the dock.
@@ -50,8 +55,8 @@ export const SHOTS = [
   { name: "popup-bluetooth", query: "scene=popup&kind=bluetooth", ...popup },
   { name: "popup-network", query: "scene=popup&kind=network", ...popup },
   // A laptop: its battery joins the system buttons (low and off mains: red; plugged: a bolt).
-  { name: "dock-laptop", query: "scene=desktop&battery=14&media=0", width: 1600, height: 900, bottom: 140, dpr: 2 },
-  { name: "dock-laptop-plugged", query: "scene=desktop&battery=64&plugged=1&media=0&devices=0", width: 1600, height: 900, bottom: 140, dpr: 2 },
+  { name: "dock-battery", query: "scene=desktop&battery=14&media=0", width: 1600, height: 900, bottom: 140, dpr: 2 },
+  { name: "dock-battery-plugged", query: "scene=desktop&battery=64&plugged=1&media=0&devices=0", width: 1600, height: 900, bottom: 140, dpr: 2 },
   // The network button: Ethernet, a weak Wi-Fi, offline.
   { name: "dock-wired", query: "scene=desktop&wired=1&media=0&devices=0", width: 1600, height: 900, bottom: 140, dpr: 2 },
   { name: "dock-weak-wifi", query: "scene=desktop&signal=2&media=0&devices=0", width: 1600, height: 900, bottom: 140, dpr: 2 },

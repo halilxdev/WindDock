@@ -44,6 +44,14 @@ Liste à cocher avant la v1.0. Un test coché ici se reporte dans `TASKS.md`.
 - [ ] Look « graphite profond » : dock, widget, pop-ups, réglages, ombre, marges.
 - [ ] Créer, modifier et supprimer un thème : le dock et le widget suivent.
 
+**Verre dépoli** (branche `design/graphite-vivant`, les deux écrans)
+- [ ] Le dock et le widget laissent voir le fond flouté, avec un grain ; coins arrondis propres, aucun carré ni escalier autour.
+- [ ] Le flou suit : entrée au démarrage, dock caché qui apparaît et repart, glissement du dock et du widget, ouverture du lecteur.
+- [ ] Une fenêtre passée sous le dock (agrandie ou glissée) se voit floutée.
+- [ ] Vidéo ou jeu en plein écran : rien ne reste par-dessus ; au retour le flou est là.
+- [ ] Windows > Personnalisation > Couleurs > « Effets de transparence » désactivé : dock opaque comme avant ; réactivé : le flou revient.
+- [ ] Texte et icônes lisibles sur votre fond d'écran (sinon dire quel écran, quel thème).
+
 **Widgets**
 - [ ] Glisser le widget : il s'aimante aux côtés du dock sans jamais se poser dessus.
 - [ ] Widget collé à gauche, dock glissé tout à gauche : le dock s'arrête quand le widget touche la marge (pareil à droite) ; widget libre près d'un bord : le dock le fait passer de l'autre côté sans le recouvrir.

@@ -27,7 +27,7 @@ Pick one by looking, in the settings. Or start from any of them and make yours i
 ## Features
 
 - **One dock per monitor**: each monitor gets its own, adapted to its orientation (landscape or portrait) and DPI scale. Monitors can be plugged in and out while it runs.
-- **"Deep graphite" glass look**: floating dock with rounded corners and soft shadow, calm at rest and alive under the mouse (icons swell as you pass, light follows the pointer, spring animations; all turned off when Windows asks for fewer animations).
+- **"Deep graphite" frosted glass**: floating dock over Windows' own blur, with grain, rounded corners and soft shadow, calm at rest and alive under the mouse (icons swell as you pass, light follows the pointer, spring animations; all turned off when Windows asks for fewer animations).
 - **Open windows** grouped by app, on the dock of their monitor or on every dock; click to bring to front or minimize, preview on hover (or the name of a closed app). An app asking for attention lights up in orange.
 - **Pinned apps**, the same on every dock: pin / unpin with a right click, reorder by drag and drop. Shift+click or middle click opens a new window.
 - **Start screen** (Windows key or Start button): keyboard search of apps and Windows settings pages, open windows as pictures (with their tab count, close in one click), pinned and most used apps, power actions.

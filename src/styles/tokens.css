@@ -178,6 +178,13 @@
   --bar-border: var(--border-glass);
   --bar-highlight: var(--white-18);
   --bar-grain-opacity: 0.03;
+  /* Frosted glass: Windows blurs what is behind the dock and the widgets (`none` turns it off).
+     With the blur on, the tint is lighter and the grain shows more. */
+  --bar-blur: glass;
+  --bar-glass-opacity: 0.56;
+  --bar-glass-grain-opacity: 0.16;
+  --bar-glass-edge: inset 0 1px 0 rgb(255 255 255 / 0.17), inset 0 -1px 0 rgb(255 255 255 / 0.07),
+    inset 0 0 18px rgb(255 255 255 / 0.05);
   --icon-size: 36px;
   /* The same room on the sides as above and below the Start tile. */
   --bar-padding: calc((var(--bar-height) - var(--start-button-size)) / 2);

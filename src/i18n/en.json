@@ -353,6 +353,7 @@
     "themeDeleteError": "Cannot delete this theme: {{error}}",
     "editor": {
       "tint": "Glass tint",
+      "blur": "Frosted glass (blur behind the dock)",
       "opacity": "Glass opacity",
       "radius": "Corner radius",
       "height": "Dock height",

@@ -353,6 +353,7 @@
     "themeDeleteError": "Impossible de supprimer ce thème : {{error}}",
     "editor": {
       "tint": "Teinte du verre",
+      "blur": "Verre dépoli (flou derrière le dock)",
       "opacity": "Opacité du verre",
       "radius": "Arrondi des coins",
       "height": "Hauteur du dock",

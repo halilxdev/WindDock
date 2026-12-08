@@ -4,14 +4,21 @@ import { useTranslation } from "react-i18next";
 import { Button } from "../ui/Button";
 import { ColorInput, Field } from "../ui/Field";
 import { Slider } from "../ui/Slider";
+import { Switch } from "../ui/Switch";
 import styles from "./ThemeEditor.module.css";
 
 /** The colour of the glass. */
 const TINT = "--bar-tint";
+/** `glass`: Windows blurs behind the dock; `none`: plain translucency. */
+const BLUR = "--bar-blur";
+/** The opacity of the glass with the blur, and without. */
+const GLASS_OPACITY = "--bar-glass-opacity";
+const PLAIN_OPACITY = "--bar-opacity";
 
-/** The sizes and the opacity a theme can change here (the theme file may hold any variable). */
+/** The sizes and the opacities a theme can change here (the theme file may hold any variable). */
 const NUMBERS = [
-  { key: "--bar-opacity", label: "opacity", min: 0.2, max: 1, step: 0.01, unit: "" },
+  { key: PLAIN_OPACITY, label: "opacity", min: 0.2, max: 1, step: 0.01, unit: "" },
+  { key: GLASS_OPACITY, label: "opacity", min: 0.2, max: 1, step: 0.01, unit: "" },
   { key: "--bar-radius", label: "radius", min: 0, max: 40, step: 1, unit: "px" },
   { key: "--bar-height", label: "height", min: 56, max: 140, step: 1, unit: "px" },
   { key: "--bar-height-portrait", label: "heightPortrait", min: 48, max: 120, step: 1, unit: "px" },
@@ -41,7 +48,10 @@ function pixels(length: string): number {
 /** The look in force right now, as the variables the editor handles. */
 export function currentLook(): Values {
   const style = getComputedStyle(document.documentElement);
-  const values: Values = { [TINT]: style.getPropertyValue(TINT).trim() };
+  const values: Values = {
+    [TINT]: style.getPropertyValue(TINT).trim(),
+    [BLUR]: style.getPropertyValue(BLUR).trim() || "glass",
+  };
   for (const { key, unit } of NUMBERS) {
     const value = style.getPropertyValue(key).trim();
     values[key] = unit === "px" && value.includes("(") ? `${pixels(value)}px` : value;
@@ -114,7 +124,15 @@ export function ThemeEditor({ name, onDelete }: { name: string; onDelete: () => 
           onChange={(event) => set(TINT, toRgb(event.target.value))}
         />
       </Field>
-      {NUMBERS.map(({ key, label, min, max, step, unit }) => {
+      <Field as="div" label={t("settings.editor.blur")}>
+        <Switch
+          checked={values[BLUR] !== "none"}
+          label={t("settings.editor.blur")}
+          onChange={(on) => set(BLUR, on ? "glass" : "none")}
+        />
+      </Field>
+      {/* One opacity slider: the one of the glass in use. */}
+      {NUMBERS.filter(({ key }) => key !== (values[BLUR] === "none" ? GLASS_OPACITY : PLAIN_OPACITY)).map(({ key, label, min, max, step, unit }) => {
         const value = parseFloat(values[key] ?? "");
         return (
           <Field key={key} as="div" label={t(`settings.editor.${label}`)}>
