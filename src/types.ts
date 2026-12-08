@@ -312,8 +312,10 @@ export interface WallpaperMonitor {
   source: string | null;
 }
 
-/** A wallpaper to draw again, its monitor having changed size (`Stale`). */
+/** A wallpaper to draw again: its monitor changed size, or the time moved on (`Stale`). */
 export interface StaleWallpaper {
+  /** Monitor id. */
+  id: string;
   source: string;
   width: number;
   height: number;

@@ -7,7 +7,7 @@ import { Card } from "../ui/Card";
 import { Field } from "../ui/Field";
 import { cx } from "../ui/cx";
 import type { ImportedWallpaper, SettingsMonitor, WallpaperGallery, WallpaperMonitor } from "../types";
-import { BUILT_IN } from "../wallpapers/catalog";
+import { BUILT_IN, momentOf } from "../wallpapers/catalog";
 import { applyWallpaper, draw } from "../wallpapers/render";
 import styles from "./WallpapersSection.module.css";
 
@@ -27,12 +27,13 @@ function thumbnail(source: string, monitor: WallpaperMonitor, picture?: string) 
   const scale = THUMBNAIL / Math.max(monitor.width, monitor.height);
   const width = Math.round(monitor.width * scale);
   const height = Math.round(monitor.height * scale);
-  const key = `${source} ${width}x${height}`;
+  const moment = momentOf(source);
+  const key = `${source} ${width}x${height} ${moment}`;
   let result = drawn.get(key);
   if (!result) {
     result = queue
       .then(() => new Promise((done) => requestAnimationFrame(done)))
-      .then(() => draw(source, width, height, picture));
+      .then(() => draw(source, width, height, picture, moment));
     queue = result.catch(() => drawn.delete(key));
     drawn.set(key, result);
   }
@@ -166,11 +167,14 @@ export function WallpapersSection({ monitors }: { monitors: SettingsMonitor[] })
   };
 
   const choices = [
-    ...(custom ? [{ source: custom.source, label: t("settings.wallpapers.mine"), picture: custom.image }] : []),
-    ...BUILT_IN.map(({ id }, index) => ({
+    ...(custom
+      ? [{ source: custom.source, label: t("settings.wallpapers.mine"), picture: custom.image, living: false }]
+      : []),
+    ...BUILT_IN.map(({ id, living }, index) => ({
       source: `builtin:${id}`,
       label: t([`settings.wallpapers.names.${id}`, "settings.wallpapers.untitled"], { number: index + 1 }),
       picture: undefined,
+      living,
     })),
   ];
 
@@ -203,7 +207,7 @@ export function WallpapersSection({ monitors }: { monitors: SettingsMonitor[] })
         data-shape={shape}
         style={{ "--desk-tallest": tallest, "--desk-across": across } as CSSProperties}
       >
-        {choices.map(({ source, label, picture }, index) => (
+        {choices.map(({ source, label, picture, living }, index) => (
           <button
             key={source}
             type="button"
@@ -219,7 +223,10 @@ export function WallpapersSection({ monitors }: { monitors: SettingsMonitor[] })
                 <Screen key={monitor.id} source={source} monitor={monitor} picture={picture} />
               ))}
             </span>
-            <span className={styles.name}>{busy === source ? t("settings.wallpapers.applying") : label}</span>
+            <span className={styles.name}>
+              {busy === source ? t("settings.wallpapers.applying") : label}
+              {living && <span className={styles.living}>{t("settings.wallpapers.living")}</span>}
+            </span>
           </button>
         ))}
         <button

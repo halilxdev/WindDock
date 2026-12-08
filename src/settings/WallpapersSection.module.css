@@ -161,7 +161,19 @@
 }
 
 .name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-sm);
   padding: 0 var(--space-sm) var(--space-xs);
+}
+
+/* The wallpaper changes with the day. */
+.living {
+  color: var(--settings-muted);
+  font-size: var(--settings-small-text);
+  font-weight: 400;
 }
 
 /* The last card: a picture of one's own. */

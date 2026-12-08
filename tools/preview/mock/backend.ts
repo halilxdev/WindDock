@@ -247,6 +247,7 @@ const answers: Record<string, Answer> = {
     can_restore: Boolean(chosen.display1 || chosen.display2),
     slideshow: flag("slideshow", false),
   }),
+  stale_wallpapers: () => [],
   apply_wallpaper: (_args, headers) => {
     chosen[headers.monitor] = headers.source;
   },

@@ -100,7 +100,7 @@ pub fn run() {
             wallpaper_gallery::restore_wallpapers,
             wallpaper_gallery::import_wallpaper,
             wallpaper_gallery::custom_wallpaper,
-            wallpaper_gallery::stale_wallpaper,
+            wallpaper_gallery::stale_wallpapers,
             bluetooth::bluetooth_state,
             bluetooth::set_bluetooth,
             network::network_link,

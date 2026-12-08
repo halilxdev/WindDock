@@ -160,7 +160,12 @@ export const SHOTS = [
   { name: "settings-wallpapers-chosen", query: "scene=settings&page=2&chosen=dunes&slideshow=1", ...settings, steps: [{ wait: 2500 }] },
   { name: "settings-wallpapers-portrait", query: "scene=settings&page=2&lang=fr&chosen=aurora", ...settings, steps: [{ run: secondScreen, wait: 2500 }] },
   { name: "settings-wallpapers-bottom", query: "scene=settings&page=2&lang=fr&chosen=glass&theme=crystal", ...settings, steps: [{ wait: 2000 }, { run: toEditor, wait: 600 }] },
-  { name: "wallpapers", page: "walls.html", query: "", width: 1040, height: 2600, steps: [{ wait: 500 }] },
+  { name: "wallpapers", page: "walls.html", query: "", width: 1040, height: 2900, steps: [{ wait: 500 }] },
+  // The one that follows the time, hour by hour, then under the dock in the evening.
+  { name: "wallpapers-day", page: "walls.html", query: "day=1", width: 1316, height: 1580, steps: [{ wait: 500 }] },
+  { name: "wallpaper-daylight", query: "scene=desktop&wall=builtin:daylight&at=19:00", width: 1600, height: 900, steps: [{ wait: 300 }] },
+  { name: "wallpaper-daylight-night", query: "scene=desktop&wall=builtin:daylight&at=22:40&theme=horizon", width: 1600, height: 900, steps: [{ wait: 300 }] },
+  { name: "wallpaper-daylight-portrait", query: "scene=desktop&wall=builtin:daylight&at=07:00&monitor=display2", width: 864, height: 1536, steps: [{ wait: 300 }] },
   ...["contours", "dunes", "aurora", "glass", "bokeh", "shapes", "scope"].flatMap((id) => [
     { name: `wallpaper-${id}`, query: `scene=desktop&wall=builtin:${id}&theme=default`, width: 1600, height: 900, steps: [{ wait: 300 }] },
   ]),

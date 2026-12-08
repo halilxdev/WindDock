@@ -4,6 +4,8 @@
 //      &theme=<name>&lang=fr|en&wall=dark|light&media=0|1&windows=1&widget=0|1
 //      &kind=<popup>&anchor=<aria-label>&page=<settings page number>
 import { shot } from "./mock/demo";
+import { momentOf } from "../../src/wallpapers/catalog";
+import { currentMoment } from "../../src/wallpapers/moment";
 import { draw } from "../../src/wallpapers/render";
 
 const query = new URLSearchParams(location.search);
@@ -51,9 +53,12 @@ function colourful() {
   );
 }
 
-/** `wall=builtin:<id>`: one of WindDock's own wallpapers, drawn for the stage's size. */
+/** `wall=builtin:<id>`: one of WindDock's own wallpapers, drawn for the stage's size (and, if it
+ *  follows the time, at the `at=` of the pages). */
 async function builtIn(source: string) {
-  const picture = await draw(source, innerWidth * devicePixelRatio, innerHeight * devicePixelRatio);
+  const at = new Date(`2026-03-12T${get("at", "09:41")}:00`);
+  const moment = momentOf(source) && currentMoment(at);
+  const picture = await draw(source, innerWidth * devicePixelRatio, innerHeight * devicePixelRatio, undefined, moment);
   Object.assign(picture.style, { position: "absolute", inset: "0", width: "100%", height: "100%" });
   screen.append(picture);
 }

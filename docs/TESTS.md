@@ -148,6 +148,9 @@ Liste à cocher avant la v1.0. Un test coché ici se reporte dans `TASKS.md`.
 - [ ] « Choisir une image… » : votre image, bien recadrée sur les deux écrans.
 - [ ] « Remettre » : vos fonds d'avant reviennent (essayer des fonds différents par écran, puis un fond uni).
 - [ ] Changer la résolution ou l'orientation d'un écran qui a un fond de WindDock : il est redessiné en quelques secondes.
+- [ ] « Au fil du jour » : la lumière correspond à l'heure, puis change au quart d'heure suivant, avec un fondu discret (aucun clignotement, aucune saccade dans un jeu).
+- [ ] « Au fil du jour » sur un écran **sans dock** : il change aussi.
+- [ ] Après une heure avec ce fond : Windows > Personnalisation > Arrière-plan : les « images récentes » ne sont pas envahies de dessins de WindDock.
 - [ ] Avec un diaporama ou « Windows à la une » : la page prévient ; noter ce qui revient après « Remettre ».
 - [ ] Thème Caméléon : le dock prend aussitôt les couleurs du fond choisi.
 - [ ] Fermer WindDock : le fond choisi reste. Le relancer : la page le montre comme choisi.

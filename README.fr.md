@@ -47,7 +47,7 @@ Un petit dock à côté du dock, dans le même verre : la météo et ses prévis
 - **Visite de bienvenue** au premier lancement : vos écrans, votre thème, les quelques gestes à connaître, et le lancement avec Windows ou non.
 - **Remplacement de la barre native** : WindDock masque la barre des tâches de Windows (option désactivable), avec un raccourci d'urgence **`Ctrl+Alt+Shift+F12`** qui la restaure et quitte l'app.
 - **Signaler un bug** depuis les réglages : un ticket GitHub pré-rempli que vous relisez avant de l'ouvrir dans le navigateur.
-- **Fonds d'écran** : un fond fourni ou votre image, dessiné à la taille exacte de chaque écran (paysage comme portrait), un seul écran ou tous, et vos fonds d'avant remis d'un clic.
+- **Fonds d'écran** : un fond fourni ou votre image, dessiné à la taille exacte de chaque écran (paysage comme portrait), un seul écran ou tous, et vos fonds d'avant remis d'un clic. L'un d'eux suit l'heure : le soleil se lève et se couche sur votre bureau.
 - Interface en **français et en anglais** (langue de Windows par défaut).
 
 ## Installation

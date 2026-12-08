@@ -19,7 +19,7 @@ Liste à cocher : [`TESTS.md`](TESTS.md).
 
 Branche `design/graphite-vivant`, à voir sur les **deux écrans**. Pour essayer vite les derniers ajouts : clic droit sur le dock (thèmes), puis Réglages > Widgets et Réglages > Fonds d'écran.
 
-- **Fonds d'écran** (2026-12-08, nouveau) : rien n'a encore été appliqué sur un vrai bureau (l'agent ne change pas vos fonds). Commencer par un seul écran, puis « Remettre ». Cases détaillées dans `docs/TESTS.md`.
+- **Fonds d'écran** (2026-12-08, nouveau) : rien n'a encore été appliqué sur un vrai bureau (l'agent ne change pas vos fonds). Commencer par un seul écran, puis « Remettre ». Essayer aussi « Au fil du jour », qui suit l'heure. Cases détaillées dans `docs/TESTS.md`.
 
 - Vague d'agrandissement, reflet sur le verre, rebond au lancement d'une appli, assemblage du dock au démarrage, départ d'une appli fermée (elle rétrécit, le dock se resserre) ; tout calme avec les animations réduites de Windows.
 - Pop-ups, aperçu au survol, Démarrer, pages de réglages : animation d'ouverture, sans image furtive de l'ancien contenu à la réouverture d'un pop-up.

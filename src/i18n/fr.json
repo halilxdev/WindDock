@@ -455,7 +455,9 @@
       "tooBig": "Cette image dépasse 30 Mo.",
       "notAPicture": "Ce fichier n'est pas une image JPEG, PNG, WebP ou BMP.",
       "error": "Impossible de changer le fond d'écran : {{error}}",
+      "living": "Suit l'heure",
       "names": {
+        "daylight": "Au fil du jour",
         "contours": "Relief",
         "dunes": "Dunes",
         "aurora": "Aurore",

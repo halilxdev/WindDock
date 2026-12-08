@@ -455,7 +455,9 @@
       "tooBig": "This picture is over 30 MB.",
       "notAPicture": "This file is not a JPEG, PNG, WebP or BMP picture.",
       "error": "Cannot change the wallpaper: {{error}}",
+      "living": "Follows the time",
       "names": {
+        "daylight": "Daylight",
         "contours": "Contours",
         "dunes": "Dunes",
         "aurora": "Aurora",

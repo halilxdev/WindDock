@@ -1,10 +1,12 @@
 // The built-in wallpapers: the pictures dropped in `images/` (see its README) come first, then
 // the scenes drawn by code. Each one fills a canvas of any size and shape.
 import focus from "./focus.json";
+import { currentMoment, minutesOf } from "./moment";
 import type { Ctx } from "./paint";
 import { aurora } from "./scenes/aurora";
 import { bokeh } from "./scenes/bokeh";
 import { contours } from "./scenes/contours";
+import { daylight } from "./scenes/daylight";
 import { dunes } from "./scenes/dunes";
 import { glass } from "./scenes/glass";
 import { scope } from "./scenes/scope";
@@ -12,10 +14,14 @@ import { shapes } from "./scenes/shapes";
 
 export interface BuiltIn {
   id: string;
-  draw: (ctx: Ctx, width: number, height: number) => void | Promise<void>;
+  /** Follows the time of day: drawn again every quarter hour. */
+  living?: boolean;
+  /** `moment` (moment.ts) matters to a living one only. */
+  draw: (ctx: Ctx, width: number, height: number, moment: number) => void | Promise<void>;
 }
 
 const SCENES: BuiltIn[] = [
+  { id: "daylight", living: true, draw: (ctx, width, height, moment) => daylight(ctx, width, height, minutesOf(moment)) },
   { id: "contours", draw: contours },
   { id: "dunes", draw: dunes },
   { id: "aurora", draw: aurora },
@@ -78,3 +84,7 @@ const PICTURES: BuiltIn[] = [...pictures].map(([id, { wide, tall }]) => ({
 }));
 
 export const BUILT_IN: BuiltIn[] = [...PICTURES, ...SCENES.filter((scene) => !pictures.has(scene.id))];
+
+/** The moment a source shows if drawn now: 0 for a still one. */
+export const momentOf = (source: string) =>
+  BUILT_IN.some((item) => item.living && source === `builtin:${item.id}`) ? currentMoment() : 0;

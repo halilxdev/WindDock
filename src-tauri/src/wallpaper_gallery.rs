@@ -66,6 +66,9 @@ struct Applied {
     /// The size it was drawn at: another size means drawing it again.
     width: u32,
     height: u32,
+    /// For a wallpaper that follows the time of day, the moment it shows (0 for a still one).
+    #[serde(default)]
+    moment: u32,
     file: PathBuf,
 }
 
@@ -98,9 +101,11 @@ pub struct GalleryMonitor {
     pub source: Option<String>,
 }
 
-/// A picture to draw again, the monitor having changed size.
+/// A picture to draw again: the monitor changed size, or the time of day moved on.
 #[derive(Debug, Serialize)]
 pub struct Stale {
+    /// The monitor's id, as everywhere in WindDock.
+    pub id: String,
     pub source: String,
     pub width: u32,
     pub height: u32,
@@ -294,6 +299,23 @@ fn put(
     save(dir, state)
 }
 
+/// Removes a picture just written, unless a screen shows it all the same. A wallpaper that
+/// follows the time tries again every minute: nothing may pile up when Windows refuses.
+fn discard(wallpaper: &IDesktopWallpaper, file: &Path) {
+    let shown = attached(wallpaper)
+        .unwrap_or_default()
+        .iter()
+        .any(|(device, _)| {
+            picture_of(wallpaper, device)
+                .ok()
+                .flatten()
+                .is_some_and(|path| same_path(Path::new(&path), file))
+        });
+    if !shown {
+        let _ = std::fs::remove_file(file);
+    }
+}
+
 /// The file to give back: the picture they had, or our copy of it if it moved or was Windows'
 /// own cache (which our change overwrote). None for a plain colour, or if both are gone.
 fn original(before: &Before) -> Option<&Path> {
@@ -472,7 +494,13 @@ fn gallery(app: &AppHandle) -> Result<Gallery> {
     })
 }
 
-fn apply(app: &AppHandle, monitor_id: &str, source: &str, picture: &[u8]) -> Result<()> {
+fn apply(
+    app: &AppHandle,
+    monitor_id: &str,
+    source: &str,
+    moment: u32,
+    picture: &[u8],
+) -> Result<()> {
     ensure!(is_source(source), "unknown wallpaper");
     ensure!(
         extension_of(picture) == Some("jpg") && picture.len() as u64 <= MAX_BYTES,
@@ -495,14 +523,19 @@ fn apply(app: &AppHandle, monitor_id: &str, source: &str, picture: &[u8]) -> Res
         source: source.to_string(),
         width: target.width,
         height: target.height,
+        moment,
         file,
     };
     let work_dir = dir.clone();
     let state = with_wallpaper(move |wallpaper| {
-        let device = device_at(wallpaper, target.x, target.y)?
-            .context("Windows does not know this monitor")?;
-        put(wallpaper, &work_dir, &mut state, &device, applied)?;
-        Ok(state)
+        let file = applied.file.clone();
+        let done = device_at(wallpaper, target.x, target.y)
+            .and_then(|device| device.context("Windows does not know this monitor"))
+            .and_then(|device| put(wallpaper, &work_dir, &mut state, &device, applied));
+        if done.is_err() {
+            discard(wallpaper, &file);
+        }
+        done.map(|()| state)
     })?;
     tidy(&dir, &state, Some(source));
     let _ = app.emit("wallpaper-changed", ());
@@ -558,7 +591,8 @@ pub async fn wallpaper_gallery(app: AppHandle) -> Result<Gallery, String> {
 }
 
 /// The body is the picture, drawn by the page as a JPEG at the monitor's size; the headers
-/// `monitor` and `source` say where it goes and what it is.
+/// `monitor` and `source` say where it goes and what it is, and `moment` the time of day it
+/// shows, for a wallpaper that follows it.
 #[tauri::command]
 pub async fn apply_wallpaper(app: AppHandle, request: Request<'_>) -> Result<(), String> {
     let InvokeBody::Raw(picture) = request.body() else {
@@ -574,8 +608,11 @@ pub async fn apply_wallpaper(app: AppHandle, request: Request<'_>) -> Result<(),
     let (Some(monitor), Some(source)) = (header("monitor"), header("source")) else {
         return Err("the monitor or the source is missing".into());
     };
+    let moment = header("moment")
+        .and_then(|value| value.parse().ok())
+        .unwrap_or(0);
     let picture = picture.clone();
-    blocking(move || apply(&app, &monitor, &source, &picture)).await
+    blocking(move || apply(&app, &monitor, &source, moment, &picture)).await
 }
 
 #[tauri::command]
@@ -633,31 +670,82 @@ pub async fn custom_wallpaper(app: AppHandle, source: String) -> Result<String, 
     .await
 }
 
-/// What the dock of a monitor should draw again, if our picture there was made for another
-/// size (new resolution, screen turned).
+/// Whether a picture made as `applied` no longer fits: another size, or, for one that follows
+/// the time of day, another moment.
+fn outdated(applied: &Applied, width: u32, height: u32, moment: u32) -> bool {
+    (applied.width, applied.height) != (width, height)
+        || (applied.moment != 0 && applied.moment != moment)
+}
+
+/// The monitors the dock of `own` keeps up to date: its own, and, for the first dock, those
+/// that have none.
+fn looked_after<'a>(own: &str, all: &[&'a str], docked: &[&str]) -> Vec<&'a str> {
+    let first = docked.iter().min() == Some(&own);
+    all.iter()
+        .copied()
+        .filter(|id| *id == own || (first && !docked.contains(id)))
+        .collect()
+}
+
+/// The pictures the dock of a monitor should draw again, ours being outdated there. Nothing
+/// under a full-screen window (a game may change the resolution for its own time), and, for a
+/// screen without a dock, nothing while any screen is full screen.
 #[tauri::command]
-pub async fn stale_wallpaper(app: AppHandle, monitor_id: String) -> Result<Option<Stale>, String> {
+pub async fn stale_wallpapers(
+    app: AppHandle,
+    monitor_id: String,
+    moment: u32,
+) -> Result<Vec<Stale>, String> {
     blocking(move || {
         let dir = folder(&app)?;
         let state = load(&dir)?;
         if state.applied.is_empty() {
-            return Ok(None);
+            return Ok(Vec::new());
         }
-        let target = monitor(&app, &monitor_id)?;
+        let monitors = monitors::list(&app)?;
+        let label = |id: &str| format!("{}{id}", crate::bars::LABEL_PREFIX);
+        let docked: Vec<&str> = monitors
+            .iter()
+            .map(|monitor| monitor.id.as_str())
+            .filter(|id| app.get_webview_window(&label(id)).is_some())
+            .collect();
+        let full_screen = docked
+            .iter()
+            .any(|id| crate::fullscreen::is_covered(&label(id)));
+        let all: Vec<&str> = monitors.iter().map(|monitor| monitor.id.as_str()).collect();
+        let targets: Vec<MonitorInfo> = looked_after(&monitor_id, &all, &docked)
+            .into_iter()
+            .filter(|id| {
+                if docked.contains(id) {
+                    !crate::fullscreen::is_covered(&label(id))
+                } else {
+                    !full_screen
+                }
+            })
+            .filter_map(|id| monitors.iter().find(|monitor| monitor.id == id).cloned())
+            .collect();
         with_wallpaper(move |wallpaper| {
-            let Some(device) = device_at(wallpaper, target.x, target.y)? else {
-                return Ok(None);
-            };
-            let ours = picture_of(wallpaper, &device)?.is_some_and(|path| is_render(&dir, &path));
-            Ok(state
-                .applied
-                .get(&device)
-                .filter(|a| ours && (a.width, a.height) != (target.width, target.height))
-                .map(|applied| Stale {
-                    source: applied.source.clone(),
-                    width: target.width,
-                    height: target.height,
-                }))
+            let mut stale = Vec::new();
+            for target in targets {
+                let Some(device) = device_at(wallpaper, target.x, target.y)? else {
+                    continue;
+                };
+                let ours =
+                    picture_of(wallpaper, &device)?.is_some_and(|path| is_render(&dir, &path));
+                let applied = state
+                    .applied
+                    .get(&device)
+                    .filter(|a| ours && outdated(a, target.width, target.height, moment));
+                if let Some(applied) = applied {
+                    stale.push(Stale {
+                        id: target.id,
+                        source: applied.source.clone(),
+                        width: target.width,
+                        height: target.height,
+                    });
+                }
+            }
+            Ok(stale)
         })
     })
     .await
@@ -740,6 +828,7 @@ mod tests {
                 source: "builtin:dunes".into(),
                 width: 1440,
                 height: 2560,
+                moment: 0,
                 file: dir.join("render-a-1.jpg"),
             },
         );
@@ -781,6 +870,43 @@ mod tests {
         assert_eq!(bytes.len(), 58);
         assert_eq!(extension_of(&bytes), Some("bmp"));
         assert_eq!(&bytes[54..57], &[0x33, 0x66, 0x99]);
+    }
+
+    #[test]
+    fn a_picture_is_drawn_again_for_another_size_or_moment() {
+        let mut applied = Applied {
+            source: "builtin:dunes".into(),
+            width: 2560,
+            height: 1440,
+            moment: 0,
+            file: PathBuf::new(),
+        };
+        assert!(
+            !outdated(&applied, 2560, 1440, 42),
+            "still pictures ignore time"
+        );
+        assert!(outdated(&applied, 1440, 2560, 42), "the screen was turned");
+        applied.moment = 41;
+        assert!(outdated(&applied, 2560, 1440, 42));
+        assert!(!outdated(&applied, 2560, 1440, 41));
+        // A state written before there were moments is a still picture.
+        let old = r#"{"source":"builtin:dunes","width":1,"height":1,"file":"a.jpg"}"#;
+        assert_eq!(
+            serde_json::from_str::<Applied>(old).expect("read").moment,
+            0
+        );
+    }
+
+    #[test]
+    fn the_first_dock_looks_after_the_screens_without_one() {
+        let all = ["display1", "display2", "display3"];
+        let docked = ["display3", "display2"];
+        assert_eq!(
+            looked_after("display2", &all, &docked),
+            ["display1", "display2"]
+        );
+        assert_eq!(looked_after("display3", &all, &docked), ["display3"]);
+        assert_eq!(looked_after("display1", &all, &all), ["display1"]);
     }
 
     #[test]

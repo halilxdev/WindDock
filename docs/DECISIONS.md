@@ -710,3 +710,12 @@ Les textes disaient tantôt « barre » (bar), tantôt « dock » pour la même 
 - **Registre (règle n° 2)** : WindDock n'y écrit rien lui-même ; Windows enregistre le fond choisi dans `HKCU`, comme depuis ses propres paramètres. Annulable (« Remettre », désinstallation).
 - **Limites** : un **diaporama** ou **Windows à la une** s'arrête quand on choisit un fond, et « Remettre » redonne l'image, pas le mode (à réactiver dans Windows ; la page le dit et y mène). La mise en page « Étendre » ou « Mosaïque » passe à « Remplir » le temps d'avoir un fond par écran, puis est rétablie. Un écran sans dock n'est pas redessiné après un changement de résolution (Windows recadre l'image).
 
+## 2026-12-08 : un fond d'écran qui suit l'heure
+
+- **« Au fil du jour »** (ajout « wow », pendant que le mainteneur laissait itérer) : le même paysage, dessiné par code, à la lumière du moment. C'est un fond comme les autres : il se choisit, s'enlève et se « remet » pareil.
+- **Redessiné tous les quarts d'heure** par le dock de l'écran (un contrôle par minute). Un dessin coûte quelques dizaines de millisecondes ; un seul fichier par écran est gardé, et un essai refusé par Windows ne laisse rien sur le disque.
+- **Rien sous un plein écran** (jeu, vidéo) : le fond attend sa fin.
+- **Écran sans dock** : le premier dock s'en occupe (sans quoi le fond y resterait figé) ; il attend aussi qu'aucun écran ne soit en plein écran.
+- Comme tout fond choisi dans WindDock, il reste tel quel quand l'app est fermée : il ne bouge plus jusqu'au prochain lancement.
+- À vérifier sur un vrai bureau : le fondu de Windows à chaque changement, et la liste « images récentes » des réglages de Windows (elle ne doit pas se remplir de nos dessins).
+

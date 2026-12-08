@@ -52,7 +52,7 @@ pub fn is_dragging(label: &str) -> bool {
         .unwrap_or(false)
 }
 
-const LABEL_PREFIX: &str = "bar-";
+pub(crate) const LABEL_PREFIX: &str = "bar-";
 
 /// What a bar's frontend needs to lay itself out. Mirrored by `BarContext` in `src/types.ts`.
 #[derive(Debug, Clone, Serialize)]
