@@ -64,6 +64,8 @@ export function WidgetsSection({ monitorId }: { monitorId: string }) {
         <>
           <Field label={t("settings.widgets.city")}>
             <TextInput
+              // No city yet: typing starts one right away.
+              autoFocus={!weather.place}
               value={query}
               placeholder={weather.place?.name ?? t("settings.widgets.cityPlaceholder")}
               onChange={(event) => setQuery(event.target.value)}
