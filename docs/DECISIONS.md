@@ -727,3 +727,4 @@ Les textes disaient tantôt « barre » (bar), tantôt « dock » pour la même 
 - **Fenêtres numérotées** (`widget-1`, `widget-2`…) et non nommées d'après l'écran : un dock de widgets glissé sur l'autre écran garde sa fenêtre (son verre, sa page, son minuteur en cours).
 - **Passage d'un écran à l'autre** : seulement vers un écran qui a un dock (la ligne du dock est la seule place d'un widget). Les widgets y emportent leurs réglages (ville, minuteur). Lâché sur un écran dont les widgets sont groupés, un widget rejoint leur dock.
 - **Réglages** : la page Widgets a un onglet par écran (composant commun `ui/Segmented`, aussi utilisé par Fonds d'écran).
+- **Batteries en double** (demande du mainteneur) : un écran qui affiche le widget Batteries ne les montre plus dans son dock (`BarContext.batteries_widget`). Par écran : le dock de l'autre écran, sans le widget, les garde.

@@ -59,7 +59,8 @@ function useCharges(): Charge[] | null {
       label: t("bar.system.battery", { level: percent(battery.percent) }),
       level: battery.percent,
       plugged: battery.plugged,
-      glyph: <BatteryIcon level={battery.percent} plugged={battery.plugged} />,
+      // The picture takes a share (0 to 1), as in the dock.
+      glyph: <BatteryIcon level={battery.percent / 100} plugged={battery.plugged} />,
     });
   }
   if (charges.length <= MOST) return charges;

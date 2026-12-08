@@ -13,7 +13,7 @@ use windows::Win32::Foundation::{POINT, RECT};
 use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
 use windows::Win32::UI::WindowsAndMessaging::GetCursorPos;
 
-use crate::config::{BarElement, BarPosition, Config, PinnedApp, WindowsScope};
+use crate::config::{BarElement, BarPosition, Config, PinnedApp, WidgetKind, WindowsScope};
 use crate::monitors::{self, MonitorInfo, Orientation};
 use crate::{appbar, dock_target, fullscreen, theme, widgets};
 
@@ -73,6 +73,8 @@ pub struct BarContext {
     pub auto_hide: bool,
     /// The album cover lights the glass around the media player.
     pub media_glow: bool,
+    /// The widget Batteries is on this monitor: the dock leaves the device batteries to it.
+    pub batteries_widget: bool,
 }
 
 /// Latest context and target rectangle (physical pixels) of every bar, by window label.
@@ -885,6 +887,11 @@ pub fn reconcile(app: &AppHandle) -> Result<()> {
             ),
             auto_hide: settings.auto_hide,
             media_glow: settings.media_glow,
+            batteries_widget: config
+                .monitor(&monitor.id)
+                .widgets
+                .kinds(monitor.id == primary_id)
+                .contains(&WidgetKind::Batteries),
         };
         wanted.push((
             format!("{LABEL_PREFIX}{}", monitor.id),

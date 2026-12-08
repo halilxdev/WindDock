@@ -25,6 +25,8 @@ export interface BarContext {
   auto_hide: boolean;
   /** The album cover lights the glass around the media player. */
   media_glow: boolean;
+  /** The widget Batteries is on this screen: the dock leaves the device batteries to it. */
+  batteries_widget: boolean;
 }
 
 /** An app pinned to a bar (`PinnedApp` in src-tauri/src/config.rs). */

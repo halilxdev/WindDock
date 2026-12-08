@@ -35,7 +35,7 @@ function renderElement(
     case "windows":
       return <AppsList context={context} windows={windows} />;
     case "system":
-      return <SystemSection />;
+      return <SystemSection devices={!context.batteries_widget} />;
     case "media":
       return (
         <MediaSection

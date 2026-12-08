@@ -89,9 +89,9 @@ interface SystemItem {
  * The system section. Top row: the connected Bluetooth devices (coloured by battery level),
  * when there are some. Bottom row: Wi-Fi, Bluetooth, volume, and the battery of a laptop. The
  * rows never mix; all the icons have the same size and the same gap. With no device, only the
- * buttons remain, centred and larger.
+ * buttons remain, centred and larger. `devices` off: the widget Batteries shows them instead.
  */
-export function SystemSection() {
+export function SystemSection({ devices: withDevices = true }: { devices?: boolean }) {
   const { t } = useTranslation();
   const load = useCallback(() => invoke<BluetoothState>("bluetooth_state"), []);
   const [bluetooth, refreshBluetooth] = usePolled(load, BATTERY_POLL_MS);
@@ -121,7 +121,7 @@ export function SystemSection() {
     openPopup({ key: kind, kind, anchor_x: rect.left + rect.width / 2, width, height, payload: null });
   };
 
-  const devices: SystemItem[] = (bluetooth?.devices ?? [])
+  const devices: SystemItem[] = (withDevices ? (bluetooth?.devices ?? []) : [])
     .filter((device) => device.connected && device.battery != null)
     .map((device) => ({
       key: `device-${device.name}`,

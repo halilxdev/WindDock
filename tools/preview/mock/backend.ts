@@ -68,6 +68,8 @@ const barContext = {
   auto_hide: false,
   // `glow=0`: the album cover does not light the glass.
   media_glow: flag("glow", true),
+  // As bars.rs: the widget Batteries on this screen takes the device batteries off the dock.
+  batteries_widget: monitor === "display1" && get("widget", "1") === "1" && widgetList().includes("batteries"),
 };
 
 function popupContent() {
