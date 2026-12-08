@@ -640,3 +640,7 @@ hwnd:N`.
 
 ## 2026-12-08 : « dock » dans l'interface
 Les textes disaient tantôt « barre » (bar), tantôt « dock » pour la même chose. Ils disent « dock » ; « barre des tâches » (taskbar) reste réservé à celle de Windows. Les noms dans le code et la config (`bar-<id>`, `elements`) ne changent pas.
+
+## 2026-12-08 : la recherche trouve les pages des Paramètres Windows
+- **Pourquoi** : un remplaçant du Démarrer doit répondre à « écran », « son » ou « mise à jour » comme la recherche de Windows.
+- **Choix** : une liste fixe d'adresses `ms-settings:` (documentées par Microsoft), cherchées par le début des mots de leur nom et de mots-clés traduits, à partir de deux lettres, au plus cinq, après les applis. Ouvertes par `open_target`, déjà limitée à `ms-settings:` : aucune nouvelle commande, aucun accès au registre.

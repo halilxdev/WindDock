@@ -26,7 +26,7 @@ Pick one by looking, in the settings. Or start from any of them and make yours i
 - **"Deep graphite" glass look**: floating dock with rounded corners and soft shadow, calm at rest and alive under the mouse (icons swell as you pass, light follows the pointer, spring animations; all turned off when Windows asks for fewer animations).
 - **Open windows** grouped by app, on the dock of their monitor or on every dock; click to bring to front or minimize, preview on hover.
 - **Pinned apps**, the same on every dock: pin / unpin with a right click, reorder by drag and drop. Shift+click or middle click opens a new window.
-- **Start screen** (Windows key or Start button): keyboard search, open windows as pictures (with their tab count, close in one click), pinned and most used apps, power actions.
+- **Start screen** (Windows key or Start button): keyboard search of apps and Windows settings pages, open windows as pictures (with their tab count, close in one click), pinned and most used apps, power actions.
 - **Media player** in the dock (title, cover, play / pause, previous / next).
 - **Volume, Bluetooth and Wi-Fi**: quick popups, battery of connected Bluetooth devices.
 - **Calendar** a click away on the clock; **Task Manager** a right click away on the dock.

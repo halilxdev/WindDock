@@ -2,13 +2,11 @@ import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { isSameApp } from "../bar/apps";
-import { PinIcon, SearchIcon } from "../bar/icons";
+import { PinIcon, SearchIcon, SettingsIcon } from "../bar/icons";
 import type { PinnedApp, StartApp } from "../types";
 import { LazyIcon } from "./LazyIcon";
 import styles from "./Popup.module.css";
-
-/** Lower case, without accents ("Paramètres" -> "parametres"). */
-const fold = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+import { findSettingsPages, fold, type SettingsPage } from "./settingsSearch";
 
 /**
  * How well `app` matches `needle` (folded), lower is better, null if not at all. Like Windows
@@ -30,9 +28,10 @@ function matchRank(app: StartApp, needle: string): number | null {
 }
 
 /**
- * Search: type to filter the installed apps. On its own in a popup, or `embedded` at the top of
- * the Start screen, where the results only show once something is typed (`onQueryChange` tells
- * the Start screen when to hide its windows). With `onTogglePin`, each result can be pinned.
+ * Search: type to filter the installed apps and find pages of Windows Settings. On its own in a
+ * popup, or `embedded` at the top of the Start screen, where the results only show once something
+ * is typed (`onQueryChange` tells the Start screen when to hide its windows). With
+ * `onTogglePin`, each app found can be pinned.
  */
 export function SearchMenu({
   initialQuery,
@@ -87,6 +86,9 @@ export function SearchMenu({
       .sort((a, b) => a.rank - b.rank)
       .map((hit) => hit.app);
   }, [apps, query]);
+  // Listed after the apps; the arrows go through both.
+  const pages = useMemo(() => findSettingsPages(query, t), [query, t]);
+  const count = shown.length + pages.length;
 
   // A new search starts on the first result.
   useEffect(() => {
@@ -98,10 +100,14 @@ export function SearchMenu({
   // Keep the selected row in view while moving with the arrows.
   useEffect(() => {
     list.current?.querySelector('[data-selected]')?.scrollIntoView({ block: "nearest" });
-  }, [selected, shown]);
+  }, [selected, shown, pages]);
 
   const launch = (app: StartApp) => {
     void invoke("launch_app", { aumid: app.aumid, exe: app.exe });
+    void invoke("hide_popup");
+  };
+  const openPage = (page: SettingsPage) => {
+    void invoke("open_target", { target: page.target });
     void invoke("hide_popup");
   };
 
@@ -120,17 +126,18 @@ export function SearchMenu({
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === "Enter" && shown[selected]) launch(shown[selected]);
+            else if (event.key === "Enter" && pages[selected - shown.length]) openPage(pages[selected - shown.length]);
             else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
               event.preventDefault();
               const step = event.key === "ArrowDown" ? 1 : -1;
-              setSelected((index) => Math.min(Math.max(index + step, 0), Math.max(shown.length - 1, 0)));
+              setSelected((index) => Math.min(Math.max(index + step, 0), Math.max(count - 1, 0)));
             }
           }}
         />
       </label>
 
       <div ref={list} className={styles.list} hidden={!showList}>
-        {shown.length === 0 && apps.length > 0 && <p className={styles.note}>{t("start.empty")}</p>}
+        {count === 0 && apps.length > 0 && <p className={styles.note}>{t("start.empty")}</p>}
         {shown.map((app, index) => {
           const isPinned = pinned.some((other) => isSameApp(other, app));
           const pinLabel = isPinned ? t("menu.unpin") : t("menu.pin");
@@ -166,6 +173,23 @@ export function SearchMenu({
             </div>
           );
         })}
+        {pages.length > 0 && <p className={styles.group}>{t("start.windowsSettings")}</p>}
+        {pages.map((page, index) => (
+          <button
+            key={page.id}
+            type="button"
+            tabIndex={-1}
+            className={styles.appRow}
+            data-selected={shown.length + index === selected || undefined}
+            onMouseMove={() => setSelected(shown.length + index)}
+            onClick={() => openPage(page)}
+          >
+            <span className={styles.pageIcon}>
+              <SettingsIcon />
+            </span>
+            <span className={styles.titleText}>{page.name}</span>
+          </button>
+        ))}
       </div>
     </div>
   );

@@ -403,6 +403,29 @@ button.deviceRow:hover {
   flex: none;
 }
 
+/* Pages of Windows Settings, listed under the apps found by the search. */
+.group {
+  margin: 0;
+  padding: var(--space-sm) var(--popup-row-padding) var(--space-xs);
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.pageIcon {
+  display: grid;
+  place-items: center;
+  width: var(--popup-icon-size);
+  height: var(--popup-icon-size);
+  flex: none;
+  border-radius: var(--radius-sm);
+  background: var(--button-hover-bg);
+}
+
+.pageIcon svg {
+  width: var(--popup-glyph-size);
+  height: var(--popup-glyph-size);
+}
+
 .searchBox {
   display: flex;
   align-items: center;

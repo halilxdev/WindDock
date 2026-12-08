@@ -71,8 +71,8 @@
     "open": "Ouvert"
   },
   "start": {
-    "search": "Rechercher une application",
-    "empty": "Aucune application trouvée",
+    "search": "Rechercher une appli ou un réglage",
+    "empty": "Aucun résultat",
     "lock": "Verrouiller",
     "sleep": "Mettre en veille",
     "signout": "Fermer la session",
@@ -88,6 +88,144 @@
     "frequent": "Les plus utilisées",
     "tabs_one": "{{count}} onglet",
     "tabs_other": "{{count}} onglets"
+  },
+  "settingsPage": {
+    "display": {
+      "name": "Affichage",
+      "words": "écran moniteur résolution échelle orientation luminosité"
+    },
+    "nightlight": {
+      "name": "Éclairage nocturne",
+      "words": "lumière bleue nuit yeux"
+    },
+    "sound": {
+      "name": "Son",
+      "words": "volume haut-parleurs audio sortie entrée"
+    },
+    "notifications": {
+      "name": "Notifications",
+      "words": "alertes ne pas déranger concentration"
+    },
+    "power": {
+      "name": "Alimentation et batterie",
+      "words": "veille énergie"
+    },
+    "storage": {
+      "name": "Stockage",
+      "words": "disque espace nettoyage"
+    },
+    "multitasking": {
+      "name": "Multitâche",
+      "words": "ancrage fenêtres bureaux virtuels alt tab"
+    },
+    "clipboard": {
+      "name": "Presse-papiers",
+      "words": "copier coller historique"
+    },
+    "bluetooth": {
+      "name": "Bluetooth et appareils",
+      "words": "appairer casque manette sans fil"
+    },
+    "printers": {
+      "name": "Imprimantes et scanners",
+      "words": "imprimer numériser"
+    },
+    "mouse": {
+      "name": "Souris",
+      "words": "pointeur curseur vitesse pavé tactile"
+    },
+    "wifi": {
+      "name": "Wi-Fi",
+      "words": "wifi réseau sans fil internet"
+    },
+    "ethernet": {
+      "name": "Ethernet",
+      "words": "réseau filaire câble internet"
+    },
+    "vpn": {
+      "name": "VPN",
+      "words": "réseau privé tunnel"
+    },
+    "background": {
+      "name": "Arrière-plan",
+      "words": "fond d'écran image bureau"
+    },
+    "colors": {
+      "name": "Couleurs",
+      "words": "mode sombre clair accent"
+    },
+    "lockscreen": {
+      "name": "Écran de verrouillage",
+      "words": "image"
+    },
+    "themes": {
+      "name": "Thèmes",
+      "words": "apparence curseur sons"
+    },
+    "fonts": {
+      "name": "Polices",
+      "words": "caractères typographie"
+    },
+    "apps": {
+      "name": "Applications installées",
+      "words": "désinstaller programmes supprimer"
+    },
+    "defaultapps": {
+      "name": "Applications par défaut",
+      "words": "navigateur types de fichiers ouvrir avec"
+    },
+    "startupapps": {
+      "name": "Applications de démarrage",
+      "words": "lancement automatique"
+    },
+    "account": {
+      "name": "Vos informations",
+      "words": "compte profil photo nom"
+    },
+    "signin": {
+      "name": "Options de connexion",
+      "words": "mot de passe code pin empreinte visage hello"
+    },
+    "datetime": {
+      "name": "Date et heure",
+      "words": "horloge fuseau horaire calendrier"
+    },
+    "language": {
+      "name": "Langue et région",
+      "words": "clavier disposition traduction format"
+    },
+    "typing": {
+      "name": "Saisie",
+      "words": "clavier correction suggestions"
+    },
+    "gamemode": {
+      "name": "Mode Jeu",
+      "words": "jeux performances"
+    },
+    "textsize": {
+      "name": "Taille du texte",
+      "words": "accessibilité agrandir lisibilité"
+    },
+    "microphone": {
+      "name": "Confidentialité du microphone",
+      "words": "micro autorisations"
+    },
+    "camera": {
+      "name": "Confidentialité de la caméra",
+      "words": "webcam autorisations"
+    },
+    "update": {
+      "name": "Windows Update",
+      "words": "mises à jour mise à niveau"
+    },
+    "recovery": {
+      "name": "Récupération",
+      "words": "réinitialiser restaurer dépannage"
+    },
+    "about": {
+      "name": "Informations système",
+      "words": "caractéristiques processeur mémoire version à propos"
+    }
   },
   "configIssues": {
     "title": "Problème de configuration",

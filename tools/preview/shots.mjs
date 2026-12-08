@@ -7,6 +7,13 @@ const closeChat =
   "(() => { const page = document.querySelector('iframe').contentWindow; page.__emit('windows-changed', page.__windows.filter((item) => item.id !== 6)); })()";
 const next = "document.querySelector('iframe').contentDocument.querySelector('footer button[data-variant=primary]').click()";
 
+/** Focuses the search field (in whichever frame has it) with its text selected. */
+const SELECT_SEARCH = `(() => {
+  const field = [...document.querySelectorAll("iframe")].map((f) => f.contentDocument.querySelector("input")).find(Boolean);
+  field.focus();
+  field.select();
+})()`;
+
 export const SHOTS = [
   // The pictures of the installer, at their exact sizes (see tools/installer/to-bmp.mjs).
   { name: "installer-sidebar", page: "installer.html", query: "part=sidebar", width: 164, height: 314 },
@@ -33,6 +40,14 @@ export const SHOTS = [
   { name: "popup-forecast", query: "scene=popup&kind=forecast&lang=fr", width: 1500, height: 640 },
   { name: "popup-forecast-crystal", query: "scene=popup&kind=forecast&theme=crystal", width: 1500, height: 640 },
   { name: "popup-search", query: "scene=popup&kind=search&anchor=Start", width: 1500, height: 640 },
+  // The search also finds pages of Windows Settings (here in French: "écran").
+  {
+    name: "popup-search-settings",
+    query: "scene=popup&kind=search&anchor=Démarrer&lang=fr",
+    width: 1500,
+    height: 640,
+    steps: [{ run: SELECT_SEARCH }, { type: "ecr" }],
+  },
   { name: "popup-overflow", query: "scene=popup&kind=apps-overflow&anchor=Browser", ...popup },
   { name: "popup-issues", query: "scene=popup&kind=config-issues&issues=1&anchor=Wi-Fi", ...popup },
   { name: "popup-calendar", query: "scene=popup&kind=calendar", width: 1500, height: 640 },
@@ -48,6 +63,13 @@ export const SHOTS = [
     width: 1600,
     height: 900,
     steps: [{ run: "document.querySelector('iframe').contentDocument.querySelector('input').focus()" }, { type: "co" }],
+  },
+  {
+    name: "start-search-settings",
+    query: "scene=start&windows=1",
+    width: 1600,
+    height: 900,
+    steps: [{ run: SELECT_SEARCH }, { type: "so" }],
   },
   { name: "start-portrait", query: "scene=start&monitor=display2", width: 1080, height: 1700, dpr: 0.6 },
   { name: "settings-general", query: "scene=settings", ...settings },

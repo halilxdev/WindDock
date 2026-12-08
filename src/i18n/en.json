@@ -71,8 +71,8 @@
     "open": "Open"
   },
   "start": {
-    "search": "Search apps",
-    "empty": "No apps found",
+    "search": "Search apps and settings",
+    "empty": "No results",
     "lock": "Lock",
     "sleep": "Sleep",
     "signout": "Sign out",
@@ -88,6 +88,144 @@
     "frequent": "Most used",
     "tabs_one": "{{count}} tab",
     "tabs_other": "{{count}} tabs"
+  },
+  "settingsPage": {
+    "display": {
+      "name": "Display",
+      "words": "screen monitor resolution scale orientation brightness"
+    },
+    "nightlight": {
+      "name": "Night light",
+      "words": "blue light eyes warm"
+    },
+    "sound": {
+      "name": "Sound",
+      "words": "volume speakers audio output input"
+    },
+    "notifications": {
+      "name": "Notifications",
+      "words": "alerts do not disturb focus"
+    },
+    "power": {
+      "name": "Power & battery",
+      "words": "sleep energy"
+    },
+    "storage": {
+      "name": "Storage",
+      "words": "disk space cleanup"
+    },
+    "multitasking": {
+      "name": "Multitasking",
+      "words": "snap windows virtual desktops alt tab"
+    },
+    "clipboard": {
+      "name": "Clipboard",
+      "words": "copy paste history"
+    },
+    "bluetooth": {
+      "name": "Bluetooth & devices",
+      "words": "pair headphones controller wireless"
+    },
+    "printers": {
+      "name": "Printers & scanners",
+      "words": "print scan"
+    },
+    "mouse": {
+      "name": "Mouse",
+      "words": "pointer cursor speed touchpad"
+    },
+    "wifi": {
+      "name": "Wi-Fi",
+      "words": "wifi wireless network internet"
+    },
+    "ethernet": {
+      "name": "Ethernet",
+      "words": "wired network cable internet"
+    },
+    "vpn": {
+      "name": "VPN",
+      "words": "network private tunnel"
+    },
+    "background": {
+      "name": "Background",
+      "words": "wallpaper picture desktop"
+    },
+    "colors": {
+      "name": "Colors",
+      "words": "dark light mode accent"
+    },
+    "lockscreen": {
+      "name": "Lock screen",
+      "words": "picture"
+    },
+    "themes": {
+      "name": "Themes",
+      "words": "appearance cursor sounds"
+    },
+    "fonts": {
+      "name": "Fonts",
+      "words": "typeface text"
+    },
+    "apps": {
+      "name": "Installed apps",
+      "words": "uninstall programs remove"
+    },
+    "defaultapps": {
+      "name": "Default apps",
+      "words": "browser file types open with"
+    },
+    "startupapps": {
+      "name": "Startup apps",
+      "words": "boot autostart"
+    },
+    "account": {
+      "name": "Your info",
+      "words": "account profile picture name"
+    },
+    "signin": {
+      "name": "Sign-in options",
+      "words": "password pin fingerprint face hello"
+    },
+    "datetime": {
+      "name": "Date & time",
+      "words": "clock time zone calendar"
+    },
+    "language": {
+      "name": "Language & region",
+      "words": "keyboard layout translation format"
+    },
+    "typing": {
+      "name": "Typing",
+      "words": "keyboard autocorrect suggestions"
+    },
+    "gamemode": {
+      "name": "Game Mode",
+      "words": "games performance"
+    },
+    "textsize": {
+      "name": "Text size",
+      "words": "accessibility bigger zoom readability"
+    },
+    "microphone": {
+      "name": "Microphone privacy",
+      "words": "mic permissions"
+    },
+    "camera": {
+      "name": "Camera privacy",
+      "words": "webcam permissions"
+    },
+    "update": {
+      "name": "Windows Update",
+      "words": "updates upgrade patches"
+    },
+    "recovery": {
+      "name": "Recovery",
+      "words": "reset restore troubleshoot"
+    },
+    "about": {
+      "name": "About your PC",
+      "words": "specs processor memory version system information"
+    }
   },
   "configIssues": {
     "title": "Configuration problem",

@@ -10,6 +10,7 @@ Liste à cocher avant la v1.0. Un test coché ici se reporte dans `TASKS.md`.
 - [ ] Pop-ups : à la taille de leur contenu, centrés sur leur bouton, aucun rectangle autour, un clic au-dessus les ferme, pas d'ancien contenu à la réouverture.
 - [ ] Molette sur le volume et sur le calendrier (et pavé tactile s'il y en a un).
 - [ ] Clic sur l'horloge : calendrier.
+- [ ] Recherche du Démarrer : « écran », « son », « wifi », « mise à jour » ouvrent la bonne page des Paramètres Windows (clic et Entrée), et la fenêtre passe devant.
 - [ ] Clic droit sur une appli, Maj+clic, clic du milieu : nouvelle fenêtre (navigateur, explorateur, terminal).
 - [ ] Clic sur le widget météo : prévisions ; un glisser du widget ne les ouvre pas, un second clic les ferme.
 - [ ] Clic droit sur le fond du dock et sur le widget : le Gestionnaire des tâches et les réglages s'ouvrent ; dock caché : il reste tant que le menu est ouvert.
