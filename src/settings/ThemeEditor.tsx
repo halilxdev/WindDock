@@ -17,8 +17,8 @@ const PLAIN_OPACITY = "--bar-opacity";
 
 /** The sizes and the opacities a theme can change here (the theme file may hold any variable). */
 const NUMBERS = [
-  { key: PLAIN_OPACITY, label: "opacity", min: 0.2, max: 1, step: 0.01, unit: "" },
-  { key: GLASS_OPACITY, label: "opacity", min: 0.2, max: 1, step: 0.01, unit: "" },
+  { key: PLAIN_OPACITY, label: "opacity", min: 0, max: 1, step: 0.01, unit: "" },
+  { key: GLASS_OPACITY, label: "opacity", min: 0, max: 1, step: 0.01, unit: "" },
   { key: "--bar-radius", label: "radius", min: 0, max: 40, step: 1, unit: "px" },
   { key: "--bar-height", label: "height", min: 56, max: 140, step: 1, unit: "px" },
   { key: "--bar-height-portrait", label: "heightPortrait", min: 48, max: 120, step: 1, unit: "px" },

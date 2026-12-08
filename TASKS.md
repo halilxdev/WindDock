@@ -81,6 +81,8 @@ Décision du mainteneur (2026-12-05) : **pas de deadline, la qualité d'abord.**
   - [x] Menu Démarrer : apps épinglées et plus utilisées (fait, validé)
   - [x] Menu Démarrer : catégories : abandonné (décision du mainteneur, pas de catégories)
   - [ ] **Verre dépoli** (demande du mainteneur, 2026-12-08 : « transparent mais granuleux et flou, glassmorphism Apple ») : flou de Windows derrière le dock et le widget (`glass.rs`), grain et bords lumineux, réglable dans « créer mon thème » : mesuré avec un programme d'essai (flou réel, coins lissés, derrière WebView2), compilé, **à tester dans l'application** (Claude Code / claude-sonnet-5-5)
+  - [ ] **Thèmes « Limpide » et « Invisible »** (demande du mainteneur, 2026-12-08) : verre presque transparent à la façon de l'iPhone ; ni fond ni contour, flou à bord fondu, et pour un dock caché seulement sur le bureau : code en place, bord fondu mesuré à l'écran, **à tester** (Claude Code / claude-sonnet-5-5)
+  - [ ] **Retours sur le design** (2026-12-08) : tuile météo (et pochette) arrondie comme le dock, lueur sans bord au survol de l'heure : code en place, **à tester** (Claude Code / claude-sonnet-5-5)
   - [x] Test visuel du mainteneur : épinglage / détachement, glisser-déposer, bouton « plus » validés (2026-12-04)
 
 ## À faire
@@ -126,6 +128,8 @@ Décision du mainteneur (2026-12-05) : **pas de deadline, la qualité d'abord.**
   - Responsable : à assigner
 - [x] **Menu Démarrer plein écran** (demande du mainteneur, 2026-12-04) : écran plein écran sur le moniteur du dock, flou Windows derrière, miniatures vivantes des fenêtres ouvertes, recherche intégrée en haut, actions et alimentation en bas. Code fait, vérifié par captures sur l'écran paysage ; **à valider par le mainteneur** (écran portrait, clic sur une tuile, rendu) — **validé par le mainteneur (2026-12-04)**
   - Responsable : Claude Code / claude-opus-5-5
+- [ ] **Fonds d'écran associés, optionnels** (idée du mainteneur, 2026-12-08, **pas maintenant**) : depuis WindDock, choisir un fond d'écran fourni par le mainteneur, importer les siens, ou ne rien activer et garder ceux de l'utilisateur. À étudier le moment venu : API documentée `IDesktopWallpaper` (par écran), retour au fond d'origine à la désactivation et à la désinstallation, droits sur les images fournies, poids de l'installeur.
+  - Responsable : à assigner
 - [ ] **Organiseur intelligent d'applications multi-écrans** (idée du mainteneur, **pas maintenant**) : ranger et placer automatiquement les fenêtres selon les écrans (paysage, portrait). Rien n'est commencé et rien ne doit l'être avant la fin des étapes en cours.
   - Responsable : à assigner
 - [ ] **Zone de notification (icônes de la barre native)** : **abandonnée pour l'instant** (décision du mainteneur, 2026-12-04). La flèche qui ouvrait le panneau « icônes cachées » de Windows a été retirée : elle n'était pas fiable une fois la barre native cachée. Mesures et pistes dans `docs/DECISIONS.md`, à reprendre à l'étape 7

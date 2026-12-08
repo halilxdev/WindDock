@@ -23,7 +23,9 @@ pub const THEMES_DIR: &str = "themes";
 
 /// The themes shipped with the app, in the order of the gallery (`default`, the built-in look,
 /// comes first). Read-only: the user makes their own from them.
-const SHIPPED: [(&str, &str); 4] = [
+const SHIPPED: [(&str, &str); 6] = [
+    ("limpid", include_str!("../../src/themes/limpid.json")),
+    ("invisible", include_str!("../../src/themes/invisible.json")),
     ("crystal", include_str!("../../src/themes/crystal.json")),
     ("midnight", include_str!("../../src/themes/midnight.json")),
     ("aurora", include_str!("../../src/themes/aurora.json")),

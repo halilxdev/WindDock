@@ -23,6 +23,7 @@
     var(--bar-sheen),
     color-mix(in srgb, var(--bar-tint) calc(var(--bar-opacity) * 100%), transparent);
   box-shadow: var(--bar-inner-shadow), var(--bar-drop-shadow);
+  text-shadow: var(--bar-text-shadow);
   transform-origin: 50% 100%;
   transition:
     opacity var(--dock-duration) ease,
@@ -30,6 +31,12 @@
     --light-strength var(--light-fade) ease;
   /* At start-up the dock rises into place. */
   animation: dock-in var(--motion-slow) var(--motion-out) backwards;
+}
+
+/* Looks with little behind them keep their icons readable with a shadow (any other filter of a
+   glyph wins: no specificity). */
+:where(.bar) :where(img, svg) {
+  filter: var(--bar-glyph-shadow);
 }
 
 @keyframes dock-in {
@@ -275,7 +282,7 @@
 }
 
 .startLogo button {
-  border-radius: var(--start-plate-radius);
+  border-radius: var(--start-plate-radius, calc(var(--bar-radius) * var(--tile-radius-factor)));
   background: var(--start-plate);
   box-shadow: var(--start-plate-shadow);
   color: var(--start-plate-color);
@@ -309,21 +316,38 @@
   white-space: nowrap;
 }
 
-/* The plate under the time on hover: wider than the text without moving it. */
+/* The time and the date, a little wider than the text without moving it (the focus ring). */
 .clockFace {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   align-items: center;
   margin: 0 calc(var(--space-sm) * -1);
   padding: var(--space-xs) var(--space-sm);
   border-radius: var(--slot-radius);
-  transition:
-    background var(--motion-duration) var(--motion-spring),
-    scale var(--motion-duration) var(--motion-spring);
+  transition: scale var(--motion-duration) var(--motion-spring);
 }
 
-button.clock:hover .clockFace {
-  background: var(--button-hover-bg);
+/* On hover a light gathers behind the time: no box, no edge, only a soft glow. */
+.clockFace::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--clock-glow-spread-y) * -1) calc(var(--clock-glow-spread-x) * -1);
+  z-index: -1;
+  background: radial-gradient(
+    closest-side,
+    var(--clock-glow),
+    color-mix(in srgb, var(--clock-glow) 45%, transparent) 50%,
+    transparent
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-duration) ease;
+}
+
+button.clock:hover .clockFace::before {
+  opacity: 1;
 }
 
 button.clock:active .clockFace {
@@ -339,7 +363,8 @@ button.clock:focus-visible .clockFace {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .clockFace {
+  .clockFace,
+  .clockFace::before {
     transition: none;
   }
 }

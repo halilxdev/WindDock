@@ -18,7 +18,7 @@ const themes = Object.fromEntries(
   Object.entries(themeFiles).map(([path, file]) => [path.split("/").pop()!.replace(".json", ""), file.default.variables]),
 );
 
-const SHIPPED = ["crystal", "midnight", "aurora", "ember"];
+const SHIPPED = ["limpid", "invisible", "crystal", "midnight", "aurora", "ember"];
 /** A first start: nothing pinned, nothing open. */
 const fresh = flag("fresh", false);
 
@@ -197,6 +197,7 @@ const answers: Record<string, (args: Record<string, unknown>) => unknown> = {
   widget_context: () => ({
     kind: "weather",
     monitor_id: monitor,
+    orientation,
     place: fresh ? null : { name: "Lyon, France", latitude: 45.76, longitude: 4.84 },
     auto_hide: false,
     compact: window.parent.innerWidth < 1440,

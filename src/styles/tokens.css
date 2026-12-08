@@ -184,6 +184,15 @@
   --bar-glass-opacity: 0.56;
   /* Richer colours through the glass (1: as they are), run by the compositor on the blur. */
   --bar-glass-saturation: 1.8;
+  /* The blur itself: its strength (below 1 the sharp wallpaper shows through), its edge (a
+     width of soft fade, 0px for a crisp one), and whether a hidden dock keeps it when it comes
+     out over an app window (`off`: only over the desktop). */
+  --bar-glass-strength: 1;
+  --bar-glass-feather: 0px;
+  --bar-glass-over-apps: on;
+  /* Shadows under the glyphs and the text, for the looks with little behind them. */
+  --bar-glyph-shadow: none;
+  --bar-text-shadow: none;
   --bar-glass-grain-opacity: 0.16;
   --bar-glass-edge: inset 0 1px 0 rgb(255 255 255 / 0.17), inset 0 -1px 0 rgb(255 255 255 / 0.07),
     inset 0 0 18px rgb(255 255 255 / 0.05);
@@ -275,7 +284,11 @@
   --start-glyph-size: 21px;
   /* The Start button sits on a blue tile, the one coloured key of the dock. */
   --start-plate: linear-gradient(160deg, rgb(58 141 255), rgb(31 95 224));
-  --start-plate-radius: 15px;
+  /* The tiles on the dock (Start, weather, album cover) round with it: this share of the dock's
+     own radius, whatever sets it. A theme may still set `--start-plate-radius`,
+     `--widget-tile-radius` or `--media-cover-radius`. */
+  --tile-radius-factor: 0.65;
+  --cover-radius-factor: 0.4;
   --start-plate-shadow: 0 6px 16px -6px rgb(40 120 255 / 0.8);
   --start-plate-color: var(--white-100);
   /* Play / pause of the media player: a round blue key. */
@@ -283,6 +296,10 @@
   --media-primary-color: var(--white-100);
   --clock-time-size: 16px;
   --clock-date-size: var(--font-xs);
+  /* The light behind the time on hover, and how far it reaches past the text. */
+  --clock-glow: var(--white-24);
+  --clock-glow-spread-x: 14px;
+  --clock-glow-spread-y: 10px;
 
   /* A dock on a portrait monitor has less room: tighter values */
   --glyph-size-portrait: 22px;
@@ -298,7 +315,6 @@
   --widget-temperature-size: 22px;
   /* The weather sits on a tile coloured by the sky. */
   --widget-tile-size: 40px;
-  --widget-tile-radius: 12px;
   --widget-tile-glyph: rgb(255 242 196);
   --weather-clear: linear-gradient(160deg, rgb(74 163 255), rgb(30 95 214));
   --weather-night: linear-gradient(160deg, rgb(70 76 160), rgb(32 30 84));
@@ -390,7 +406,6 @@
   /* The media player of the dock. */
   --media-cover-size: 40px;
   --media-cover-size-portrait: 36px;
-  --media-cover-radius: var(--radius-sm);
   /* The title and artist take the room they need, between these two widths. */
   --media-text-min: 84px;
   --media-text-width: 160px;

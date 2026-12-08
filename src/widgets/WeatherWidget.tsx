@@ -46,7 +46,7 @@ export function WeatherWidget() {
   // Where the press started: the end of a drag also fires a click.
   const pressed = useRef(0);
   usePointerLight(root);
-  useGlass(root);
+  useGlass(root, context?.auto_hide);
 
   useEffect(() => {
     setWeather(null);
@@ -89,6 +89,7 @@ export function WeatherWidget() {
     <div
       ref={root}
       className={styles.widget}
+      data-orientation={context?.orientation}
       data-hidden={!visible || undefined}
       data-compact={context?.compact || undefined}
       title={place?.name}

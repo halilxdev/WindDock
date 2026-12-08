@@ -27,6 +27,12 @@
     --bar-opacity: var(--bar-glass-opacity);
     --bar-grain-opacity: var(--bar-glass-grain-opacity);
     box-shadow: var(--bar-glass-edge), var(--bar-inner-shadow), var(--bar-drop-shadow);
+  }
+}
+
+/* The blur only with a crisp edge: the page cannot soften one, and would draw a box. */
+@container style(--bar-blur: glass) and style(--bar-glass-feather: 0px) {
+  .zoom .dock {
     backdrop-filter: blur(var(--theme-preview-blur)) saturate(var(--bar-glass-saturation));
   }
 }

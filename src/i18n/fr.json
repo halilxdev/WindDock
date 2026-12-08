@@ -290,6 +290,8 @@
     "theme": "Thème",
     "themes": {
       "default": "Graphite",
+      "limpid": "Limpide",
+      "invisible": "Invisible",
       "crystal": "Cristal",
       "midnight": "Minuit",
       "aurora": "Aurore",

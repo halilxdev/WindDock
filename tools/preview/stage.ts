@@ -104,7 +104,7 @@ function token(node: HTMLIFrameElement, name: string, fallback: number) {
 }
 
 const widths = new Map<HTMLIFrameElement, number>();
-type Plate = { x: number; y: number; width: number; height: number; radius: number; opacity: number; saturation: number };
+type Plate = { x: number; y: number; width: number; height: number; radius: number; opacity: number; saturation: number; feather: number };
 const plates = new Map<HTMLIFrameElement, { plate: Plate; node: HTMLDivElement }>();
 let dock: HTMLIFrameElement | null = null;
 let widget: HTMLIFrameElement | null = null;
@@ -114,12 +114,17 @@ function drawGlass() {
   for (const [from, { plate, node }] of plates) {
     // The page sends physical pixels.
     const scale = from.contentWindow?.devicePixelRatio ?? 1;
+    // A soft edge, half in and half out, as the layers of glass.rs make it.
+    const feather = plate.feather / scale;
+    const fade = (to: string) => `linear-gradient(${to}, transparent, #000 ${feather}px, #000 calc(100% - ${feather}px), transparent)`;
     Object.assign(node.style, {
-      left: `${from.offsetLeft + plate.x / scale}px`,
-      top: `${from.offsetTop + plate.y / scale}px`,
-      width: `${plate.width / scale}px`,
-      height: `${plate.height / scale}px`,
-      borderRadius: `${plate.radius / scale}px`,
+      left: `${from.offsetLeft + plate.x / scale - feather / 2}px`,
+      top: `${from.offsetTop + plate.y / scale - feather / 2}px`,
+      width: `${plate.width / scale + feather}px`,
+      height: `${plate.height / scale + feather}px`,
+      borderRadius: `${plate.radius / scale + feather / 2}px`,
+      maskImage: feather > 0 ? `${fade("to right")}, ${fade("to bottom")}` : "none",
+      maskComposite: "intersect",
       opacity: `${plate.opacity}`,
       backdropFilter: `blur(30px) saturate(${plate.saturation})`,
       zIndex: `${Number(from.style.zIndex || 1) - 1}`,
@@ -243,6 +248,7 @@ function targets() {
   };
   const apps = dock?.contentDocument?.querySelectorAll("[data-key]").length ?? 0;
   for (let index = 0; index < apps; index++) add(`app${index}`, dock, "[data-key]", index);
+  add("clock", dock, "button[title] span span");
   add("dock", dock, "#root > div");
   add("widget", widget, "#root > div");
   return found;

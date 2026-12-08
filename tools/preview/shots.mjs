@@ -40,6 +40,14 @@ export const SHOTS = [
   { name: "dock-glass-crystal", query: "scene=desktop&wall=colour&theme=crystal", ...close },
   { name: "dock-glass-off", query: "scene=desktop&wall=colour&blur=0", ...close },
   { name: "dock-glass-portrait", query: "scene=desktop&wall=colour&monitor=display2", width: 1080, height: 520, dpr: 1.5, bottom: 170 },
+  // The looks with little behind them, on a busy wallpaper and on a calm one, both ways up.
+  ...["limpid", "invisible"].flatMap((theme) => [
+    { name: `glass-${theme}`, query: `scene=desktop&wall=colour&theme=${theme}`, ...close },
+    { name: `glass-${theme}-dusk`, query: `scene=desktop&theme=${theme}`, ...close },
+    { name: `glass-${theme}-light`, query: `scene=desktop&wall=light&theme=${theme}`, ...close },
+    { name: `glass-${theme}-portrait`, query: `scene=desktop&wall=colour&theme=${theme}&monitor=display2`, width: 1080, height: 520, dpr: 1.5, bottom: 170 },
+  ]),
+  { name: "dock-clock-hover", query: "scene=desktop", ...close, steps: [{ hover: "clock" }] },
   { name: "dock-hover", query: "scene=desktop", ...close, steps: [{ hover: "app2" }] },
   { name: "dock-portrait", query: "scene=desktop&monitor=display2", width: 1080, height: 520, dpr: 1.5, bottom: 170 },
   // Caught while an app leaves the dock.
@@ -114,7 +122,7 @@ export const SHOTS = [
   { name: "settings-monitor", query: "scene=settings&page=3", ...settings },
   { name: "settings-monitor-portrait", query: "scene=settings&page=4", ...settings },
   // Every shipped theme on the dock, a popup, the Start screen and the settings.
-  ...["crystal", "midnight", "aurora", "ember"].flatMap((theme) => [
+  ...["limpid", "invisible", "crystal", "midnight", "aurora", "ember"].flatMap((theme) => [
     { name: `theme-${theme}-dock`, query: `scene=desktop&theme=${theme}`, ...close, steps: [{ hover: "app2" }] },
     { name: `theme-${theme}-popup`, query: `scene=popup&kind=network&theme=${theme}`, ...popup },
     { name: `theme-${theme}-start`, query: `scene=start&windows=1&theme=${theme}`, width: 1600, height: 900 },
@@ -131,7 +139,7 @@ export const SHOTS = [
   { name: "welcome-en-3", query: "scene=welcome&theme=aurora", ...settings, steps: [{ run: next }, { run: next }] },
   // The pictures of the README (copied to docs/images/).
   { name: "readme-hero", page: "compose.html", query: "layout=hero", width: 1600, height: 840, dpr: 1.25 },
-  { name: "readme-themes", page: "compose.html", query: "layout=themes", width: 1280, height: 670, dpr: 1.25 },
+  { name: "readme-themes", page: "compose.html", query: "layout=themes", width: 1280, height: 934, dpr: 1.25 },
   // Animated: the mouse sweeps the dock, which shows the magnification wave and the light.
   {
     name: "readme-wave",

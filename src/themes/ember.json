@@ -13,7 +13,6 @@
     "--ring-glass": "linear-gradient(180deg, rgb(255 200 150 / 0.38), rgb(255 200 150 / 0.08) 45%, rgb(255 134 56 / 0.28))",
     "--bar-drop-shadow": "0 8px 18px -6px rgb(30 10 0 / 0.7)",
     "--start-plate": "linear-gradient(160deg, rgb(255 168 72), rgb(228 76 48))",
-    "--start-plate-radius": "11px",
     "--start-plate-shadow": "0 6px 16px -6px rgb(255 120 50 / 0.85)",
     "--indicator-color": "rgb(255 202 152 / 0.72)",
     "--light-rgb": "255 178 110",

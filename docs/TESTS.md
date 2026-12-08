@@ -55,6 +55,16 @@ Liste à cocher avant la v1.0. Un test coché ici se reporte dans `TASKS.md`.
 - [ ] Quitter WindDock (réglages, puis Ctrl+Alt+Maj+F12 au lancement suivant) : fermeture immédiate, sans message d'erreur.
 - [ ] Réglages (Apparence, pages d'écran) et bienvenue : les petits docks montrent le même verre.
 
+**Thèmes « Limpide » et « Invisible »** (les deux écrans)
+- [ ] Limpide : on voit presque tout le fond d'écran, flou léger et granuleux, liseré brillant ; texte et icônes lisibles sur votre fond.
+- [ ] Invisible : pas de fond ni de contour, aucun rectangle visible ; sur un fond chargé, flou doux sans bord net.
+- [ ] Invisible, dock caché, bureau vide sous le dock : il sort avec son flou.
+- [ ] Invisible, dock caché, une fenêtre sous le dock (agrandie par exemple) : il sort sans flou, widget compris.
+- [ ] Invisible, dock caché sorti : ouvrir une fenêtre depuis le dock enlève le flou ; la réduire le rend.
+- [ ] Minuit : tuiles Démarrer et météo rondes ; Braise : plus droites ; créateur de thèmes, curseur « arrondi » : les tuiles suivent.
+- [ ] Survol de l'heure : lueur douce, sans bord ni rectangle (aussi avec Cristal).
+- [ ] Écran portrait avec widget (s'il y en a un) : mêmes arrondis que le dock.
+
 **Widgets**
 - [ ] Glisser le widget : il s'aimante aux côtés du dock sans jamais se poser dessus.
 - [ ] Widget collé à gauche, dock glissé tout à gauche : le dock s'arrête quand le widget touche la marge (pareil à droite) ; widget libre près d'un bord : le dock le fait passer de l'autre côté sans le recouvrir.

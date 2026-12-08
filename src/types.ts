@@ -92,6 +92,10 @@ export interface GlassPlate {
   opacity: number;
   /** 1 leaves the colours behind as they are. */
   saturation: number;
+  /** Width of the soft edge, 0 for a crisp one. */
+  feather: number;
+  /** No blur while an app window is under the glass. */
+  desktop_only: boolean;
 }
 
 /** The battery of the computer (`BatteryState` in src-tauri/src/power.rs). */
@@ -247,6 +251,8 @@ export interface Place {
 export interface WidgetContext {
   kind: "weather";
   monitor_id: string;
+  /** The way its monitor stands: the widget takes the sizes of the dock there. */
+  orientation: Orientation;
   place: Place | null;
   /** The dock is a hidden dock: the widget appears and leaves with it (`dock-visible`). */
   auto_hide: boolean;

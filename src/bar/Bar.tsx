@@ -46,7 +46,7 @@ export function Bar() {
   const windows = useWindows();
   const barRef = useContentWidth<HTMLDivElement>();
   usePointerLight(barRef);
-  useGlass(barRef);
+  useGlass(barRef, context?.auto_hide);
   const issues = useConfigIssues();
   const [update] = useUpdateStatus();
   const visible = useDockVisible(context?.auto_hide);

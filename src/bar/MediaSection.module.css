@@ -19,7 +19,7 @@
   width: var(--media-cover-size);
   height: var(--media-cover-size);
   overflow: hidden;
-  border-radius: var(--media-cover-radius);
+  border-radius: var(--media-cover-radius, calc(var(--bar-radius) * var(--cover-radius-factor)));
   background: var(--surface-hover);
   color: var(--bar-text-muted);
 }

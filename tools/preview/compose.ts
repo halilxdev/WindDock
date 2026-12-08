@@ -55,6 +55,8 @@ async function main() {
   } else {
     const names: Record<string, [string, string]> = {
       default: ["Graphite", "Graphite"],
+      limpid: ["Clear", "Limpide"],
+      invisible: ["Invisible", "Invisible"],
       crystal: ["Crystal", "Cristal"],
       midnight: ["Midnight", "Minuit"],
       aurora: ["Aurora", "Aurore"],

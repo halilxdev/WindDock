@@ -6,8 +6,14 @@ import type { GlassPlate } from "../types";
 /** Frames without a change after which the following rests. */
 const SETTLED_FRAMES = 20;
 
+/** A number written in a theme variable of `style`, or `fallback`. */
+function number(style: CSSStyleDeclaration, name: string, fallback: number): number {
+  const value = parseFloat(style.getPropertyValue(name));
+  return Number.isFinite(value) ? value : fallback;
+}
+
 /** The glass of `element` as it is drawn right now, or `null` without blur. */
-function plateOf(element: HTMLElement): GlassPlate | null {
+function plateOf(element: HTMLElement, hiddenDock: boolean): GlassPlate | null {
   const style = getComputedStyle(element);
   if (style.getPropertyValue("--bar-blur").trim() === "none") return null;
   // With the transforms: the entrance and the hidden dock move and shrink the glass.
@@ -23,28 +29,33 @@ function plateOf(element: HTMLElement): GlassPlate | null {
     height: rect.height * scale,
     // As CSS draws it: never more than half a side.
     radius: Math.min((radius || 0) * shrink, rect.height / 2, rect.width / 2) * scale,
-    opacity: Number(style.opacity),
-    saturation: parseFloat(style.getPropertyValue("--bar-glass-saturation")) || 1,
+    opacity: Number(style.opacity) * number(style, "--bar-glass-strength", 1),
+    saturation: number(style, "--bar-glass-saturation", 1),
+    feather: number(style, "--bar-glass-feather", 0) * shrink * scale,
+    desktop_only: hiddenDock && style.getPropertyValue("--bar-glass-over-apps").trim() === "off",
   };
 }
 
 /**
  * Keeps Windows' blur behind the element (see `glass.rs`), following it frame by frame while it
  * moves or fades. The element carries `data-glass` while the blur is on, for a lighter tint; a
- * theme with `--bar-blur: none` has none.
+ * theme with `--bar-blur: none` has none, and one with `--bar-glass-over-apps: off` has none
+ * while a hidden dock (`hiddenDock`) is out over an app window.
  */
-export function useGlass(ref: RefObject<HTMLElement | null>) {
+export function useGlass(ref: RefObject<HTMLElement | null>, hiddenDock = false) {
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
     let frame = 0;
     let still = 0;
     let sent = "";
+    let desktopOnly = false;
     const send = () => {
-      const plate = plateOf(element);
+      const plate = plateOf(element, hiddenDock);
       const key = JSON.stringify(plate);
       if (key === sent) return false;
       sent = key;
+      desktopOnly = plate?.desktop_only ?? false;
       void invoke<boolean>("set_glass", { plate })
         .then((on) => element.toggleAttribute("data-glass", on))
         .catch(() => element.removeAttribute("data-glass"));
@@ -89,6 +100,12 @@ export function useGlass(ref: RefObject<HTMLElement | null>) {
       sent = "";
       wake();
     });
+    // A window opened or came forward under it: ask again whether the desktop is still there.
+    const windows = listen("windows-changed", () => {
+      if (!desktopOnly) return;
+      sent = "";
+      wake();
+    });
     wake();
     return () => {
       cancelAnimationFrame(frame);
@@ -98,6 +115,7 @@ export function useGlass(ref: RefObject<HTMLElement | null>) {
       window.removeEventListener("resize", wake);
       scale?.removeEventListener("change", rescaled);
       void unlisten.then((off) => off());
+      void windows.then((off) => off());
     };
-  }, [ref]);
+  }, [ref, hiddenDock]);
 }

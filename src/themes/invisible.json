@@ -1,0 +1,23 @@
+{
+  "variables": {
+    "--bar-opacity": "0",
+    "--bar-glass-opacity": "0",
+    "--bar-glass-feather": "18px",
+    "--bar-glass-over-apps": "off",
+    "--bar-glass-saturation": "1",
+    "--bar-grain-opacity": "0",
+    "--bar-glass-grain-opacity": "0",
+    "--bar-sheen": "linear-gradient(transparent, transparent)",
+    "--bar-ring": "linear-gradient(transparent, transparent)",
+    "--bar-glass-edge": "0 0 #0000",
+    "--bar-inner-shadow": "0 0 #0000",
+    "--bar-drop-shadow": "0 0 #0000",
+    "--light-rim-alpha": "0",
+    "--separator-color": "transparent",
+    "--separator-hover-color": "rgb(255 255 255 / 0.5)",
+    "--indicator-color": "rgb(255 255 255 / 0.9)",
+    "--bar-text-muted": "rgb(255 255 255 / 0.9)",
+    "--bar-text-shadow": "0 1px 4px rgb(0 0 0 / 0.7)",
+    "--bar-glyph-shadow": "drop-shadow(0 1px 3px rgb(0 0 0 / 0.6))"
+  }
+}

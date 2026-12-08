@@ -20,7 +20,7 @@ use windows::Win32::Foundation::{POINT, RECT};
 use crate::appbar;
 use crate::bars::{self, BarGeometry, Placement};
 use crate::config::{Config, Place, WeatherWidget, WidgetAnchor};
-use crate::monitors::MonitorInfo;
+use crate::monitors::{MonitorInfo, Orientation};
 
 const PREFIX: &str = "widget-weather-";
 /// Free space kept between a widget and the sides of its monitor, in logical pixels.
@@ -49,6 +49,8 @@ const DRAG_FRAME_MS: u64 = 8;
 pub struct WidgetContext {
     pub kind: &'static str,
     pub monitor_id: String,
+    /// The way the monitor stands: the widget takes the sizes of the dock there.
+    pub orientation: Orientation,
     /// The city of the weather widget, `None` until the user picks one.
     pub place: Option<Place>,
     /// The dock of the monitor is a hidden dock: the widget appears and leaves with it, with
@@ -419,6 +421,7 @@ pub fn reconcile(app: &AppHandle, config: &Config, primary: Option<&MonitorInfo>
     let context = WidgetContext {
         kind: "weather",
         monitor_id: monitor.id.clone(),
+        orientation: monitor.orientation,
         place: weather.place.clone(),
         auto_hide: config.monitor_for(&monitor.id, &monitor.id).auto_hide,
         compact: f64::from(monitor.width) / monitor.scale_factor < COMPACT_BELOW_LOGICAL,

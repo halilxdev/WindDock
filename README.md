@@ -14,9 +14,9 @@ A Windows 11 taskbar replacement: an Apple-style glass dock, **one dock per moni
 
 ![The mouse sweeps the dock: the icons swell as it passes and the glass catches the light](docs/images/wave.png)
 
-## Five themes, or your own
+## Seven themes, or your own
 
-![The dock in its five built-in themes: Graphite, Crystal, Midnight, Aurora and Ember](docs/images/themes.png)
+![The dock in its seven built-in themes: Graphite, Clear, Invisible, Crystal, Midnight, Aurora and Ember](docs/images/themes.png)
 
 Pick one by looking, in the settings. Or start from any of them and make yours in the theme editor, then export it to share.
 
@@ -37,7 +37,7 @@ Pick one by looking, in the settings. Or start from any of them and make yours i
 - **Hidden dock** (per monitor): it only shows up when the mouse touches the bottom of the screen. The dock also steps aside for full-screen apps (video, games).
 - **Movable dock**: drag it horizontally, it snaps to the centre, its position is remembered per monitor.
 - **Weather widget** attached to the dock, with a six-day forecast on click (Open-Meteo data, only the chosen city is sent), compact on small screens.
-- **Settings and themes**: theme gallery with five built-in themes, theme editor, import / export, per monitor choices (dock on/off, shown elements and their order) with a preview of each screen, live reload of the configuration.
+- **Settings and themes**: theme gallery with seven built-in themes, theme editor, import / export, per monitor choices (dock on/off, shown elements and their order) with a preview of each screen, live reload of the configuration.
 - **Welcome tour** on the first start: your screens, your theme, the few gestures to know, and whether to start with Windows.
 - **Native taskbar replacement**: WindDock hides the Windows taskbar (can be turned off), with an emergency shortcut **`Ctrl+Alt+Shift+F12`** that restores it and quits the app.
 - **Report a bug** from the settings: a pre-filled GitHub issue that you review before it opens in your browser.

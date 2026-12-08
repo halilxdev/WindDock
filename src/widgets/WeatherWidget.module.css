@@ -13,6 +13,11 @@
   cursor: grabbing;
 }
 
+/* The same room around the tile as on a landscape dock, from the portrait height. */
+.widget[data-orientation="portrait"] {
+  --widget-padding: calc((var(--bar-height-portrait) - var(--widget-tile-size)) / 2);
+}
+
 /* The tile behind the sky icon, coloured by the weather. */
 .tile {
   flex: none;
@@ -20,7 +25,7 @@
   place-items: center;
   width: var(--widget-tile-size);
   height: var(--widget-tile-size);
-  border-radius: var(--widget-tile-radius);
+  border-radius: var(--widget-tile-radius, calc(var(--bar-radius) * var(--tile-radius-factor)));
   background: var(--weather-cloudy);
   color: var(--widget-tile-glyph);
 }

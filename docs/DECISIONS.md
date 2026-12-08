@@ -682,3 +682,10 @@ Les textes disaient tantôt « barre » (bar), tantôt « dock » pour la même 
 - **Limites** : la force du flou est fixée par Windows. Coupé quand les « effets de transparence » de Windows sont désactivés ; absent avant Windows 11. Un thème peut le couper (`--bar-blur: none`).
 - **Dépendance** : `windows-numerics` (les vecteurs de l'API de composition), déjà présente via la crate `windows` ; nouvelles features `System`, `UI_Composition*`, `UI_ViewManagement`, `Win32_System_WinRT*`.
 - **Couleurs ravivées** (même jour) : le verre d'Apple sature ce qui est derrière ; un effet Direct2D (matrice de couleurs) s'applique au flou, décrit au compositeur par les interfaces `IGraphicsEffect` implémentées dans `glass.rs`. Mesuré : (180,110,110) devient (224,98,98), le gris ne bouge pas, en direct. Dépendance directe `windows-core` (macro `implement`), déjà présente via `windows`.
+
+## 2026-12-08 : thèmes « Limpide » et « Invisible », tuiles et heure (demandes du mainteneur)
+- **Invisible** : ni teinte, ni contour, ni ombre, seulement le flou. Pour que le flou n'ait pas de contour lui non plus, bord **fondu** : le compositeur n'adoucit pas une découpe, on empile 12 copies du flou de plus en plus petites dont les opacités se cumulent en courbe douce (`glass.rs`). Mesuré à l'écran : la couverture suit le calcul à 0,02 près. Couleurs non ravivées dans ce thème (sinon un rectangle apparaît sur un fond uni).
+- **Dock caché + Invisible** : lecture retenue de la demande : pas de flou si une fenêtre d'application est sous le dock quand il sort, flou s'il n'y a que le bureau. Un dock toujours visible garde son flou. Réglable par thème (`--bar-glass-over-apps`).
+- **Limpide** : Windows impose le rayon de son flou ; pour un flou « léger », les copies sont à 74 % (`--bar-glass-strength`) et le fond net transparaît.
+- **Tuiles** : leur arrondi est une part de celui du dock, au lieu de valeurs fixes (la tuile météo ne suivait pas). Le widget reçoit aussi l'orientation de son écran, pour avoir les arrondis du dock portrait.
+- **Heure au survol** : lueur centrée sans bord, à la place du fond rectangulaire.

@@ -11,7 +11,9 @@ use anyhow::Result;
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State};
 use windows::Win32::Foundation::{CloseHandle, HWND, LPARAM, PROPERTYKEY, RECT, WPARAM};
-use windows::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
+use windows::Win32::Graphics::Dwm::{
+    DWMWA_CLOAKED, DWMWA_EXTENDED_FRAME_BOUNDS, DwmGetWindowAttribute,
+};
 use windows::Win32::Graphics::Gdi::{
     GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromWindow,
 };
@@ -124,6 +126,56 @@ pub fn process_id(hwnd: HWND) -> u32 {
     // SAFETY: `pid` is a writable u32.
     unsafe { GetWindowThreadProcessId(hwnd, Some(&mut pid)) };
     pid
+}
+
+/// Where `window` shows on screen: without the invisible borders Windows keeps for resizing.
+fn frame_bounds(hwnd: HWND) -> Option<RECT> {
+    let mut bounds = RECT::default();
+    // SAFETY: the attribute is a RECT and we pass a writable buffer of its size.
+    unsafe {
+        DwmGetWindowAttribute(
+            hwnd,
+            DWMWA_EXTENDED_FRAME_BOUNDS,
+            (&mut bounds as *mut RECT).cast::<c_void>(),
+            size_of::<RECT>() as u32,
+        )
+    }
+    .ok()
+    .map(|()| bounds)
+}
+
+fn intersects(a: &RECT, b: &RECT) -> bool {
+    a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+}
+
+/// Whether an app window (as the dock lists them, not minimized) shows somewhere under `area`,
+/// in physical screen pixels.
+pub fn any_window_over(area: RECT) -> bool {
+    unsafe extern "system" fn find(hwnd: HWND, lparam: LPARAM) -> BOOL {
+        // SAFETY: `lparam` is the `(RECT, bool)` of the call below, alive during it.
+        let (area, found) = unsafe { &mut *(lparam.0 as *mut (RECT, bool)) };
+        // The cheap checks first: this runs at each frame of a dock coming out.
+        // SAFETY: these calls only read properties of the handle.
+        let shown = unsafe { IsWindowVisible(hwnd).as_bool() && !IsIconic(hwnd).as_bool() };
+        if shown
+            && frame_bounds(hwnd).is_some_and(|bounds| intersects(&bounds, area))
+            && is_taskbar_window(hwnd)
+        {
+            *found = true;
+            return BOOL(0);
+        }
+        BOOL(1)
+    }
+    let mut search = (area, false);
+    // SAFETY: `find` only dereferences the pointer to `search`, which outlives the call.
+    unsafe {
+        // Fails when the callback stops it early: the answer is in `search`.
+        let _ = EnumWindows(
+            Some(find),
+            LPARAM((&mut search as *mut (RECT, bool)) as isize),
+        );
+    }
+    search.1
 }
 
 /// The taskbar rules: visible, unowned, not a tool window (unless it asks to appear),
@@ -467,4 +519,24 @@ pub fn start(app: &AppHandle) -> Result<()> {
         crate::log_error!("cannot watch windows asking for attention: {err:#}");
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_window_that_only_touches_the_area_is_not_over_it() {
+        let rect = |left, top, right, bottom| RECT {
+            left,
+            top,
+            right,
+            bottom,
+        };
+        let dock = rect(100, 1000, 900, 1070);
+        assert!(!intersects(&rect(0, 0, 1920, 1000), &dock));
+        assert!(!intersects(&rect(900, 900, 1200, 1100), &dock));
+        assert!(intersects(&rect(800, 900, 1200, 1010), &dock));
+        assert!(intersects(&rect(0, 0, 1920, 1080), &dock));
+    }
 }
