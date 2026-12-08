@@ -39,6 +39,8 @@ export const SHOTS = [
   { name: "popup-volume", query: "scene=popup&kind=volume", ...popup },
   { name: "popup-bluetooth", query: "scene=popup&kind=bluetooth", ...popup },
   { name: "popup-network", query: "scene=popup&kind=network", ...popup },
+  { name: "popup-bluetooth-off", query: "scene=popup&kind=bluetooth&radios=0", ...popup },
+  { name: "popup-network-off", query: "scene=popup&kind=network&radios=0&lang=fr", ...popup },
   { name: "popup-app-menu", query: "scene=popup&kind=app-menu", ...popup },
   { name: "popup-dock-menu", query: "scene=popup&kind=dock-menu&lang=fr&anchor=Volume", ...popup },
   { name: "popup-forecast", query: "scene=popup&kind=forecast&lang=fr", width: 1500, height: 640 },

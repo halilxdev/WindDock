@@ -23,7 +23,7 @@ export function BluetoothPanel() {
   return (
     <div className={styles.panel}>
       <div className={styles.panelTitle}>
-        <span className={styles.tile}>
+        <span className={styles.tile} data-quiet={!state?.on || undefined}>
           <BluetoothIcon />
         </span>
         <span className={styles.titleText}>{t("bluetooth.title")}</span>
@@ -61,17 +61,19 @@ export function BluetoothPanel() {
             </div>
           ))}
       </div>
-      <button
-        type="button"
-        className={styles.row}
-        onClick={() => {
-          void invoke("open_target", { target: "ms-settings:bluetooth" });
-          void invoke("hide_popup");
-        }}
-      >
-        <SettingsIcon className={styles.rowGlyph} />
-        <span className={styles.titleText}>{t("bluetooth.settings")}</span>
-      </button>
+      <div className={styles.footerRow}>
+        <button
+          type="button"
+          className={styles.row}
+          onClick={() => {
+            void invoke("open_target", { target: "ms-settings:bluetooth" });
+            void invoke("hide_popup");
+          }}
+        >
+          <SettingsIcon className={styles.rowGlyph} />
+          <span className={styles.titleText}>{t("bluetooth.settings")}</span>
+        </button>
+      </div>
     </div>
   );
 }

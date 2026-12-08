@@ -141,8 +141,9 @@ const answers: Record<string, (args: Record<string, unknown>) => unknown> = {
     can_toggle: true,
     cover: args.known === "blue-hour" ? null : demo.COVER,
   }),
-  bluetooth_state: () => bluetooth,
-  network_state: () => network,
+  // `radios=0`: Bluetooth and Wi-Fi switched off.
+  bluetooth_state: () => (flag("radios", true) ? bluetooth : { on: false, devices: [] }),
+  network_state: () => (flag("radios", true) ? network : { connection: null, wifi_on: false, networks: [] }),
   wifi_scan: () => network,
   get_volume: () => ({ level: 64, muted: false }),
   popup_request: popupContent,

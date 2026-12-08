@@ -85,17 +85,19 @@ export function VolumePanel() {
           onChange={setLevel}
         />
       </div>
-      <button
-        type="button"
-        className={styles.row}
-        onClick={() => {
-          void invoke("open_target", { target: "ms-settings:sound" });
-          void invoke("hide_popup");
-        }}
-      >
-        <SettingsIcon className={styles.rowGlyph} />
-        <span className={styles.titleText}>{t("volume.settings")}</span>
-      </button>
+      <div className={styles.footerRow}>
+        <button
+          type="button"
+          className={styles.row}
+          onClick={() => {
+            void invoke("open_target", { target: "ms-settings:sound" });
+            void invoke("hide_popup");
+          }}
+        >
+          <SettingsIcon className={styles.rowGlyph} />
+          <span className={styles.titleText}>{t("volume.settings")}</span>
+        </button>
+      </div>
     </div>
   );
 }
