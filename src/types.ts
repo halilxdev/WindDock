@@ -90,6 +90,8 @@ export interface GlassPlate {
   height: number;
   radius: number;
   opacity: number;
+  /** 1 leaves the colours behind as they are. */
+  saturation: number;
 }
 
 /** The battery of the computer (`BatteryState` in src-tauri/src/power.rs). */

@@ -182,6 +182,8 @@
      With the blur on, the tint is lighter and the grain shows more. */
   --bar-blur: glass;
   --bar-glass-opacity: 0.56;
+  /* Richer colours through the glass (1: as they are), run by the compositor on the blur. */
+  --bar-glass-saturation: 1.8;
   --bar-glass-grain-opacity: 0.16;
   --bar-glass-edge: inset 0 1px 0 rgb(255 255 255 / 0.17), inset 0 -1px 0 rgb(255 255 255 / 0.07),
     inset 0 0 18px rgb(255 255 255 / 0.05);

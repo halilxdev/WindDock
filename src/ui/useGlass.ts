@@ -24,6 +24,7 @@ function plateOf(element: HTMLElement): GlassPlate | null {
     // As CSS draws it: never more than half a side.
     radius: Math.min((radius || 0) * shrink, rect.height / 2, rect.width / 2) * scale,
     opacity: Number(style.opacity),
+    saturation: parseFloat(style.getPropertyValue("--bar-glass-saturation")) || 1,
   };
 }
 

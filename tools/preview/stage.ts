@@ -104,7 +104,7 @@ function token(node: HTMLIFrameElement, name: string, fallback: number) {
 }
 
 const widths = new Map<HTMLIFrameElement, number>();
-type Plate = { x: number; y: number; width: number; height: number; radius: number; opacity: number };
+type Plate = { x: number; y: number; width: number; height: number; radius: number; opacity: number; saturation: number };
 const plates = new Map<HTMLIFrameElement, { plate: Plate; node: HTMLDivElement }>();
 let dock: HTMLIFrameElement | null = null;
 let widget: HTMLIFrameElement | null = null;
@@ -121,6 +121,7 @@ function drawGlass() {
       height: `${plate.height / scale}px`,
       borderRadius: `${plate.radius / scale}px`,
       opacity: `${plate.opacity}`,
+      backdropFilter: `blur(30px) saturate(${plate.saturation})`,
       zIndex: `${Number(from.style.zIndex || 1) - 1}`,
     });
   }
@@ -163,7 +164,7 @@ let preview: HTMLIFrameElement | null = null;
       plates.delete(from);
       return;
     }
-    const node = drawn?.node ?? element("div", { position: "absolute", backdropFilter: "blur(30px)", pointerEvents: "none" });
+    const node = drawn?.node ?? element("div", { position: "absolute", pointerEvents: "none" });
     plates.set(from, { plate, node });
     drawGlass();
   },
