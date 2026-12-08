@@ -737,3 +737,9 @@ Les textes disaient tantôt « barre » (bar), tantôt « dock » pour la même 
 - **Disque** : seulement les disques fixes (un disque réseau ou amovible peut bloquer la lecture), relu toutes les 30 s. La santé ou la température d'un SSD demandent des droits administrateur : hors de portée (règle n° 2). Pareil pour la température du processeur.
 - **Réseau** : `GetIfTable2`, cartes physiques en service seulement (les filtres que Windows empile dessus compteraient deux fois les mêmes octets). L'anneau compare le débit à la vitesse de la liaison.
 - **Dépendances** : aucune crate ajoutée ; trois features de la crate `windows` déjà utilisée : `Win32_System_Performance` (PDH), `Win32_NetworkManagement_IpHelper` et `Win32_NetworkManagement_Ndis` (table des cartes réseau).
+
+## 2026-12-08 : plein écran depuis un navigateur agrandi (bug signalé par le mainteneur)
+
+- **Symptôme** : le dock (non caché) restait par-dessus une vidéo YouTube ou X en plein écran.
+- **Cause** : `fullscreen.rs` ignorait toute fenêtre « agrandie », en supposant que les navigateurs la restaurent avant le plein écran. C'est faux : Chrome, Edge et Firefox gardent l'état agrandi et retirent seulement la barre de titre et le cadre.
+- **Correction** : une fenêtre agrandie **avec** sa barre de titre (navigateur qui remplit l'écran, dock caché) n'est toujours pas du plein écran ; **sans** barre de titre, elle l'est. Couvert par deux tests.

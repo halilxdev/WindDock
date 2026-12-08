@@ -11,8 +11,8 @@ use tauri::{AppHandle, Manager};
 use windows::Win32::Foundation::{HWND, RECT};
 use windows::Win32::System::Threading::GetCurrentProcessId;
 use windows::Win32::UI::WindowsAndMessaging::{
-    GetClassNameW, GetForegroundWindow, GetWindowRect, GetWindowThreadProcessId, IsIconic,
-    IsWindowVisible, IsZoomed,
+    GWL_STYLE, GetClassNameW, GetForegroundWindow, GetWindowLongPtrW, GetWindowRect,
+    GetWindowThreadProcessId, IsIconic, IsWindowVisible, IsZoomed, WS_CAPTION,
 };
 
 use crate::{appbar, bars, popups};
@@ -68,17 +68,24 @@ fn foreground() -> Option<(RECT, bool)> {
         if SHELL_CLASSES.contains(&class.as_str()) {
             return None;
         }
-        // A maximised window (a browser filling the screen) is not full screen: with the native
-        // taskbar and the dock hidden it covers the whole monitor too, yet the dock must still
-        // come up at the bottom edge. Real full screen (F11, a video, a game) is never
-        // "maximised": browsers restore the window before going full screen.
-        if IsZoomed(hwnd).as_bool() {
+        let zoomed = IsZoomed(hwnd).as_bool();
+        let style = GetWindowLongPtrW(hwnd, GWL_STYLE) as u32;
+        if !is_full_screen_style(zoomed, style) {
             return None;
         }
         let mut rect = RECT::default();
         GetWindowRect(hwnd, &mut rect).ok()?;
         Some((rect, false))
     }
+}
+
+/// Whether a window that covers its monitor is in full screen, from its state and its style.
+/// A maximised window with its title bar (a browser filling the screen) is not: with the native
+/// taskbar and the dock hidden it covers the whole monitor too, yet the dock must still come up
+/// at the bottom edge. A video put in full screen from a maximised browser stays "maximised"
+/// for Windows (Chrome, Edge and Firefox only take the title bar off), so the title bar decides.
+fn is_full_screen_style(zoomed: bool, style: u32) -> bool {
+    !zoomed || style & WS_CAPTION.0 != WS_CAPTION.0
 }
 
 fn covers(window: &RECT, monitor: &RECT) -> bool {
@@ -139,4 +146,26 @@ pub fn start(app: &AppHandle) {
             }
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Styles of a browser window: with its frame, and in full screen (frame taken off).
+    const FRAMED: u32 = 0x16CF_0000;
+    const FULL_SCREEN: u32 = 0x1600_0000;
+
+    #[test]
+    fn a_video_in_full_screen_from_a_maximised_browser_hides_the_dock() {
+        assert!(is_full_screen_style(true, FULL_SCREEN));
+        assert!(is_full_screen_style(false, FULL_SCREEN));
+        // F11 or a game from a window that was not maximised.
+        assert!(is_full_screen_style(false, FRAMED));
+    }
+
+    #[test]
+    fn a_maximised_window_with_its_title_bar_is_not_full_screen() {
+        assert!(!is_full_screen_style(true, FRAMED));
+    }
 }
