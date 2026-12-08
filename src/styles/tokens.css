@@ -493,6 +493,9 @@
   --welcome-bezel: 6px;
   --welcome-bezel-color: rgb(8 9 12);
   --welcome-tile-size: 36px;
+  /* The theme cards of the welcome: small enough for all of them. */
+  --welcome-theme-height: 54px;
+  --welcome-theme-zoom: 0.38;
   --welcome-button-width: 130px;
   --welcome-button-height: 36px;
 }

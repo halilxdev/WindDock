@@ -8,8 +8,15 @@
   display: contents;
 }
 
+/* The welcome screen: smaller cards, so that every theme shows at once. */
 .gallery[data-compact] {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-md);
+  --mini-dock-zoom: var(--welcome-theme-zoom);
+}
+
+.gallery[data-compact] .stage {
+  height: var(--welcome-theme-height);
 }
 
 /* A narrow window (the settings can shrink): one theme per row. */

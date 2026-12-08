@@ -54,7 +54,7 @@ export function ThemeGallery({
   readOnly: string[];
   selected: string;
   onSelect: (name: string) => void;
-  /** Without it (welcome screen), no "create" card, and three themes per row. */
+  /** Without it (welcome screen), no "create" card, and four small themes per row. */
   onCreate?: () => void;
 }) {
   const { t } = useTranslation();

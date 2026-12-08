@@ -25,6 +25,7 @@ Branche `design/graphite-vivant`, à voir sur les **deux écrans** :
 - **Dock glissé vers un widget** (retour du 2026-12-08, corrigé) : le dock s'arrête quand le widget collé touche la marge ; un widget libre au bord passe de l'autre côté.
 - **Verre dépoli** (demande du 2026-12-08) : flou derrière le dock et le widget, sur les deux écrans : coins propres (pas de carré ni d'escalier), flou qui suit l'entrée, le dock caché, le glissement ; thème Cristal ; interrupteur « Verre dépoli » dans « créer mon thème » ; effets de transparence de Windows coupés : le dock redevient opaque.
 - **Thèmes osés** (2026-12-08) : Néon, Holographique (l'irisation suit la souris), Brut, Phosphore (icônes ambrées, en couleur au survol) : les deux écrans, un pop-up, le Démarrer, les réglages.
+- **Visite de bienvenue** : les onze thèmes en quatre colonnes, tous visibles sans défiler.
 - **Widgets Système et Minuteur** (2026-12-08, à activer dans Réglages > Widgets) : chiffres comparés au Gestionnaire des tâches ; clic = Gestionnaire des tâches ; minuteur : clic, pause, remise à zéro, molette, son à la fin ; la barre de widgets se glisse et s'aimante comme avant, et le dock lui laisse la place.
 - **Halo de la pochette** (2026-12-08) : pendant la lecture, lueur aux couleurs de l'album derrière le lecteur ; elle s'éteint en pause ; rien avec Invisible et Brut.
 - **Thèmes « Limpide » et « Invisible »** (2026-12-08) : les deux écrans ; Invisible avec un dock caché : sorti sur le bureau (flou), puis sur une fenêtre (pas de flou).
