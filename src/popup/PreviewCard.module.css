@@ -12,6 +12,13 @@
   transition: filter var(--motion-duration) ease;
 }
 
+/* A window that asks for attention: framed like its app on the dock. An outline, drawn over the
+   glass; `.holder >` outweighs the tiles' own rules. */
+.holder > .card[data-attention] {
+  outline: var(--attention-ring) solid var(--attention-color);
+  outline-offset: calc(-1 * var(--attention-ring));
+}
+
 /* The holder of a card and its close button: the card stays lit while the mouse is on either. */
 .holder:hover > .card {
   filter: brightness(1.15);

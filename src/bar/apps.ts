@@ -5,6 +5,8 @@ import type { PinnedApp, PopupRequest, WindowInfo } from "../types";
 import { byOrder } from "./order";
 
 /** One button of the apps section: an app, pinned and/or running. */
+export const needsAttention = (entry: AppEntry) => entry.windows.some((window) => window.attention);
+
 export interface AppEntry {
   /** Stable identity: the executable path, or the AppUserModelID for Store apps. */
   key: string;
@@ -100,6 +102,12 @@ export function buildApps(windows: WindowInfo[], pinned: PinnedApp[], order: str
 export function clickApp(entry: Pick<AppEntry, "aumid" | "exe" | "windows">) {
   if (entry.windows.length === 0) {
     void invoke("launch_app", { aumid: entry.aumid, exe: entry.exe });
+    return;
+  }
+  // A window that asks for attention is the one wanted.
+  const calling = entry.windows.find((window) => window.attention);
+  if (calling) {
+    void invoke("activate_window", { id: calling.id, toggle: false });
     return;
   }
   const active = entry.windows.findIndex((window) => window.active);

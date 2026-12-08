@@ -176,6 +176,7 @@ function WindowTile({
         data-tile
         data-solid={info.minimized || undefined}
         data-active={info.active || undefined}
+        data-attention={info.attention || undefined}
         title={info.title}
         onClick={() => {
           void invoke("activate_window", { id: info.id, toggle: false }).finally(close);

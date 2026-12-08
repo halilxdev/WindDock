@@ -31,6 +31,7 @@ function Tile({ window: info }: { window: WindowInfo }) {
         className={cx(card.card, styles.tile)}
         data-active={info.active || undefined}
         data-solid={info.minimized || undefined}
+        data-attention={info.attention || undefined}
         title={info.title}
         onClick={() => {
           void invoke("activate_window", { id: info.id, toggle: false }).finally(hide);

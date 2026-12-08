@@ -209,6 +209,13 @@
   --indicator-dot: 4px;
   --indicator-height: 3px;
   --indicator-offset: 2px;
+
+  /* A window asking for attention (see `AppsList`, `PreviewCard`). */
+  --attention-color: var(--orange);
+  --attention-fill: color-mix(in srgb, var(--attention-color) 26%, transparent);
+  --attention-ring: 2px;
+  --attention-dot: 8px;
+  --attention-hops: 3;
   --minimized-opacity: 0.5;
   --drag-shadow: var(--shadow-md);
   /* Hidden dock: how long it takes to appear, and how far it slides. */

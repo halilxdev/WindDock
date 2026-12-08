@@ -12,7 +12,16 @@ import {
 import { useTranslation } from "react-i18next";
 import { BarButton } from "./BarButton";
 import { MoreIcon } from "./icons";
-import { buildApps, canLaunch, clickApp, openNewWindow, openPopup, type AppEntry, type AppMenuPayload } from "./apps";
+import {
+  buildApps,
+  canLaunch,
+  clickApp,
+  needsAttention,
+  openNewWindow,
+  openPopup,
+  type AppEntry,
+  type AppMenuPayload,
+} from "./apps";
 import { useHoverPreview } from "./useHoverPreview";
 import { useIcon } from "./useIcon";
 import { useDockWave } from "./useDockWave";
@@ -149,8 +158,10 @@ function AppButton({
   onNewWindow: () => void;
   onContextMenu: (event: React.MouseEvent<HTMLButtonElement>) => void;
 }) {
+  const { t } = useTranslation();
   const icon = useIcon(entry.iconKey);
   const hover = useHoverPreview(entry.key, entry.windows.length, !dragging);
+  const attention = needsAttention(entry);
   const active = entry.windows.some((window) => window.active);
   const minimized = entry.windows.length > 0 && entry.windows.every((window) => window.minimized);
 
@@ -163,11 +174,12 @@ function AppButton({
       data-minimized={minimized}
       data-dragging={dragging || undefined}
       data-launching={launching || undefined}
+      data-attention={attention || undefined}
       style={{ "--index": index, transform: offset ? `translateX(${offset}px)` : undefined } as CSSProperties}
       data-key={entry.key}
       // A running app shows its preview instead of a tooltip, which would cover it.
       title={entry.windows.length === 0 ? entry.name : undefined}
-      aria-label={entry.name}
+      aria-label={attention ? t("bar.apps.attention", { name: entry.name }) : entry.name}
       onPointerEnter={hover.onPointerEnter}
       onPointerLeave={hover.onPointerLeave}
       onPointerDown={(event) => {
@@ -336,7 +348,7 @@ export function AppsList({ context, windows }: { context: BarContext; windows: W
         />
       ))}
       {rest.length > 0 && (
-        <BarButton label={t("bar.apps.more")} onClick={showOverflow}>
+        <BarButton label={t("bar.apps.more")} data-attention={rest.some(needsAttention) || undefined} onClick={showOverflow}>
           <MoreIcon />
         </BarButton>
       )}

@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { clickApp, type AppEntry, type OverflowPayload } from "../bar/apps";
+import { clickApp, needsAttention, type AppEntry, type OverflowPayload } from "../bar/apps";
 import { useIcon } from "../bar/useIcon";
 import styles from "./Popup.module.css";
 
@@ -13,6 +13,7 @@ function Row({ entry }: { entry: AppEntry }) {
     <button type="button" className={styles.appRow} onClick={open}>
       {icon && <img className={styles.rowIcon} src={icon} alt="" draggable={false} />}
       <span className={styles.titleText}>{entry.windows[0]?.title ?? entry.name}</span>
+      {needsAttention(entry) && <span className={styles.attentionDot} aria-hidden="true" />}
     </button>
   );
 }

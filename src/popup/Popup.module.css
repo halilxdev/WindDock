@@ -145,6 +145,15 @@
   color: var(--on-danger);
 }
 
+.attentionDot {
+  flex: none;
+  width: var(--attention-dot);
+  height: var(--attention-dot);
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--attention-color);
+}
+
 /* The selected row (keyboard or pointer): the system blue, like a Spotlight result. */
 .appRow[data-selected] {
   background: var(--accent);

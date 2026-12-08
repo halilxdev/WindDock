@@ -42,6 +42,8 @@ export interface WindowInfo {
   exe: string;
   active: boolean;
   minimized: boolean;
+  /** It asks for attention: its Windows taskbar button would be flashing. */
+  attention: boolean;
 }
 
 /** A popup request sent by a bar button (`PopupRequest` in src-tauri/src/popups.rs). */

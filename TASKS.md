@@ -32,6 +32,7 @@ Décision du mainteneur (2026-12-05) : **pas de deadline, la qualité d'abord.**
   - [x] Widget météo qui recouvrait le dock sur un petit écran (1080p à 150 %) : version compacte et place réservée par le dock : code en place, **à tester**
   - [x] Galerie de thèmes (cartes avec un mini dock dessiné par le thème) et quatre thèmes fournis (Cristal, Minuit, Aurore, Braise) : code en place, vérifié par captures, **à tester**
   - [x] Écran de bienvenue au premier démarrage (trois étapes : vos écrans, choix du thème en direct, gestes et raccourci d'urgence), à revoir depuis Réglages > Général : code en place, vérifié par captures, **à tester**
+  - [x] Appli qui réclame l'attention (clignotement de la barre de Windows, perdu une fois masquée) : case et trait orange, trois rebonds, cadre dans le Démarrer et l'aperçu, point sur « ⋯ » et sa liste ; un clic ouvre la fenêtre qui appelle : test manuel `attention` réussi et captures, **à tester**
   - [x] Dernière étape de la visite : « Lancer WindDock au démarrage de Windows » (même réglage que dans les réglages) : code en place, vérifié par captures, **à tester**
   - [x] Visuels du README (images de `docs/images/`, faites au banc d'aperçu), dont une animation du dock sous la souris : en place, **à valider**
   - [x] Pop-ups à la taille de leur contenu (fini les bandes vides), volume sans icône en double (molette), Wi-Fi sans réseaux grisés, menu des applis complété (« Nouvelle fenêtre », icônes), Maj+clic et clic du milieu : code en place, vérifié par captures, **à tester**

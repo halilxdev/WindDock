@@ -1,4 +1,5 @@
 mod appbar;
+mod attention;
 mod audio;
 mod autohide;
 mod autostart;

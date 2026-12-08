@@ -121,8 +121,13 @@ const answers: Record<string, (args: Record<string, unknown>) => unknown> = {
   theme_variables: (args) => themes[String(args.name)] ?? {},
   bar_context: () => barContext,
   // `calm=1`: nothing minimized (for the pictures of the README).
-  list_windows: () =>
-    fresh ? [] : flag("calm", false) ? demo.WINDOWS.map((item) => ({ ...item, minimized: false })) : demo.WINDOWS,
+  // `attention=1`: the terminal and a chat ask for attention.
+  list_windows: () => {
+    if (fresh) return [];
+    let windows = flag("calm", false) ? demo.WINDOWS.map((item) => ({ ...item, minimized: false })) : demo.WINDOWS;
+    if (flag("attention", false)) windows = windows.map((item) => ({ ...item, attention: item.id === 4 || item.id === 6 }));
+    return windows;
+  },
   get_icon: (args) => {
     const key = String(args.key);
     const id = Object.keys(demo.ICONS).find((name) => key.includes(`\\${name}.exe`) || key.startsWith(`demo.${name}`));

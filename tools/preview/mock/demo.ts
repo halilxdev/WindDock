@@ -78,6 +78,7 @@ const win = (id: number, app: string, title: string, monitor_id: string, state: 
   exe: exe(app),
   active: false,
   minimized: false,
+  attention: false,
   ...state,
 });
 

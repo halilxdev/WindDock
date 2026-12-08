@@ -3,7 +3,8 @@
     "clock": "Show the calendar",
     "start": "Start",
     "apps": {
-      "more": "More apps"
+      "more": "More apps",
+      "attention": "{{name}}, needs your attention"
     },
     "system": {
       "wifi": "Wi-Fi",

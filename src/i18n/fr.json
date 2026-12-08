@@ -3,7 +3,8 @@
     "clock": "Afficher le calendrier",
     "start": "Démarrer",
     "apps": {
-      "more": "Autres applications"
+      "more": "Autres applications",
+      "attention": "{{name}} demande votre attention"
     },
     "system": {
       "wifi": "Wi-Fi",

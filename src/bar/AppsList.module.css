@@ -122,6 +122,32 @@
   filter: var(--drag-shadow);
 }
 
+/* A window asks for attention (what flashes orange on the Windows taskbar): its slot lights up,
+   its mark takes the same colour and the icon hops a few times. Until the window is brought
+   forward. */
+.app[data-attention] {
+  isolation: isolate;
+}
+
+.app[data-attention]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc((100% - var(--button-size)) / 2) 0;
+  border-radius: var(--slot-radius);
+  background: var(--attention-fill);
+}
+
+.app[data-attention]::after {
+  width: var(--indicator-width);
+  background: var(--attention-color);
+  opacity: 1;
+}
+
+.app[data-attention] .icon {
+  animation: hop var(--bounce-duration) var(--attention-hops);
+}
+
 /* Being launched: it hops until its window shows. */
 .app[data-launching] .icon {
   animation: hop var(--bounce-duration) infinite;
@@ -164,6 +190,10 @@
   }
   .app:active .icon {
     transform: none;
+  }
+  /* The colour alone says it. */
+  .app[data-attention] .icon {
+    animation: none;
   }
   .app[data-launching] .icon {
     animation: breathe var(--bounce-duration) ease-in-out infinite;

@@ -31,6 +31,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::{BOOL, GUID, PWSTR};
 
+use crate::attention;
 use crate::monitors::{self, MonitorInfo};
 
 /// One entry of the taskbar. Mirrored by `WindowInfo` in `src/types.ts`.
@@ -49,6 +50,8 @@ pub struct WindowInfo {
     pub exe: String,
     pub active: bool,
     pub minimized: bool,
+    /// The window asks for attention (its taskbar button would flash), see `attention.rs`.
+    pub attention: bool,
 }
 
 #[derive(Default)]
@@ -292,6 +295,7 @@ fn snapshot(app: &AppHandle) -> Result<Vec<WindowInfo>> {
         .lock()
         .map_err(|_| anyhow::anyhow!("keys poisoned"))?;
     keys.retain(|id, _| ids.contains(id));
+    attention::forget_answered();
 
     let list: Vec<WindowInfo> = order
         .iter()
@@ -308,6 +312,7 @@ fn snapshot(app: &AppHandle) -> Result<Vec<WindowInfo>> {
                 active: hwnd == foreground,
                 // SAFETY: IsIconic only reads the window state.
                 minimized: unsafe { IsIconic(hwnd) }.as_bool(),
+                attention: attention::is_flashing(id),
             }
         })
         .collect();
@@ -455,6 +460,11 @@ pub fn start(app: &AppHandle) -> Result<()> {
         if hook.is_invalid() {
             anyhow::bail!("SetWinEventHook failed for events {first:#x}..{last:#x}");
         }
+    }
+    // A flashing window raises no WinEvent. Without this the dock only misses that.
+    let handle = app.clone();
+    if let Err(err) = attention::watch(move || schedule_refresh(&handle)) {
+        crate::log_error!("cannot watch windows asking for attention: {err:#}");
     }
     Ok(())
 }

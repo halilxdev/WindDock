@@ -73,6 +73,18 @@
 }
 
 /* Nothing to do (e.g. no next track): shown but inert. */
+/* Something behind this button asks for attention (an app that does not fit on the dock). */
+.button[data-attention]::after {
+  content: "";
+  position: absolute;
+  top: var(--space-xs);
+  right: var(--space-xs);
+  width: var(--attention-dot);
+  height: var(--attention-dot);
+  border-radius: 50%;
+  background: var(--attention-color);
+}
+
 .button:disabled {
   opacity: 0.4;
   pointer-events: none;
