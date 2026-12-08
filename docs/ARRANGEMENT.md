@@ -1,10 +1,10 @@
-# Prochain grand projet : le rangement automatique des fenêtres
+# Prochain grand projet : le rangement intelligent des fenêtres
 
-Fixé par le mainteneur le 2026-12-08. **Rien n'est codé** : on attend ses réponses aux questions plus bas, et la fin des étapes en cours.
+Fixé par le mainteneur le 2026-12-08. **Rien n'est codé** : une partie des questions plus bas attend encore ses réponses, et les étapes en cours passent d'abord.
 
 ## L'idée
 
-Les fenêtres se placent et se dimensionnent toutes seules selon les écrans (orientation, taille). Le mainteneur en parle comme d'un rangement « boosté à l'IA » ; en réalité ce sont des **règles et des algorithmes**. Ne rien annoncer comme de l'IA qui n'en est pas (README, interface, page publique).
+Les fenêtres se placent et se dimensionnent toutes seules selon les écrans (orientation, taille). Nom retenu par le mainteneur : **« rangement intelligent »**. Ce sont des **règles et des algorithmes**, pas de l'IA : ne rien annoncer comme de l'IA (README, interface, page publique).
 
 ## Règles déjà données
 
@@ -21,11 +21,19 @@ Les fenêtres se placent et se dimensionnent toutes seules selon les écrans (or
 - WindDock connaît déjà chaque fenêtre, son appli (exécutable, AUMID) et son écran (`window_tracker.rs`).
 - Le point le moins sûr : **reconnaître un jeu**. Pistes à vérifier : dossier d'installation des lanceurs, passage en plein écran, liste que l'utilisateur complète.
 
+## Réponses du mainteneur (2026-12-08)
+
+- **Quand ranger (1)** : **sur demande**, par un bouton du dock et un raccourci clavier. Ranger au branchement d'un écran : pas encore tranché.
+- **Annuler (7)** : un bouton « remettre comme avant » après un rangement est **indispensable**.
+- **Profils (10)** : **plus tard**, pas dans la première version.
+- **Rôles d'écran (11)** : **non**. L'écran se choisit **catégorie par catégorie** (pas de « rôle » global par écran).
+- **Questions 2, 3, 4, 5, 6, 8 et 9** : **à reprendre avec le mainteneur** (il l'a demandé, ne pas les oublier) avant de coder les règles. Les propositions ci-dessous restent des propositions.
+
 ## Questions au mainteneur
 
-Répondre au plus court, par exemple « 1a, 2 : musique sur le vertical, 3b… ». La lettre **a** est la proposition par défaut.
+Répondre au plus court, par exemple « 2 : musique sur le vertical, 3b… ». La lettre **a** est la proposition par défaut. Les questions déjà tranchées sont marquées.
 
-1. **Quand ranger ?** a) sur demande (bouton du dock et raccourci clavier) ; b) à chaque ouverture d'une appli ; c) les deux, au choix. Et aussi quand on branche ou débranche un écran ?
+1. ~~**Quand ranger ?**~~ **Tranché : a)** sur demande (bouton du dock et raccourci clavier). Reste ouvert : aussi quand on branche ou débranche un écran ?
 2. **Catégories et écran de chacune**, à corriger :
 
    | Catégorie | Écran proposé |
@@ -43,9 +51,9 @@ Répondre au plus court, par exemple « 1a, 2 : musique sur le vertical, 3b… �
 4. **Plusieurs fenêtres sur le vertical** : a) empilées en parts égales (deux, puis trois) ; b) une grande, les autres en bandeau ; c) plein écran l'une sur l'autre. **Sur le paysage** : a) côte à côte ; b) une grande (2/3) et une colonne (1/3). Combien au plus avant de ne plus ranger ?
 5. **Appli inconnue** : a) laissée où elle est ; b) WindDock demande une fois sa catégorie ; c) envoyée sur l'écran principal.
 6. **Vous déplacez une fenêtre à la main** : a) WindDock n'y touche plus jusqu'à sa fermeture ; b) il la replace au prochain rangement ; c) il retient ce choix pour cette appli.
-7. **Annuler** : un bouton « remettre comme avant » après un rangement, indispensable ? a) oui ; b) non.
+7. ~~**Annuler**~~ **Tranché : a)** oui, un bouton « remettre comme avant » est indispensable.
 8. **Un seul écran**, ou pas d'écran vertical : a) rien ne se passe ; b) les règles s'appliquent côte à côte sur l'écran restant.
 9. **Un jeu s'ouvre sur le vertical** : a) le déplacer s'il est en fenêtre ; b) seulement prévenir ; c) ne rien faire.
-10. **Profils** (travail, jeu, soirée) : a) plus tard ; b) dès la première version.
-11. **Réglage** : un « rôle » par écran dans les réglages (ex. écran 2 = lecture et code), les catégories suivant les rôles : cela vous va ?
+10. ~~**Profils**~~ **Tranché : a)** plus tard.
+11. ~~**Réglage**~~ **Tranché : b)** pas de rôle par écran ; l'écran se choisit catégorie par catégorie.
 12. **Vos autres règles** « si… alors… », en vrac.
