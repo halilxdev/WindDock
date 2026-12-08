@@ -1,15 +1,18 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import type { MouseEvent, ReactElement } from "react";
-import { useCallback, useEffect } from "react";
+import type { MouseEvent, ReactElement, WheelEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { usePolled } from "../popup/usePolled";
-import type { ActiveConnection, BatteryState, BluetoothState } from "../types";
+import type { ActiveConnection, BatteryState, BluetoothState, VolumeState } from "../types";
+import { useWheelSteps } from "../ui/useWheelSteps";
+import { showLabel } from "./useHoverPreview";
 import { BarButton } from "./BarButton";
 import {
   BatteryIcon,
   BluetoothIcon,
   EthernetIcon,
+  MuteIcon,
   OfflineIcon,
   WarningIcon,
   VolumeIcon,
@@ -37,6 +40,10 @@ export function StartSection() {
 
 /** How often the battery levels of the connected Bluetooth devices are read (ms). */
 const BATTERY_POLL_MS = 30_000;
+/** How often the volume is re-read: the media keys change it without telling us (ms). */
+const VOLUME_POLL_MS = 2_000;
+/** Wheel travel for one volume point, as in the volume panel. */
+const VOLUME_WHEEL_UNIT = 50;
 /** How often the connection in use is read (ms). */
 const LINK_POLL_MS = 10_000;
 /** The time a connection takes to settle after a change (ms). */
@@ -46,11 +53,34 @@ const POWER_POLL_MS = 10_000;
 /** The level under which the computer's battery turns red, off mains power (percent). */
 const POWER_LOW = 20;
 
+/** The volume of the default device, kept up to date; null without one. */
+function useVolume() {
+  const [volume, setVolume] = useState<VolumeState | null>(null);
+  // The same state is kept, so that a read that changes nothing renders nothing.
+  const update = useCallback(
+    (next: VolumeState) =>
+      setVolume((old) => (old && old.level === next.level && old.muted === next.muted ? old : next)),
+    [],
+  );
+  useEffect(() => {
+    const read = () => invoke<VolumeState>("get_volume").then(update).catch(() => setVolume(null));
+    void read();
+    const timer = setInterval(read, VOLUME_POLL_MS);
+    const unlisten = listen<VolumeState>("volume-changed", (event) => update(event.payload));
+    return () => {
+      clearInterval(timer);
+      void unlisten.then((off) => off());
+    };
+  }, [update]);
+  return [volume, update] as const;
+}
+
 interface SystemItem {
   key: string;
   label: string;
   icon: ReactElement;
   onClick: (event: MouseEvent<HTMLElement>) => void;
+  onWheel?: (event: WheelEvent<HTMLElement>) => void;
   /** A colour from the theme (CSS variable), when the icon is not the default one. */
   color?: string;
 }
@@ -100,6 +130,25 @@ export function SystemSection() {
       onClick: panel("bluetooth", 300, 420),
       color: `var(--battery-${batteryLevel(device.battery ?? 0)}-color)`,
     }));
+  // The volume button shows the level, and the wheel turns it, as on the Windows taskbar.
+  const [volume, setVolume] = useVolume();
+  const wheel = useWheelSteps(VOLUME_WHEEL_UNIT);
+  const level = !volume || volume.muted ? 0 : volume.level;
+  const turnVolume = (event: WheelEvent<HTMLElement>) => {
+    if (!volume) return;
+    const next = Math.min(100, Math.max(0, level - wheel(event)));
+    // Unchanged at an end: turning down a muted device must not set its level to 0.
+    if (next === level) return;
+    setVolume({ level: next, muted: false });
+    void invoke("set_volume", { level: next });
+    showLabel(event.currentTarget, "volume", percent(next));
+  };
+  const sound = !volume
+    ? { label: t("bar.system.volume"), icon: <VolumeIcon /> }
+    : volume.muted || volume.level === 0
+      ? { label: t("bar.system.muted"), icon: <MuteIcon /> }
+      : { label: t("bar.system.volumeLevel", { level: percent(level) }), icon: <VolumeIcon level={level} /> };
+
   // The network button shows what the computer is connected with.
   const link = network?.link;
   const net =
@@ -119,7 +168,7 @@ export function SystemSection() {
       icon: <BluetoothIcon opacity={bluetooth?.on === false ? 0.35 : 1} />,
       onClick: panel("bluetooth", 300, 420),
     },
-    { key: "volume", label: t("bar.system.volume"), icon: <VolumeIcon />, onClick: panel("volume", 280, 200) },
+    { key: "volume", ...sound, onClick: panel("volume", 280, 200), onWheel: turnVolume },
   ];
   // Only a computer with a battery: the Windows taskbar that showed it is hidden.
   if (battery) {
@@ -138,7 +187,13 @@ export function SystemSection() {
       {rows.map((row) => (
         <div key={row[0]?.key} className={styles.systemRow}>
           {row.map((item) => (
-            <BarButton key={item.key} label={item.label} onClick={item.onClick} style={item.color ? { color: item.color } : undefined}>
+            <BarButton
+              key={item.key}
+              label={item.label}
+              onClick={item.onClick}
+              onWheel={item.onWheel}
+              style={item.color ? { color: item.color } : undefined}
+            >
               {item.icon}
             </BarButton>
           ))}

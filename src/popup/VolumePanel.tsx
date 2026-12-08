@@ -74,7 +74,7 @@ export function VolumePanel() {
           title={state.muted ? t("volume.unmute") : t("volume.mute")}
           onClick={toggleMute}
         >
-          {silent ? <MuteIcon /> : <VolumeIcon />}
+          {silent ? <MuteIcon /> : <VolumeIcon level={shown} />}
         </button>
         <Slider
           value={shown}

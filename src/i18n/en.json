@@ -10,6 +10,8 @@
       "wifi": "Wi-Fi",
       "bluetooth": "Bluetooth",
       "volume": "Volume",
+      "muted": "Sound muted",
+      "volumeLevel": "Volume: {{level}}",
       "ethernet": "Ethernet: {{name}}",
       "network": "Wi-Fi: {{name}}",
       "offline": "No internet connection",

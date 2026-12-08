@@ -32,7 +32,7 @@ Pick one by looking, in the settings. Or start from any of them and make yours i
 - **Pinned apps**, the same on every dock: pin / unpin with a right click, reorder by drag and drop. Shift+click or middle click opens a new window.
 - **Start screen** (Windows key or Start button): keyboard search of apps and Windows settings pages, open windows as pictures (with their tab count, close in one click), pinned and most used apps, power actions.
 - **Media player** in the dock (title, cover, play / pause, previous / next).
-- **Volume, Bluetooth and Wi-Fi**: quick popups, battery of connected Bluetooth devices, and of your laptop.
+- **Volume, Bluetooth and Wi-Fi**: quick popups, mouse wheel on the speaker, live icons, battery of connected Bluetooth devices, and of your laptop.
 - **Calendar** (and the notification center) a click away on the clock; **Task Manager** a right click away on the dock.
 - **Hidden dock** (per monitor): it only shows up when the mouse touches the bottom of the screen. The dock also steps aside for full-screen apps (video, games).
 - **Movable dock**: drag it horizontally, it snaps to the centre, its position is remembered per monitor.

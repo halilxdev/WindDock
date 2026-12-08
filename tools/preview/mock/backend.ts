@@ -159,7 +159,8 @@ const answers: Record<string, (args: Record<string, unknown>) => unknown> = {
     return { ...network.connection, signal: Number(get("signal", "4")) };
   },
   wifi_scan: () => network,
-  get_volume: () => ({ level: 64, muted: false }),
+  // `volume=20`, `muted=1`.
+  get_volume: () => ({ level: Number(get("volume", "64")), muted: flag("muted", false) }),
   popup_request: popupContent,
   hover_request: () =>
     (window.parent as unknown as { __hover?: unknown }).__hover ?? {

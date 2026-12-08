@@ -5,6 +5,7 @@
 
 use anyhow::{Context, Result};
 use serde::Serialize;
+use tauri::{AppHandle, Emitter};
 use windows::Win32::Media::Audio::Endpoints::IAudioEndpointVolume;
 use windows::Win32::Media::Audio::{IMMDeviceEnumerator, MMDeviceEnumerator, eConsole, eRender};
 use windows::Win32::System::Com::{CLSCTX_ALL, CoCreateInstance};
@@ -54,8 +55,15 @@ pub fn get_volume() -> Result<VolumeState, String> {
     read().map_err(|err| format!("{err:#}"))
 }
 
+/// The docks follow a change made from our own controls at once, not at their next read.
+fn announce(app: &AppHandle) {
+    if let Ok(state) = read() {
+        let _ = app.emit("volume-changed", state);
+    }
+}
+
 #[tauri::command]
-pub fn set_volume(level: u32) -> Result<(), String> {
+pub fn set_volume(app: AppHandle, level: u32) -> Result<(), String> {
     let scalar = level.min(100) as f32 / 100.0;
     let volume = endpoint().map_err(|err| format!("{err:#}"))?;
     // SAFETY: `volume` is a live COM interface; a null event context is allowed.
@@ -66,12 +74,15 @@ pub fn set_volume(level: u32) -> Result<(), String> {
         // SAFETY: same as above.
         let _ = unsafe { volume.SetMute(false, std::ptr::null()) };
     }
+    announce(&app);
     Ok(())
 }
 
 #[tauri::command]
-pub fn set_muted(muted: bool) -> Result<(), String> {
+pub fn set_muted(app: AppHandle, muted: bool) -> Result<(), String> {
     let volume = endpoint().map_err(|err| format!("{err:#}"))?;
     // SAFETY: `volume` is a live COM interface; a null event context is allowed.
-    unsafe { volume.SetMute(muted, std::ptr::null()) }.map_err(|err| err.to_string())
+    unsafe { volume.SetMute(muted, std::ptr::null()) }.map_err(|err| err.to_string())?;
+    announce(&app);
+    Ok(())
 }

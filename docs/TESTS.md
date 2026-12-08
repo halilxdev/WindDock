@@ -6,6 +6,7 @@ Liste à cocher avant la v1.0. Un test coché ici se reporte dans `TASKS.md`.
 
 **Graphite vivant (branche `design/graphite-vivant`), sur les deux écrans**
 - [ ] Dock : vague d'agrandissement, reflet, rebond au lancement, assemblage au démarrage, départ d'une appli fermée sans saccade ; tout calme avec « Effets d'animation » désactivés dans Windows.
+- [ ] Molette sur le haut-parleur du dock : le volume change, le niveau s'affiche au-dessus sans clignoter ; coupé (touche muet) : l'icône barrée en 2 s au plus ; molette vers le bas sur un son coupé : rien.
 - [ ] Icône réseau : Ethernet branché, Wi-Fi (barres selon la distance), hors ligne ; Bluetooth ou Wi-Fi coupé depuis le panneau : l'icône change aussitôt.
 - [ ] Sur un portable : la batterie suit le niveau et le câble (10 s au plus), clic : réglages d'alimentation ; sur un PC fixe, aucune icône.
 - [ ] Survol d'une appli épinglée sans fenêtre : son nom au-dessus, centré, jamais coupé (noms longs, écran portrait, dock caché) ; il disparaît en quittant l'icône ou au clic.

@@ -42,6 +42,19 @@ function labelSize(name: string): Pick<HoverRequest, "width" | "height"> {
   return { width: Math.min(width, themeNumber("--hover-label-max-width")), height: themeNumber("--hover-label-height") };
 }
 
+/** Shows `name` in the hover window, over `button`: an app without windows, the volume. */
+export function showLabel(button: Element, key: string, name: string) {
+  const rect = button.getBoundingClientRect();
+  const request: HoverRequest = {
+    key,
+    anchor_x: rect.left + rect.width / 2,
+    button_width: rect.width,
+    name,
+    ...labelSize(name),
+  };
+  void invoke("show_hover_preview", { request });
+}
+
 /**
  * Over a dock button once the pointer has rested on it: the preview of the app's windows, or its
  * name if it has none. Returns the pointer handlers of the button. The backend closes it when the
@@ -59,12 +72,13 @@ export function useHoverPreview(key: string, name: string, windowCount: number, 
     const button = event.currentTarget;
     const delay = performance.now() - lastLeft < SWITCH_WINDOW_MS ? SWITCH_DELAY_MS : OPEN_DELAY_MS;
     timer.current = globalThis.setTimeout(() => {
+      if (windowCount === 0) return showLabel(button, key, name);
       const rect = button.getBoundingClientRect();
       const request: HoverRequest = {
         key,
         anchor_x: rect.left + rect.width / 2,
         button_width: rect.width,
-        ...(windowCount === 0 ? { name, ...labelSize(name) } : previewSize(windowCount)),
+        ...previewSize(windowCount),
       };
       void invoke("show_hover_preview", { request });
     }, delay);

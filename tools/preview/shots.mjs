@@ -5,6 +5,12 @@ const settings = { width: 860, height: 800 };
 /** Closes the chat window of the demo: its icon leaves the portrait dock. */
 const closeChat =
   "(() => { const page = document.querySelector('iframe').contentWindow; page.__emit('windows-changed', page.__windows.filter((item) => item.id !== 6)); })()";
+/** Turns the wheel up by `delta` over the dock button whose name starts with `label`. */
+const wheelUp = (label, delta) => `(() => {
+  const frame = document.querySelector("iframe");
+  const button = frame.contentDocument.querySelector('[aria-label^="${label}"]');
+  button.dispatchEvent(new frame.contentWindow.WheelEvent("wheel", { deltaY: ${-delta}, bubbles: true }));
+})()`;
 const next = "document.querySelector('iframe').contentDocument.querySelector('footer button[data-variant=primary]').click()";
 
 /** Focuses the search field (in whichever frame has it) with its text selected. */
@@ -50,6 +56,10 @@ export const SHOTS = [
   { name: "dock-wired", query: "scene=desktop&wired=1&media=0&devices=0", width: 1600, height: 900, bottom: 140, dpr: 2 },
   { name: "dock-weak-wifi", query: "scene=desktop&signal=2&media=0&devices=0", width: 1600, height: 900, bottom: 140, dpr: 2 },
   { name: "dock-offline", query: "scene=desktop&radios=0&media=0&devices=0", width: 1600, height: 900, bottom: 140, dpr: 2 },
+  // Sound muted: the dock says so.
+  { name: "dock-muted", query: "scene=desktop&muted=1&media=0&devices=0", width: 1600, height: 900, bottom: 140, dpr: 2 },
+  // The wheel over the speaker: the level shows above it.
+  { name: "dock-volume-wheel", query: "scene=desktop&media=0&devices=0", width: 1600, height: 900, bottom: 190, dpr: 1.5, steps: [{ run: wheelUp("Volume", 500) }, { wait: 500 }] },
   { name: "popup-bluetooth-off", query: "scene=popup&kind=bluetooth&radios=0", ...popup },
   { name: "popup-network-off", query: "scene=popup&kind=network&radios=0&lang=fr&anchor=Pas", ...popup },
   { name: "popup-app-menu", query: "scene=popup&kind=app-menu", ...popup },

@@ -153,7 +153,8 @@ fn show(
         .lock()
         .map_err(|_| anyhow!("hover state poisoned"))?
         .as_ref()
-        .is_some_and(|content| content.key == request.key);
+        // Same label too: the volume's changes while the wheel turns.
+        .is_some_and(|content| content.key == request.key && content.name == request.name);
     if same && window.is_visible().unwrap_or(false) {
         return Ok(());
     }

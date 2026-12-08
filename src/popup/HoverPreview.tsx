@@ -79,6 +79,8 @@ export function HoverPreview() {
   const [opens, setOpens] = useState(0);
   // Changes at every open and close: a list asked before that arrives too late.
   const asked = useRef(0);
+  // The key on screen: a new label for it (the volume turning) is not a new entrance.
+  const shownKey = useRef<string | null>(null);
 
   const load = useCallback((next: string) => {
     const generation = ++asked.current;
@@ -92,7 +94,8 @@ export function HoverPreview() {
   useEffect(() => {
     const opened = (content: HoverContent) => {
       sizedFor.current = 0;
-      setOpens((count) => count + 1);
+      if (content.key !== shownKey.current) setOpens((count) => count + 1);
+      shownKey.current = content.key;
       setKey(content.key);
       setLabel(content.name);
       if (content.name === null) load(content.key);
@@ -105,6 +108,7 @@ export function HoverPreview() {
     // Closed: forget the windows, or their pictures would be taken again and again unseen.
     const closed = getCurrentWebviewWindow().listen("hover-closed", () => {
       asked.current += 1;
+      shownKey.current = null;
       setKey(null);
       setLabel(null);
       setWindows([]);

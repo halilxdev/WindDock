@@ -129,10 +129,12 @@ export const BluetoothIcon = (p: SVGProps<SVGSVGElement>) => (
   </Icon>
 );
 
-export const VolumeIcon = (p: SVGProps<SVGSVGElement>) => (
+/** `level` (0 to 100) sets the number of waves. */
+export const VolumeIcon = ({ level = 100, ...p }: SVGProps<SVGSVGElement> & { level?: number }) => (
   <Icon {...p}>
     <path d="M4 9v6h4l5 4V5L8 9H4z" />
-    <path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11" />
+    {level > 0 && <path d="M16.5 9a4 4 0 0 1 0 6" />}
+    {level >= 50 && <path d="M19 6.5a8 8 0 0 1 0 11" />}
   </Icon>
 );
 
