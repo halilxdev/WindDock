@@ -56,8 +56,9 @@ export function VolumePanel() {
     <div
       className={styles.panel}
       onWheel={(event) => {
-        const steps = wheel(event);
-        if (steps) setLevel(Math.min(100, Math.max(0, shown - steps)));
+        const next = Math.min(100, Math.max(0, shown - wheel(event)));
+        // Unchanged at an end: turning down a muted device must not set its level to 0.
+        if (next !== shown) setLevel(next);
       }}
     >
       <div className={styles.panelTitle}>
