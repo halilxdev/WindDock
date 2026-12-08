@@ -128,6 +128,11 @@
   white-space: nowrap;
 }
 
+/* In a sidebar the names go (too thin): the dot and the figure. */
+:global([data-sidebar]) .figures {
+  grid-template-columns: auto auto;
+}
+
 /* A narrow monitor: the rings alone. */
 :global([data-compact]) .figures,
 :global([data-compact]) .figure {

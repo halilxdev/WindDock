@@ -12,8 +12,8 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
     VK_MENU,
 };
 use windows::Win32::UI::Shell::{
-    ABE_BOTTOM, ABM_NEW, ABM_REMOVE, ABM_SETPOS, APPBARDATA, DefSubclassProc, SHAppBarMessage,
-    SetWindowSubclass,
+    ABE_BOTTOM, ABE_LEFT, ABE_RIGHT, ABM_NEW, ABM_REMOVE, ABM_SETPOS, APPBARDATA, DefSubclassProc,
+    SHAppBarMessage, SetWindowSubclass,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     FindWindowExW, GWL_EXSTYLE, GWL_STYLE, GetForegroundWindow, GetWindowLongPtrW, GetWindowRect,
@@ -110,6 +110,19 @@ pub fn reserve_bottom(hwnd: HWND, monitor: RECT, height: i32) -> RECT {
     // The bar must stay glued to the native taskbar anyway, so the caller places the
     // window on the rectangle we asked for.
     rc
+}
+
+/// Reserves the strip `rc` along the left (or right) edge of its monitor for a sidebar, so that
+/// maximised windows stop beside it. The shell clips a side AppBar only by other side ones: the
+/// dock's strip at the bottom does not shorten it (and the dock ignores what the shell approves
+/// for it, see `reserve_bottom`).
+pub fn reserve_side(hwnd: HWND, rc: RECT, left: bool) {
+    let mut data = APPBARDATA {
+        uEdge: if left { ABE_LEFT } else { ABE_RIGHT },
+        ..appbar_data(hwnd, rc)
+    };
+    // SAFETY: same invariants as in `register`; the shell only writes inside `data.rc`.
+    unsafe { SHAppBarMessage(ABM_SETPOS, &mut data) };
 }
 
 /// Moves and resizes the bar window onto `placement`, above everything. The window has no

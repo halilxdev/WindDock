@@ -83,6 +83,26 @@ pub enum WidgetAnchor {
     Free,
 }
 
+/// Which edge of a landscape monitor the sidebar takes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SidebarSide {
+    /// The outer edge: right, unless another monitor touches it there.
+    #[default]
+    Auto,
+    Left,
+    Right,
+}
+
+/// A thin column at the side of a landscape monitor holding its widgets, instead of the dock
+/// line. Ignored on a portrait monitor (too narrow): the widgets go back beside the dock.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SidebarConfig {
+    pub enabled: bool,
+    pub side: SidebarSide,
+}
+
 /// The weather widget of one monitor.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -197,6 +217,8 @@ pub struct WidgetsConfig {
     /// The drive whose space the widget System shows (`D:`); missing: the one of Windows.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub system_disk: Option<String>,
+    /// The widgets in a column at the side of the monitor (landscape only).
+    pub sidebar: SidebarConfig,
 }
 
 /// A figure the widget System can show. Mirrored by `SystemMeter` in `src/types.ts`.
@@ -243,11 +265,17 @@ impl Default for WidgetsConfig {
             places: BTreeMap::new(),
             system_meters: None,
             system_disk: None,
+            sidebar: SidebarConfig::default(),
         }
     }
 }
 
 impl WidgetsConfig {
+    /// Whether the widgets of a monitor standing `orientation` go in its sidebar.
+    pub fn in_sidebar(&self, orientation: Orientation) -> bool {
+        self.sidebar.enabled && orientation == Orientation::Landscape
+    }
+
     /// What the widget System shows, in order, each once, those known only, at most `MOST`.
     pub fn meters(&self) -> Vec<SystemMeter> {
         let Some(listed) = &self.system_meters else {

@@ -1,7 +1,7 @@
 // Lays the preview pages over a drawn wallpaper, where the backend would put the windows.
 //
 // URL: index.html?scene=desktop|start|popup|hover|settings|welcome&monitor=display1|display2
-//      &theme=<name>&lang=fr|en&wall=dark|light&media=0|1&windows=1&widget=0|1
+//      &theme=<name>&lang=fr|en&wall=dark|light&media=0|1&windows=1&widget=0|1&sidebar=left|right
 //      &kind=<popup>&anchor=<aria-label>&page=<settings page number>
 import { shot } from "./mock/demo";
 import { momentOf } from "../../src/wallpapers/catalog";
@@ -14,8 +14,9 @@ const scene = get("scene", "desktop");
 const monitor = get("monitor", "display1");
 const screen = document.getElementById("screen")!;
 
-/** Margins of bars.rs, popups.rs, hover_preview.rs and widgets.rs, in logical pixels. */
+/** Margins of bars.rs, popups.rs, hover_preview.rs, widgets.rs and sidebar.rs, in logical pixels. */
 const MARGIN_BOTTOM = 20;
+const MARGIN_TOP = 16;
 const POPUP_GAP = 10;
 const WIDGET_GAP = 22;
 const EDGE = 8;
@@ -125,6 +126,8 @@ const plates = new Map<HTMLIFrameElement, { plate: Plate; node: HTMLDivElement }
 let dock: HTMLIFrameElement | null = null;
 /** The widget docks, and the side of the dock each is stuck to (`sides=left,right`). */
 let widgets: { node: HTMLIFrameElement; side: "left" | "right" }[] = [];
+/** The sidebar (`sidebar=left|right`), and the height of its content. */
+let column: { node: HTMLIFrameElement; edge: "left" | "right"; height?: number } | null = null;
 
 /** Windows' blur behind a page (`glass.rs`), drawn under its frame with a CSS backdrop filter. */
 function drawGlass() {
@@ -173,6 +176,19 @@ function place() {
       height: `${height + 2 * space}px`,
     });
   show(dock, left, width);
+  // As sidebar.rs: as thick as the dock is high, centred between the top and the dock's strip.
+  if (column?.height) {
+    const thick = token(dock, "--bar-height", 72);
+    const room = top + space - MARGIN_TOP - MARGIN_BOTTOM;
+    const tall = Math.min(column.height, room);
+    const x = column.edge === "left" ? MARGIN_BOTTOM : innerWidth - MARGIN_BOTTOM - thick;
+    Object.assign(column.node.style, {
+      left: `${x - space}px`,
+      top: `${Math.round(MARGIN_BOTTOM + (room - tall) / 2 - space)}px`,
+      width: `${thick + 2 * space}px`,
+      height: `${tall + 2 * space}px`,
+    });
+  }
   let right = left + width + WIDGET_GAP;
   let leftEdge = left - WIDGET_GAP;
   for (const { node, side } of measured) {
@@ -206,6 +222,10 @@ let preview: HTMLIFrameElement | null = null;
     widths.set(node, Math.round(width));
     place();
   },
+  column(node: HTMLIFrameElement, height: number) {
+    if (column?.node === node) column.height = Math.round(height);
+    place();
+  },
   /** A hover preview asked by the dock page `from`, placed as hover_preview.rs does. */
   hover(from: HTMLIFrameElement, request: { key: string; anchor_x: number; width: number; height: number; name?: string }) {
     const bounds = from.getBoundingClientRect();
@@ -224,7 +244,15 @@ let preview: HTMLIFrameElement | null = null;
 async function addDock() {
   dock = frame({ window: "bar" }, { left: "0", top: "-400px", width: "400px", height: "104px", zIndex: "5" });
   await loaded(dock);
-  if (get("widget", monitor === "display1" ? "1" : "0") === "1") {
+  const edge = query.get("sidebar");
+  if (edge && monitor === "display1") {
+    // The page takes its width from the window: give it the dock's height from the start.
+    column = {
+      node: frame({ window: "sidebar" }, { left: "0", top: "-900px", width: "104px", height: "600px", zIndex: "5" }),
+      edge: edge === "left" ? "left" : "right",
+    };
+    await loaded(column.node);
+  } else if (get("widget", monitor === "display1" ? "1" : "0") === "1") {
     // `split=1`: one dock per widget; otherwise one for all of them.
     const kinds = get("split", "0") === "1" ? get("widgets", "weather").split(",") : [null];
     const sides = get("sides", "").split(",");
@@ -293,6 +321,7 @@ function targets() {
   add("clock", dock, "button[title] span span");
   add("dock", dock, "#root > div");
   widgets.forEach(({ node }, index) => add(index ? `widget${index}` : "widget", node, "#root > div"));
+  add("sidebar", column?.node ?? null, "#root > div");
   return found;
 }
 

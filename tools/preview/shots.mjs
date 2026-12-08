@@ -89,6 +89,12 @@ export const SHOTS = [
   { name: "widgets-batteries-all", query: "scene=desktop&widgets=weather,system,batteries,timer&battery=64&plugged=1", width: 2200, height: 520, dpr: 1, bottom: 170 },
   { name: "widgets-batteries-laptop", query: "scene=desktop&widgets=batteries,timer&battery=14&theme=holo&wall=colour", ...close },
   { name: "widgets-batteries-none", query: "scene=desktop&widgets=weather,batteries&devices=0", ...close },
+  // The widgets of the main screen in a sidebar along its edge (sidebar.rs), with every kind.
+  { name: "sidebar-right", query: "scene=desktop&sidebar=right&widgets=weather,system,batteries,timer&media=0", width: 1600, height: 900, dpr: 1 },
+  { name: "sidebar-left-meters", query: "scene=desktop&sidebar=left&widgets=system,timer&meters=processor,memory,gpu,network&media=0&devices=0", width: 1600, height: 900, dpr: 1.25 },
+  { name: "sidebar-brut", query: "scene=desktop&sidebar=right&widgets=weather,system,batteries,timer&theme=brut&wall=light&media=0", width: 1600, height: 900, dpr: 1 },
+  { name: "sidebar-crystal", query: "scene=desktop&sidebar=right&widgets=weather,system,timer&theme=crystal&wall=colour&media=0", width: 1600, height: 900, dpr: 1 },
+  { name: "sidebar-phosphor", query: "scene=desktop&sidebar=left&widgets=weather,system,batteries,timer&theme=phosphor&media=0", width: 1600, height: 900, dpr: 1 },
   ...["brut", "phosphor", "neon", "crystal"].map((theme) => (
     { name: `widgets-batteries-${theme}`, query: `scene=desktop&widgets=batteries,system&theme=${theme}&wall=colour`, ...close })),
   ...["crystal", "neon", "brut", "phosphor", "midnight", "invisible"].map((theme) => (
@@ -102,6 +108,7 @@ export const SHOTS = [
   { name: "widgets-split", query: "scene=desktop&widgets=weather,system,timer&split=1&sides=left,right,right&media=0&devices=0", width: 1900, height: 520, dpr: 1.25, bottom: 170 },
   { name: "widgets-split-laptop", query: "scene=desktop&widgets=system,batteries&split=1&media=0", width: 1366, height: 520, dpr: 1.25, bottom: 170 },
   { name: "settings-widgets-split", query: "scene=settings&page=3&widgets=weather,system,timer&split=1&lang=fr", width: 860, height: 1100 },
+  { name: "settings-widgets-sidebar", query: "scene=settings&page=3&widgets=weather,system,timer&sidebar=right&lang=fr", width: 860, height: 700 },
   { name: "widgets-portrait", query: "scene=desktop&monitor=display2&widget=1&widgets=system,timer&left=870&media=0&devices=0&elements=start,windows,clock", width: 1080, height: 520, dpr: 1.5, bottom: 170 },
   { name: "popup-volume", query: "scene=popup&kind=volume", ...popup },
   { name: "popup-bluetooth", query: "scene=popup&kind=bluetooth", ...popup },

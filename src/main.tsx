@@ -18,7 +18,7 @@ import { useUiSettings } from "./useUiSettings";
 document.addEventListener("contextmenu", (event) => event.preventDefault());
 
 // One page for every window: the settings window, the welcome of the first start, the shared
-// popup panel, the frame that marks the middle of the monitor, or a bar.
+// popup panel, the frame that marks the middle of the monitor, a widget dock or sidebar, or a bar.
 const label = getCurrentWebviewWindow().label;
 
 /** Applies the language and the theme, then shows the window's content. */
@@ -29,6 +29,8 @@ function App() {
   if (label === "dock-target") return <DockTarget />;
   if (label === "hover-preview") return <HoverPreview />;
   if (label.startsWith("widget-")) return <WidgetPanel />;
+  // Before the bar: any other label shows a dock.
+  if (label.startsWith("sidebar-")) return <WidgetPanel sidebar />;
   return label === "popup" ? <Popup /> : <Bar />;
 }
 

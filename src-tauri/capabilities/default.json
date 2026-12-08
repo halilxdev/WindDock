@@ -2,7 +2,7 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Capability for the bar windows",
-  "windows": ["bar-*", "popup", "settings", "welcome", "dock-target", "hover-preview", "widget-*"],
+  "windows": ["bar-*", "popup", "settings", "welcome", "dock-target", "hover-preview", "widget-*", "sidebar-*"],
   "permissions": [
     "core:default"
   ]

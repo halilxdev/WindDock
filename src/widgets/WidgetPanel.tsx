@@ -18,15 +18,17 @@ import styles from "./WidgetPanel.module.css";
 const CLICK_SLOP = 4;
 
 /** The widget context: asked once, then updated by the backend. */
-function useWidgetContext(): WidgetContext | null {
+function useWidgetContext(sidebar: boolean): WidgetContext | null {
   const [context, setContext] = useState<WidgetContext | null>(null);
   useEffect(() => {
     const unlisten = getCurrentWebviewWindow().listen<WidgetContext>("widget-context", (event) =>
       setContext(event.payload),
     );
-    void invoke<WidgetContext | null>("widget_context").then((initial) => initial && setContext(initial));
+    void invoke<WidgetContext | null>(sidebar ? "sidebar_context" : "widget_context").then(
+      (initial) => initial && setContext(initial),
+    );
     return () => void unlisten.then((off) => off());
-  }, []);
+  }, [sidebar]);
   return context;
 }
 
@@ -34,9 +36,12 @@ function useWidgetContext(): WidgetContext | null {
  * A widget dock: a small dock on the line of the dock, holding one widget or all those of its
  * monitor. Dragged along the line like the dock, or to another monitor (the backend moves the
  * window); a click on a section does what that widget offers.
+ *
+ * As a `sidebar`, the same widgets stand in a thin column at the side of the monitor, the
+ * dock turned a quarter: the window hugs their height, and it stays where it is.
  */
-export function WidgetPanel() {
-  const context = useWidgetContext();
+export function WidgetPanel({ sidebar = false }: { sidebar?: boolean }) {
+  const context = useWidgetContext(sidebar);
   // Same enter and exit animation as the dock (the CSS of `.bar[data-hidden]`).
   const visible = useDockVisible(context?.auto_hide);
   const root = useRef<HTMLDivElement>(null);
@@ -47,18 +52,23 @@ export function WidgetPanel() {
   useLightSweep(root);
   useGlass(root, context?.auto_hide);
 
-  // The window hugs the content, like the dock.
+  // The window hugs the content, like the dock: its width, or the height of a sidebar.
   useEffect(() => {
     const node = root.current;
     if (!node) return;
-    const send = () => void invoke("set_widget_width", { width: node.offsetWidth });
+    const send = () =>
+      void (sidebar
+        ? invoke("set_sidebar_height", { height: node.offsetHeight })
+        : invoke("set_widget_width", { width: node.offsetWidth }));
     const observer = new ResizeObserver(send);
     observer.observe(node);
     send();
     return () => observer.disconnect();
-  }, []);
+  }, [sidebar]);
 
-  const isClick = (event: MouseEvent) => Math.abs(event.screenX - pressed.current) <= CLICK_SLOP;
+  // A sidebar does not move: every press is a click.
+  const isClick = (event: MouseEvent) =>
+    sidebar || Math.abs(event.screenX - pressed.current) <= CLICK_SLOP;
 
   const sections: ReactElement[] = (context?.widgets ?? []).map((kind) => {
     switch (kind) {
@@ -95,8 +105,9 @@ export function WidgetPanel() {
       data-orientation={context?.orientation}
       data-hidden={!visible || undefined}
       data-compact={context?.compact || undefined}
+      data-sidebar={context?.sidebar ?? undefined}
       onPointerDown={(event) => {
-        if (event.button !== 0) return;
+        if (event.button !== 0 || sidebar) return;
         pressed.current = event.screenX;
         void invoke("start_widget_drag");
       }}
