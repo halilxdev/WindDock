@@ -348,6 +348,7 @@
     "themeExportShipped": "Built-in themes have no file to export.",
     "autoHide": "Hidden dock",
     "autoHideHint": "The dock only appears when the mouse touches the bottom of the screen, and tucks away when it leaves. It reserves no space: windows use the whole screen. Never during a full-screen video or game.",
+    "mediaGlow": "Album colour glow",
     "themeCreate": "Create my own theme…",
     "themeEdit": "Edit this theme",
     "themeEditDone": "Done",

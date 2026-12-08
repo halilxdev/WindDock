@@ -348,6 +348,7 @@
     "themeExportShipped": "Les thèmes fournis n'ont pas de fichier à exporter.",
     "autoHide": "Dock caché",
     "autoHideHint": "Le dock n'apparaît que lorsque la souris touche le bas de l'écran, et se range quand elle s'éloigne. Il ne réserve plus d'espace : les fenêtres prennent tout l'écran. Jamais pendant une vidéo ou un jeu en plein écran.",
+    "mediaGlow": "Halo aux couleurs de la pochette",
     "themeCreate": "Créer mon propre thème…",
     "themeEdit": "Modifier ce thème",
     "themeEditDone": "Terminé",

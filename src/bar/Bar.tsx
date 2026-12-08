@@ -35,7 +35,15 @@ function renderElement(
     case "system":
       return <SystemSection />;
     case "media":
-      return <MediaSection compact={compact} state={media[0]} cover={media[1]} refresh={media[2]} />;
+      return (
+        <MediaSection
+          compact={compact}
+          glow={context.media_glow}
+          state={media[0]}
+          cover={media[1]}
+          refresh={media[2]}
+        />
+      );
     default:
       return <div className={styles.slot} data-element={element} />;
   }

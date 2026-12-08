@@ -176,6 +176,9 @@ pub struct MonitorConfig {
     /// "Hidden dock": the bar reserves no space and only appears while the mouse touches the
     /// bottom edge of its monitor. A bar that follows the main monitor copies this too.
     pub auto_hide: bool,
+    /// The colours of the album cover light the glass around the media player while it plays.
+    /// A bar that follows the main monitor copies this too.
+    pub media_glow: bool,
     /// Where the dock sits horizontally: offset in logical pixels from the centred place
     /// (positive = right), set by dragging it. `0` = centred, which is the default.
     #[serde(skip_serializing_if = "offset_is_centred")]
@@ -201,6 +204,7 @@ impl Default for MonitorConfig {
             max_apps: DEFAULT_MAX_APPS,
             same_as_primary: None,
             auto_hide: false,
+            media_glow: true,
             dock_offset: 0.0,
             widgets: WidgetsConfig::default(),
         }
@@ -309,6 +313,7 @@ impl Config {
             settings.windows_scope = primary.windows_scope;
             settings.max_apps = primary.max_apps;
             settings.auto_hide = primary.auto_hide;
+            settings.media_glow = primary.media_glow;
         }
         settings
     }
@@ -403,6 +408,7 @@ mod tests {
         );
         assert_eq!(plain.windows_scope, WindowsScope::Monitor);
         assert!(!plain.auto_hide);
+        assert!(plain.media_glow, "on unless a monitor turns it off");
         assert_eq!(
             config.monitor_for("unknown", "main").max_apps,
             5,

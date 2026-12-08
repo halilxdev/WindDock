@@ -28,6 +28,8 @@ pub struct SettingsMonitor {
     pub enabled: bool,
     /// Hidden dock: the bar only shows while the mouse touches the bottom edge of the monitor.
     pub auto_hide: bool,
+    /// The album cover lights the glass while music plays.
+    pub media_glow: bool,
     pub windows_scope: WindowsScope,
     /// What the bar shows now (the user's choice, or the defaults).
     pub elements: Vec<BarElement>,
@@ -61,6 +63,7 @@ pub struct MonitorPatch {
     pub same_as_primary: bool,
     pub enabled: bool,
     pub auto_hide: bool,
+    pub media_glow: bool,
     pub windows_scope: WindowsScope,
     pub elements: Vec<BarElement>,
     pub max_apps: usize,
@@ -85,6 +88,7 @@ fn read(app: &AppHandle) -> Result<SettingsData> {
                 height: monitor.height,
                 enabled: settings.enabled,
                 auto_hide: settings.auto_hide,
+                media_glow: settings.media_glow,
                 windows_scope: settings.windows_scope,
                 elements: settings.elements_or_default(monitor.orientation),
                 max_apps: settings.max_apps,
@@ -118,6 +122,7 @@ fn merge(config: &mut Config, patch: SettingsPatch, primary_id: &str) {
             }
         }
         entry.auto_hide = edited.auto_hide;
+        entry.media_glow = edited.media_glow;
         entry.windows_scope = edited.windows_scope;
         entry.max_apps = edited.max_apps.clamp(1, 30);
         let mut elements = Vec::new();
@@ -190,6 +195,7 @@ mod tests {
             same_as_primary,
             enabled: false,
             auto_hide: true,
+            media_glow: false,
             windows_scope: WindowsScope::Monitor,
             elements,
             max_apps: 99,

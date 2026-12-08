@@ -70,6 +70,7 @@ export function Settings() {
           same_as_primary: monitor.same_as_primary,
           enabled: monitor.enabled,
           auto_hide: monitor.auto_hide,
+          media_glow: monitor.media_glow,
           windows_scope: monitor.windows_scope,
           elements: monitor.elements,
           max_apps: monitor.max_apps,
@@ -101,6 +102,7 @@ export function Settings() {
           ? {
               ...monitor,
               auto_hide: first.auto_hide,
+              media_glow: first.media_glow,
               windows_scope: first.windows_scope,
               elements: first.elements,
               max_apps: first.max_apps,
@@ -443,6 +445,15 @@ function MonitorPage({
               />
             </Field>
             {monitor.auto_hide && <p className={styles.note}>{t("settings.autoHideHint")}</p>}
+            {shown.includes("media") && (
+              <Field as="div" label={t("settings.mediaGlow")}>
+                <Switch
+                  checked={monitor.media_glow}
+                  label={t("settings.mediaGlow")}
+                  onChange={(checked) => onChange({ media_glow: checked })}
+                />
+              </Field>
+            )}
             <Field label={t("settings.windowsScope")}>
               <Select
                 value={monitor.windows_scope}

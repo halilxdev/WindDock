@@ -57,6 +57,8 @@ const barContext = {
   // the widgets beside it (about their width, compact or not, and the gap).
   max_width: window.parent.innerWidth - 48 - (monitor === "display1" && get("widget", "1") === "1" ? 22 + widgetsWidth() : 0),
   auto_hide: false,
+  // `glow=0`: the album cover does not light the glass.
+  media_glow: flag("glow", true),
 };
 
 function popupContent() {
@@ -110,6 +112,7 @@ const settings = {
     primary: index === 0,
     same_as_primary: index !== 0,
     auto_hide: false,
+    media_glow: true,
     orientation: index === 0 ? "landscape" : "portrait",
     width: index === 0 ? 2560 : 1440,
     height: index === 0 ? 1440 : 2560,

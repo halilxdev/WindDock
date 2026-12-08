@@ -29,7 +29,7 @@ Branche `design/graphite-vivant`, à voir sur les **deux écrans** :
 - **Thème Caméléon** (2026-12-08) : deux fonds d'écran différents, un par écran : chaque dock prend ses couleurs ; changer de fond : suivi en 15 s au plus ; fond uni ; retour à un autre thème : plus aucune couleur du fond.
 - **Visite de bienvenue** : les onze thèmes en quatre colonnes, tous visibles sans défiler.
 - **Widgets Système et Minuteur** (2026-12-08, à activer dans Réglages > Widgets) : chiffres comparés au Gestionnaire des tâches ; clic = Gestionnaire des tâches ; minuteur : clic, pause, remise à zéro, molette, son à la fin ; la barre de widgets se glisse et s'aimante comme avant, et le dock lui laisse la place.
-- **Halo de la pochette** (2026-12-08) : pendant la lecture, lueur aux couleurs de l'album derrière le lecteur ; elle s'éteint en pause ; rien avec Invisible et Brut.
+- **Halo de la pochette** (2026-12-08) : pendant la lecture, lueur aux couleurs de l'album derrière le lecteur ; elle s'éteint en pause ; rien avec Invisible et Brut. Interrupteur par écran (page de l'écran, « Halo aux couleurs de la pochette »).
 - **Thèmes « Limpide » et « Invisible »** (2026-12-08) : les deux écrans ; Invisible avec un dock caché : sorti sur le bureau (flou), puis sur une fenêtre (pas de flou).
 - **Tuile météo et pochette** arrondies comme le dock (essayer Minuit et Braise, et l'arrondi du créateur de thèmes) ; **heure au survol** : lueur sans bord.
 - Écran étroit ou grande échelle avec beaucoup d'applis : le dock reste entier, le surplus est dans « ⋯ ».

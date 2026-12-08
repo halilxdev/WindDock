@@ -23,6 +23,8 @@ export interface BarContext {
   max_width: number;
   /** Hidden dock: shown only while the mouse touches the bottom edge of the monitor. */
   auto_hide: boolean;
+  /** The album cover lights the glass around the media player. */
+  media_glow: boolean;
 }
 
 /** An app pinned to a bar (`PinnedApp` in src-tauri/src/config.rs). */
@@ -187,6 +189,8 @@ export interface SettingsMonitor {
   same_as_primary: boolean;
   /** Hidden dock: shown only while the mouse touches the bottom edge of the monitor. */
   auto_hide: boolean;
+  /** The album cover lights the glass while music plays. */
+  media_glow: boolean;
   orientation: "landscape" | "portrait";
   width: number;
   height: number;

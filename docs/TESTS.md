@@ -74,6 +74,7 @@ Liste à cocher avant la v1.0. Un test coché ici se reporte dans `TASKS.md`.
 
 **Halo de la pochette**
 - [ ] Lancer de la musique avec une pochette colorée : lueur douce de ses couleurs derrière le lecteur, sans bord ; elle suit le changement de morceau et s'efface en pause.
+- [ ] Page d'un écran : couper « Halo aux couleurs de la pochette » éteint la lueur sur ce seul écran (l'écran 2 suit l'écran 1 tant qu'il n'est pas « différent »).
 - [ ] Écran portrait : même effet, dans la hauteur du dock.
 
 **Thèmes depuis le clic droit**

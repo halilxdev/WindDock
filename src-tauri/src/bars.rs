@@ -71,6 +71,8 @@ pub struct BarContext {
     pub max_width: f64,
     /// Hidden dock: the page plays its enter and exit animation on `dock-visible` events.
     pub auto_hide: bool,
+    /// The album cover lights the glass around the media player.
+    pub media_glow: bool,
 }
 
 /// Latest context and target rectangle (physical pixels) of every bar, by window label.
@@ -848,6 +850,7 @@ pub fn reconcile(app: &AppHandle) -> Result<()> {
                 },
             ),
             auto_hide: settings.auto_hide,
+            media_glow: settings.media_glow,
         };
         wanted.push((
             format!("{LABEL_PREFIX}{}", monitor.id),

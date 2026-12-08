@@ -47,11 +47,14 @@ export function useMedia(enabled: boolean): [MediaState | null, string | null, (
  */
 export function MediaSection({
   compact,
+  glow,
   state,
   cover,
   refresh,
 }: {
   compact: boolean;
+  /** The colours of the cover light the glass (a setting of the monitor). */
+  glow: boolean;
   state: MediaState | null;
   cover: string | null;
   refresh: () => void;
@@ -76,7 +79,7 @@ export function MediaSection({
       data-playing={shown?.state.playing || undefined}
       title={label}
     >
-      {shown?.cover && (
+      {glow && shown?.cover && (
         // The colours of the cover spill onto the glass while it plays.
         <div className={styles.ambient} aria-hidden>
           <img key={shown.state.track} src={shown.cover} alt="" draggable={false} />
