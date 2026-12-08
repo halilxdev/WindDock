@@ -294,6 +294,38 @@ export interface Wallpaper {
   color: string;
 }
 
+/** What the Wallpapers page shows (`Gallery` in src-tauri/src/wallpaper_gallery.rs). */
+export interface WallpaperGallery {
+  monitors: WallpaperMonitor[];
+  /** A monitor shows a wallpaper of ours: the previous one can be put back. */
+  can_restore: boolean;
+  /** Windows runs a slideshow, which choosing a wallpaper stops. */
+  slideshow: boolean;
+}
+
+export interface WallpaperMonitor {
+  id: string;
+  /** Physical pixels: the size the wallpaper is drawn at. */
+  width: number;
+  height: number;
+  /** `builtin:<id>` or `custom:<name>` when WindDock's wallpaper is shown there. */
+  source: string | null;
+}
+
+/** A wallpaper to draw again, its monitor having changed size (`Stale`). */
+export interface StaleWallpaper {
+  source: string;
+  width: number;
+  height: number;
+}
+
+/** A picture of the user's, just imported (`Imported`). */
+export interface ImportedWallpaper {
+  source: string;
+  /** Data URL. */
+  image: string;
+}
+
 /** Processor and memory use (`SystemStats` in src-tauri/src/system_stats.rs). */
 export interface SystemStats {
   /** 0 to 100, null until a second reading. */

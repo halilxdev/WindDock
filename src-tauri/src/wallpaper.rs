@@ -1,13 +1,15 @@
 //! The wallpaper of each monitor, for the looks that take their colours from it (the
 //! "Chameleon" theme). Read through the documented `IDesktopWallpaper`. The picture stays in
-//! the app, and its path never leaves this module.
+//! the app, and its path never leaves the backend. Choosing a wallpaper is in
+//! `wallpaper_gallery.rs`, with the helpers of this module.
 
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::time::UNIX_EPOCH;
 
-use anyhow::{Result, anyhow};
+use anyhow::{Context, Result, anyhow};
 use serde::Serialize;
 use tauri::WebviewWindow;
+use windows::Win32::Foundation::RECT;
 use windows::Win32::System::Com::{
     CLSCTX_ALL, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx, CoTaskMemFree,
     CoUninitialize,
@@ -48,6 +50,74 @@ fn owned(text: PWSTR) -> Option<String> {
     }
 }
 
+/// NUL-terminated UTF-16.
+pub(crate) fn wide(text: &str) -> Vec<u16> {
+    text.encode_utf16().chain(std::iter::once(0)).collect()
+}
+
+/// Runs `work` with the desktop wallpaper object, on a thread of its own in the apartment the
+/// shell objects expect.
+pub(crate) fn with_wallpaper<T: Send + 'static>(
+    work: impl FnOnce(&IDesktopWallpaper) -> Result<T> + Send + 'static,
+) -> Result<T> {
+    std::thread::spawn(move || {
+        // SAFETY: balanced by `CoUninitialize` below, on the same fresh thread, after the
+        // interface has been dropped.
+        let started = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
+        started.ok()?;
+        // SAFETY: creates the documented shell object on this initialised thread; it is
+        // released when dropped, before COM is uninitialised.
+        let result = unsafe { CoCreateInstance(&DesktopWallpaper, None, CLSCTX_ALL) }
+            .map_err(anyhow::Error::from)
+            .and_then(|wallpaper: IDesktopWallpaper| work(&wallpaper));
+        // SAFETY: COM was initialised by this thread just above.
+        unsafe { CoUninitialize() };
+        result
+    })
+    .join()
+    .map_err(|_| anyhow!("the wallpaper thread stopped"))?
+}
+
+/// The monitors Windows shows now: its own name (device path) for each, with its rectangle.
+/// Unplugged monitors it still remembers are left out: they come with an empty rectangle.
+pub(crate) fn attached(wallpaper: &IDesktopWallpaper) -> Result<Vec<(String, RECT)>> {
+    let mut found = Vec::new();
+    // SAFETY: documented calls on a live interface; every returned string is freed (`owned`),
+    // and the device path passed back is NUL-terminated and outlives the call.
+    unsafe {
+        for index in 0..wallpaper.GetMonitorDevicePathCount()? {
+            let Some(device) = wallpaper.GetMonitorDevicePathAt(index).ok().and_then(owned) else {
+                continue;
+            };
+            let name = wide(&device);
+            if let Ok(rect) = wallpaper.GetMonitorRECT(PCWSTR(name.as_ptr()))
+                && rect.right > rect.left
+                && rect.bottom > rect.top
+            {
+                found.push((device, rect));
+            }
+        }
+    }
+    Ok(found)
+}
+
+/// Windows' own name of the monitor whose top-left corner is at (`x`, `y`), physical pixels.
+pub(crate) fn device_at(wallpaper: &IDesktopWallpaper, x: i32, y: i32) -> Result<Option<String>> {
+    Ok(attached(wallpaper)?
+        .into_iter()
+        .find(|(_, rect)| rect.left == x && rect.top == y)
+        .map(|(device, _)| device))
+}
+
+/// Path of the picture a monitor shows; None for a plain colour.
+pub(crate) fn picture_of(wallpaper: &IDesktopWallpaper, device: &str) -> Result<Option<String>> {
+    let name = wide(device);
+    // SAFETY: the device path is NUL-terminated and outlives the call; `owned` frees the answer.
+    let answer = unsafe { wallpaper.GetWallpaper(PCWSTR(name.as_ptr())) }?;
+    let path = owned(answer).context("the wallpaper's path cannot be read")?;
+    Ok((!path.is_empty()).then_some(path))
+}
+
 /// `COLORREF` is 0x00BBGGRR.
 fn hex(colorref: u32) -> String {
     format!(
@@ -58,52 +128,16 @@ fn hex(colorref: u32) -> String {
     )
 }
 
-/// The desktop of the monitor whose top-left corner is at (`x`, `y`), physical pixels. COM must
-/// be initialised on the calling thread.
-fn ask(x: i32, y: i32) -> Result<Desktop> {
-    // SAFETY: documented COM calls on an initialised thread; the interface is released when
-    // dropped, and every returned string is freed (`owned`, or `CoTaskMemFree` for the id).
-    unsafe {
-        let wallpaper: IDesktopWallpaper = CoCreateInstance(&DesktopWallpaper, None, CLSCTX_ALL)?;
-        let color = hex(wallpaper.GetBackgroundColor()?.0);
-        for index in 0..wallpaper.GetMonitorDevicePathCount()? {
-            let Ok(id) = wallpaper.GetMonitorDevicePathAt(index) else {
-                continue;
-            };
-            let here = wallpaper
-                .GetMonitorRECT(PCWSTR(id.0))
-                .is_ok_and(|rect| rect.left == x && rect.top == y);
-            let picture = here
-                .then(|| wallpaper.GetWallpaper(PCWSTR(id.0)).ok().and_then(owned))
-                .flatten()
-                .filter(|path| !path.is_empty());
-            CoTaskMemFree(Some(id.0.cast_const().cast()));
-            if here {
-                return Ok(Desktop { picture, color });
-            }
-        }
-        // A monitor Windows does not list: its colour at least.
-        Ok(Desktop {
-            picture: None,
-            color,
-        })
-    }
-}
-
-/// `ask` on a thread of its own, in the apartment the shell objects expect.
+/// What Windows shows on the monitor whose top-left corner is at (`x`, `y`).
 fn desktop(x: i32, y: i32) -> Result<Desktop> {
-    std::thread::spawn(move || {
-        // SAFETY: balanced by `CoUninitialize` below, on the same fresh thread, after the
-        // interface used by `ask` has been dropped.
-        let started = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
-        started.ok()?;
-        let result = ask(x, y);
-        // SAFETY: COM was initialised by this thread just above.
-        unsafe { CoUninitialize() };
-        result
+    with_wallpaper(move |wallpaper| {
+        // SAFETY: a plain read on a live interface.
+        let color = hex(unsafe { wallpaper.GetBackgroundColor()? }.0);
+        // A monitor Windows does not list, or says nothing about: its colour at least.
+        let picture = device_at(wallpaper, x, y)?
+            .and_then(|device| picture_of(wallpaper, &device).ok().flatten());
+        Ok(Desktop { picture, color })
     })
-    .join()
-    .map_err(|_| anyhow!("the wallpaper thread stopped"))?
 }
 
 /// Changes when the picture or the colour does, without giving the path away.

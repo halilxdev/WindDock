@@ -44,6 +44,7 @@ pub(crate) fn data_url(bytes: &[u8]) -> String {
     const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mime = match bytes {
         [0x89, b'P', b'N', b'G', ..] => "image/png",
+        [b'B', b'M', ..] => "image/bmp",
         [b'R', b'I', b'F', b'F', ..] => "image/webp",
         _ => "image/jpeg",
     };

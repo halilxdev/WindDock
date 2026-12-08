@@ -141,6 +141,17 @@ Liste à cocher avant la v1.0. Un test coché ici se reporte dans `TASKS.md`.
 - [ ] Réordonner depuis le dock puis rouvrir le Démarrer : même ordre.
 - [ ] Le glisser du dock a la même animation qu'avant.
 
+**Fonds d'écran** (Réglages > Fonds d'écran ; noter vos fonds actuels avant, par prudence)
+- [ ] La page montre vos deux écrans dans chaque carte, le portrait composé pour le portrait.
+- [ ] « Tous les écrans » puis un fond : chaque écran reçoit le sien, net et sans bande ni déformation.
+- [ ] « Écran 2 » seul : l'écran 1 garde son fond.
+- [ ] « Choisir une image… » : votre image, bien recadrée sur les deux écrans.
+- [ ] « Remettre » : vos fonds d'avant reviennent (essayer des fonds différents par écran, puis un fond uni).
+- [ ] Changer la résolution ou l'orientation d'un écran qui a un fond de WindDock : il est redessiné en quelques secondes.
+- [ ] Avec un diaporama ou « Windows à la une » : la page prévient ; noter ce qui revient après « Remettre ».
+- [ ] Thème Caméléon : le dock prend aussitôt les couleurs du fond choisi.
+- [ ] Fermer WindDock : le fond choisi reste. Le relancer : la page le montre comme choisi.
+
 ## Avec l'app installée (`npm run tauri build`)
 
 - [ ] L'icône (exe, raccourci, réglages).
@@ -148,6 +159,7 @@ Liste à cocher avant la v1.0. Un test coché ici se reporte dans `TASKS.md`.
 - [ ] Redémarrer le PC : WindDock se lance tout seul.
 - [ ] Juste après, ouvrir le Démarrer avec la touche Windows et taper : le texte va dans la recherche.
 - [ ] Installation et désinstallation sur un compte Windows neuf.
+- [ ] Choisir un fond dans WindDock puis désinstaller : le fond d'avant revient.
 
 ## Plus tard
 

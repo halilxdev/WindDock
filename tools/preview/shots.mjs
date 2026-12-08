@@ -11,6 +11,8 @@ const holdSweep = `for (const frame of document.querySelectorAll("iframe")) {
 /** Opens the theme editor ("Modifier ce thème"). */
 const openEditor = `[...document.querySelector("iframe").contentDocument.querySelectorAll("button")]
   .find((button) => button.textContent.startsWith("Modifier"))?.click()`;
+/** Chooses the second screen on the Wallpapers page. */
+const secondScreen = `document.querySelector("iframe").contentDocument.querySelectorAll('[role="radio"]')[2].click()`;
 /** Scrolls the settings down, to the theme editor. */
 const toEditor = `for (const frame of document.querySelectorAll("iframe")) {
   for (const node of frame.contentDocument.querySelectorAll("*")) {
@@ -81,7 +83,7 @@ export const SHOTS = [
   { name: "widgets-system-busy", query: "scene=desktop&widgets=system,timer&cpu=93&media=0&devices=0", width: 1600, height: 520, dpr: 1.5, bottom: 170 },
   { name: "widgets-laptop", query: "scene=desktop&widgets=weather,system,timer&media=0&devices=0", width: 1280, height: 520, dpr: 1.5, bottom: 170 },
   { name: "widgets-running", query: "scene=desktop&widgets=weather,system,timer&left=870&media=0", width: 1900, height: 520, dpr: 1.25, bottom: 170 },
-  { name: "settings-widgets-all", query: "scene=settings&page=2&widgets=weather,system,batteries,timer&lang=fr", width: 860, height: 900 },
+  { name: "settings-widgets-all", query: "scene=settings&page=3&widgets=weather,system,batteries,timer&lang=fr", width: 860, height: 900 },
   // The battery rings: alone, among the others, with a laptop, and empty.
   { name: "widgets-batteries", query: "scene=desktop&widgets=batteries", ...close },
   { name: "widgets-batteries-all", query: "scene=desktop&widgets=weather,system,batteries,timer&battery=64&plugged=1", width: 2200, height: 520, dpr: 1, bottom: 170 },
@@ -153,12 +155,21 @@ export const SHOTS = [
   { name: "start-portrait", query: "scene=start&monitor=display2", width: 1080, height: 1700, dpr: 0.6 },
   { name: "settings-general", query: "scene=settings", ...settings },
   { name: "settings-appearance", query: "scene=settings&page=1", ...settings },
+  // The wallpapers: all screens, one upright, after a choice; and each at the size of screens.
+  { name: "settings-wallpapers", query: "scene=settings&page=2&lang=fr", ...settings, steps: [{ wait: 2500 }] },
+  { name: "settings-wallpapers-chosen", query: "scene=settings&page=2&chosen=dunes&slideshow=1", ...settings, steps: [{ wait: 2500 }] },
+  { name: "settings-wallpapers-portrait", query: "scene=settings&page=2&lang=fr&chosen=aurora", ...settings, steps: [{ run: secondScreen, wait: 2500 }] },
+  { name: "settings-wallpapers-bottom", query: "scene=settings&page=2&lang=fr&chosen=glass&theme=crystal", ...settings, steps: [{ wait: 2000 }, { run: toEditor, wait: 600 }] },
+  { name: "wallpapers", page: "walls.html", query: "", width: 1040, height: 2600, steps: [{ wait: 500 }] },
+  ...["contours", "dunes", "aurora", "glass", "bokeh", "shapes", "scope"].flatMap((id) => [
+    { name: `wallpaper-${id}`, query: `scene=desktop&wall=builtin:${id}&theme=default`, width: 1600, height: 900, steps: [{ wait: 300 }] },
+  ]),
   // The theme editor, for a theme of one's own: plain, and with automatic colours.
   { name: "settings-editor", query: "scene=settings&page=1&custom=midnight&lang=fr", width: 860, height: 800, steps: [{ run: openEditor, wait: 400 }, { run: toEditor, wait: 300 }] },
   { name: "settings-editor-adaptive", query: "scene=settings&page=1&custom=chameleon&lang=fr", width: 860, height: 800, steps: [{ run: openEditor, wait: 400 }, { run: toEditor, wait: 300 }] },
-  { name: "settings-widgets", query: "scene=settings&page=2", ...settings },
-  { name: "settings-monitor", query: "scene=settings&page=3", ...settings },
-  { name: "settings-monitor-portrait", query: "scene=settings&page=4", ...settings },
+  { name: "settings-widgets", query: "scene=settings&page=3", ...settings },
+  { name: "settings-monitor", query: "scene=settings&page=4", ...settings },
+  { name: "settings-monitor-portrait", query: "scene=settings&page=5", ...settings },
   // The chameleon takes the colours of each wallpaper.
   ...["dusk", "forest", "colour", "light", "dark"].map((wall) => (
     { name: `chameleon-${wall}`, query: `scene=desktop&theme=chameleon&wall=${wall}`, ...close })),

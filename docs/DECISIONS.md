@@ -700,3 +700,13 @@ Les textes disaient tantôt « barre » (bar), tantôt « dock » pour la même 
 - **Choix** : l'API documentée `IDesktopWallpaper` donne l'image de **chaque** écran ; la page la réduit à 48×27 et en tire deux teintes. Chaque dock suit ainsi son propre fond d'écran, ce qui sert le but du projet (un dock par écran).
 - **Vie privée** : lecture seule, rien ne sort de l'ordinateur, le chemin du fichier ne quitte pas `wallpaper.rs` (la page ne reçoit qu'une clé hachée et l'image).
 - **Limites** : les pop-ups et le Démarrer gardent le verre neutre. Un fond animé par un autre logiciel donne son image fixe de repli.
+
+## 2026-12-08 : choisir un fond d'écran depuis les réglages (demande du mainteneur)
+- **Demande** : des fonds fournis (choisis par le mainteneur plus tard), adaptés à la résolution de chaque écran ; son image ; ou garder les siens.
+- **Choix** : la page dessine le fond **à la taille exacte de chaque écran** (portrait compris), puis `IDesktopWallpaper::SetWallpaper` l'applique **à cet écran**. En attendant les images du mainteneur : sept dessins faits par code, sans droits tiers. Rien ne change sans un clic.
+- **Pourquoi dessiner côté page** : un même fond se recompose selon la forme de l'écran au lieu d'être étiré, et aucune dépendance de traitement d'image n'est ajoutée.
+- **Retour en arrière, obligatoire** : avant le premier changement, le fond de **chaque** écran est **copié** dans le dossier de l'app ; si celui de l'écran visé ne peut pas l'être, rien ne change. « Remettre » (Réglages) et la désinstallation (`--restore-wallpaper`, hook NSIS) le rendent. Un fond que l'utilisateur a changé depuis dans Windows n'est jamais écrasé. Fond uni avant : retour à la couleur unie.
+- **Fermer WindDock ne retire pas le fond** : c'est un choix de l'utilisateur, comme s'il l'avait fait dans Windows.
+- **Registre (règle n° 2)** : WindDock n'y écrit rien lui-même ; Windows enregistre le fond choisi dans `HKCU`, comme depuis ses propres paramètres. Annulable (« Remettre », désinstallation).
+- **Limites** : un **diaporama** ou **Windows à la une** s'arrête quand on choisit un fond, et « Remettre » redonne l'image, pas le mode (à réactiver dans Windows ; la page le dit et y mène). La mise en page « Étendre » ou « Mosaïque » passe à « Remplir » le temps d'avoir un fond par écran, puis est rétablie. Un écran sans dock n'est pas redessiné après un changement de résolution (Windows recadre l'image).
+

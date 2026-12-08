@@ -12,6 +12,7 @@ import { ConfigIssueButton, StartSection, SystemSection } from "./sections";
 import { useConfigIssues } from "../useConfigIssues";
 import { useUpdateStatus } from "../update/useUpdate";
 import { useAdaptiveLook } from "../ui/useAdaptiveLook";
+import { useWallpaperRefresh } from "../wallpapers/useWallpaperRefresh";
 import { useGlass } from "../ui/useGlass";
 import { useLightSweep } from "../ui/useLightSweep";
 import { usePointerLight } from "../ui/usePointerLight";
@@ -57,6 +58,7 @@ export function Bar() {
   const barRef = useContentWidth<HTMLDivElement>();
   usePointerLight(barRef);
   useAdaptiveLook(barRef);
+  useWallpaperRefresh(context);
   useLightSweep(barRef);
   useGlass(barRef, context?.auto_hide);
   const issues = useConfigIssues();

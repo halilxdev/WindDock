@@ -331,6 +331,7 @@
     "nav": {
       "general": "General",
       "appearance": "Appearance",
+      "wallpapers": "Wallpapers",
       "monitors": "Monitors",
       "widgets": "Widgets"
     },
@@ -432,7 +433,38 @@
     "welcomeTour": "Welcome tour",
     "show": "Show",
     "configFolder": "Configuration folder",
-    "openAction": "Open"
+    "openAction": "Open",
+    "wallpapers": {
+      "all": "All screens",
+      "target": "Which screen",
+      "sized": "Each wallpaper is drawn at the exact size of the screen, and drawn again if its resolution or orientation changes.",
+      "slideshow": "Windows is running a slideshow: choosing a wallpaper here stops it.",
+      "import": "Choose a picture…",
+      "importTitle": "Choose a wallpaper",
+      "filter": "Pictures (JPEG, PNG, WebP, BMP)",
+      "mine": "Your picture",
+      "untitled": "Wallpaper {{number}}",
+      "applying": "Applying…",
+      "before": "Your previous wallpapers",
+      "beforeKept": "WindDock kept a copy of them.",
+      "beforeSame": "WindDock has not changed them.",
+      "restore": "Restore",
+      "windows": "Background in Windows",
+      "windowsHint": "Slideshow, plain colour, Windows spotlight: set them there.",
+      "noWayBack": "Your current wallpaper could not be copied, so it was not changed. Choose it again in Windows, then retry.",
+      "tooBig": "This picture is over 30 MB.",
+      "notAPicture": "This file is not a JPEG, PNG, WebP or BMP picture.",
+      "error": "Cannot change the wallpaper: {{error}}",
+      "names": {
+        "contours": "Contours",
+        "dunes": "Dunes",
+        "aurora": "Aurora",
+        "glass": "Glass",
+        "bokeh": "City night",
+        "shapes": "Shapes",
+        "scope": "Oscilloscope"
+      }
+    }
   },
   "widget": {
     "weather": {

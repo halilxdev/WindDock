@@ -36,6 +36,7 @@ mod theme;
 mod updates;
 mod usage;
 mod wallpaper;
+mod wallpaper_gallery;
 mod welcome;
 mod widgets;
 mod window_tracker;
@@ -56,6 +57,10 @@ pub fn run() {
     }
     // Started by the installer or uninstaller: quit the running app, no app of our own.
     if lifecycle::run_if_quit() {
+        return;
+    }
+    // Started by the uninstaller: give back the wallpaper WindDock had changed, if any.
+    if wallpaper_gallery::run_if_restore() {
         return;
     }
     // Started as the Windows key helper (see `keyhook.rs`): only the keyboard hook.
@@ -90,6 +95,12 @@ pub fn run() {
             widgets::save_weather_widget,
             system_stats::system_stats,
             wallpaper::wallpaper,
+            wallpaper_gallery::wallpaper_gallery,
+            wallpaper_gallery::apply_wallpaper,
+            wallpaper_gallery::restore_wallpapers,
+            wallpaper_gallery::import_wallpaper,
+            wallpaper_gallery::custom_wallpaper,
+            wallpaper_gallery::stale_wallpaper,
             bluetooth::bluetooth_state,
             bluetooth::set_bluetooth,
             network::network_link,

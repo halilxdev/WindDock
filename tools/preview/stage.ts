@@ -4,6 +4,7 @@
 //      &theme=<name>&lang=fr|en&wall=dark|light&media=0|1&windows=1&widget=0|1
 //      &kind=<popup>&anchor=<aria-label>&page=<settings page number>
 import { shot } from "./mock/demo";
+import { draw } from "../../src/wallpapers/render";
 
 const query = new URLSearchParams(location.search);
 const get = (name: string, fallback: string) => query.get(name) ?? fallback;
@@ -50,7 +51,15 @@ function colourful() {
   );
 }
 
+/** `wall=builtin:<id>`: one of WindDock's own wallpapers, drawn for the stage's size. */
+async function builtIn(source: string) {
+  const picture = await draw(source, innerWidth * devicePixelRatio, innerHeight * devicePixelRatio);
+  Object.assign(picture.style, { position: "absolute", inset: "0", width: "100%", height: "100%" });
+  screen.append(picture);
+}
+
 function wallpaper(kind: string) {
+  if (kind.startsWith("builtin:")) return builtIn(kind);
   if (kind === "colour") return colourful();
   const [sky, horizon, far, middle, near] =
     kind === "forest"
@@ -259,7 +268,7 @@ function targets() {
 }
 
 async function main() {
-  wallpaper(get("wall", "dark"));
+  await wallpaper(get("wall", "dark"));
   if (get("windows", "0") === "1") {
     const portrait = monitor === "display2";
     const width = portrait ? innerWidth * 0.78 : innerWidth * 0.38;

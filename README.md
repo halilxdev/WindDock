@@ -47,6 +47,7 @@ A small dock next to the dock, in the same glass: the weather and its forecast, 
 - **Welcome tour** on the first start: your screens, your theme, the few gestures to know, and whether to start with Windows.
 - **Native taskbar replacement**: WindDock hides the Windows taskbar (can be turned off), with an emergency shortcut **`Ctrl+Alt+Shift+F12`** that restores it and quits the app.
 - **Report a bug** from the settings: a pre-filled GitHub issue that you review before it opens in your browser.
+- **Wallpapers**: a built-in one or your own picture, drawn at the exact size of each screen (landscape and portrait alike), on one screen or all, and your previous wallpapers back in one click.
 - **English and French** interface (Windows language by default).
 
 ## Installation

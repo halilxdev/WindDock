@@ -1,5 +1,6 @@
 // The fake backend: answers each Tauri command from the demo data and the page's URL.
 import { appKey, buildApps } from "../../../src/bar/apps";
+import { draw } from "../../../src/wallpapers/render";
 import * as demo from "./demo";
 
 const query = new URLSearchParams(location.search);
@@ -127,7 +128,24 @@ const settings = {
   })),
 };
 
-const answers: Record<string, (args: Record<string, unknown>) => unknown> = {
+/** `chosen=dunes`: WindDock's wallpaper on every screen, as after a choice in the settings. */
+const chosen: Record<string, string | null> = {
+  display1: query.has("chosen") ? `builtin:${get("chosen", "")}` : null,
+  display2: query.has("chosen") ? `builtin:${get("chosen", "")}` : null,
+};
+
+/** The stage's wallpaper for the dock's colours; `wall=builtin:<id>` is drawn as it is. */
+async function desktop() {
+  const wall = get("wall", "dark");
+  const image = wall.startsWith("builtin:")
+    ? (await draw(wall, 640, 360)).toDataURL()
+    : demo.wallpaperPicture(wall);
+  return { key: wall, image, color: "#14202f" };
+}
+
+type Answer = (args: Record<string, unknown>, headers: Record<string, string>) => unknown;
+
+const answers: Record<string, Answer> = {
   ui_settings: () => ({ language: get("lang", "en"), theme, variables: themes[theme] ?? {} }),
   theme_variables: (args) => themes[args.name === CUSTOM && copied ? copied : String(args.name)] ?? {},
   bar_context: () => barContext,
@@ -191,7 +209,7 @@ const answers: Record<string, (args: Record<string, unknown>) => unknown> = {
       : null,
     installing: false,
   }),
-  check_for_update: () => answers.update_status({}),
+  check_for_update: () => answers.update_status({}, {}),
   get_settings: () => settings,
   // `installed=0`: as in a development build.
   lifecycle_state: () => ({
@@ -219,11 +237,22 @@ const answers: Record<string, (args: Record<string, unknown>) => unknown> = {
     compact: compact(),
   }),
   // The colours of the stage's wallpaper (`wall=`), roughly as it draws it.
-  wallpaper: () => ({
-    key: get("wall", "dark"),
-    image: demo.wallpaperPicture(get("wall", "dark")),
-    color: "#14202f",
+  wallpaper: desktop,
+  // `screens=1`: a single screen; `slideshow=1`.
+  wallpaper_gallery: () => ({
+    monitors: [
+      { id: "display1", width: 2560, height: 1440, source: chosen.display1 },
+      { id: "display2", width: 1440, height: 2560, source: chosen.display2 },
+    ].slice(0, Number(get("screens", "2"))),
+    can_restore: Boolean(chosen.display1 || chosen.display2),
+    slideshow: flag("slideshow", false),
   }),
+  apply_wallpaper: (_args, headers) => {
+    chosen[headers.monitor] = headers.source;
+  },
+  restore_wallpapers: () => {
+    chosen.display1 = chosen.display2 = null;
+  },
   // `cpu=92`: a busy processor.
   system_stats: () => ({
     processor: Number(get("cpu", "17")),
@@ -250,6 +279,6 @@ const answers: Record<string, (args: Record<string, unknown>) => unknown> = {
   set_widget_width: (args) => resize(Number(args.width)),
 };
 
-export function answer(command: string, args: Record<string, unknown>): unknown {
-  return answers[command]?.(args) ?? null;
+export function answer(command: string, args: Record<string, unknown>, headers: Record<string, string> = {}): unknown {
+  return answers[command]?.(args, headers) ?? null;
 }

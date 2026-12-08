@@ -1,6 +1,6 @@
 //! The standard Windows "Open" and "Save as" dialogs (`GetOpenFileNameW`, `GetSaveFileNameW`),
-//! used to import and export themes. They block until the user answers, so call them from a
-//! thread that is not the main one (an async command).
+//! used to import and export themes, and to pick a wallpaper. They block until the user
+//! answers, so call them from a thread that is not the main one (an async command).
 
 use std::path::PathBuf;
 
@@ -34,17 +34,33 @@ fn path_from(buffer: &[u16]) -> Option<PathBuf> {
     (end > 0).then(|| PathBuf::from(String::from_utf16_lossy(&buffer[..end])))
 }
 
+/// The files a dialog shows, and the extension it adds to a name typed without one.
+struct Kind {
+    pattern: &'static str,
+    extension: &'static str,
+}
+
+const JSON: Kind = Kind {
+    pattern: "*.json",
+    extension: "json",
+};
+const PICTURES: Kind = Kind {
+    pattern: "*.jpg;*.jpeg;*.png;*.webp;*.bmp",
+    extension: "jpg",
+};
+
 /// Shows the dialog. `open` picks an existing file, otherwise it asks where to save.
 fn show(
     owner: HWND,
     open: bool,
+    kind: Kind,
     title: &str,
     filter_label: &str,
     default_name: &str,
 ) -> Option<PathBuf> {
-    let filter = filter(filter_label, "*.json");
+    let filter = filter(filter_label, kind.pattern);
     let title = wide(title);
-    let extension = wide("json");
+    let extension = wide(kind.extension);
     let mut buffer = vec![0u16; PATH_CAPACITY];
     let name: Vec<u16> = default_name
         .encode_utf16()
@@ -82,7 +98,12 @@ fn show(
 
 /// Asks the user for an existing `.json` file.
 pub fn pick_open(owner: HWND, title: &str, filter_label: &str) -> Option<PathBuf> {
-    show(owner, true, title, filter_label, "")
+    show(owner, true, JSON, title, filter_label, "")
+}
+
+/// Asks the user for a picture.
+pub fn pick_picture(owner: HWND, title: &str, filter_label: &str) -> Option<PathBuf> {
+    show(owner, true, PICTURES, title, filter_label, "")
 }
 
 /// Asks the user where to save a `.json` file, suggesting `default_name`.
@@ -92,7 +113,7 @@ pub fn pick_save(
     filter_label: &str,
     default_name: &str,
 ) -> Option<PathBuf> {
-    show(owner, false, title, filter_label, default_name)
+    show(owner, false, JSON, title, filter_label, default_name)
 }
 
 #[cfg(test)]

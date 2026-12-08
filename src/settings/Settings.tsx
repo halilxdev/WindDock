@@ -7,11 +7,12 @@ import { Card } from "../ui/Card";
 import { Field, NumberInput, Select, TextInput } from "../ui/Field";
 import { Switch } from "../ui/Switch";
 import type { BarElementName, SettingsData, SettingsMonitor } from "../types";
-import { AppearanceIcon, GeneralIcon, MonitorIcon, WidgetsIcon } from "./navIcons";
+import { AppearanceIcon, GeneralIcon, MonitorIcon, WallpaperIcon, WidgetsIcon } from "./navIcons";
 import { StartupSetting, UninstallSetting } from "./LifecycleSection";
 import { MonitorPreview } from "./MonitorPreview";
 import { ThemeEditor, currentLook } from "./ThemeEditor";
 import { ThemeGallery } from "./ThemeGallery";
+import { WallpapersSection } from "./WallpapersSection";
 import { WidgetsSection } from "./WidgetsSection";
 import { BugReportSection } from "./BugReportSection";
 import { UpdatesSection } from "./UpdatesSection";
@@ -20,7 +21,7 @@ import styles from "./Settings.module.css";
 const ALL_ELEMENTS: BarElementName[] = ["start", "windows", "system", "media", "clock"];
 const LANGUAGES = ["auto", "fr", "en"];
 
-/** A page of the sidebar: `general`, `appearance`, `widgets`, or `monitor:<id>`. */
+/** A page of the sidebar: `general`, `appearance`, `wallpapers`, `widgets`, or `monitor:<id>`. */
 type Page = string;
 
 /** The page the window was opened on (`open_settings` in settings.rs), if one was asked. */
@@ -194,6 +195,9 @@ export function Settings() {
         <NavItem tone="purple" icon={<AppearanceIcon />} active={page === "appearance"} onClick={() => setPage("appearance")}>
           {t("settings.nav.appearance")}
         </NavItem>
+        <NavItem tone="green" icon={<WallpaperIcon />} active={page === "wallpapers"} onClick={() => setPage("wallpapers")}>
+          {t("settings.nav.wallpapers")}
+        </NavItem>
         <NavItem tone="orange" icon={<WidgetsIcon />} active={page === "widgets"} onClick={() => setPage("widgets")}>
           {t("settings.nav.widgets")}
         </NavItem>
@@ -315,6 +319,12 @@ export function Settings() {
                 </Card>
               </div>
             )}
+          </Page>
+        )}
+
+        {page === "wallpapers" && (
+          <Page title={t("settings.nav.wallpapers")} bare>
+            <WallpapersSection monitors={data.monitors} />
           </Page>
         )}
 

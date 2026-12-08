@@ -21,7 +21,7 @@ export default defineConfig({
     outDir: here("../../node_modules/.cache/winddock-preview"),
     emptyOutDir: true,
     rollupOptions: {
-      input: { stage: here("./index.html"), app: here("./app.html"), compose: here("./compose.html"), installer: here("./installer.html") },
+      input: { stage: here("./index.html"), app: here("./app.html"), compose: here("./compose.html"), installer: here("./installer.html"), walls: here("./walls.html") },
     },
   },
   logLevel: "warn",

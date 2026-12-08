@@ -44,3 +44,12 @@ export const WidgetsIcon = (p: SVGProps<SVGSVGElement>) => (
     <rect x="13" y="13" width="7" height="7" rx="2" />
   </svg>
 );
+
+/** Wallpapers: a framed landscape. */
+export const WallpaperIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}>
+    <rect x="3.5" y="4.5" width="17" height="15" rx="3" />
+    <circle cx="9" cy="9.6" r="1.5" />
+    <path d="m4.5 17.5 5-5 3.6 3.6 2.6-2.6 3.8 3.8" />
+  </svg>
+);

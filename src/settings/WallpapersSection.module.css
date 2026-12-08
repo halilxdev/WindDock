@@ -1,0 +1,209 @@
+/* The screen the choice applies to. */
+.targets {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+  border-radius: var(--radius-md);
+  background: var(--settings-card-bg);
+  box-shadow: var(--settings-card-ring);
+}
+
+.target {
+  padding: var(--settings-field-padding);
+  border: 0;
+  border-radius: calc(var(--radius-md) - var(--space-xs));
+  background: transparent;
+  color: var(--settings-muted);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration) ease,
+    color var(--motion-duration) ease;
+}
+
+.target[aria-checked="true"] {
+  background: var(--settings-nav-active-bg);
+  box-shadow: var(--settings-nav-active-ring);
+  color: var(--settings-text);
+}
+
+.target:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.lead {
+  margin: var(--space-md) 0;
+  color: var(--settings-muted);
+  font-size: var(--settings-small-text);
+}
+
+.problem {
+  margin: 0 0 var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--settings-radius);
+  background: var(--settings-error-bg);
+}
+
+/* Wide screens two per row, upright ones four. */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--settings-gap);
+}
+
+.gallery[data-shape="tall"] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 640px) {
+  .gallery {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gallery[data-shape="tall"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+  padding: var(--space-sm);
+  border: 0;
+  border-radius: var(--settings-card-radius);
+  background: var(--settings-card-bg);
+  box-shadow: var(--settings-card-ring);
+  color: var(--settings-text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    translate var(--motion-duration) var(--motion-spring),
+    box-shadow var(--motion-duration) ease;
+  animation: card-in var(--motion-slow) var(--motion-out) backwards;
+  animation-delay: calc(var(--index, 0) * var(--app-stagger));
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--space-md);
+  }
+}
+
+.card:hover:not(:disabled) {
+  translate: 0 calc(var(--space-xs) * -1);
+}
+
+.card[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px var(--accent),
+    var(--shadow-md);
+}
+
+.card:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.card:disabled {
+  cursor: progress;
+}
+
+.desk {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  /* The scale of the desk: its tallest screen and all of them side by side must fit. */
+  --scale: min(
+    calc(var(--wallpaper-desk-height) / var(--desk-tallest)),
+    calc(var(--wallpaper-desk-width) / var(--desk-across))
+  );
+}
+
+.screen {
+  display: block;
+  width: 100%;
+  border-radius: var(--wallpaper-screen-radius);
+  background: var(--wallpaper-screen-empty);
+  box-shadow: var(--wallpaper-screen-ring);
+  aspect-ratio: var(--screen-width) / var(--screen-height);
+  opacity: 0.4;
+  transition: opacity var(--motion-slow) ease;
+}
+
+.screen[data-ready] {
+  opacity: 1;
+}
+
+.gallery[data-shape="desk"] .desk {
+  height: var(--wallpaper-desk-height);
+}
+
+.gallery[data-shape="desk"] .screen {
+  flex: none;
+  width: calc(var(--screen-width) * var(--scale));
+}
+
+.card[aria-busy="true"] .screen {
+  animation: working calc(var(--motion-slow) * 2.5) ease-in-out infinite alternate;
+}
+
+@keyframes working {
+  to {
+    opacity: 0.45;
+  }
+}
+
+.name {
+  padding: 0 var(--space-sm) var(--space-xs);
+}
+
+/* The last card: a picture of one's own. */
+.add {
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+  min-height: var(--wallpaper-desk-height);
+  border: 1px dashed var(--border-edge);
+  background: transparent;
+  box-shadow: none;
+  text-align: center;
+}
+
+.add:hover:not(:disabled) {
+  background: var(--settings-card-bg);
+}
+
+.plus {
+  display: grid;
+  place-items: center;
+  width: var(--settings-small-button);
+  height: var(--settings-small-button);
+  border-radius: 50%;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  font-size: var(--font-xl);
+  font-weight: 400;
+}
+
+.after {
+  margin-top: var(--settings-gap);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card[aria-busy="true"] .screen,
+  .screen {
+    animation: none;
+    transition: none;
+  }
+  .card:hover:not(:disabled) {
+    translate: none;
+  }
+}

@@ -5,9 +5,11 @@
 ;   running app to quit the normal way, which restores the native taskbar. The template's own
 ;   check then only kills what is left. A plain kill would also kill the taskbar watchdog (same
 ;   exe name) and could leave the taskbar hidden.
-; - On uninstall (not on update): remove the "start with Windows" value of HKCU\...\Run, and ask
-;   whether to delete the settings and themes (%APPDATA%\com.winddock.app), unless the
-;   "delete app data" box of the confirm page is already ticked.
+; - On uninstall (not on update): `WindDock.exe --restore-wallpaper` gives back the wallpaper
+;   that was there before WindDock changed it (if it did), remove the "start with Windows" value
+;   of HKCU\...\Run, and ask whether to delete the settings and themes
+;   (%APPDATA%\com.winddock.app), unless the "delete app data" box of the confirm page is already
+;   ticked.
 ;
 ; This file is included before the language files, so a LangString cannot be declared here:
 ; the message is picked at run time from $LANGUAGE instead (1036 = French).
@@ -28,6 +30,10 @@
 !macro NSIS_HOOK_PREUNINSTALL
   !insertmacro WINDDOCK_QUIT_RUNNING_APP
   ${If} $UpdateMode <> 1
+    ${If} ${FileExists} "$INSTDIR\${MAINBINARYNAME}.exe"
+      DetailPrint "Restoring your wallpaper..."
+      ExecWait '"$INSTDIR\${MAINBINARYNAME}.exe" --restore-wallpaper'
+    ${EndIf}
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${PRODUCTNAME}"
     ${IfNot} ${Silent}
     ${AndIf} $PassiveMode <> 1

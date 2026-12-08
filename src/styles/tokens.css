@@ -573,6 +573,12 @@
   /* The theme cards: a small dock over a wallpaper, drawn with the variables of the theme. */
   --theme-preview-height: 92px;
   --theme-preview-zoom: 0.52;
+  /* The wallpaper cards: the screens of the desk fit in this box, at their true proportions. */
+  --wallpaper-desk-height: 112px;
+  --wallpaper-desk-width: 190px;
+  --wallpaper-screen-radius: 6px;
+  --wallpaper-screen-ring: 0 0 0 1px rgb(255 255 255 / 0.14), var(--shadow-sm);
+  --wallpaper-screen-empty: rgb(255 255 255 / 0.06);
   /* The blur of the miniature's glass, near what Windows does behind the real one. */
   --theme-preview-blur: 24px;
   --theme-preview-wallpaper: linear-gradient(150deg, rgb(104 138 178), rgb(58 70 108) 55%, rgb(104 70 102));

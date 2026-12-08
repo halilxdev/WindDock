@@ -57,6 +57,15 @@ Une première direction (dégradés bleu-violet, halos, lueurs) a été refusée
 - **Valeurs de 200 caractères au plus** : au-delà, une copie faite par l'utilisateur les perdrait (test `the_shipped_themes_load_and_can_be_copied_whole`).
 - **Portée** : les variables de `tokens.css` sont aussi déclarées sur `[data-theme-scope]`, ce qui permet à une carte de la galerie de dessiner un dock avec les variables d'un autre thème.
 
+## Les fonds d'écran fournis (`src/wallpapers/scenes/`)
+
+Sept dessins faits pour le projet (aucune image tierce), chacun associé à un look : **Relief** (graphite, courbes de niveau, une ligne bleue), **Dunes** (crépuscule), **Aurore**, **Verre** (vitres dépolies, clair), **Nuit en ville** (lumières floues), **Formes** (affiche, comme Brut), **Oscilloscope** (ambre, comme Phosphore). Ils attendent les images choisies par le mainteneur (`src/wallpapers/images/`).
+
+- **Ce sont des œuvres, pas des composants** : leurs couleurs vivent dans le dessin, comme les pixels d'une image, et ne suivent pas le thème.
+- **À toute taille** : tout se mesure en millièmes du petit côté (`unit`), et le hasard est à graine : la vignette montre exactement le rendu de l'écran.
+- **Composés pour les deux orientations**, **calmes à gauche** (icônes du bureau), avec de la matière en bas, où le dock la floute. Un grain fin évite les bandes dans les dégradés.
+- À juger avec le banc d'aperçu : `walls.html` (tous, en 2560×1440 et 1440×2560) et `wall=builtin:<id>` (sous le dock).
+
 ## Ce qui n'est pas encore unifié
 
 - **Deux looks de champ** : `TextInput` (panneaux, hauteur `--popup-input-height`) et `Select` / `NumberInput` (réglages). Ils partagent maintenant l'ombre intérieure et l'anneau de focus, mais pas la hauteur ni le rayon.

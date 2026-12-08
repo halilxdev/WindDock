@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { useEffect, type RefObject } from "react";
 import type { Wallpaper } from "../types";
 import { daylight, lookOf, paletteOf } from "./palette";
@@ -82,8 +83,11 @@ export function useAdaptiveLook(ref: RefObject<HTMLElement | null>) {
     // The theme (variables set on the root) arrives after the page, and changes.
     const themed = new MutationObserver(() => void refresh());
     themed.observe(document.documentElement, { attributes: true, attributeFilter: ["style"] });
+    // A wallpaper chosen in the settings is followed at once.
+    const chosen = listen("wallpaper-changed", () => void refresh());
     return () => {
       alive = false;
+      void chosen.then((off) => off());
       window.clearInterval(timer);
       themed.disconnect();
       clear();

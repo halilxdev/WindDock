@@ -331,6 +331,7 @@
     "nav": {
       "general": "Général",
       "appearance": "Apparence",
+      "wallpapers": "Fonds d'écran",
       "monitors": "Écrans",
       "widgets": "Widgets"
     },
@@ -432,7 +433,38 @@
     "welcomeTour": "Visite de bienvenue",
     "show": "Revoir",
     "configFolder": "Dossier de configuration",
-    "openAction": "Ouvrir"
+    "openAction": "Ouvrir",
+    "wallpapers": {
+      "all": "Tous les écrans",
+      "target": "Écran à habiller",
+      "sized": "Chaque fond est dessiné à la taille exacte de l'écran, et redessiné si sa résolution ou son orientation change.",
+      "slideshow": "Windows fait défiler un diaporama : choisir un fond ici l'arrête.",
+      "import": "Choisir une image…",
+      "importTitle": "Choisir un fond d'écran",
+      "filter": "Images (JPEG, PNG, WebP, BMP)",
+      "mine": "Votre image",
+      "untitled": "Fond {{number}}",
+      "applying": "Application…",
+      "before": "Vos fonds d'avant",
+      "beforeKept": "WindDock en a gardé une copie.",
+      "beforeSame": "WindDock n'y a rien changé.",
+      "restore": "Remettre",
+      "windows": "Arrière-plan dans Windows",
+      "windowsHint": "Diaporama, couleur unie, Windows à la une : ça se règle là.",
+      "noWayBack": "Votre fond actuel n'a pas pu être copié, il n'a donc pas été changé. Choisissez-le à nouveau dans Windows, puis réessayez.",
+      "tooBig": "Cette image dépasse 30 Mo.",
+      "notAPicture": "Ce fichier n'est pas une image JPEG, PNG, WebP ou BMP.",
+      "error": "Impossible de changer le fond d'écran : {{error}}",
+      "names": {
+        "contours": "Relief",
+        "dunes": "Dunes",
+        "aurora": "Aurore",
+        "glass": "Verre",
+        "bokeh": "Nuit en ville",
+        "shapes": "Formes",
+        "scope": "Oscilloscope"
+      }
+    }
   },
   "widget": {
     "weather": {
