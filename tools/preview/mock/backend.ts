@@ -18,7 +18,7 @@ const themes = Object.fromEntries(
   Object.entries(themeFiles).map(([path, file]) => [path.split("/").pop()!.replace(".json", ""), file.default.variables]),
 );
 
-const SHIPPED = ["limpid", "invisible", "crystal", "midnight", "aurora", "ember", "neon", "holo", "brut", "phosphor"];
+const SHIPPED = ["limpid", "invisible", "chameleon", "crystal", "midnight", "aurora", "ember", "neon", "holo", "brut", "phosphor"];
 const LYON = { name: "Lyon, France", latitude: 45.76, longitude: 4.84 };
 const widgetList = () => get("widgets", "weather").split(",");
 const has = (widget: string) => widgetList().includes(widget);
@@ -208,6 +208,12 @@ const answers: Record<string, (args: Record<string, unknown>) => unknown> = {
     place: fresh ? null : LYON,
     auto_hide: false,
     compact: compact(),
+  }),
+  // The colours of the stage's wallpaper (`wall=`), roughly as it draws it.
+  wallpaper: () => ({
+    key: get("wall", "dark"),
+    image: demo.wallpaperPicture(get("wall", "dark")),
+    color: "#14202f",
   }),
   // `cpu=92`: a busy processor.
   system_stats: () => ({

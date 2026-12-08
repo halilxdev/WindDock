@@ -103,6 +103,19 @@ export const FREQUENT = ["chat", "photos", "calculator", "mail", "video"].map((i
 
 export const ELEMENTS: BarElement[] = ["start", "windows", "media", "system", "clock"];
 
+/** The stage's wallpapers, as flat stripes of their colours. */
+export function wallpaperPicture(kind: string): string {
+  const colours: Record<string, string[]> = {
+    dusk: ["#1b1f4b", "#e8927c", "#6b4a78", "#41335f", "#1d1a3a"],
+    light: ["#bcd7ee", "#f4ede1", "#a8bfd3", "#8aa5bd", "#6d89a3"],
+    colour: ["#ff5f6d", "#ffc371", "#42e695", "#3bb2ff", "#a56bff", "#ff6fd8", "#ffd200"],
+    forest: ["#0f2a1d", "#2f6b3a", "#8fb35a", "#d8c46a", "#14301f"],
+    dark: ["#14202f", "#52697c", "#2b3d50", "#1d2b3c", "#111b28"],
+  };
+  const list = colours[kind] ?? colours.dark;
+  return svg(list.map((fill, i) => `<rect x="${(i * 64) / list.length}" width="${64 / list.length}" height="64" fill="${fill}"/>`).join(""));
+}
+
 export const COVER = svg(
   '<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3b2a8c"/><stop offset=".55" stop-color="#d9468f"/>' +
     '<stop offset="1" stop-color="#ff9d5c"/></linearGradient></defs><rect width="64" height="64" fill="url(#s)"/>' +

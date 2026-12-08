@@ -278,6 +278,15 @@ export interface WidgetsConfig {
   timer: TimerSettings;
 }
 
+/** The wallpaper of a monitor (`Wallpaper` in src-tauri/src/wallpaper.rs). */
+export interface Wallpaper {
+  key: string;
+  /** A data URL, null when the page already has it or without a picture. */
+  image: string | null;
+  /** The desktop colour, `#rrggbb`. */
+  color: string;
+}
+
 /** Processor and memory use (`SystemStats` in src-tauri/src/system_stats.rs). */
 export interface SystemStats {
   /** 0 to 100, null until a second reading. */

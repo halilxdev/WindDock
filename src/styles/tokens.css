@@ -203,6 +203,9 @@
   --media-cover-filter: brightness(1);
   --widget-tile-filter: none;
   --widget-tile-shadow: 0 0 #0000;
+  /* `wallpaper`: the dock and the widgets take their colours from the wallpaper of their
+     monitor (`useAdaptiveLook`). */
+  --bar-adaptive: off;
   /* A holographic band that follows the pointer over the glass (transparent: none). */
   --holo-1: transparent;
   --holo-2: transparent;

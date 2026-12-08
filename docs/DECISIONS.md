@@ -695,3 +695,8 @@ Les textes disaient tantôt « barre » (bar), tantôt « dock » pour la même 
 - **Système** : `GetSystemTimes` et `GlobalMemoryStatusEx` (documentées, sans droits particuliers, rien ne sort de l'ordinateur) ; nouvelle feature `Win32_System_SystemInformation` de la crate `windows`, aucune dépendance ajoutée.
 - **Minuteur** : tout côté page (aucun Rust) ; la séance survit à un rechargement, pas à un redémarrage de Windows ; son de fin désactivable.
 - **Place du dock** : elle comptait la largeur des widgets des deux côtés ; elle ne la compte plus qu'une fois, le dock se décalant déjà quand il le faut (plus d'applis visibles).
+
+## 2026-12-08 : thème « Caméléon », couleurs tirées du fond d'écran de chaque écran
+- **Choix** : l'API documentée `IDesktopWallpaper` donne l'image de **chaque** écran ; la page la réduit à 48×27 et en tire deux teintes. Chaque dock suit ainsi son propre fond d'écran, ce qui sert le but du projet (un dock par écran).
+- **Vie privée** : lecture seule, rien ne sort de l'ordinateur, le chemin du fichier ne quitte pas `wallpaper.rs` (la page ne reçoit qu'une clé hachée et l'image).
+- **Limites** : les pop-ups et le Démarrer gardent le verre neutre. Un fond animé par un autre logiciel donne son image fixe de repli.

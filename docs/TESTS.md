@@ -76,6 +76,12 @@ Liste à cocher avant la v1.0. Un test coché ici se reporte dans `TASKS.md`.
 - [ ] Lancer de la musique avec une pochette colorée : lueur douce de ses couleurs derrière le lecteur, sans bord ; elle suit le changement de morceau et s'efface en pause.
 - [ ] Écran portrait : même effet, dans la hauteur du dock.
 
+**Thème « Caméléon »**
+- [ ] Un fond d'écran différent sur chaque écran : chaque dock (et les widgets) prend les couleurs du sien.
+- [ ] Changer de fond d'écran : le dock suit en 15 secondes au plus. Diaporama de fonds : il suit aussi.
+- [ ] Fond uni (couleur) : couleurs discrètes, rien de cassé.
+- [ ] Revenir à Graphite : le bleu habituel revient tout de suite.
+
 **Widgets**
 - [ ] Réglages > Widgets : activer « Système » et « Minuteur » ; la petite barre les ajoute à côté de la météo, le dock se pousse si besoin.
 - [ ] Système : chiffres proches de ceux du Gestionnaire des tâches ; anneau rouge au-delà de 85 % ; un clic ouvre le Gestionnaire des tâches.

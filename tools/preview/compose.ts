@@ -57,6 +57,7 @@ async function main() {
       default: ["Graphite", "Graphite"],
       limpid: ["Clear", "Limpide"],
       invisible: ["Invisible", "Invisible"],
+      chameleon: ["Chameleon", "Caméléon"],
       crystal: ["Crystal", "Cristal"],
       midnight: ["Midnight", "Minuit"],
       aurora: ["Aurora", "Aurore"],

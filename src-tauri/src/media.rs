@@ -39,8 +39,8 @@ pub struct MediaState {
     pub cover: Option<String>,
 }
 
-/// `data:` URL of a byte buffer (the cover), without any external crate.
-fn data_url(bytes: &[u8]) -> String {
+/// `data:` URL of a picture (the cover, the wallpaper), without any external crate.
+pub(crate) fn data_url(bytes: &[u8]) -> String {
     const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mime = match bytes {
         [0x89, b'P', b'N', b'G', ..] => "image/png",

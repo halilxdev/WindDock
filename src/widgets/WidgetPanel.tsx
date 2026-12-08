@@ -4,6 +4,7 @@ import { Fragment, useEffect, useRef, useState, type MouseEvent, type ReactEleme
 import type { WidgetContext } from "../types";
 import { openDockMenu } from "../bar/apps";
 import { useDockVisible } from "../bar/useDockVisible";
+import { useAdaptiveLook } from "../ui/useAdaptiveLook";
 import { useGlass } from "../ui/useGlass";
 import { usePointerLight } from "../ui/usePointerLight";
 import { FocusTimer } from "./FocusTimer";
@@ -40,6 +41,7 @@ export function WidgetPanel() {
   // Where the press started: the end of a drag also fires a click.
   const pressed = useRef(0);
   usePointerLight(root);
+  useAdaptiveLook(root);
   useGlass(root, context?.auto_hide);
 
   // The window hugs the content, like the dock.

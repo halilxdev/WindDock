@@ -11,6 +11,7 @@ import { MediaSection, useMedia } from "./MediaSection";
 import { ConfigIssueButton, StartSection, SystemSection } from "./sections";
 import { useConfigIssues } from "../useConfigIssues";
 import { useUpdateStatus } from "../update/useUpdate";
+import { useAdaptiveLook } from "../ui/useAdaptiveLook";
 import { useGlass } from "../ui/useGlass";
 import { usePointerLight } from "../ui/usePointerLight";
 import { UpdateButton } from "./UpdateButton";
@@ -46,6 +47,7 @@ export function Bar() {
   const windows = useWindows();
   const barRef = useContentWidth<HTMLDivElement>();
   usePointerLight(barRef);
+  useAdaptiveLook(barRef);
   useGlass(barRef, context?.auto_hide);
   const issues = useConfigIssues();
   const [update] = useUpdateStatus();

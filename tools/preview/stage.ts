@@ -53,7 +53,9 @@ function colourful() {
 function wallpaper(kind: string) {
   if (kind === "colour") return colourful();
   const [sky, horizon, far, middle, near] =
-    kind === "light"
+    kind === "forest"
+      ? ["#0f2a1d", "#d8c46a", "#8fb35a", "#2f6b3a", "#14301f"]
+      : kind === "light"
       ? ["#bcd7ee", "#f4ede1", "#a8bfd3", "#8aa5bd", "#6d89a3"]
       : kind === "dusk"
         ? ["#1b1f4b", "#e8927c", "#6b4a78", "#41335f", "#1d1a3a"]

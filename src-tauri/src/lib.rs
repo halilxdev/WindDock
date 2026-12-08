@@ -35,6 +35,7 @@ mod tabs;
 mod theme;
 mod updates;
 mod usage;
+mod wallpaper;
 mod welcome;
 mod widgets;
 mod window_tracker;
@@ -88,6 +89,7 @@ pub fn run() {
             widgets::save_widgets,
             widgets::save_weather_widget,
             system_stats::system_stats,
+            wallpaper::wallpaper,
             bluetooth::bluetooth_state,
             bluetooth::set_bluetooth,
             network::network_link,
