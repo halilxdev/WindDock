@@ -43,6 +43,9 @@ export const SHOTS = [
   { name: "popup-volume", query: "scene=popup&kind=volume", ...popup },
   { name: "popup-bluetooth", query: "scene=popup&kind=bluetooth", ...popup },
   { name: "popup-network", query: "scene=popup&kind=network", ...popup },
+  // A laptop: its battery joins the system buttons (low and off mains: red; plugged: a bolt).
+  { name: "dock-laptop", query: "scene=desktop&battery=14&media=0", width: 1600, height: 900, bottom: 140, dpr: 2 },
+  { name: "dock-laptop-plugged", query: "scene=desktop&battery=64&plugged=1&media=0&devices=0", width: 1600, height: 900, bottom: 140, dpr: 2 },
   { name: "popup-bluetooth-off", query: "scene=popup&kind=bluetooth&radios=0", ...popup },
   { name: "popup-network-off", query: "scene=popup&kind=network&radios=0&lang=fr", ...popup },
   { name: "popup-app-menu", query: "scene=popup&kind=app-menu", ...popup },

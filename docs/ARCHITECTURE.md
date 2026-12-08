@@ -24,6 +24,7 @@ Voir « Architecture cible » dans [`AGENTS.md`](../AGENTS.md) pour ce qui reste
 | `attention.rs` | Fenêtres qui réclament l'attention (bouton de la barre de Windows qui clignote), entendues par un hook shell (`RegisterShellHookWindow`) et retenues jusqu'à ce qu'elles passent au premier plan ; `window_tracker` en fait le champ `attention`. Test manuel : `cargo test attention -- --ignored` |
 | `audio.rs` | Volume maître du périphérique de lecture par défaut (Core Audio) : `get_volume`, `set_volume`, `set_muted` |
 | `popups.rs` | Fenêtre `popup` unique (créée cachée au démarrage) : `toggle_popup` la place au-dessus du bouton cliqué (d'un dock ou d'un widget, voir `widgets::geometry`), `popup_request`, `hide_popup`. Se ferme par `ShowWindow(SW_HIDE)` |
+| `power.rs` | Batterie d'un portable (`GetSystemPowerStatus`) : `battery_state`, rien sans batterie ; lue toutes les 10 s par la section système |
 | `popup_guard.rs` | Thread de surveillance : clic hors du pop-up ou Échap le ferme (indépendant du focus) |
 | `native_taskbar.rs` | Barre native Windows : `apply` (masque ou restaure selon `hide_native_taskbar`), `restore` (idempotent), raccourci d'urgence `Ctrl+Alt+Shift+F12`, panic hook, re-masquage toutes les 500 ms, processus gardien (`--restore-taskbar-after <pid>`, `run_if_watchdog`) |
 | `autostart.rs` | « Lancer au démarrage de Windows » : valeur `WindDock` de `HKCU\…\CurrentVersion\Run` (exe entre guillemets), suit `start_with_windows` de `config.json` au démarrage et à chaque changement, en build release seulement (`apply`, `is_active`) |

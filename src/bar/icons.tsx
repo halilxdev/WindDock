@@ -78,6 +78,25 @@ export const SearchIcon = (p: SVGProps<SVGSVGElement>) => (
   </Icon>
 );
 
+/** A battery filled to `level` (0 to 1), with a bolt on mains power. */
+export const BatteryIcon = ({ level, plugged, ...p }: SVGProps<SVGSVGElement> & { level: number; plugged: boolean }) => (
+  <Icon {...p}>
+    <rect x="2.5" y="7" width="16.5" height="10" rx="2.5" />
+    <path d="M21.5 10.5v3" />
+    <rect x="4.75" y="9.25" width={12 * level} height="5.5" rx="1" fill="currentColor" stroke="none" />
+    {plugged && (
+      // Over the case and the fill: a wide edge in the glass colour, painted under the bolt,
+      // keeps its shape clear.
+      <path
+        d="M13 3 6.5 13h4l-1.5 8 6.5-10h-4z"
+        fill="currentColor"
+        strokeWidth="3.4"
+        style={{ stroke: "var(--bar-tint)", paintOrder: "stroke" }}
+      />
+    )}
+  </Icon>
+);
+
 export const WifiIcon = (p: SVGProps<SVGSVGElement>) => (
   <Icon {...p}>
     <path d="M2 9a15 15 0 0 1 20 0M5 12.5a10.5 10.5 0 0 1 14 0M8.5 16a5.5 5.5 0 0 1 7 0" />

@@ -32,7 +32,7 @@ On choisit en regardant, dans les réglages. Ou on part de l'un d'eux pour faire
 - **Apps épinglées**, identiques sur tous les docks : épingler / détacher au clic droit, réordonner par glisser-déposer. Maj+clic ou clic du milieu ouvre une nouvelle fenêtre.
 - **Écran Démarrer** (touche Windows ou bouton Démarrer) : recherche au clavier des applis et des pages des Paramètres Windows, fenêtres ouvertes en images (avec leur nombre d'onglets, fermeture en un clic), apps épinglées et les plus utilisées, actions d'alimentation.
 - **Lecteur média** dans le dock (titre, pochette, lecture / pause, précédent / suivant).
-- **Volume, Bluetooth et Wi-Fi** : pop-ups rapides, batterie des appareils Bluetooth connectés.
+- **Volume, Bluetooth et Wi-Fi** : pop-ups rapides, batterie des appareils Bluetooth connectés, et de votre portable.
 - **Calendrier** (et centre de notifications) d'un clic sur l'horloge ; **Gestionnaire des tâches** d'un clic droit sur le dock.
 - **Dock caché** (par écran) : il n'apparaît que lorsque la souris touche le bas de l'écran. Le dock s'efface aussi devant une application en plein écran (vidéo, jeu).
 - **Dock déplaçable** horizontalement, aimanté au centre, position mémorisée par écran.

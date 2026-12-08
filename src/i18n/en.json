@@ -10,6 +10,8 @@
       "wifi": "Wi-Fi",
       "bluetooth": "Bluetooth",
       "volume": "Volume",
+      "battery": "Battery: {{level}}",
+      "plugged": "Battery: {{level}}, plugged in",
       "device": "{{name}}: {{level}}"
     },
     "media": {

@@ -23,6 +23,7 @@ mod native_taskbar;
 mod network;
 mod popup_guard;
 mod popups;
+mod power;
 mod radios;
 mod settings;
 mod shell;
@@ -104,6 +105,7 @@ pub fn run() {
             audio::get_volume,
             audio::set_volume,
             audio::set_muted,
+            power::battery_state,
             popups::popup_request,
             theme::ui_settings,
             theme::import_theme,

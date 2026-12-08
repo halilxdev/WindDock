@@ -665,3 +665,7 @@ Les textes disaient tantôt « barre » (bar), tantôt « dock » pour la même 
 ## 2026-12-08 : le nom d'une appli au survol, dans la fenêtre d'aperçu
 - **Pourquoi** : l'infobulle grise de Windows jurait avec le verre ; le dock ne peut pas dessiner hors de sa fenêtre.
 - **Choix** : la fenêtre d'aperçu au survol, à la taille du nom (mesuré dans la police du thème), avec le même délai et la même fermeture que les aperçus. Les autres boutons du dock gardent l'infobulle native.
+
+## 2026-12-08 : la batterie des portables dans le dock
+- **Pourquoi** : la barre de Windows la montrait ; masquée, un utilisateur de portable la perdait.
+- **Choix** : `GetSystemPowerStatus` (fonctionnalité `Win32_System_Power` de la crate `windows`, pas de nouvelle dépendance), relu toutes les 10 s ; dans l'élément `system`, donc réglable par écran, et seulement s'il y a une batterie.

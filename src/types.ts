@@ -82,6 +82,14 @@ export interface BluetoothDevice {
   kind: "keyboard" | "mouse" | "headphones" | "gamepad" | "phone" | "other";
 }
 
+/** The battery of the computer (`BatteryState` in src-tauri/src/power.rs). */
+export interface BatteryState {
+  /** 0 to 100. */
+  percent: number;
+  /** On mains power: charging, or full. */
+  plugged: boolean;
+}
+
 export interface BluetoothState {
   /** `null`: no Bluetooth radio on this computer. */
   on: boolean | null;

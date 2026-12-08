@@ -148,6 +148,9 @@ const answers: Record<string, (args: Record<string, unknown>) => unknown> = {
   }),
   // `radios=0`: Bluetooth and Wi-Fi switched off.
   bluetooth_state: () => (flag("radios", true) ? bluetooth : { on: false, devices: [] }),
+  // `battery=64` (and `plugged=1`): a laptop. None by default, as on the demo desktop.
+  battery_state: () =>
+    query.has("battery") ? { percent: Number(get("battery", "64")), plugged: flag("plugged", false) } : null,
   network_state: () => (flag("radios", true) ? network : { connection: null, wifi_on: false, networks: [] }),
   wifi_scan: () => network,
   get_volume: () => ({ level: 64, muted: false }),
