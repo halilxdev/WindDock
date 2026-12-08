@@ -114,6 +114,7 @@ Décision du mainteneur (2026-12-05) : **pas de deadline, la qualité d'abord.**
   - [x] Widget Météo : fenêtre sur la ligne du dock, glissement horizontal mémorisé, ville saisie dans les réglages (Open-Meteo, rien d'automatique), suit le dock (caché, plein écran) : validé par le mainteneur (2026-12-05)
   - [ ] Retours du mainteneur : collé à droite du dock par défaut, aimant autour du dock, page « Widgets » dans les réglages, sans nom de ville : code en place, **à tester**
   - [ ] Retours suivants : animation de collage (ressort), dépôt sur le dock impossible, écart plus grand (22 px) : code en place, **à tester**
+  - [ ] Retour du mainteneur (2026-12-08) : dock glissé vers le bord, il recouvrait le widget collé à ce côté : le dock s'arrête maintenant avant (tous les chemins qui le placent), un côté sans place n'est plus proposé au widget : tests, **à tester** (Claude Code / claude-sonnet-5-5)
   - [ ] Plus tard : d'autres widgets, widgets sur les autres écrans, aimantation / évitement du dock
 - [ ] **Refonte visuelle du dock et des widgets** (demande du mainteneur, 2026-12-05) : trois directions maquettées, **B « graphite profond » choisie** et appliquée (dock, Démarrer, apps actives, lecteur, boutons système, widget Météo) : puis ombre portée, hauteur réduite, pastilles système retirées, pop-ups en graphite, marges égales, arrondi proportionnel, réglages en graphite : code en place, **à tester**
   - Responsable : Claude Code / claude-opus-5-5

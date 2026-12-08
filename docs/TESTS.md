@@ -46,6 +46,8 @@ Liste à cocher avant la v1.0. Un test coché ici se reporte dans `TASKS.md`.
 
 **Widgets**
 - [ ] Glisser le widget : il s'aimante aux côtés du dock sans jamais se poser dessus.
+- [ ] Widget collé à gauche, dock glissé tout à gauche : le dock s'arrête quand le widget touche la marge (pareil à droite) ; widget libre près d'un bord : le dock le fait passer de l'autre côté sans le recouvrir.
+- [ ] Dock au bord, activer le widget ou changer sa ville : le dock se décale pour lui laisser la place, et la reprend quand le widget est désactivé.
 - [ ] La page « Widgets » des réglages.
 - [ ] Il se cache avec le dock (dock caché, vidéo en plein écran).
 

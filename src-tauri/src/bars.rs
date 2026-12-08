@@ -15,7 +15,7 @@ use windows::Win32::UI::WindowsAndMessaging::GetCursorPos;
 
 use crate::config::{BarElement, BarPosition, Config, PinnedApp, WindowsScope};
 use crate::monitors::{self, MonitorInfo, Orientation};
-use crate::{appbar, dock_target, theme, widgets};
+use crate::{appbar, dock_target, fullscreen, theme, widgets};
 
 // The dock floats: a rounded bar centred on its monitor, with free space below and on the
 // sides. All sizes are logical pixels. The height comes from the theme (`--bar-height`,
@@ -115,6 +115,9 @@ struct Layout {
     /// Horizontal place of the dock, in logical pixels from the centred place (see
     /// `MonitorConfig::dock_offset`). Kept here so a width change does not lose it.
     offset: f64,
+    /// Room the widgets stuck to its left and right need (physical pixels), read just before
+    /// placing: the dock stops there.
+    room: (i32, i32),
 }
 
 /// Where a bar is on screen, for placing popups next to it.
@@ -371,6 +374,7 @@ fn dock(
                 strip,
                 auto_hide,
                 offset,
+                room: (0, 0),
             },
         );
     }
@@ -422,6 +426,20 @@ pub fn make_room(app: &AppHandle, monitor: &MonitorInfo, room: f64) {
     }
 }
 
+/// The widgets of the dock `label` changed (added, removed, resized): the dock shifts if they
+/// need the room, or takes back its place. Not while it is dragged nor under a full-screen
+/// window: the next placement takes them into account anyway.
+pub fn refresh_place(app: &AppHandle, label: &str) {
+    if is_dragging(label) || fullscreen::is_covered(label) {
+        return;
+    }
+    if let Some(window) = app.get_webview_window(label)
+        && let Err(err) = apply_layout(app, &window)
+    {
+        crate::log_error!("cannot move the bar: {err:#}");
+    }
+}
+
 /// A horizontal place measured by a dock page (from the left of its window, logical pixels)
 /// as measured from the left of the visible dock, which is what `geometry` gives.
 pub fn dock_x(page_x: f64) -> f64 {
@@ -448,8 +466,9 @@ fn dock_metrics(layout: &Layout, logical_width: f64) -> DockMetrics {
     let height =
         (bar_height_logical(layout.monitor.orientation) * scale).round() as i32 + 2 * shadow;
     let margin = (BAR_SIDE_MARGIN_LOGICAL * scale).round() as i32;
-    let left_min = layout.monitor.x + margin - shadow;
-    let left_max = (layout.monitor.x + monitor_width - width - margin + shadow).max(left_min);
+    let left_min = layout.monitor.x + margin + layout.room.0 - shadow;
+    let left_max =
+        (layout.monitor.x + monitor_width - width - margin - layout.room.1 + shadow).max(left_min);
     let centred = (layout.monitor.x + (monitor_width - width) / 2).clamp(left_min, left_max);
     DockMetrics {
         width,
@@ -502,6 +521,10 @@ fn apply_layout(app: &AppHandle, window: &WebviewWindow) -> Result<()> {
         .get(&label)
         .copied()
         .unwrap_or(BAR_INITIAL_WIDTH_LOGICAL);
+    let layout = Layout {
+        room: widgets::stuck_room(app, &label),
+        ..layout
+    };
 
     let placement = Placement {
         rect: dock_rect(&layout, logical_width, layout.offset),
@@ -728,7 +751,10 @@ pub fn start_dock_drag(app: AppHandle, window: WebviewWindow) -> Result<(), Stri
     let drag = Drag {
         app: app.clone(),
         window: window.clone(),
-        layout,
+        layout: Layout {
+            room: widgets::stuck_room(&app, &label),
+            ..layout
+        },
         logical_width,
     };
     std::thread::spawn(move || {
@@ -978,7 +1004,7 @@ pub fn show_over_start(app: &AppHandle, label: &str) {
         if !is_revealed(app, label) {
             reveal(app, label);
         }
-    } else if crate::fullscreen::is_covered(label) {
+    } else if fullscreen::is_covered(label) {
         let _ = show_bar(app, &window);
         widgets::follow_dock(app, label, true);
     }
@@ -1024,4 +1050,46 @@ pub fn bar_under_cursor(app: &AppHandle) -> Option<String> {
 
 pub fn is_bar(label: &str) -> bool {
     label.starts_with(LABEL_PREFIX)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn layout(room: (i32, i32)) -> Layout {
+        Layout {
+            monitor: MonitorInfo {
+                id: "display1".into(),
+                x: 0,
+                y: 0,
+                width: 1920,
+                height: 1080,
+                scale_factor: 1.0,
+                orientation: Orientation::Landscape,
+            },
+            strip: RECT {
+                left: 0,
+                top: 1000,
+                right: 1920,
+                bottom: 1080,
+            },
+            auto_hide: false,
+            offset: 0.0,
+            room,
+        }
+    }
+
+    #[test]
+    fn the_dock_stops_before_a_stuck_widget_leaves_the_monitor() {
+        let margin = BAR_SIDE_MARGIN_LOGICAL as i32;
+        // Dragged far left, with a widget needing 200 px on that side.
+        let rect = dock_rect_at(&layout((200, 0)), 800.0, -10_000);
+        assert_eq!(rect.left + shadow_space(1.0), margin + 200);
+        // Far right, the same on the other side.
+        let rect = dock_rect_at(&layout((0, 200)), 800.0, 10_000);
+        assert_eq!(rect.right - shadow_space(1.0), 1920 - margin - 200);
+        // Without a widget, it still goes to the side margin.
+        let rect = dock_rect_at(&layout((0, 0)), 800.0, -10_000);
+        assert_eq!(rect.left + shadow_space(1.0), margin);
+    }
 }

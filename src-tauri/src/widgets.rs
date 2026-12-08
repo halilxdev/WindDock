@@ -220,6 +220,27 @@ fn dock_spots(item: &Item, dock: RECT) -> (i32, i32) {
     (dock.right + gap, dock.left - gap - width)
 }
 
+/// Room the widgets stuck to the dock `bar` need on its left and on its right (physical pixels,
+/// the gap included). The dock stops there: further, a widget would hit the side of the monitor
+/// and the dock would slide over it.
+pub fn stuck_room(app: &AppHandle, bar: &str) -> (i32, i32) {
+    let state = app.state::<WidgetsState>();
+    let Ok(items) = state.items.lock() else {
+        return (0, 0);
+    };
+    let mut room = (0, 0);
+    for item in items.values().filter(|item| item.bar == bar) {
+        let gap = (DOCK_GAP_LOGICAL * item.monitor.scale_factor).round() as i32;
+        let need = gap + limits(item).2;
+        match item.anchor {
+            WidgetAnchor::Left => room.0 = need.max(room.0),
+            WidgetAnchor::Right => room.1 = need.max(room.1),
+            WidgetAnchor::Free => {}
+        }
+    }
+    room
+}
+
 /// The widget rectangle with its left edge at `left` (clamped), on the dock line.
 fn rect_at(item: &Item, dock: RECT, left: i32) -> RECT {
     let (left_min, left_max, width) = limits(item);
@@ -240,7 +261,16 @@ fn home_left(item: &Item, dock: RECT) -> i32 {
         (WidgetAnchor::Free, Some(x)) => {
             // The dock may have grown under a free widget: pushed out to its nearest side.
             let wanted = item.monitor.x + (x * item.monitor.scale_factor).round() as i32;
-            choose(wanted, right, left, WidgetAnchor::Free, 0).1
+            let (left_min, left_max, _) = limits(item);
+            choose(
+                wanted,
+                right,
+                left,
+                WidgetAnchor::Free,
+                0,
+                (left_min, left_max),
+            )
+            .1
         }
         _ => right,
     }
@@ -249,22 +279,31 @@ fn home_left(item: &Item, dock: RECT) -> i32 {
 /// Where a widget dragged to `wanted` (physical left edge) goes, given the places stuck right
 /// and left of the dock: it sticks to a side within `magnet` (twice that once stuck, so it does
 /// not flicker), never overlaps the dock (it is pushed to the nearest side), and stays free
-/// further away.
+/// further away. `within` is the range of left edges the widget may take on its monitor: a side
+/// whose place falls outside is not offered, or the widget would come back over the dock.
 fn choose(
     wanted: i32,
     right: i32,
     left: i32,
     anchor: WidgetAnchor,
     magnet: i32,
+    within: (i32, i32),
 ) -> (WidgetAnchor, i32) {
+    let wanted = wanted.clamp(within.0, within.1);
+    let (right_fits, left_fits) = (right <= within.1, left >= within.0);
     let near =
         |spot: i32, stuck: bool| (wanted - spot).abs() <= if stuck { magnet * 2 } else { magnet };
-    if near(right, anchor == WidgetAnchor::Right) {
+    if right_fits && near(right, anchor == WidgetAnchor::Right) {
         (WidgetAnchor::Right, right)
-    } else if near(left, anchor == WidgetAnchor::Left) {
+    } else if left_fits && near(left, anchor == WidgetAnchor::Left) {
         (WidgetAnchor::Left, left)
     } else if wanted > left && wanted < right {
-        if wanted - left < right - wanted {
+        let to_left = match (left_fits, right_fits) {
+            (true, false) => true,
+            (false, true) => false,
+            _ => wanted - left < right - wanted,
+        };
+        if to_left {
             (WidgetAnchor::Left, left)
         } else {
             (WidgetAnchor::Right, right)
@@ -358,10 +397,17 @@ pub fn reconcile(app: &AppHandle, config: &Config, primary: Option<&MonitorInfo>
 
     for (label, window) in app.webview_windows() {
         if is_widget(&label) && Some(&label) != wanted_label.as_ref() {
-            if let Ok(mut items) = app.state::<WidgetsState>().items.lock() {
-                items.remove(&label);
-            }
+            let removed = app
+                .state::<WidgetsState>()
+                .items
+                .lock()
+                .ok()
+                .and_then(|mut items| items.remove(&label));
             window.destroy()?;
+            // Its dock takes back the room it left to it.
+            if let Some(removed) = removed {
+                bars::refresh_place(app, &removed.bar);
+            }
         }
     }
     let (Some((monitor, weather)), Some(label)) = (wanted, wanted_label) else {
@@ -369,6 +415,7 @@ pub fn reconcile(app: &AppHandle, config: &Config, primary: Option<&MonitorInfo>
     };
 
     let bar = format!("bar-{}", monitor.id);
+    let dock = bar.clone();
     let context = WidgetContext {
         kind: "weather",
         monitor_id: monitor.id.clone(),
@@ -408,6 +455,8 @@ pub fn reconcile(app: &AppHandle, config: &Config, primary: Option<&MonitorInfo>
             appbar::make_non_activating(hwnd);
         }
     }
+    // The dock was placed before the widget was known: it may have to leave it room.
+    bars::refresh_place(app, &dock);
     place(app, &label);
     Ok(())
 }
@@ -444,6 +493,7 @@ pub fn set_widget_width(app: AppHandle, window: WebviewWindow, width: f64) {
         // The dock first makes room (it may move), then the widget takes its place beside it.
         if item.anchor != WidgetAnchor::Free {
             bars::make_room(&app, &item.monitor, DOCK_GAP_LOGICAL + width);
+            bars::refresh_place(&app, &item.bar);
         }
         place(&app, window.label());
     }
@@ -484,7 +534,15 @@ pub fn start_widget_drag(app: AppHandle, window: WebviewWindow) -> Result<(), St
             if held {
                 if let Some(cursor) = bars::cursor_x() {
                     let (right, left) = dock_spots(&item, dock);
-                    (anchor, target) = choose(cursor - grab, right, left, anchor, magnet);
+                    let (left_min, left_max, _) = limits(&item);
+                    (anchor, target) = choose(
+                        cursor - grab,
+                        right,
+                        left,
+                        anchor,
+                        magnet,
+                        (left_min, left_max),
+                    );
                     target = rect_at(&item, dock, target).left;
                 }
             } else if released.is_none() {
@@ -592,24 +650,26 @@ mod tests {
     // Dock spots: stuck right at 1000, stuck left at 500 (the dock is in between).
     const RIGHT: i32 = 1000;
     const LEFT: i32 = 500;
+    // A monitor wide enough for both.
+    const ROOMY: (i32, i32) = (0, 2000);
 
     #[test]
     fn sticks_within_the_magnet() {
         assert_eq!(
-            choose(1030, RIGHT, LEFT, WidgetAnchor::Free, 40),
+            choose(1030, RIGHT, LEFT, WidgetAnchor::Free, 40, ROOMY),
             (WidgetAnchor::Right, RIGHT)
         );
         assert_eq!(
-            choose(470, RIGHT, LEFT, WidgetAnchor::Free, 40),
+            choose(470, RIGHT, LEFT, WidgetAnchor::Free, 40, ROOMY),
             (WidgetAnchor::Left, LEFT)
         );
         // Once stuck, it holds up to twice the magnet.
         assert_eq!(
-            choose(1070, RIGHT, LEFT, WidgetAnchor::Right, 40),
+            choose(1070, RIGHT, LEFT, WidgetAnchor::Right, 40, ROOMY),
             (WidgetAnchor::Right, RIGHT)
         );
         assert_eq!(
-            choose(1090, RIGHT, LEFT, WidgetAnchor::Right, 40),
+            choose(1090, RIGHT, LEFT, WidgetAnchor::Right, 40, ROOMY),
             (WidgetAnchor::Free, 1090)
         );
     }
@@ -617,12 +677,28 @@ mod tests {
     #[test]
     fn never_overlaps_the_dock() {
         assert_eq!(
-            choose(700, RIGHT, LEFT, WidgetAnchor::Free, 40),
+            choose(700, RIGHT, LEFT, WidgetAnchor::Free, 40, ROOMY),
             (WidgetAnchor::Left, LEFT)
         );
         assert_eq!(
-            choose(800, RIGHT, LEFT, WidgetAnchor::Free, 40),
+            choose(800, RIGHT, LEFT, WidgetAnchor::Free, 40, ROOMY),
             (WidgetAnchor::Right, RIGHT)
+        );
+    }
+
+    #[test]
+    fn a_side_without_room_is_not_offered() {
+        // The dock is at the left edge: the left place (500) is off the monitor.
+        let within = (600, 2000);
+        assert_eq!(
+            choose(600, RIGHT, LEFT, WidgetAnchor::Left, 40, within),
+            (WidgetAnchor::Right, RIGHT)
+        );
+        // At the right edge, dragged past it: back to the left of the dock.
+        let within = (0, 900);
+        assert_eq!(
+            choose(1500, RIGHT, LEFT, WidgetAnchor::Free, 40, within),
+            (WidgetAnchor::Left, LEFT)
         );
     }
 }

@@ -669,3 +669,8 @@ Les textes disaient tantôt « barre » (bar), tantôt « dock » pour la même 
 ## 2026-12-08 : la batterie des portables dans le dock
 - **Pourquoi** : la barre de Windows la montrait ; masquée, un utilisateur de portable la perdait.
 - **Choix** : `GetSystemPowerStatus` (fonctionnalité `Win32_System_Power` de la crate `windows`, pas de nouvelle dépendance), relu toutes les 10 s ; dans l'élément `system`, donc réglable par écran, et seulement s'il y a une batterie.
+
+## 2026-12-08 : le dock s'arrête avant de recouvrir un widget collé
+- **Défaut** (vu par le mainteneur) : le dock glissé vers le bord continuait après que le widget collé à ce côté eut touché la marge de l'écran, et passait dessus. C'était la limite notée plus haut (dock poussé hors du centre).
+- **Choix** : les limites du dock comprennent la place des widgets collés (`widgets::stuck_room`), sur tous les chemins qui le placent (glissement, mise en place, réglages). Quand un widget apparaît, change de largeur ou disparaît, le dock se décale ou reprend sa place (`bars::refresh_place`, jamais pendant un glissement ni sous une fenêtre plein écran). Un côté sans place n'est plus proposé au widget : au lieu de revenir sur le dock, il va de l'autre côté.
+- **Un widget libre ne bloque pas le dock** : poussé contre le bord, il passe de l'autre côté du dock.
