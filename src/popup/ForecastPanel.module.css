@@ -45,23 +45,25 @@
   column-gap: var(--space-sm);
   min-height: var(--forecast-row-height);
   font-variant-numeric: tabular-nums;
-  animation: day-in var(--motion-slow) var(--motion-out) backwards;
 }
 
-/* The days come one after the other. */
-.day:nth-child(2) {
+/* When the answer arrives, the days fill in one after the other. */
+.day > * {
+  animation: day-in var(--motion-slow) var(--motion-out) backwards;
+}
+.day:nth-child(2) > * {
   animation-delay: var(--app-stagger);
 }
-.day:nth-child(3) {
+.day:nth-child(3) > * {
   animation-delay: calc(var(--app-stagger) * 2);
 }
-.day:nth-child(4) {
+.day:nth-child(4) > * {
   animation-delay: calc(var(--app-stagger) * 3);
 }
-.day:nth-child(5) {
+.day:nth-child(5) > * {
   animation-delay: calc(var(--app-stagger) * 4);
 }
-.day:nth-child(6) {
+.day:nth-child(6) > * {
   animation-delay: calc(var(--app-stagger) * 5);
 }
 
@@ -147,7 +149,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .day {
+  .day > * {
     animation: none;
   }
 }

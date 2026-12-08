@@ -58,23 +58,30 @@ export function ForecastPanel({ place }: { place: Place }) {
         <p className={popup.note}>{t("widget.weather.unavailable")}</p>
       ) : (
         <ul className={styles.days}>
-          {/* While loading, empty rows keep the height of the panel. */}
-          {!forecast && Array.from({ length: FORECAST_DAYS }, (_, index) => <li key={index} className={styles.day} />)}
-          {days.map((day, index) => (
-            <li key={day.date} className={styles.day}>
-              <span className={styles.name}>{index === 0 ? t("widget.weather.today") : weekday(day.date)}</span>
-              <span className={styles.sky} title={t(`widget.weather.sky.${day.sky}`)}>
-                <SkyIcon className={styles.glyph} sky={day.sky} isDay />
-                {day.rain >= RAIN_WORTH_NOTING && <span className={styles.rain}>{percent(day.rain)}</span>}
-              </span>
-              <span className={styles.min}>{degrees(day.min)}</span>
-              <span className={styles.range} style={{ "--from": at(day.min), "--to": at(day.max) } as CSSProperties}>
-                <span className={styles.fill} />
-                {index === 0 && now && <span className={styles.dot} style={{ left: at(now.temperature) }} />}
-              </span>
-              <span className={styles.max}>{degrees(day.max)}</span>
-            </li>
-          ))}
+          {/* Keyed by place in the list: the empty rows shown while loading (which keep the
+              height of the panel) are filled, not replaced. */}
+          {Array.from({ length: forecast ? days.length : FORECAST_DAYS }, (_, index) => {
+            const day = days[index];
+            return (
+              <li key={index} className={styles.day}>
+                {day && (
+                  <>
+                    <span className={styles.name}>{index === 0 ? t("widget.weather.today") : weekday(day.date)}</span>
+                    <span className={styles.sky} title={t(`widget.weather.sky.${day.sky}`)}>
+                      <SkyIcon className={styles.glyph} sky={day.sky} isDay />
+                      {day.rain >= RAIN_WORTH_NOTING && <span className={styles.rain}>{percent(day.rain)}</span>}
+                    </span>
+                    <span className={styles.min}>{degrees(day.min)}</span>
+                    <span className={styles.range} style={{ "--from": at(day.min), "--to": at(day.max) } as CSSProperties}>
+                      <span className={styles.fill} />
+                      {index === 0 && now && <span className={styles.dot} style={{ left: at(now.temperature) }} />}
+                    </span>
+                    <span className={styles.max}>{degrees(day.max)}</span>
+                  </>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
 
