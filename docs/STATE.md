@@ -8,7 +8,7 @@ Court et réécrit à chaque session. Détail des tâches : `TASKS.md`. Pourquoi
 
 - **Validé par le mainteneur** : étapes 0 à 5 ; réglages, thèmes, import/export ; design « verre à l'Apple » ; Démarrer plein écran en trois parties ; recherche ; touche Windows ; dock déplaçable ; dock caché ; widget Météo (première version) ; installation, désinstallation et signalement de bug.
 - **Validé le 2026-12-07** : épingler depuis la recherche, champ de recherche, dock visible au-dessus du Démarrer, réordonner les épinglées.
-- **Branche `design/graphite-vivant`** (travail de nuit en autonomie, **rien de validé à l'écran**, ni poussée ni fusionnée) : voir l'entrée « Graphite vivant » de `TASKS.md`. Vérifiée par compilation, tests et captures du banc d'aperçu (`tools/preview/`), pas dans l'application.
+- **Branche `design/graphite-vivant`** (travail en autonomie, **rien de validé à l'écran**, ni poussée ni fusionnée) : voir l'entrée « Graphite vivant » de `TASKS.md`. Vérifiée par compilation, tests et captures du banc d'aperçu (`tools/preview/`), pas dans l'application.
 - **À surveiller** : le menu Démarrer natif est revenu une fois avec la touche Windows ; cause non établie, trace temporaire dans le journal (`keyhook.rs`), à retirer avant la v1.0.
 - **Jalon en cours** : première release publique (v1.0), voir `TASKS.md`.
 
@@ -16,7 +16,7 @@ Court et réécrit à chaque session. Détail des tâches : `TASKS.md`. Pourquoi
 
 Liste à cocher : [`TESTS.md`](TESTS.md).
 
-Branche `design/graphite-vivant`, à voir sur les **deux écrans** :
+Branche `design/graphite-vivant`, à voir sur les **deux écrans**. Pour essayer vite les derniers ajouts : clic droit sur le dock (thèmes), puis Réglages > Widgets.
 
 - Vague d'agrandissement, reflet sur le verre, rebond au lancement d'une appli, assemblage du dock au démarrage, départ d'une appli fermée (elle rétrécit, le dock se resserre) ; tout calme avec les animations réduites de Windows.
 - Pop-ups, aperçu au survol, Démarrer, pages de réglages : animation d'ouverture, sans image furtive de l'ancien contenu à la réouverture d'un pop-up.
@@ -30,14 +30,14 @@ Branche `design/graphite-vivant`, à voir sur les **deux écrans** :
 - **Reflet** : au démarrage et à chaque changement de thème, un reflet traverse les docks et les widgets une seule fois.
 - **Clic droit sur le dock** (2026-12-08) : une pastille par thème ; un clic change le thème ; le menu doit rester ouvert pour en essayer plusieurs (le rechargement de la config n'a pas été essayé en vrai : s'il se ferme, le signaler).
 - **Thème Caméléon** (2026-12-08) : deux fonds d'écran différents, un par écran : chaque dock prend ses couleurs ; changer de fond : suivi en 15 s au plus ; fond uni ; retour à un autre thème : plus aucune couleur du fond.
-- **Visite de bienvenue** : les onze thèmes en quatre colonnes, tous visibles sans défiler.
+- **Visite de bienvenue** : les treize thèmes en quatre colonnes, tous visibles sans défiler.
 - **Widgets Système et Minuteur** (2026-12-08, à activer dans Réglages > Widgets) : chiffres comparés au Gestionnaire des tâches ; clic = Gestionnaire des tâches ; minuteur : clic, pause, remise à zéro, molette, son à la fin ; la barre de widgets se glisse et s'aimante comme avant, et le dock lui laisse la place.
 - **Halo de la pochette** (2026-12-08) : pendant la lecture, lueur aux couleurs de l'album derrière le lecteur ; elle s'éteint en pause ; rien avec Invisible et Brut. Interrupteur par écran (page de l'écran, « Halo aux couleurs de la pochette »).
 - **Thèmes « Limpide » et « Invisible »** (2026-12-08) : les deux écrans ; Invisible avec un dock caché : sorti sur le bureau (flou), puis sur une fenêtre (pas de flou).
 - **Tuile météo et pochette** arrondies comme le dock (essayer Minuit et Braise, et l'arrondi du créateur de thèmes) ; **heure au survol** : lueur sans bord.
 - Écran étroit ou grande échelle avec beaucoup d'applis : le dock reste entier, le surplus est dans « ⋯ ».
 - **Écran de bienvenue** : s'ouvre une fois au prochain lancement (la config n'a pas encore `welcome_shown`) ; le choix d'un thème change les docks derrière ; « Revoir la visite » dans Réglages > Général.
-- Réglages > Apparence : **galerie de thèmes**, quatre nouveaux thèmes (essayer Cristal, clair, sur les deux écrans : dock, widget, pop-ups, Démarrer, réglages), « créer mon thème » copie le thème en cours ; la barre de titre des réglages suit le thème.
+- Réglages > Apparence : **galerie de thèmes** (essayer Cristal, clair, sur les deux écrans : dock, widget, pop-ups, Démarrer, réglages), « créer mon thème » copie le thème en cours et propose des « Couleurs » automatiques ; la barre de titre des réglages suit le thème.
 - Démarrer et aperçu au survol : la croix est maintenant **en haut à droite de l'aperçu** (au survol) et le nombre d'onglets en bas à droite de l'image ; dernière rangée de tuiles centrée.
 - **Pop-ups** (volume, Bluetooth, Wi-Fi, menu, mise à jour, « ⋯ ») : à la taille de leur contenu, au-dessus du dock ; un clic dans la zone libre au-dessus les ferme (la fenêtre est plus grande que le panneau : vérifier qu'aucun rectangle n'apparaît autour) ; molette sur le volume.
 - **Clic sur l'horloge** : calendrier (heure, date, un mois à la fois, molette ou flèches, clic sur le mois pour revenir à aujourd'hui). **« Centre de notifications »** en bas : à vérifier barre de Windows masquée (envoie Win+N, jamais essayé en vrai).
