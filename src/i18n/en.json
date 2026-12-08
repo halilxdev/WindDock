@@ -35,8 +35,8 @@
   "menu": {
     "newWindow": "New window",
     "open": "Open",
-    "pin": "Pin to the bar",
-    "unpin": "Unpin from the bar",
+    "pin": "Pin to the dock",
+    "unpin": "Unpin from the dock",
     "close": "Close window",
     "closeAll": "Close all windows",
     "taskManager": "Task Manager",
@@ -153,14 +153,14 @@
       "landscape": "Landscape",
       "portrait": "Portrait"
     },
-    "barEnabled": "Show a bar on this monitor",
+    "barEnabled": "Show a dock on this monitor",
     "windowsScope": "Windows listed",
     "scope": {
       "all": "All windows",
       "monitor": "Only the ones on this monitor"
     },
     "maxApps": "Apps shown before the “more” button",
-    "elements": "Bar elements (in order)",
+    "elements": "Dock elements (in order)",
     "element": {
       "start": "Start",
       "windows": "Apps",
@@ -171,7 +171,7 @@
     "moveUp": "Move up",
     "moveDown": "Move down",
     "remove": "Remove",
-    "noElement": "No element: the bar will be empty.",
+    "noElement": "No element: the dock will be empty.",
     "nav": {
       "general": "General",
       "appearance": "Appearance",
@@ -180,7 +180,7 @@
     },
     "primary": "main",
     "differentFromFirst": "I want it to be different from monitor 1",
-    "followsFirst": "This bar uses the settings of monitor 1 (elements, windows listed, apps shown).",
+    "followsFirst": "This dock uses the settings of monitor 1 (elements, windows listed, apps shown).",
     "themeImport": "Import a theme…",
     "themeExport": "Export this theme…",
     "themeImportTitle": "Import a WindDock theme",

@@ -637,3 +637,6 @@ hwnd:N`.
 ## 2026-12-08 : un installeur aux couleurs de WindDock
 - **Pourquoi** : l'installeur est le premier écran d'un nouvel utilisateur ; il montrait les images et l'icône par défaut de NSIS.
 - **Choix** : `installerIcon` (l'icône de l'app), `sidebarImage` et `headerImage` dessinées au banc d'aperçu puis converties en BMP 24 bits sans dépendance (`tools/installer/to-bmp.mjs`). Aux tailles recommandées par NSIS : sur un écran à 150 % ou plus, Windows les agrandit (léger flou).
+
+## 2026-12-08 : « dock » dans l'interface
+Les textes disaient tantôt « barre » (bar), tantôt « dock » pour la même chose. Ils disent « dock » ; « barre des tâches » (taskbar) reste réservé à celle de Windows. Les noms dans le code et la config (`bar-<id>`, `elements`) ne changent pas.

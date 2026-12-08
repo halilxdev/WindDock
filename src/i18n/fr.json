@@ -35,8 +35,8 @@
   "menu": {
     "newWindow": "Nouvelle fenêtre",
     "open": "Ouvrir",
-    "pin": "Épingler à la barre",
-    "unpin": "Détacher de la barre",
+    "pin": "Épingler au dock",
+    "unpin": "Détacher du dock",
     "close": "Fermer la fenêtre",
     "closeAll": "Fermer toutes les fenêtres",
     "taskManager": "Gestionnaire des tâches",
@@ -153,14 +153,14 @@
       "landscape": "Paysage",
       "portrait": "Portrait"
     },
-    "barEnabled": "Afficher une barre sur cet écran",
+    "barEnabled": "Afficher un dock sur cet écran",
     "windowsScope": "Fenêtres affichées",
     "scope": {
       "all": "Toutes les fenêtres",
       "monitor": "Seulement celles de cet écran"
     },
     "maxApps": "Apps visibles avant le bouton « plus »",
-    "elements": "Éléments de la barre (dans l'ordre)",
+    "elements": "Éléments du dock (dans l'ordre)",
     "element": {
       "start": "Démarrer",
       "windows": "Apps",
@@ -171,7 +171,7 @@
     "moveUp": "Monter",
     "moveDown": "Descendre",
     "remove": "Retirer",
-    "noElement": "Aucun élément : la barre sera vide.",
+    "noElement": "Aucun élément : le dock sera vide.",
     "nav": {
       "general": "Général",
       "appearance": "Apparence",
@@ -180,7 +180,7 @@
     },
     "primary": "principal",
     "differentFromFirst": "Je veux qu'il soit différent de l'écran 1",
-    "followsFirst": "Cette barre reprend les réglages de l'écran 1 (éléments, fenêtres affichées, apps visibles).",
+    "followsFirst": "Ce dock reprend les réglages de l'écran 1 (éléments, fenêtres affichées, apps visibles).",
     "themeImport": "Importer un thème…",
     "themeExport": "Exporter ce thème…",
     "themeImportTitle": "Importer un thème WindDock",
