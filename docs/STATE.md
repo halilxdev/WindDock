@@ -34,6 +34,7 @@ Branche `design/graphite-vivant`, à voir sur les **deux écrans** :
 - **Réglages > page d'un écran** : l'aperçu en haut suit les interrupteurs et l'ordre des éléments ; l'aperçu de l'écran 2 « identique au 1 » suit aussi les changements de l'écran 1.
 - **Au prochain `npm run tauri build`** : le fichier `setup.exe` porte l'icône WindDock et l'assistant ses images (sur les écrans à forte échelle aussi).
 - **Recherche** (Démarrer) : taper « écran », « son », « wifi »… propose la page des Paramètres Windows après les applis ; Entrée l'ouvre au premier plan.
+- **Icône réseau** : Ethernet, force du Wi-Fi ou hors ligne ; Bluetooth coupé estompé ; mise à jour immédiate depuis les panneaux.
 - **Batterie** (nouveau, portables) : icône dans la section système ; aucune sur un PC fixe (à confirmer sur celui-ci).
 - **Survol d'une appli fermée** : son nom en pastille au-dessus (plus d'infobulle grise) ; vérifier la largeur sur les deux écrans.
 - **Appli qui réclame l'attention** (nouveau) : une appli qui clignoterait dans la barre de Windows s'allume en orange sur le dock (trois rebonds). À vérifier avec une vraie messagerie ; avec le dock caché, il ne sort pas tout seul.

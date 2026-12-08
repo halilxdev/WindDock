@@ -97,10 +97,29 @@ export const BatteryIcon = ({ level, plugged, ...p }: SVGProps<SVGSVGElement> & 
   </Icon>
 );
 
-export const WifiIcon = (p: SVGProps<SVGSVGElement>) => (
+/** The arcs of a Wi-Fi signal, from the outer one, and the signal (0 to 4) that lights each. */
+const WIFI_ARCS = [
+  ["M2 9a15 15 0 0 1 20 0", 4],
+  ["M5 12.5a10.5 10.5 0 0 1 14 0", 3],
+  ["M8.5 16a5.5 5.5 0 0 1 7 0", 2],
+] as const;
+
+/** `bars` dims the arcs a weaker signal does not reach. */
+export const WifiIcon = ({ bars = 4, ...p }: SVGProps<SVGSVGElement> & { bars?: number }) => (
   <Icon {...p}>
-    <path d="M2 9a15 15 0 0 1 20 0M5 12.5a10.5 10.5 0 0 1 14 0M8.5 16a5.5 5.5 0 0 1 7 0" />
+    {WIFI_ARCS.map(([d, needed]) => (
+      <path key={d} d={d} opacity={bars >= needed ? 1 : 0.3} />
+    ))}
     <circle cx="12" cy="19.5" r="1" fill="currentColor" />
+  </Icon>
+);
+
+/** No connection: the faded arcs, struck through. */
+export const OfflineIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="M2 9a15 15 0 0 1 20 0M5 12.5a10.5 10.5 0 0 1 14 0M8.5 16a5.5 5.5 0 0 1 7 0" opacity={0.3} />
+    <circle cx="12" cy="19.5" r="1" fill="currentColor" />
+    <path d="m4 4 16 16" />
   </Icon>
 );
 

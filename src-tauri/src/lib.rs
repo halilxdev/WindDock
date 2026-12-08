@@ -86,6 +86,7 @@ pub fn run() {
             widgets::save_weather_widget,
             bluetooth::bluetooth_state,
             bluetooth::set_bluetooth,
+            network::network_link,
             network::network_state,
             network::wifi_scan,
             network::set_wifi,

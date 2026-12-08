@@ -152,6 +152,12 @@ const answers: Record<string, (args: Record<string, unknown>) => unknown> = {
   battery_state: () =>
     query.has("battery") ? { percent: Number(get("battery", "64")), plugged: flag("plugged", false) } : null,
   network_state: () => (flag("radios", true) ? network : { connection: null, wifi_on: false, networks: [] }),
+  // `wired=1`: Ethernet; `signal=2`: a weaker Wi-Fi; `radios=0`: offline.
+  network_link: () => {
+    if (!flag("radios", true)) return null;
+    if (flag("wired", false)) return { kind: "ethernet", name: "Office", signal: null };
+    return { ...network.connection, signal: Number(get("signal", "4")) };
+  },
   wifi_scan: () => network,
   get_volume: () => ({ level: 64, muted: false }),
   popup_request: popupContent,

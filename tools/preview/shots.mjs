@@ -46,8 +46,12 @@ export const SHOTS = [
   // A laptop: its battery joins the system buttons (low and off mains: red; plugged: a bolt).
   { name: "dock-laptop", query: "scene=desktop&battery=14&media=0", width: 1600, height: 900, bottom: 140, dpr: 2 },
   { name: "dock-laptop-plugged", query: "scene=desktop&battery=64&plugged=1&media=0&devices=0", width: 1600, height: 900, bottom: 140, dpr: 2 },
+  // The network button: Ethernet, a weak Wi-Fi, offline.
+  { name: "dock-wired", query: "scene=desktop&wired=1&media=0&devices=0", width: 1600, height: 900, bottom: 140, dpr: 2 },
+  { name: "dock-weak-wifi", query: "scene=desktop&signal=2&media=0&devices=0", width: 1600, height: 900, bottom: 140, dpr: 2 },
+  { name: "dock-offline", query: "scene=desktop&radios=0&media=0&devices=0", width: 1600, height: 900, bottom: 140, dpr: 2 },
   { name: "popup-bluetooth-off", query: "scene=popup&kind=bluetooth&radios=0", ...popup },
-  { name: "popup-network-off", query: "scene=popup&kind=network&radios=0&lang=fr", ...popup },
+  { name: "popup-network-off", query: "scene=popup&kind=network&radios=0&lang=fr&anchor=Pas", ...popup },
   { name: "popup-app-menu", query: "scene=popup&kind=app-menu", ...popup },
   { name: "popup-dock-menu", query: "scene=popup&kind=dock-menu&lang=fr&anchor=Volume", ...popup },
   { name: "popup-forecast", query: "scene=popup&kind=forecast&lang=fr", width: 1500, height: 640 },

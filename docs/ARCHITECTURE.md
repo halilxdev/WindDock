@@ -13,7 +13,7 @@ Voir « Architecture cible » dans [`AGENTS.md`](../AGENTS.md) pour ce qui reste
 | `appbar.rs` | Réservation d'espace (`ABM_NEW`/`SETPOS`/`REMOVE`) en bas d'un écran, juste au-dessus de sa barre native (`Shell_TrayWnd` / `Shell_SecondaryTrayWnd`) ; placement par `SetWindowPos` |
 | `fullscreen.rs` | Cache la barre d'un écran tant qu'une fenêtre le couvre entièrement (vidéo, jeu), la remet ensuite |
 | `bluetooth.rs` | Radio Bluetooth, appareils associés (connecté, batterie) via SetupAPI |
-| `network.rs` | Connexion active, réseaux Wi-Fi, connexion / déconnexion |
+| `network.rs` | Connexion active, réseaux Wi-Fi, connexion / déconnexion ; `network_link` (connexion en cours, sans balayage) pour l'icône du dock. Un changement depuis nos panneaux émet `radios-changed` |
 | `radios.rs`, `winrt.rs` | Radios Windows (on / off) ; `blocking` exécute un appel bloquant hors du thread principal |
 | `keyhook.rs` | Touche Windows seule = pop-up Démarrer de WindDock. Le hook clavier tourne dans un processus auxiliaire (ce même exécutable lancé avec `--key-helper <pid>`, sans fenêtre, qui quitte avec l'app) ; il prévient l'app par un événement nommé `Local\WindDock.WindowsKey.<pid>`. Commande `open_notification_center` : envoie Win+N avec la marque des touches de WindDock (le hook les laisse passer) |
 | `start_menu.rs` | Menu Démarrer : liste des apps (AppsFolder, thread STA, plus les programmes installés sans raccourci, registre en lecture seule), actions d'alimentation (liste fixe) |

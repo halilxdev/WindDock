@@ -2,6 +2,7 @@
 
 use anyhow::{Context, Result};
 use serde::Serialize;
+use tauri::AppHandle;
 use windows::Devices::Radios::RadioKind;
 use windows::Devices::WiFi::{
     WiFiAccessStatus, WiFiAdapter, WiFiAvailableNetwork, WiFiConnectionStatus, WiFiReconnectionKind,
@@ -124,6 +125,12 @@ fn state() -> Result<NetworkState> {
     })
 }
 
+/// Only the connection in use (cheap: no scan), for the dock's network icon.
+#[tauri::command]
+pub async fn network_link() -> Result<Option<ActiveConnection>, String> {
+    winrt::blocking(|| Ok(connection())).await
+}
+
 #[tauri::command]
 pub async fn network_state() -> Result<NetworkState, String> {
     winrt::blocking(state).await
@@ -145,26 +152,34 @@ pub async fn wifi_scan() -> Result<NetworkState, String> {
 }
 
 #[tauri::command]
-pub async fn set_wifi(on: bool) -> Result<(), String> {
-    winrt::blocking(move || radios::set_on(RadioKind::WiFi, on)).await
+pub async fn set_wifi(app: AppHandle, on: bool) -> Result<(), String> {
+    let done = winrt::blocking(move || radios::set_on(RadioKind::WiFi, on)).await;
+    radios::announce(&app);
+    done
 }
 
 #[tauri::command]
-pub async fn wifi_disconnect() -> Result<(), String> {
-    winrt::blocking(|| {
+pub async fn wifi_disconnect(app: AppHandle) -> Result<(), String> {
+    let done = winrt::blocking(|| {
         if let Some(adapter) = adapter()? {
             adapter.Disconnect()?;
         }
         Ok(())
     })
-    .await
+    .await;
+    radios::announce(&app);
+    done
 }
 
 /// Connects to `ssid`. Returns `connected`, `needs-password` (a secured network with no saved
 /// profile and no password given) or `failed`.
 #[tauri::command]
-pub async fn wifi_connect(ssid: String, password: Option<String>) -> Result<String, String> {
-    winrt::blocking(move || {
+pub async fn wifi_connect(
+    app: AppHandle,
+    ssid: String,
+    password: Option<String>,
+) -> Result<String, String> {
+    let done = winrt::blocking(move || {
         let Some(adapter) = adapter()? else {
             return Ok("failed".to_string());
         };
@@ -204,5 +219,7 @@ pub async fn wifi_connect(ssid: String, password: Option<String>) -> Result<Stri
         }
         .to_string())
     })
-    .await
+    .await;
+    radios::announce(&app);
+    done
 }

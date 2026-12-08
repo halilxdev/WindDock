@@ -9,6 +9,7 @@ use std::collections::HashMap;
 
 use anyhow::Result;
 use serde::Serialize;
+use tauri::AppHandle;
 use windows::Devices::Radios::RadioKind;
 use windows::Win32::Devices::DeviceAndDriverInstallation::{
     DIGCF_ALLCLASSES, DIGCF_PRESENT, HDEVINFO, SP_DEVINFO_DATA, SetupDiDestroyDeviceInfoList,
@@ -241,8 +242,10 @@ pub async fn bluetooth_state() -> Result<BluetoothState, String> {
 }
 
 #[tauri::command]
-pub async fn set_bluetooth(on: bool) -> Result<(), String> {
-    winrt::blocking(move || radios::set_on(RadioKind::Bluetooth, on)).await
+pub async fn set_bluetooth(app: AppHandle, on: bool) -> Result<(), String> {
+    let done = winrt::blocking(move || radios::set_on(RadioKind::Bluetooth, on)).await;
+    radios::announce(&app);
+    done
 }
 
 #[cfg(test)]

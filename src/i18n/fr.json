@@ -10,6 +10,9 @@
       "wifi": "Wi-Fi",
       "bluetooth": "Bluetooth",
       "volume": "Volume",
+      "ethernet": "Ethernet : {{name}}",
+      "network": "Wi-Fi : {{name}}",
+      "offline": "Pas de connexion Internet",
       "battery": "Batterie : {{level}}",
       "plugged": "Batterie : {{level}}, sur secteur",
       "device": "{{name}} : {{level}}"

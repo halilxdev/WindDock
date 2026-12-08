@@ -1,13 +1,16 @@
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import type { MouseEvent, ReactElement } from "react";
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { usePolled } from "../popup/usePolled";
-import type { BatteryState, BluetoothState } from "../types";
+import type { ActiveConnection, BatteryState, BluetoothState } from "../types";
 import { BarButton } from "./BarButton";
 import {
   BatteryIcon,
   BluetoothIcon,
+  EthernetIcon,
+  OfflineIcon,
   WarningIcon,
   VolumeIcon,
   WifiIcon,
@@ -34,6 +37,10 @@ export function StartSection() {
 
 /** How often the battery levels of the connected Bluetooth devices are read (ms). */
 const BATTERY_POLL_MS = 30_000;
+/** How often the connection in use is read (ms). */
+const LINK_POLL_MS = 10_000;
+/** The time a connection takes to settle after a change (ms). */
+const LINK_SETTLE_MS = 3_000;
 /** How often the computer's own battery is read: soon enough to show a plugged cable (ms). */
 const POWER_POLL_MS = 10_000;
 /** The level under which the computer's battery turns red, off mains power (percent). */
@@ -57,7 +64,25 @@ interface SystemItem {
 export function SystemSection() {
   const { t } = useTranslation();
   const load = useCallback(() => invoke<BluetoothState>("bluetooth_state"), []);
-  const [bluetooth] = usePolled(load, BATTERY_POLL_MS);
+  const [bluetooth, refreshBluetooth] = usePolled(load, BATTERY_POLL_MS);
+  const loadLink = useCallback(() => invoke<ActiveConnection | null>("network_link"), []);
+  // Boxed: `null` (offline) must not look like "not read yet".
+  const loadBoxedLink = useCallback(async () => ({ link: await loadLink() }), [loadLink]);
+  const [network, refreshNetwork] = usePolled(loadBoxedLink, LINK_POLL_MS);
+  // A toggle in our panels shows at once; the connection takes a few seconds to follow.
+  useEffect(() => {
+    let later: ReturnType<typeof setTimeout> | undefined;
+    const unlisten = listen("radios-changed", () => {
+      void refreshBluetooth();
+      void refreshNetwork();
+      clearTimeout(later);
+      later = setTimeout(refreshNetwork, LINK_SETTLE_MS);
+    });
+    return () => {
+      clearTimeout(later);
+      void unlisten.then((off) => off());
+    };
+  }, [refreshBluetooth, refreshNetwork]);
   const loadPower = useCallback(() => invoke<BatteryState | null>("battery_state"), []);
   const [battery] = usePolled(loadPower, POWER_POLL_MS);
   /** Opens a popup above the clicked button; `height` is the most it may take. */
@@ -75,9 +100,25 @@ export function SystemSection() {
       onClick: panel("bluetooth", 300, 420),
       color: `var(--battery-${batteryLevel(device.battery ?? 0)}-color)`,
     }));
+  // The network button shows what the computer is connected with.
+  const link = network?.link;
+  const net =
+    network === null
+      ? { label: t("bar.system.wifi"), icon: <WifiIcon /> }
+      : !link
+        ? { label: t("bar.system.offline"), icon: <OfflineIcon /> }
+        : link.kind === "ethernet"
+          ? { label: t("bar.system.ethernet", { name: link.name }), icon: <EthernetIcon /> }
+          : { label: t("bar.system.network", { name: link.name }), icon: <WifiIcon bars={link.signal ?? 4} /> };
   const buttons: SystemItem[] = [
-    { key: "wifi", label: t("bar.system.wifi"), icon: <WifiIcon />, onClick: panel("network", 300, 440) },
-    { key: "bluetooth", label: t("bar.system.bluetooth"), icon: <BluetoothIcon />, onClick: panel("bluetooth", 300, 420) },
+    { key: "wifi", ...net, onClick: panel("network", 300, 440) },
+    {
+      key: "bluetooth",
+      label: t("bar.system.bluetooth"),
+      // Faded while switched off.
+      icon: <BluetoothIcon opacity={bluetooth?.on === false ? 0.35 : 1} />,
+      onClick: panel("bluetooth", 300, 420),
+    },
     { key: "volume", label: t("bar.system.volume"), icon: <VolumeIcon />, onClick: panel("volume", 280, 200) },
   ];
   // Only a computer with a battery: the Windows taskbar that showed it is hidden.

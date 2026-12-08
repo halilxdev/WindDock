@@ -1,7 +1,14 @@
 //! Radios (Bluetooth, Wi-Fi) through `Windows.Devices.Radios`.
 
 use anyhow::{Context, Result};
+use tauri::{AppHandle, Emitter};
 use windows::Devices::Radios::{Radio, RadioAccessStatus, RadioKind, RadioState};
+
+/// Tells the docks a radio or a connection was changed from our panels: their icons follow at
+/// once instead of at the next poll.
+pub fn announce(app: &AppHandle) {
+    let _ = app.emit("radios-changed", ());
+}
 
 /// State of the first radio of a kind: `Some(true)` on, `Some(false)` off, `None` if there is
 /// no such radio.
