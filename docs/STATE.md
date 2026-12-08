@@ -11,6 +11,7 @@ Court et réécrit à chaque session. Détail des tâches : `TASKS.md`. Pourquoi
 - **Branche `design/graphite-vivant`** (travail en autonomie, **rien de validé à l'écran**, ni poussée ni fusionnée) : voir l'entrée « Graphite vivant » de `TASKS.md`. Vérifiée par compilation, tests et captures du banc d'aperçu (`tools/preview/`), pas dans l'application.
 - **À surveiller** : le menu Démarrer natif est revenu une fois avec la touche Windows ; cause non établie, trace temporaire dans le journal (`keyhook.rs`), à retirer avant la v1.0.
 - **Jalon en cours** : première release publique (v1.0), voir `TASKS.md`.
+- **Prochain grand projet** : le rangement automatique des fenêtres (`docs/ARRANGEMENT.md`) ; en attente des réponses du mainteneur.
 
 ## À tester par le mainteneur
 
