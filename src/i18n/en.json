@@ -295,7 +295,11 @@
       "crystal": "Crystal",
       "midnight": "Midnight",
       "aurora": "Aurora",
-      "ember": "Ember"
+      "ember": "Ember",
+      "neon": "Neon",
+      "holo": "Holographic",
+      "brut": "Brutalist",
+      "phosphor": "Phosphor"
     },
     "hideNativeTaskbar": "Hide the Windows taskbar",
     "monitor": "Monitor {{number}}",

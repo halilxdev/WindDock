@@ -24,6 +24,7 @@ Branche `design/graphite-vivant`, à voir sur les **deux écrans** :
 - Widget météo : ne recouvre plus le dock ; sur un écran principal de moins de 1440 px logiques il est compact (icône et température). Vérifier aussi un grand écran (version complète) et le déplacement du widget.
 - **Dock glissé vers un widget** (retour du 2026-12-08, corrigé) : le dock s'arrête quand le widget collé touche la marge ; un widget libre au bord passe de l'autre côté.
 - **Verre dépoli** (demande du 2026-12-08) : flou derrière le dock et le widget, sur les deux écrans : coins propres (pas de carré ni d'escalier), flou qui suit l'entrée, le dock caché, le glissement ; thème Cristal ; interrupteur « Verre dépoli » dans « créer mon thème » ; effets de transparence de Windows coupés : le dock redevient opaque.
+- **Thèmes osés** (2026-12-08) : Néon, Holographique (l'irisation suit la souris), Brut, Phosphore (icônes ambrées, en couleur au survol) : les deux écrans, un pop-up, le Démarrer, les réglages.
 - **Thèmes « Limpide » et « Invisible »** (2026-12-08) : les deux écrans ; Invisible avec un dock caché : sorti sur le bureau (flou), puis sur une fenêtre (pas de flou).
 - **Tuile météo et pochette** arrondies comme le dock (essayer Minuit et Braise, et l'arrondi du créateur de thèmes) ; **heure au survol** : lueur sans bord.
 - Écran étroit ou grande échelle avec beaucoup d'applis : le dock reste entier, le surplus est dans « ⋯ ».

@@ -121,8 +121,14 @@ export const SHOTS = [
   { name: "settings-widgets", query: "scene=settings&page=2", ...settings },
   { name: "settings-monitor", query: "scene=settings&page=3", ...settings },
   { name: "settings-monitor-portrait", query: "scene=settings&page=4", ...settings },
+  // The bold looks on a busy wallpaper, where they differ most.
+  ...["neon", "holo", "brut", "phosphor"].flatMap((theme) => [
+    { name: `bold-${theme}`, query: `scene=desktop&theme=${theme}`, ...close, steps: [{ hover: "app2" }] },
+    { name: `bold-${theme}-colour`, query: `scene=desktop&wall=colour&theme=${theme}`, ...close },
+    { name: `bold-${theme}-portrait`, query: `scene=desktop&wall=colour&theme=${theme}&monitor=display2`, width: 1080, height: 520, dpr: 1.5, bottom: 170 },
+  ]),
   // Every shipped theme on the dock, a popup, the Start screen and the settings.
-  ...["limpid", "invisible", "crystal", "midnight", "aurora", "ember"].flatMap((theme) => [
+  ...["limpid", "invisible", "crystal", "midnight", "aurora", "ember", "neon", "holo", "brut", "phosphor"].flatMap((theme) => [
     { name: `theme-${theme}-dock`, query: `scene=desktop&theme=${theme}`, ...close, steps: [{ hover: "app2" }] },
     { name: `theme-${theme}-popup`, query: `scene=popup&kind=network&theme=${theme}`, ...popup },
     { name: `theme-${theme}-start`, query: `scene=start&windows=1&theme=${theme}`, width: 1600, height: 900 },
@@ -139,7 +145,7 @@ export const SHOTS = [
   { name: "welcome-en-3", query: "scene=welcome&theme=aurora", ...settings, steps: [{ run: next }, { run: next }] },
   // The pictures of the README (copied to docs/images/).
   { name: "readme-hero", page: "compose.html", query: "layout=hero", width: 1600, height: 840, dpr: 1.25 },
-  { name: "readme-themes", page: "compose.html", query: "layout=themes", width: 1280, height: 934, dpr: 1.25 },
+  { name: "readme-themes", page: "compose.html", query: "layout=themes", width: 1400, height: 690, dpr: 1.25 },
   // Animated: the mouse sweeps the dock, which shows the magnification wave and the light.
   {
     name: "readme-wave",

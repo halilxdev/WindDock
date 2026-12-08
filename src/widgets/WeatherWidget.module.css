@@ -28,6 +28,8 @@
   border-radius: var(--widget-tile-radius, calc(var(--bar-radius) * var(--tile-radius-factor)));
   background: var(--weather-cloudy);
   color: var(--widget-tile-glyph);
+  box-shadow: var(--widget-tile-shadow);
+  filter: var(--widget-tile-filter);
 }
 
 .tile[data-sky="clear"] { background: var(--weather-clear); }

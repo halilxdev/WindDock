@@ -83,6 +83,7 @@ Décision du mainteneur (2026-12-05) : **pas de deadline, la qualité d'abord.**
   - [ ] **Verre dépoli** (demande du mainteneur, 2026-12-08 : « transparent mais granuleux et flou, glassmorphism Apple ») : flou de Windows derrière le dock et le widget (`glass.rs`), grain et bords lumineux, réglable dans « créer mon thème » : mesuré avec un programme d'essai (flou réel, coins lissés, derrière WebView2), compilé, **à tester dans l'application** (Claude Code / claude-sonnet-5-5)
   - [ ] **Thèmes « Limpide » et « Invisible »** (demande du mainteneur, 2026-12-08) : verre presque transparent à la façon de l'iPhone ; ni fond ni contour, flou à bord fondu, et pour un dock caché seulement sur le bureau : code en place, bord fondu mesuré à l'écran, **à tester** (Claude Code / claude-sonnet-5-5)
   - [ ] **Retours sur le design** (2026-12-08) : tuile météo (et pochette) arrondie comme le dock, lueur sans bord au survol de l'heure : code en place, **à tester** (Claude Code / claude-sonnet-5-5)
+  - [ ] **Quatre thèmes osés** (demande du mainteneur, 2026-12-08, « ajoute des choses wow ») : Néon, Holographique, Brut, Phosphore : code en place, vus dans l'aperçu, **à tester** (Claude Code / claude-sonnet-5-5)
   - [x] Test visuel du mainteneur : épinglage / détachement, glisser-déposer, bouton « plus » validés (2026-12-04)
 
 ## À faire

@@ -193,6 +193,20 @@
   /* Shadows under the glyphs and the text, for the looks with little behind them. */
   --bar-glyph-shadow: none;
   --bar-text-shadow: none;
+  /* Knobs for the bold looks: the width of the rim, the font of the dock and the widgets, and
+     filters on the pictures (app icons, album cover, weather tile). */
+  --bar-ring-width: 1px;
+  --bar-font-family: var(--font-family);
+  --app-icon-filter: var(--bar-glyph-shadow);
+  --app-icon-hover-filter: var(--app-icon-filter);
+  --media-cover-filter: none;
+  --widget-tile-filter: none;
+  --widget-tile-shadow: 0 0 #0000;
+  /* A holographic band that follows the pointer over the glass (transparent: none). */
+  --holo-1: transparent;
+  --holo-2: transparent;
+  --holo-3: transparent;
+  --holo-width: 150px;
   --bar-glass-grain-opacity: 0.16;
   --bar-glass-edge: inset 0 1px 0 rgb(255 255 255 / 0.17), inset 0 -1px 0 rgb(255 255 255 / 0.07),
     inset 0 0 18px rgb(255 255 255 / 0.05);
@@ -227,6 +241,7 @@
   --indicator-dot: 4px;
   --indicator-height: 3px;
   --indicator-offset: 2px;
+  --indicator-glow: 0 0 #0000;
 
   /* A window asking for attention (see `AppsList`, `PreviewCard`). */
   --attention-color: var(--orange);

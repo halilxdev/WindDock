@@ -61,13 +61,19 @@ async function main() {
       midnight: ["Midnight", "Minuit"],
       aurora: ["Aurora", "Aurore"],
       ember: ["Ember", "Braise"],
+      neon: ["Neon", "Néon"],
+      holo: ["Holographic", "Holographique"],
+      brut: ["Brutalist", "Brut"],
+      phosphor: ["Phosphor", "Phosphore"],
     };
-    Object.entries(names).forEach(([theme, [en, fr]], row) => {
-      const y = 24 + row * 132;
-      const strip = screen(`scene=desktop&theme=${theme}&wall=dusk&widget=0&monitor=display1`, 1100, 112, 150, y, 1100);
+    // Two columns: a name over each strip of wallpaper.
+    Object.entries(names).forEach(([theme, [en, fr]], index) => {
+      const x = 24 + (index % 2) * 688;
+      const y = 18 + Math.floor(index / 2) * 112;
+      const strip = screen(`scene=desktop&theme=${theme}&wall=dusk&widget=0&monitor=display1`, 1000, 122, x, y + 24, 664);
       // A plain strip of wallpaper, not a monitor.
       strip.parentElement!.style.border = "none";
-      label(lang === "fr" ? fr : en, 36, y + 52);
+      label(lang === "fr" ? fr : en, x + 6, y);
     });
   }
   for (const stage of stages) {

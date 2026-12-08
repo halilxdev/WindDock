@@ -66,6 +66,7 @@
   height: var(--indicator-height);
   border-radius: var(--indicator-height);
   background: var(--indicator-color);
+  box-shadow: var(--indicator-glow);
   opacity: 0.7;
   transition:
     width var(--motion-duration) var(--motion-spring),
@@ -95,6 +96,7 @@
   height: var(--icon-size);
   object-fit: contain;
   pointer-events: none;
+  filter: var(--app-icon-filter);
   transform-origin: 50% 100%;
   transform: translateY(calc(var(--wave, 0) * var(--icon-lift)))
     scale(calc(1 + var(--wave, 0) * (var(--icon-hover-scale) - 1)));
@@ -115,6 +117,11 @@
 .app:active .icon {
   transform: translateY(calc(var(--wave, 0) * var(--icon-lift) / 2))
     scale(calc((1 + var(--wave, 0) * (var(--icon-hover-scale) - 1)) * var(--button-press-scale)));
+}
+
+.app:hover .icon,
+.app:focus-visible .icon {
+  filter: var(--app-icon-hover-filter);
 }
 
 .app[data-dragging] .icon {

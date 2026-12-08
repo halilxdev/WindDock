@@ -295,7 +295,11 @@
       "crystal": "Cristal",
       "midnight": "Minuit",
       "aurora": "Aurore",
-      "ember": "Braise"
+      "ember": "Braise",
+      "neon": "Néon",
+      "holo": "Holographique",
+      "brut": "Brut",
+      "phosphor": "Phosphore"
     },
     "hideNativeTaskbar": "Masquer la barre des tâches de Windows",
     "monitor": "Écran {{number}}",

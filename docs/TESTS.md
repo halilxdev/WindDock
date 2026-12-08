@@ -65,6 +65,13 @@ Liste à cocher avant la v1.0. Un test coché ici se reporte dans `TASKS.md`.
 - [ ] Survol de l'heure : lueur douce, sans bord ni rectangle (aussi avec Cristal).
 - [ ] Écran portrait avec widget (s'il y en a un) : mêmes arrondis que le dock.
 
+**Thèmes osés** (les deux écrans)
+- [ ] Néon : halo magenta et cyan autour du dock et du widget, rien de coupé au bord.
+- [ ] Holographique : texte lisible ; passer la souris fait glisser un reflet arc-en-ciel.
+- [ ] Brut : contour noir et ombre dure nets, coins propres ; menus et réglages jaunes lisibles.
+- [ ] Phosphore : icônes ambrées, en couleur au survol ; texte lisible.
+- [ ] Revenir sur Graphite : aucune trace du thème précédent.
+
 **Widgets**
 - [ ] Glisser le widget : il s'aimante aux côtés du dock sans jamais se poser dessus.
 - [ ] Widget collé à gauche, dock glissé tout à gauche : le dock s'arrête quand le widget touche la marge (pareil à droite) ; widget libre près d'un bord : le dock le fait passer de l'autre côté sans le recouvrir.

@@ -18,7 +18,7 @@ const themes = Object.fromEntries(
   Object.entries(themeFiles).map(([path, file]) => [path.split("/").pop()!.replace(".json", ""), file.default.variables]),
 );
 
-const SHIPPED = ["limpid", "invisible", "crystal", "midnight", "aurora", "ember"];
+const SHIPPED = ["limpid", "invisible", "crystal", "midnight", "aurora", "ember", "neon", "holo", "brut", "phosphor"];
 /** A first start: nothing pinned, nothing open. */
 const fresh = flag("fresh", false);
 
