@@ -70,6 +70,7 @@ Liste à cocher avant la v1.0. Un test coché ici se reporte dans `TASKS.md`.
 ## Avec l'app installée (`npm run tauri build`)
 
 - [ ] L'icône (exe, raccourci, réglages).
+- [ ] Le `setup.exe` porte l'icône WindDock ; l'assistant montre ses images (accueil et en-tête).
 - [ ] Redémarrer le PC : WindDock se lance tout seul.
 - [ ] Juste après, ouvrir le Démarrer avec la touche Windows et taper : le texte va dans la recherche.
 - [ ] Installation et désinstallation sur un compte Windows neuf.

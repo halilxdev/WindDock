@@ -8,6 +8,9 @@ const closeChat =
 const next = "document.querySelector('iframe').contentDocument.querySelector('footer button[data-variant=primary]').click()";
 
 export const SHOTS = [
+  // The pictures of the installer, at their exact sizes (see tools/installer/to-bmp.mjs).
+  { name: "installer-sidebar", page: "installer.html", query: "part=sidebar", width: 164, height: 314 },
+  { name: "installer-header", page: "installer.html", query: "part=header", width: 150, height: 57 },
   { name: "desktop", query: "scene=desktop&windows=1", width: 1600, height: 900 },
   { name: "dock", query: "scene=desktop", ...close },
   { name: "dock-light-wall", query: "scene=desktop&wall=light", ...close },

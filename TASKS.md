@@ -35,6 +35,7 @@ Décision du mainteneur (2026-12-05) : **pas de deadline, la qualité d'abord.**
   - [x] Calendrier au clic sur l'horloge : code en place, vérifié par captures, **à tester**
   - [x] Réglages > Général rangés en quatre groupes (comportement, mises à jour, aide, désinstallation) : code en place, vérifié par captures, **à tester**
   - [x] Clic droit sur le dock ou le widget : Gestionnaire des tâches et réglages : code en place, vérifié par captures, **à tester**
+  - [x] Assistant d'installation aux couleurs de WindDock (icône du setup, images latérale et d'en-tête) : en place, images vérifiées par une compilation NSIS d'essai, **à voir au prochain `npm run tauri build`**
   - [x] Une appli fermée quitte le dock en rétrécissant, le dock se resserre en douceur : code en place, vérifié par captures, **à tester**
   - [x] Clic sur le widget météo : prévisions des six prochains jours (barres de température sur une même échelle) : code en place, vérifié par captures, **à tester**
   - [x] Page de chaque écran : aperçu de l'écran avec son dock tel que réglé (éléments et ordre, dock caché, dock désactivé), y compris l'écran « identique au premier » : code en place, vérifié par captures, **à tester**

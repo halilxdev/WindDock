@@ -32,6 +32,7 @@ Branche `design/graphite-vivant`, à voir sur les **deux écrans** :
 - **Clic sur le widget météo** : prévisions (aujourd'hui + 5 jours) ; glisser le widget ne doit pas les ouvrir ; un second clic les ferme.
 - **Clic droit** sur le fond du dock et sur le widget météo : « Gestionnaire des tâches » et « Réglages de WindDock » (sur les deux écrans, et avec le dock caché : il doit rester tant que le menu est ouvert).
 - **Réglages > page d'un écran** : l'aperçu en haut suit les interrupteurs et l'ordre des éléments ; l'aperçu de l'écran 2 « identique au 1 » suit aussi les changements de l'écran 1.
+- **Au prochain `npm run tauri build`** : le fichier `setup.exe` porte l'icône WindDock et l'assistant ses images (sur les écrans à forte échelle aussi).
 - **Menu d'une appli** (clic droit) : « Nouvelle fenêtre » / « Ouvrir » ; **Maj+clic** et **clic du milieu** sur le dock : nouvelle fenêtre (essayer navigateur, explorateur, terminal).
 
 Avant la branche :

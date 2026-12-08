@@ -55,3 +55,13 @@ Dépôt GitHub → **Settings → Secrets and variables → Actions → New repo
 5. Cas d'échec à essayer : hors ligne (message d'erreur traduit, rien ne change), installeur modifié ou signature fausse (refusé, l'app reste en place).
 
 En mode dev, le bouton « Rechercher des mises à jour » fonctionne aussi (utile pour voir le pop-up), mais installer depuis le dev installe la version publiée à côté, sans remplacer le dev.
+
+## Images de l'assistant d'installation
+
+`src-tauri/windows/installer-sidebar.bmp` (164×314) et `installer-header.bmp` (150×57) sont dessinées par `tools/preview/installer.ts`. Pour les refaire, à la racine :
+
+```
+npx vite build --config tools/preview/vite.config.mjs
+node tools/preview/shot.mjs <dossier> installer
+node tools/installer/to-bmp.mjs <dossier>
+```

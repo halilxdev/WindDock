@@ -633,3 +633,7 @@ hwnd:N`.
 - **Pourquoi** : une fois la ville choisie, un clic sur le widget ne faisait rien, alors qu'on attend d'y voir la suite.
 - **Choix** : le pop-up partagé (`forecast`), aujourd'hui et cinq jours, minimales et maximales sur une même échelle, chance de pluie à partir de 30 %. Mêmes données et même confidentialité que le widget (Open-Meteo, seules les coordonnées de la ville), demandées au clic, avec la mention de la source.
 - **Clic ou glisser** : un clic ne compte que si la souris n'a presque pas bougé entre l'appui et le relâchement, puisque la fin d'un glisser envoie aussi un clic.
+
+## 2026-12-08 : un installeur aux couleurs de WindDock
+- **Pourquoi** : l'installeur est le premier écran d'un nouvel utilisateur ; il montrait les images et l'icône par défaut de NSIS.
+- **Choix** : `installerIcon` (l'icône de l'app), `sidebarImage` et `headerImage` dessinées au banc d'aperçu puis converties en BMP 24 bits sans dépendance (`tools/installer/to-bmp.mjs`). Aux tailles recommandées par NSIS : sur un écran à 150 % ou plus, Windows les agrandit (léger flou).
