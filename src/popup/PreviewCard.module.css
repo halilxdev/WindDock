@@ -3,7 +3,8 @@
    The picture of the window sits in the glass frame, with rounded corners (`WindowShot`).
 
    The tile sets: `--card-pad` (glass frame at the top and the sides), `--card-bottom` (glass under
-   the thumbnail: the footer), `--card-radius` (the card). */
+   the thumbnail: the footer), `--card-radius` (the card). It may set the glass: `--card-fill`,
+   `--card-sheen`, a rim (`--card-ring`, `--card-ring-width`) and `--card-hover-filter`. */
 .card {
   position: relative;
   isolation: isolate;
@@ -21,7 +22,7 @@
 
 /* The holder of a card and its close button: the card stays lit while the mouse is on either. */
 .holder:hover > .card {
-  filter: brightness(1.15);
+  filter: var(--card-hover-filter, brightness(1.15));
 }
 
 /* The close button of a window, on the top right corner of its picture (like the task view of
@@ -79,9 +80,30 @@
   padding: var(--card-pad) var(--card-pad) var(--card-bottom);
   border-radius: inherit;
   background:
-    var(--glass-sheen),
+    linear-gradient(
+      105deg,
+      transparent calc(var(--sweep) - var(--sweep-width)),
+      rgb(var(--light-rgb) / var(--sweep-alpha)) var(--sweep),
+      transparent calc(var(--sweep) + var(--sweep-width))
+    ),
+    var(--card-sheen, var(--glass-sheen)),
     var(--glass-bloom),
-    color-mix(in srgb, var(--popup-tint) calc(var(--popup-opacity) * 100%), transparent);
+    var(--card-fill, color-mix(in srgb, var(--popup-tint) calc(var(--popup-opacity) * 100%), transparent));
+  pointer-events: none;
+}
+
+/* The rim, over the picture, when the tile asks for one. */
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: var(--card-ring-width, 0px);
+  border-radius: inherit;
+  background: var(--card-ring, none);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   pointer-events: none;
 }
 

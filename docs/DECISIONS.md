@@ -743,3 +743,11 @@ Les textes disaient tantôt « barre » (bar), tantôt « dock » pour la même 
 - **Symptôme** : le dock (non caché) restait par-dessus une vidéo YouTube ou X en plein écran.
 - **Cause** : `fullscreen.rs` ignorait toute fenêtre « agrandie », en supposant que les navigateurs la restaurent avant le plein écran. C'est faux : Chrome, Edge et Firefox gardent l'état agrandi et retirent seulement la barre de titre et le cadre.
 - **Correction** : une fenêtre agrandie **avec** sa barre de titre (navigateur qui remplit l'écran, dock caché) n'est toujours pas du plein écran ; **sans** barre de titre, elle l'est. Couvert par deux tests.
+
+## 2026-12-08 : le menu Démarrer suit les thèmes (demande du mainteneur)
+
+- **Constat** : le Démarrer gardait son verre graphite quel que soit le thème ; les thèmes qui ne changent que le dock (Brut, Néon, Phosphore, Invisible, Caméléon, Horizon) n'y arrivaient pas.
+- **Choix** : une seule matière, celle du dock (`src/ui/Glass.module.css`), qui lit directement les variables `--bar-*` (teinte, reflet, contour et son épaisseur, grain, ombre, police). Lues sur place et non recopiées à la racine : une couleur adaptative posée sur un élément n'est suivie que par ce qui la lit dessous.
+- **Couleurs adaptatives** : `useAdaptiveLook` s'applique aussi à la fenêtre des pop-ups et garde la dernière palette en mémoire : le pop-up, reconstruit à chaque ouverture, la reprend avant d'être dessiné (pas de flash). La palette donne aussi l'accent, l'anneau de focus et la teinte des pop-ups.
+- **Disposition** : actions en haut (le dock reste la seule barre du bas), « Quitter WindDock » en retrait, la confirmation d'une action d'alimentation s'écrit dans son bouton (plus de texte qui fait sauter la barre). Les rangées de fenêtres préfèrent une dernière rangée pleine.
+- **Pas encore** : le vrai flou de `glass.rs` derrière le Démarrer (risque d'écran vide à vérifier sur Windows) ; il garde l'acrylique de `backdrop.rs`.

@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { useEffect, type RefObject } from "react";
+import { useLayoutEffect, type RefObject } from "react";
 import type { Wallpaper } from "../types";
 import { daylight, lookOf, paletteOf } from "./palette";
 
@@ -27,16 +27,22 @@ async function pixelsOf(source: string): Promise<Uint8ClampedArray | null> {
   return context?.getImageData(0, 0, WIDTH, HEIGHT).data ?? null;
 }
 
+/** The last look worked out in this window, kept while the window lives: an element that comes
+ *  back (the popup, rebuilt at each opening) takes it at once, before it is painted, instead of
+ *  showing the theme's colours first and reading the wallpaper again. */
+let remembered: { key: string; look: Record<string, string> } | null = null;
+
 /** One pixel of `#rrggbb`: a desktop without a picture. */
 const plain = (color: string) => [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16)).concat(255);
 
 /**
- * With a theme that sets `--bar-adaptive`, the element (a dock, the widgets) takes its colours
- * from the wallpaper of its own monitor (`wallpaper`) or from the time of day (`daytime`), and
- * follows them as they change.
+ * With a theme that sets `--bar-adaptive`, the element (a dock, the widgets, the popups) takes
+ * its colours from the wallpaper of its own monitor (`wallpaper`) or from the time of day
+ * (`daytime`), and follows them as they change. `revision` names the element when it is
+ * rebuilt in place (the popup at each opening).
  */
-export function useAdaptiveLook(ref: RefObject<HTMLElement | null>) {
-  useEffect(() => {
+export function useAdaptiveLook(ref: RefObject<HTMLElement | null>, revision?: unknown) {
+  useLayoutEffect(() => {
     const element = ref.current;
     if (!element) return;
     let alive = true;
@@ -54,6 +60,7 @@ export function useAdaptiveLook(ref: RefObject<HTMLElement | null>) {
       for (const [name, value] of Object.entries(look)) element.style.setProperty(name, value);
       applied = Object.keys(look);
       key = next;
+      remembered = { key: next, look };
     };
     const refresh = async () => {
       const wanted = mode();
@@ -78,6 +85,11 @@ export function useAdaptiveLook(ref: RefObject<HTMLElement | null>) {
       }
     };
 
+    // Before the first paint: the colours of the last time (checked again just below).
+    const wanted = mode();
+    if (remembered && (wanted === "wallpaper") === !remembered.key.startsWith("day:") && wanted !== "") {
+      apply(remembered.look, remembered.key);
+    }
     void refresh();
     const timer = window.setInterval(() => void refresh(), POLL_MS);
     // The theme (variables set on the root) arrives after the page, and changes.
@@ -92,5 +104,5 @@ export function useAdaptiveLook(ref: RefObject<HTMLElement | null>) {
       themed.disconnect();
       clear();
     };
-  }, [ref]);
+  }, [ref, revision]);
 }

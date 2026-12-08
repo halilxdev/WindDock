@@ -47,6 +47,7 @@
   --space-2xl: 28px;
 
   /* Radius scale */
+  --radius-xs: 4px;
   --radius-sm: 8px;
   --radius-md: 10px;
   --radius-lg: 14px;
@@ -262,7 +263,6 @@
   --attention-dot: 8px;
   --attention-hops: 3;
   --minimized-opacity: 0.5;
-  --drag-shadow: var(--shadow-md);
   /* Hidden dock: how long it takes to appear, and how far it slides. */
   --dock-duration: 320ms;
   /* A part of the dock opening or closing: fast start, soft landing, no overshoot. */
@@ -452,6 +452,40 @@
   --start-search-glyph-size: 22px;
   --start-results-height: 420px;
   --start-section-size: var(--font-sm);
+  /* The parts of the Start are pieces of the dock's glass (`ui/Glass.module.css`). */
+  --start-search-radius: var(--radius-xl);
+  /* The search field in use: a halo of the accent rather than a hard ring. */
+  --start-search-focus: 0 0 0 1px var(--accent-soft), 0 0 28px -6px var(--accent);
+  --start-pill-radius: var(--radius-xl);
+  --start-pill-padding: var(--space-xs);
+  --start-pill-gap: var(--space-xs);
+  --start-shelf-padding: var(--space-lg);
+  --start-shelf-radius: var(--radius-xl);
+  --start-divider-width: 1px;
+  /* Section titles, on the left of what they name. */
+  --start-heading-gap: var(--space-md);
+  --start-heading-inset: var(--space-xs);
+  --start-heading-color: var(--text-secondary);
+  --start-heading-weight: 600;
+  --start-hint-width: 360px;
+  /* The window in front: a ring of the accent. A tile under the mouse: rises, its rim lit. */
+  --start-tile-active-ring: 2px;
+  --start-hover-lift: 6px;
+  --start-hover-ring-alpha: 0.32;
+  --start-press-scale: 0.97;
+  --start-badge-opacity: 88%;
+  /* The entrance: scale of the screen, then the parts, the first tile's delay, the tiles
+     counted in the stagger, the shelf's delay, the band of light once in place. */
+  --start-appear-scale: 0.98;
+  --start-settle-scale: 0.96;
+  --start-stagger-first: 60ms;
+  --start-stagger-most: 12;
+  --start-shelf-delay: 140ms;
+  --start-sweep-delay: 280ms;
+  /* A portrait screen. */
+  --start-padding-portrait: 40px;
+  --start-gap-portrait: 22px;
+  --start-shortcut-width-portrait: 80px;
   /* The preview over a dock app: its tiles (a window each) and their arrangement. */
   --hover-tile-width: 220px;
   --hover-preview-height: 124px;

@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import { isSameApp } from "../bar/apps";
 import { PinIcon, SearchIcon, SettingsIcon } from "../bar/icons";
 import type { PinnedApp, StartApp } from "../types";
+import { cx } from "../ui/cx";
+import glass from "../ui/Glass.module.css";
 import { LazyIcon } from "./LazyIcon";
 import styles from "./Popup.module.css";
 import { findSettingsPages, fold, type SettingsPage } from "./settingsSearch";
@@ -113,7 +115,8 @@ export function SearchMenu({
 
   return (
     <div className={embedded ? styles.embeddedSearch : styles.panel}>
-      <label className={styles.searchBox}>
+      {/* On the Start screen, the field and the results are pieces of the dock's glass. */}
+      <label className={cx(styles.searchBox, embedded && glass.glass, embedded && glass.sweep)}>
         <SearchIcon className={styles.rowGlyph} />
         <input
           ref={input}
@@ -136,7 +139,7 @@ export function SearchMenu({
         />
       </label>
 
-      <div ref={list} className={styles.list} hidden={!showList}>
+      <div ref={list} className={cx(styles.list, embedded && glass.glass)} hidden={!showList}>
         {count === 0 && apps.length > 0 && <p className={styles.note}>{t("start.empty")}</p>}
         {shown.map((app, index) => {
           const isPinned = pinned.some((other) => isSameApp(other, app));

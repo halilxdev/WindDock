@@ -147,5 +147,13 @@ export function lookOf({ base, first, second }: Palette): Record<string, string>
     "--meter-processor": css(first),
     "--meter-memory": css(second),
     "--timer-color": css(first),
+    // One accent everywhere, the popups and the Start screen included.
+    "--accent": css(first),
+    "--accent-fill": css(first),
+    "--accent-soft": css(first, 0.28),
+    "--on-accent": css(ink),
+    "--focus-ring": `0 0 0 2px ${css(first, 0.6)}`,
+    "--popup-tint": css(tint),
+    "--start-overlay": css([base[0], tint[1], 0.08], 0.38),
   };
 }

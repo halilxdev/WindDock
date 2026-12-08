@@ -1,4 +1,6 @@
-/* The Start screen: one column centred on the monitor, the blurred desktop all around. */
+/* The Start screen: the blurred desktop all around, and on it, in the glass of the dock, a bar of
+   actions and the search at the top, the open windows in the middle, the apps on one shelf
+   above the dock. */
 .screen {
   display: flex;
   flex-direction: column;
@@ -8,40 +10,37 @@
   height: 100%;
   padding: var(--start-padding) var(--start-padding)
     calc(var(--start-padding) / 2 + var(--start-dock-space, 0px));
-  color: var(--text-primary);
+  color: var(--bar-icon-color);
+  font-family: var(--bar-font-family);
   animation: appear var(--dock-duration) var(--motion-spring);
 }
 
 @keyframes appear {
   from {
     opacity: 0;
-    transform: scale(0.98);
+    transform: scale(var(--start-appear-scale));
   }
 }
 
-/* Then its parts settle in turn: the search, the windows one by one, the apps, the actions. */
-.search {
+/* Then its parts settle in turn: the top bar, the windows one by one, the shelf. */
+.top {
   animation: settle-down var(--motion-slow) var(--motion-out) backwards;
 }
 
 .tileHolder {
   animation: settle-up var(--motion-slow) var(--motion-out) backwards;
-  animation-delay: calc(60ms + min(var(--index, 0), 12) * var(--start-stagger));
+  animation-delay: calc(var(--start-stagger-first) + min(var(--index, 0), var(--start-stagger-most)) * var(--start-stagger));
 }
 
 .apps {
-  animation: settle-up var(--motion-slow) var(--motion-out) 140ms backwards;
-}
-
-.actions {
-  animation: settle-up var(--motion-slow) var(--motion-out) 200ms backwards;
+  animation: settle-up var(--motion-slow) var(--motion-out) var(--start-shelf-delay) backwards;
 }
 
 @keyframes settle-up {
   from {
     opacity: 0;
     translate: 0 var(--start-rise);
-    scale: 0.96;
+    scale: var(--start-settle-scale);
   }
 }
 
@@ -54,23 +53,133 @@
 
 @media (prefers-reduced-motion: reduce) {
   .screen,
-  .search,
+  .top,
   .tileHolder,
-  .apps,
-  .actions {
+  .apps {
     animation: none;
   }
 }
 
-.search {
-  width: min(100%, var(--start-search-width));
+/* The top: WindDock and Windows settings on the left, the search in the middle, the power
+   actions on the right. On a portrait screen, the search on its own line above them. */
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--start-search-width)) minmax(0, 1fr);
+  grid-template-areas: "places search power";
+  align-items: start;
+  gap: var(--start-gap);
+  width: min(100%, var(--start-content-width));
 }
 
+.search {
+  grid-area: search;
+  min-width: 0;
+}
+
+.places {
+  grid-area: places;
+  justify-self: start;
+}
+
+.power {
+  grid-area: power;
+  justify-self: end;
+}
+
+/* A pill of buttons, as tall as the search field. */
+.pill {
+  display: flex;
+  align-items: center;
+  gap: var(--start-pill-gap);
+  height: var(--start-search-height);
+  box-sizing: border-box;
+  padding: var(--start-pill-padding);
+  border-radius: var(--start-pill-radius);
+}
+
+.action,
+.textAction {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  height: 100%;
+  border: 0;
+  border-radius: calc(var(--start-pill-radius) - var(--start-pill-padding));
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: default;
+  transition:
+    background var(--motion-duration) ease,
+    color var(--motion-duration) ease,
+    scale var(--motion-duration) var(--motion-spring);
+}
+
+.action {
+  min-width: calc(var(--start-search-height) - 2 * var(--start-pill-padding));
+  padding: 0;
+}
+
+.textAction {
+  padding: 0 var(--space-lg);
+  font-size: var(--start-title-size);
+  white-space: nowrap;
+}
+
+/* Quitting WindDock is there, but does not call for attention. */
+.textAction[data-quiet] {
+  color: var(--text-secondary);
+}
+
+.action:hover,
+.textAction:hover {
+  background: var(--start-tile-hover);
+  color: var(--bar-icon-color);
+}
+
+.action:active,
+.textAction:active,
+.shortcut:active {
+  scale: var(--button-press-scale);
+}
+
+.action:focus-visible,
+.textAction:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.action svg {
+  width: var(--popup-glyph-size);
+  height: var(--popup-glyph-size);
+}
+
+/* A power action that needs a second click: it turns red and says so. */
+.action[data-armed] {
+  padding: 0 var(--space-md);
+  background: var(--status-danger);
+  color: var(--on-danger);
+}
+
+.armed {
+  font-size: var(--start-title-size);
+  white-space: nowrap;
+}
+
+.divider {
+  flex: none;
+  width: var(--start-divider-width);
+  height: calc(var(--start-search-height) / 2);
+  margin: 0 var(--space-xs);
+  background: var(--separator-color);
+}
+
+/* The open windows: their title and their tiles make one block, centred in the room left. */
 .windows {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--space-lg);
   width: min(100%, var(--start-content-width));
   min-height: 0;
   /* All the windows at a glance: the list never scrolls. */
@@ -81,12 +190,222 @@
   display: none;
 }
 
-/* Pinned and most used apps, side by side under the windows. */
-.apps {
+/* Columns and tile width are computed to fit every window in the box (`useFitGrid`). */
+.grid {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  align-items: center;
+  /* "safe": if the tiles were ever taller than the box, they start at its top. */
+  justify-content: safe center;
+  /* Read by `useFitGrid`, which measures this box. */
+  column-gap: var(--start-gap);
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--start-heading-gap);
+}
+
+/* A section title, on the left of what it names, like the labels of a macOS sidebar. */
+.sectionTitle {
+  margin: 0;
+  padding-left: var(--start-heading-inset);
+  color: var(--start-heading-color);
+  font-size: var(--start-section-size);
+  font-weight: var(--start-heading-weight);
+  text-shadow: var(--bar-text-shadow);
+}
+
+/* The rows of tiles, each one centred: a last row with fewer windows stays in the middle. */
+.rows {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--start-gap);
+  width: calc(var(--fit-columns) * var(--fit-width) + (var(--fit-columns) - 1) * var(--start-gap));
+}
+
+/* Holds a tile and its close button (a button cannot hold another one). */
+.tileHolder {
+  position: relative;
+  display: grid;
+  flex: none;
+  width: var(--fit-width);
+  /* Never narrower than its content by default: a long title would widen the tile past its
+     width (and its preview, kept in proportion, past its row). */
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.closeWindow {
+  top: calc(var(--start-tile-padding) + var(--space-sm));
+  right: calc(var(--start-tile-padding) + var(--space-sm));
+}
+
+/* A window: the glass of the dock around its picture (`PreviewCard` draws it). */
+.tile {
+  --card-pad: var(--start-tile-padding);
+  /* The glass under the thumbnail: the gap and the footer. */
+  --card-bottom: calc(var(--start-tile-padding) + var(--space-sm) + var(--start-footer-height));
+  --card-radius: var(--start-tile-radius);
+  --card-fill: color-mix(in srgb, var(--bar-tint) calc(var(--bar-glass-opacity) * 100%), transparent);
+  --card-sheen: var(--bar-sheen);
+  --card-ring: var(--bar-ring);
+  --card-ring-width: var(--bar-ring-width);
+  /* Lit by its rim rather than by brightening the picture of the window. */
+  --card-hover-filter: none;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: var(--space-sm);
+  padding: var(--start-tile-padding);
+  border: 0;
+  background: none;
+  box-shadow: var(--bar-glass-edge), var(--bar-drop-shadow);
+  color: inherit;
+  font: inherit;
+  text-shadow: var(--bar-text-shadow);
+  text-align: left;
+  cursor: default;
+}
+
+/* The window in front: a ring of the accent, over the glass. */
+.tile[data-active] {
+  --card-ring: var(--accent);
+  --card-ring-width: var(--start-tile-active-ring);
+}
+
+.tile:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring), var(--bar-drop-shadow);
+}
+
+/* A tile rises a little under the mouse, and its rim catches the light. */
+.tileHolder .tile {
+  transition:
+    box-shadow var(--motion-duration) ease,
+    translate var(--motion-duration) var(--motion-spring),
+    scale var(--motion-duration) var(--motion-spring);
+}
+
+.tileHolder:hover .tile,
+.tileHolder:hover .closeWindow {
+  translate: 0 calc(var(--start-hover-lift) * -1);
+}
+
+.tileHolder:hover .tile {
+  box-shadow:
+    var(--bar-glass-edge),
+    0 0 0 var(--bar-ring-width) rgb(var(--light-rgb) / var(--start-hover-ring-alpha)),
+    var(--bar-drop-shadow);
+}
+
+.tileHolder .tile:active {
+  scale: var(--start-press-scale);
+}
+
+/* The band of light of the opening, on the glass of each window. */
+.tile::before {
+  animation: tile-sweep var(--sweep-duration) var(--start-sweep-delay) ease-in-out backwards;
+}
+
+@keyframes tile-sweep {
+  from {
+    --sweep: -30%;
+  }
+  to {
+    --sweep: 130%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tileHolder .tile,
+  .action,
+  .textAction,
+  .shortcut {
+    transition: none;
+  }
+  .tileHolder:hover .tile,
+  .tileHolder:hover .closeWindow {
+    translate: none;
+  }
+  .tile::before {
+    animation: none;
+  }
+  .action:active,
+  .textAction:active,
+  .shortcut:active,
+  .tileHolder .tile:active {
+    scale: none;
+  }
+}
+
+.preview {
+  display: grid;
+  place-items: center;
+  aspect-ratio: var(--start-preview-ratio);
+}
+
+/* A minimised window has no picture: its icon on a plate of the glass, a little dimmed. */
+.minimized {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: max(var(--radius-xs), calc(var(--card-radius) - var(--card-pad)));
+  background: var(--start-tile-hover);
+}
+
+.bigIcon {
+  width: var(--start-big-icon-size);
+  height: var(--start-big-icon-size);
+  opacity: var(--minimized-opacity);
+  filter: var(--bar-glyph-shadow);
+}
+
+.tileFooter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+  height: var(--start-footer-height);
+}
+
+.icon {
+  flex: none;
+  width: var(--start-icon-size);
+  height: var(--start-icon-size);
+  filter: var(--bar-glyph-shadow);
+}
+
+/* "14 onglets": a discreet pill on the corner of the picture. */
+.tabCount {
+  position: absolute;
+  z-index: 1;
+  right: var(--space-sm);
+  bottom: var(--space-sm);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--bar-tint) var(--start-badge-opacity), transparent);
+  box-shadow: var(--shadow-sm);
+  color: var(--text-secondary);
+  font-size: var(--start-title-size);
+  white-space: nowrap;
+}
+
+.tileTitle {
+  overflow: hidden;
+  font-size: var(--start-title-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The apps: one shelf, the pinned ones and the most used side by side, a hairline between. */
+.apps {
+  display: flex;
+  justify-content: center;
   width: min(100%, var(--start-content-width));
 }
 
@@ -94,13 +413,31 @@
   display: none;
 }
 
+/* No window open: the shelf sits in the middle of the screen. */
+.screen[data-calm] .apps {
+  margin-block: auto;
+}
+
+.shelf {
+  display: flex;
+  align-items: stretch;
+  gap: var(--start-shelf-padding);
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: var(--start-shelf-padding);
+  border-radius: var(--start-shelf-radius);
+}
+
 .appGroup {
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
-  padding: var(--space-md) var(--space-lg);
-  border-radius: var(--start-tile-radius);
-  background: var(--start-tile-bg);
+  gap: var(--start-heading-gap);
+  min-width: 0;
+}
+
+.appGroup + .appGroup {
+  padding-left: var(--start-shelf-padding);
+  border-left: var(--start-divider-width) solid var(--separator-color);
 }
 
 .shortcuts {
@@ -108,8 +445,7 @@
   position: relative;
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-sm);
+  gap: var(--space-xs);
 }
 
 .shortcut {
@@ -128,7 +464,8 @@
   touch-action: none;
   transition:
     background var(--motion-duration) ease,
-    transform var(--motion-duration) var(--motion-spring);
+    transform var(--motion-duration) var(--motion-spring),
+    scale var(--motion-duration) var(--motion-spring);
 }
 
 .shortcut:hover {
@@ -161,7 +498,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shortcut,
   .shortcutIcon {
     transition: none;
   }
@@ -179,212 +515,37 @@
   white-space: nowrap;
 }
 
-.sectionTitle {
-  margin: 0;
-  text-align: center;
-  color: var(--text-secondary);
-  font-size: var(--start-section-size);
-  font-weight: 600;
-}
-
 .empty {
+  max-width: var(--start-hint-width);
   margin: 0;
-  text-align: center;
-  color: var(--text-muted);
-}
-
-/* Columns and tile width are computed to fit every window in the box (`useFitGrid`). */
-.grid {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
-  align-items: center;
-  /* "safe": if the tiles were ever taller than the box, they start at its top instead of
-     spilling over the title above. */
-  justify-content: safe center;
-  /* Read by `useFitGrid`, which measures this box. */
-  column-gap: var(--start-gap);
-}
-
-/* The rows of tiles, each one centred: a last row with fewer windows stays in the middle. */
-.rows {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--start-gap);
-  width: calc(var(--fit-columns) * var(--fit-width) + (var(--fit-columns) - 1) * var(--start-gap));
-}
-
-/* Holds a tile and its close button (a button cannot hold another one). */
-.tileHolder {
-  position: relative;
-  display: grid;
-  flex: none;
-  width: var(--fit-width);
-  /* Never narrower than its content by default: a long title would widen the tile past its
-     width (and its preview, kept in proportion, past its row). */
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.closeWindow {
-  top: calc(var(--start-tile-padding) + var(--space-sm));
-  right: calc(var(--start-tile-padding) + var(--space-sm));
-}
-
-.tile {
-  --card-pad: var(--start-tile-padding);
-  /* The glass under the thumbnail: the gap and the footer. */
-  --card-bottom: calc(var(--start-tile-padding) + var(--space-sm) + var(--start-footer-height));
-  --card-radius: var(--start-tile-radius);
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  gap: var(--space-sm);
-  padding: var(--start-tile-padding);
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: default;
-}
-
-.tile[data-active] {
-  box-shadow: inset 0 0 0 1px var(--border-edge);
-}
-
-.tile:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-/* A tile rises a little under the mouse. */
-.tileHolder .tile {
-  transition:
-    filter var(--motion-duration) ease,
-    translate var(--motion-duration) var(--motion-spring);
-}
-
-.tileHolder:hover .tile,
-.tileHolder:hover .closeWindow {
-  translate: 0 calc(var(--space-xs) * -2);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tileHolder .tile {
-    transition: none;
-  }
-  .tileHolder:hover .tile,
-  .tileHolder:hover .closeWindow {
-    translate: none;
-  }
-}
-
-.preview {
-  display: grid;
-  place-items: center;
-  aspect-ratio: var(--start-preview-ratio);
-}
-
-.bigIcon {
-  width: var(--start-big-icon-size);
-  height: var(--start-big-icon-size);
-  opacity: var(--minimized-opacity);
-}
-
-.tileFooter {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  min-width: 0;
-  height: var(--start-footer-height);
-}
-
-.icon {
-  flex: none;
-  width: var(--start-icon-size);
-  height: var(--start-icon-size);
-}
-
-/* "14 onglets": a discreet pill on the corner of the picture. */
-.tabCount {
-  position: absolute;
-  z-index: 1;
-  right: var(--space-sm);
-  bottom: var(--space-sm);
-  padding: var(--space-xs) var(--space-sm);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--popup-tint) 88%, transparent);
-  box-shadow: var(--shadow-sm);
+  padding-left: var(--start-heading-inset);
   color: var(--text-secondary);
   font-size: var(--start-title-size);
-  white-space: nowrap;
 }
 
-.tileTitle {
-  overflow: hidden;
-  font-size: var(--start-title-size);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+/* A portrait screen: narrower margins, the search above the actions, the shelf in two rows. */
+@media (orientation: portrait) {
+  .screen {
+    --start-padding: var(--start-padding-portrait);
+    --start-gap: var(--start-gap-portrait);
+    --start-shortcut-width: var(--start-shortcut-width-portrait);
+  }
 
-.actions {
-  /* Always at the bottom, whether the windows or the search results are shown. */
-  margin-top: auto;
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-sm);
-  border-radius: var(--radius-xl);
-  background: color-mix(in srgb, var(--popup-tint) calc(var(--popup-opacity) * 100%), transparent);
-}
+  .top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "search search"
+      "places power";
+    row-gap: var(--space-md);
+  }
 
-.action,
-.textAction {
-  display: grid;
-  place-items: center;
-  height: var(--start-action-size);
-  border: 0;
-  border-radius: var(--radius-lg);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: default;
-  transition: background var(--motion-duration) ease;
-}
+  .shelf {
+    flex-direction: column;
+  }
 
-.action {
-  width: var(--start-action-size);
-}
-
-.textAction {
-  padding: 0 var(--space-lg);
-}
-
-.action:hover,
-.textAction:hover {
-  background: var(--surface-hover);
-}
-
-.action svg {
-  width: var(--popup-glyph-size);
-  height: var(--popup-glyph-size);
-}
-
-.action[data-armed] {
-  background: var(--status-danger);
-  color: var(--on-danger);
-}
-
-.divider {
-  width: 1px;
-  height: calc(var(--start-action-size) / 2);
-  margin: 0 var(--space-sm);
-  background: var(--line);
-}
-
-.confirm {
-  color: var(--text-secondary);
-  font-size: var(--start-title-size);
+  .appGroup + .appGroup {
+    padding: var(--start-shelf-padding) 0 0;
+    border-left: 0;
+    border-top: var(--start-divider-width) solid var(--separator-color);
+  }
 }

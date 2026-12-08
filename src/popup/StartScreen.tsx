@@ -13,6 +13,7 @@ import { SearchMenu } from "./SearchMenu";
 import { cx } from "../ui/cx";
 import { WindowShot } from "./WindowShot";
 import card from "./PreviewCard.module.css";
+import glass from "../ui/Glass.module.css";
 import styles from "./StartScreen.module.css";
 
 type PowerAction = "lock" | "sleep" | "signout" | "restart" | "shutdown";
@@ -96,7 +97,13 @@ function useFitGrid(grid: RefObject<HTMLDivElement | null>, count: number) {
       const tile = node.querySelector<HTMLElement>("[data-tile]");
       const preview = tile?.querySelector<HTMLElement>("[data-preview]");
       const chrome = tile && preview ? tile.offsetHeight - preview.offsetHeight : 0;
-      const { width, height } = node.getBoundingClientRect();
+      // The title of the section sits in the box, above the tiles.
+      const heading = node.querySelector<HTMLElement>("[data-heading]");
+      const block = heading?.parentElement;
+      const above = heading && block ? heading.offsetHeight + (parseFloat(getComputedStyle(block).rowGap) || 0) : 0;
+      const box = node.getBoundingClientRect();
+      const width = box.width;
+      const height = box.height - above;
       const layouts = [];
       for (let columns = 1; columns <= count; columns++) {
         const rows = Math.ceil(count / columns);
@@ -104,10 +111,15 @@ function useFitGrid(grid: RefObject<HTMLDivElement | null>, count: number) {
         const byHeight = ((height - gap * (rows - 1)) / rows - chrome) * ratio;
         layouts.push({ columns, width: Math.min(byWidth, byHeight, max) });
       }
-      // Side by side first: the most columns whose tiles are nearly as large as the largest
-      // possible (often all of them reach the theme maximum, and one column would then win).
+      // Among the layouts whose tiles are nearly as large as the largest possible (often all of
+      // them reach the theme maximum, and one column would then win): the fullest last row (no
+      // tile left alone on a row of its own), then side by side, the most columns.
       const largest = Math.max(...layouts.map((layout) => layout.width));
-      const best = layouts.filter((layout) => layout.width >= largest * SIDE_BY_SIDE_TOLERANCE).pop() ?? layouts[0];
+      const empty = (columns: number) => Math.ceil(count / columns) * columns - count;
+      const best =
+        layouts
+          .filter((layout) => layout.width >= largest * SIDE_BY_SIDE_TOLERANCE)
+          .sort((a, b) => empty(a.columns) - empty(b.columns) || b.columns - a.columns)[0] ?? layouts[0];
       const next = { columns: best.columns, width: Math.max(Math.floor(best.width), 0) };
       setFit((current) => (current.columns === next.columns && current.width === next.width ? current : next));
     };
@@ -185,7 +197,9 @@ function WindowTile({
         {/* A minimised window has nothing to show: its icon stands in for the preview. */}
         <div className={cx(card.screen, styles.preview)} data-preview>
           {info.minimized ? (
-            icon && <img className={styles.bigIcon} src={icon} alt="" draggable={false} />
+            <div className={styles.minimized}>
+              {icon && <img className={styles.bigIcon} src={icon} alt="" draggable={false} />}
+            </div>
           ) : (
             <WindowShot id={info.id} />
           )}
@@ -213,10 +227,11 @@ function WindowTile({
 }
 
 /**
- * The Start screen: full screen over one monitor, the blurred desktop behind. Three parts:
- * the search at the top (typing filters the apps and hides the rest), the open windows with
- * live previews in the middle (sized to fit them all), the pinned and most used apps below.
- * WinDock and power actions at the very bottom. A click on the empty background closes it.
+ * The Start screen: full screen over one monitor, the blurred desktop behind, its parts in the
+ * glass of the dock. At the top, the search (typing filters the apps and hides the rest) between
+ * WindDock's actions and the power ones; the open windows with live previews in the middle
+ * (sized to fit them all); the pinned and most used apps on one shelf above the dock. A click on
+ * the empty background closes it.
  */
 export function StartScreen({ payload }: { payload: StartPayload | null }) {
   const { t } = useTranslation();
@@ -327,50 +342,109 @@ export function StartScreen({ payload }: { payload: StartPayload | null }) {
     if (event.target === event.currentTarget) void close();
   };
 
+  const firstStart = usage !== null && pinned.length === 0 && frequent.length === 0;
+
   return (
     <div
       className={styles.screen}
       // The dock shows over the bottom of this screen.
       style={{ "--start-dock-space": `${payload?.dock_space ?? 0}px` } as CSSProperties}
+      // No window open: the shelf comes to the middle.
+      data-calm={(windows.length === 0 && !searching) || undefined}
       onClick={dismiss}
     >
-      <div className={styles.search}>
-        <SearchMenu
-          initialQuery=""
-          embedded
-          onQueryChange={onQueryChange}
-          apps={apps}
-          pinned={pinned}
-          onTogglePin={togglePin}
-        />
-      </div>
+      <header className={styles.top} onClick={dismiss}>
+        <nav className={cx(glass.glass, glass.sweep, styles.pill, styles.places)}>
+          <button
+            type="button"
+            className={styles.action}
+            title={t("start.options")}
+            aria-label={t("start.options")}
+            onClick={() => {
+              void invoke("open_settings");
+              void close();
+            }}
+          >
+            <SettingsIcon />
+          </button>
+          <button
+            type="button"
+            className={styles.textAction}
+            onClick={() => {
+              void invoke("open_target", { target: "ms-settings:" });
+              void close();
+            }}
+          >
+            {t("start.windowsSettings")}
+          </button>
+          <span className={styles.divider} />
+          <button type="button" className={styles.textAction} data-quiet onClick={() => invoke("quit_app")}>
+            {t("start.quit")}
+          </button>
+        </nav>
 
-      <section className={styles.windows} onClick={dismiss} hidden={searching}>
-        <h2 className={styles.sectionTitle}>{t("start.openWindows")}</h2>
-        {windows.length === 0 && <p className={styles.empty}>{t("start.noWindows")}</p>}
+        <div className={styles.search}>
+          <SearchMenu
+            initialQuery=""
+            embedded
+            onQueryChange={onQueryChange}
+            apps={apps}
+            pinned={pinned}
+            onTogglePin={togglePin}
+          />
+        </div>
+
+        <nav className={cx(glass.glass, glass.sweep, styles.pill, styles.power)}>
+          {POWER.map(({ action, Icon, confirm }) => (
+            <button
+              key={action}
+              type="button"
+              className={styles.action}
+              data-armed={pending === action || undefined}
+              aria-label={t(`start.${action}`)}
+              title={pending === action ? t("start.confirm", { action: t(`start.${action}`) }) : t(`start.${action}`)}
+              onClick={() => power(action, confirm)}
+            >
+              <Icon />
+              {/* A second click is needed: the button says what it will do. */}
+              {pending === action && (
+                <span className={styles.armed}>{t("start.armed", { action: t(`start.${action}`) })}</span>
+              )}
+            </button>
+          ))}
+        </nav>
+      </header>
+
+      <section className={styles.windows} onClick={dismiss} hidden={searching || windows.length === 0}>
         <div
           ref={grid}
           className={styles.grid}
           style={{ "--fit-columns": fit.columns, "--fit-width": `${fit.width}px` } as CSSProperties}
           onClick={dismiss}
         >
-          <div className={styles.rows} onClick={dismiss}>
-            {windows.map((info, index) => (
-              <WindowTile
-                key={info.id}
-                index={index}
-                window={info}
-                tabs={tabs[info.id]}
-                onClose={closeWindow}
-              />
-            ))}
+          <div className={styles.block}>
+            <h2 className={styles.sectionTitle} data-heading>
+              {t("start.openWindows")}
+            </h2>
+            <div className={styles.rows} onClick={dismiss}>
+              {windows.map((info, index) => (
+                <WindowTile
+                  key={info.id}
+                  index={index}
+                  window={info}
+                  tabs={tabs[info.id]}
+                  onClose={closeWindow}
+                />
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      <section className={styles.apps} onClick={dismiss} hidden={searching}>
+      <section className={styles.apps} onClick={dismiss} hidden={searching || usage === null}>
+        <div className={cx(glass.glass, glass.sweep, styles.shelf)}>
         {/* A first start: nothing to show yet, so say how to get something here. */}
-        {usage !== null && pinned.length === 0 && frequent.length === 0 && (
+        {firstStart && (
           <div className={styles.appGroup}>
             <h2 className={styles.sectionTitle}>{t("start.pinned")}</h2>
             <p className={styles.empty}>{t("start.pinHint")}</p>
@@ -409,54 +483,8 @@ export function StartScreen({ payload }: { payload: StartPayload | null }) {
             </div>
           </div>
         )}
+        </div>
       </section>
-
-      <footer className={styles.actions} onClick={dismiss}>
-        <button
-          type="button"
-          className={styles.action}
-          title={t("start.options")}
-          aria-label={t("start.options")}
-          onClick={() => {
-            void invoke("open_settings");
-            void close();
-          }}
-        >
-          <SettingsIcon />
-        </button>
-        <button
-          type="button"
-          className={styles.textAction}
-          onClick={() => {
-            void invoke("open_target", { target: "ms-settings:" });
-            void close();
-          }}
-        >
-          {t("start.windowsSettings")}
-        </button>
-        <button type="button" className={styles.textAction} onClick={() => invoke("quit_app")}>
-          {t("start.quit")}
-        </button>
-        <span className={styles.divider} />
-        {pending && (
-          <span className={styles.confirm}>
-            {t("start.confirm", { action: t(`start.${pending}`) })}
-          </span>
-        )}
-        {POWER.map(({ action, Icon, confirm }) => (
-          <button
-            key={action}
-            type="button"
-            className={styles.action}
-            data-armed={pending === action || undefined}
-            aria-label={t(`start.${action}`)}
-            title={t(`start.${action}`)}
-            onClick={() => power(action, confirm)}
-          >
-            <Icon />
-          </button>
-        ))}
-      </footer>
     </div>
   );
 }

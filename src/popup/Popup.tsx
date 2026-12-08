@@ -1,8 +1,9 @@
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { AppMenuPayload, OverflowPayload } from "../bar/apps";
 import type { Place, PopupContent, StartPayload } from "../types";
+import { useAdaptiveLook } from "../ui/useAdaptiveLook";
 import { AppMenu } from "./AppMenu";
 import { OverflowList } from "./OverflowList";
 import { SearchMenu } from "./SearchMenu";
@@ -51,6 +52,9 @@ function usePopupContent(): { content: PopupContent | null; opened: number } {
 /** The popup window: a glass panel whose content depends on what was requested. */
 export function Popup() {
   const { content, opened } = usePopupContent();
+  const panel = useRef<HTMLDivElement>(null);
+  // The colours of an adaptive theme (Chameleon, Horizon), as on the dock.
+  useAdaptiveLook(panel, opened);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -75,6 +79,7 @@ export function Popup() {
       )}
       <div
         key={opened}
+        ref={panel}
         className={styles.popup}
         data-full-screen={fullScreen || undefined}
         data-fill={content.kind === "search" || undefined}

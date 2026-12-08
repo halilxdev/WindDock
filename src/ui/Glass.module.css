@@ -1,0 +1,76 @@
+/* The glass of the dock, for what sits on the Start screen: its tint, sheen, rim, grain, edge
+   light and shadow. Everything is read from the dock's own variables, so that every theme (a
+   thick black outline, a neon glow, no glass at all) and the colours of an adaptive one dress
+   the Start as they dress the dock. Read here, not copied into other variables on the root: an
+   adaptive look sets them on an element, and only what reads them below it follows.
+
+   The element keeps its own radius and layout. A band of light crosses it when it animates
+   `--sweep` (see `glass-sweep`). */
+.glass {
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(
+      105deg,
+      transparent calc(var(--sweep) - var(--sweep-width)),
+      rgb(var(--light-rgb) / var(--sweep-alpha)) var(--sweep),
+      transparent calc(var(--sweep) + var(--sweep-width))
+    ),
+    var(--bar-sheen),
+    color-mix(in srgb, var(--bar-tint) calc(var(--bar-glass-opacity) * 100%), transparent);
+  box-shadow: var(--bar-glass-edge), var(--bar-inner-shadow), var(--bar-drop-shadow);
+  color: var(--bar-icon-color);
+  font-family: var(--bar-font-family);
+  text-shadow: var(--bar-text-shadow);
+}
+
+/* The rim: as wide as the theme makes the dock's. */
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: var(--bar-ring-width);
+  border-radius: inherit;
+  background: var(--bar-ring);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+/* The grain. */
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  opacity: var(--bar-glass-grain-opacity);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  pointer-events: none;
+}
+
+/* Pictures on the glass get the dock's glyph shadow (a glow in some themes). */
+.glass :where(img, svg) {
+  filter: var(--bar-glyph-shadow);
+}
+
+/* One band of light across the glass, as on the dock when it appears. */
+.sweep {
+  animation: glass-sweep var(--sweep-duration) var(--start-sweep-delay) ease-in-out backwards;
+}
+
+@keyframes glass-sweep {
+  from {
+    --sweep: -30%;
+  }
+  to {
+    --sweep: 130%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sweep {
+    animation: none;
+  }
+}

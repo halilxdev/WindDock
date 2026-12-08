@@ -6,7 +6,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  border-radius: max(var(--radius-xs, 4px), calc(var(--card-radius) - var(--card-pad)));
+  border-radius: max(var(--radius-xs), calc(var(--card-radius) - var(--card-pad)));
   background: var(--surface-hover);
   /* A light picture stays set off from a light card. */
   outline: 1px solid var(--line);

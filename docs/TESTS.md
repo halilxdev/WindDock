@@ -49,6 +49,7 @@ Liste à cocher avant la v1.0. Un test coché ici se reporte dans `TASKS.md`.
 - [ ] Le flou suit : entrée au démarrage, dock caché qui apparaît et repart, glissement du dock et du widget, ouverture du lecteur.
 - [ ] Une fenêtre passée sous le dock (agrandie ou glissée) se voit floutée.
 - [ ] Vidéo ou jeu en plein écran : rien ne reste par-dessus ; au retour le flou est là.
+- [ ] Démarrer, sur les deux écrans et avec plusieurs thèmes (dont Brut, Caméléon, Cristal, Invisible) : même matière que le dock, actions en haut, fenêtre active entourée, double clic sur Redémarrer (le bouton dit « Redémarrer ? »), recherche, premier lancement.
 - [ ] Navigateur **agrandi**, vidéo YouTube puis X en plein écran (bouton du lecteur, puis F11) : le dock non caché et ses widgets disparaissent, et reviennent à la sortie. Navigateur agrandi sans plein écran, dock caché : le dock sort toujours en touchant le bas.
 - [ ] Windows > Personnalisation > Couleurs > « Effets de transparence » désactivé : dock opaque comme avant ; réactivé : le flou revient.
 - [ ] Texte et icônes lisibles sur votre fond d'écran (sinon dire quel écran, quel thème).
