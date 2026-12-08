@@ -199,7 +199,8 @@
   --bar-font-family: var(--font-family);
   --app-icon-filter: var(--bar-glyph-shadow);
   --app-icon-hover-filter: var(--app-icon-filter);
-  --media-cover-filter: none;
+  /* A filter list, never `none`: it is also appended to other filters. */
+  --media-cover-filter: brightness(1);
   --widget-tile-filter: none;
   --widget-tile-shadow: 0 0 #0000;
   /* A holographic band that follows the pointer over the glass (transparent: none). */
@@ -427,6 +428,13 @@
   --media-title-size: var(--font-sm);
   --media-artist-size: var(--font-2xs);
   --media-gap: var(--space-sm);
+  /* The light of the album cover on the glass while it plays (opacity 0: none). */
+  --media-ambient-opacity: 0.66;
+  --media-ambient-blur: 16px;
+  --media-ambient-saturation: 2.4;
+  --media-ambient-width: 170px;
+  --media-ambient-left: 26px;
+  --media-ambient-fade: 900ms;
   --start-tile-max: 400px;
   /* How much the window previews are zoomed in (1 = the whole window, cropped to the box). */
   --preview-zoom: 1;

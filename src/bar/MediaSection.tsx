@@ -70,7 +70,18 @@ export function MediaSection({
   const label = shown ? `${shown.state.title} · ${shown.state.artist}` : t("bar.media.none");
 
   return (
-    <div className={styles.media} data-compact={compact || undefined} title={label}>
+    <div
+      className={styles.media}
+      data-compact={compact || undefined}
+      data-playing={shown?.state.playing || undefined}
+      title={label}
+    >
+      {shown?.cover && (
+        // The colours of the cover spill onto the glass while it plays.
+        <div className={styles.ambient} aria-hidden>
+          <img key={shown.state.track} src={shown.cover} alt="" draggable={false} />
+        </div>
+      )}
       <div className={styles.cover}>
         {shown?.cover ? (
           <img key={shown.state.track} src={shown.cover} alt="" draggable={false} />

@@ -63,6 +63,7 @@
     "--status-good": "rgb(0 128 52)",
     "--status-warning": "rgb(184 92 0)",
     "--status-danger": "rgb(200 16 24)",
-    "--app-icon-filter": "drop-shadow(2px 2px 0 rgb(0 0 0))"
+    "--app-icon-filter": "drop-shadow(2px 2px 0 rgb(0 0 0))",
+    "--media-ambient-opacity": "0"
   }
 }

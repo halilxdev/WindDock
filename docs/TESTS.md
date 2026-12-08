@@ -72,6 +72,10 @@ Liste à cocher avant la v1.0. Un test coché ici se reporte dans `TASKS.md`.
 - [ ] Phosphore : icônes ambrées, en couleur au survol ; texte lisible.
 - [ ] Revenir sur Graphite : aucune trace du thème précédent.
 
+**Halo de la pochette**
+- [ ] Lancer de la musique avec une pochette colorée : lueur douce de ses couleurs derrière le lecteur, sans bord ; elle suit le changement de morceau et s'efface en pause.
+- [ ] Écran portrait : même effet, dans la hauteur du dock.
+
 **Widgets**
 - [ ] Glisser le widget : il s'aimante aux côtés du dock sans jamais se poser dessus.
 - [ ] Widget collé à gauche, dock glissé tout à gauche : le dock s'arrête quand le widget touche la marge (pareil à droite) ; widget libre près d'un bord : le dock le fait passer de l'autre côté sans le recouvrir.

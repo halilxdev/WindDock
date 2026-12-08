@@ -104,8 +104,10 @@ export const FREQUENT = ["chat", "photos", "calculator", "mail", "video"].map((i
 export const ELEMENTS: BarElement[] = ["start", "windows", "media", "system", "clock"];
 
 export const COVER = svg(
-  '<rect width="64" height="64" fill="#16324f"/><circle cx="46" cy="18" r="9" fill="#ffd9a0"/>' +
-    '<path d="M0 44 18 26l14 15 9-8 23 19v12H0Z" fill="#2f6f8f"/><path d="M0 54 22 38l24 18 18-8v16H0Z" fill="#0f2238"/>',
+  '<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3b2a8c"/><stop offset=".55" stop-color="#d9468f"/>' +
+    '<stop offset="1" stop-color="#ff9d5c"/></linearGradient></defs><rect width="64" height="64" fill="url(#s)"/>' +
+    '<circle cx="45" cy="20" r="9" fill="#ffe3a3"/><path d="M0 44 18 28l14 13 9-8 23 19v12H0Z" fill="#6b2f74"/>' +
+    '<path d="M0 54 22 40l24 16 18-8v16H0Z" fill="#231245"/>',
 );
 
 /** A drawn picture standing for the content of a window (`calm`: even a minimized one). */

@@ -18,6 +18,7 @@
     "--indicator-color": "rgb(255 255 255 / 0.9)",
     "--bar-text-muted": "rgb(255 255 255 / 0.9)",
     "--bar-text-shadow": "0 1px 4px rgb(0 0 0 / 0.7)",
-    "--bar-glyph-shadow": "drop-shadow(0 1px 3px rgb(0 0 0 / 0.6))"
+    "--bar-glyph-shadow": "drop-shadow(0 1px 3px rgb(0 0 0 / 0.6))",
+    "--media-ambient-opacity": "0"
   }
 }
