@@ -4,7 +4,7 @@
   flex-direction: column;
   gap: var(--space-sm);
   margin-top: var(--space-xs);
-  padding: var(--space-md) var(--popup-row-padding) var(--space-xs);
+  padding: var(--space-md) var(--space-xs) var(--space-xs);
   border-top: 1px solid var(--line);
 }
 
@@ -12,6 +12,7 @@
   display: flex;
   justify-content: space-between;
   gap: var(--space-md);
+  padding: 0 calc(var(--popup-row-padding) - var(--space-xs));
 }
 
 .name {
@@ -23,12 +24,12 @@
 
 .swatches {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: var(--space-sm) 0;
   /* Many themes of one's own: they scroll rather than push the menu out of its window. */
   max-height: var(--menu-swatches-height);
   /* Room for the sample that grows under the pointer. */
-  padding: var(--space-xs) 0;
+  padding: var(--space-xs);
   overflow-y: auto;
   scrollbar-width: none;
 }

@@ -18,7 +18,7 @@ const themes = Object.fromEntries(
   Object.entries(themeFiles).map(([path, file]) => [path.split("/").pop()!.replace(".json", ""), file.default.variables]),
 );
 
-const SHIPPED = ["limpid", "invisible", "chameleon", "crystal", "midnight", "aurora", "ember", "neon", "holo", "brut", "phosphor"];
+const SHIPPED = ["limpid", "invisible", "chameleon", "horizon", "crystal", "midnight", "aurora", "ember", "neon", "holo", "brut", "phosphor"];
 const LYON = { name: "Lyon, France", latitude: 45.76, longitude: 4.84 };
 const widgetList = () => get("widgets", "weather").split(",");
 const has = (widget: string) => widgetList().includes(widget);

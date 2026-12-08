@@ -210,8 +210,8 @@
   --media-cover-filter: brightness(1);
   --widget-tile-filter: none;
   --widget-tile-shadow: 0 0 #0000;
-  /* `wallpaper`: the dock and the widgets take their colours from the wallpaper of their
-     monitor (`useAdaptiveLook`). */
+  /* `wallpaper` or `daytime`: the dock and the widgets take their colours from the wallpaper
+     of their monitor, or from the time of day (`useAdaptiveLook`). */
   --bar-adaptive: off;
   /* A holographic band that follows the pointer over the glass (transparent: none). */
   --holo-1: transparent;
@@ -415,7 +415,7 @@
   --menu-swatch-size: 26px;
   --menu-swatch-ring: 2px;
   --menu-swatch-plate: 11px;
-  --menu-swatches-height: 112px;
+  --menu-swatches-height: 120px;
   --popup-row-padding: 10px;
   --popup-row-radius: var(--radius-sm);
   --popup-icon-size: 22px;
@@ -520,7 +520,7 @@
   --welcome-bezel-color: rgb(8 9 12);
   --welcome-tile-size: 36px;
   /* The theme cards of the welcome: small enough for all of them. */
-  --welcome-theme-height: 54px;
+  --welcome-theme-height: 44px;
   --welcome-theme-zoom: 0.38;
   --welcome-button-width: 130px;
   --welcome-button-height: 36px;

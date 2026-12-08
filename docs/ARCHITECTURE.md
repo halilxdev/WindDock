@@ -74,7 +74,7 @@ Fichier : `%APPDATA%\com.winddock.app\config.json` (rechargé à chaud : toute m
 - Ordre des apps : `bar/order.ts` (logique pure, commune au dock et au Démarrer), `ui/useSlide.ts` (animation de glissement partagée), `popup/useGridReorder.ts` (glisser-déposer des épinglées du Démarrer, sur plusieurs lignes).
 - `widgets/` : `WidgetPanel` (la fenêtre : verre, glissement, une section par widget actif), `WeatherSection`, `SystemMeters` (deux anneaux, clic : Gestionnaire des tâches), `Batteries` (un anneau par batterie, mêmes commandes que le dock, clic : panneau Bluetooth), `FocusTimer` + `useFocusTimer` (séance gardée dans le `localStorage` de la page, son produit par WebAudio).
 - Changement de thème rapide : `popup/ThemeSwatches.tsx` dans le menu du dock (`get_settings` puis `choose_theme`) ; les variables de chaque thème viennent de `ui/useThemeVariables.ts`, partagé avec la galerie des réglages.
-- Thèmes qui suivent le fond d'écran : `ui/useAdaptiveLook.ts` (dock et widgets, relu toutes les 15 s) + `ui/palette.ts` (deux teintes dominantes et la teinte d'ensemble, fonctions pures).
+- Thèmes adaptatifs : `ui/useAdaptiveLook.ts` (dock et widgets, revu toutes les 15 s) + `ui/palette.ts` (fonctions pures : couleurs tirées du fond d'écran, ou de l'heure pour « Horizon »).
 - `i18n/` : `fr.json`, `en.json` (langue de Windows).
 
 - `useUiSettings.ts` (appelé par `main.tsx` pour chaque fenêtre) : applique la langue (`i18n.changeLanguage`) et les variables CSS du thème sur la racine.

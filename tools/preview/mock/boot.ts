@@ -11,8 +11,10 @@ window.fetch = async (input, init) => {
   return realFetch(input, init);
 };
 
-// A fixed clock keeps the screenshots identical from one run to the next.
-const NOW = new Date("2026-03-12T09:41:00").getTime();
+// A fixed clock keeps the screenshots identical from one run to the next (`at=19:30`: another
+// time of day, for the "Horizon" look).
+const AT = new URLSearchParams(location.search).get("at") ?? "09:41";
+const NOW = new Date(`2026-03-12T${AT}:00`).getTime();
 const RealDate = Date;
 window.Date = class extends RealDate {
   constructor(...args: unknown[]) {

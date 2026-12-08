@@ -1,9 +1,9 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, type RefObject } from "react";
 import type { Wallpaper } from "../types";
-import { lookOf, paletteOf } from "./palette";
+import { daylight, lookOf, paletteOf } from "./palette";
 
-/** How often the desktop is looked at again, for a slideshow or a new wallpaper (ms). */
+/** How often the desktop and the time are looked at again (ms). */
 const POLL_MS = 15_000;
 /** The picture is read this small: enough for its colours. */
 const WIDTH = 48;
@@ -30,8 +30,9 @@ async function pixelsOf(source: string): Promise<Uint8ClampedArray | null> {
 const plain = (color: string) => [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16)).concat(255);
 
 /**
- * With a theme that sets `--bar-adaptive: wallpaper`, the element (a dock, the widgets) takes
- * its colours from the wallpaper of its own monitor, and follows it when it changes.
+ * With a theme that sets `--bar-adaptive`, the element (a dock, the widgets) takes its colours
+ * from the wallpaper of its own monitor (`wallpaper`) or from the time of day (`daytime`), and
+ * follows them as they change.
  */
 export function useAdaptiveLook(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
@@ -47,9 +48,21 @@ export function useAdaptiveLook(ref: RefObject<HTMLElement | null>) {
       applied = [];
       key = null;
     };
-    const wanted = () => getComputedStyle(element).getPropertyValue("--bar-adaptive").trim() === "wallpaper";
+    const mode = () => getComputedStyle(element).getPropertyValue("--bar-adaptive").trim();
+    const apply = (look: Record<string, string>, next: string) => {
+      for (const [name, value] of Object.entries(look)) element.style.setProperty(name, value);
+      applied = Object.keys(look);
+      key = next;
+    };
     const refresh = async () => {
-      if (!wanted()) return clear();
+      const wanted = mode();
+      if (wanted === "daytime") {
+        const now = new Date();
+        const minutes = now.getHours() * 60 + now.getMinutes();
+        if (key !== `day:${minutes}`) apply(lookOf(daylight(minutes)), `day:${minutes}`);
+        return;
+      }
+      if (wanted !== "wallpaper") return clear();
       if (busy) return;
       busy = true;
       try {
@@ -57,11 +70,8 @@ export function useAdaptiveLook(ref: RefObject<HTMLElement | null>) {
         if (!alive || !desktop || desktop.key === key) return;
         const pixels = desktop.image ? await pixelsOf(desktop.image) : null;
         // The theme may have changed while the picture was read.
-        if (!alive || !wanted()) return;
-        const look = lookOf(paletteOf(pixels ?? plain(desktop.color)));
-        for (const [name, value] of Object.entries(look)) element.style.setProperty(name, value);
-        applied = Object.keys(look);
-        key = desktop.key;
+        if (!alive || mode() !== "wallpaper") return;
+        apply(lookOf(paletteOf(pixels ?? plain(desktop.color))), desktop.key);
       } finally {
         busy = false;
       }

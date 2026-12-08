@@ -1,6 +1,6 @@
 /**
- * The colours of a picture, for the looks that follow the wallpaper: the two hues that stand
- * out, and its overall shade. Pure functions, no DOM.
+ * The colours of the adaptive looks: from a picture (the two hues that stand out and its overall
+ * shade), or from the time of day. Pure functions, no DOM.
  */
 
 /** Hue in degrees (0 to 360), saturation and lightness from 0 to 1. */
@@ -96,6 +96,35 @@ function triplet([h, s, l]: Hsl): string {
     return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
   };
   return `${channel(0)} ${channel(8)} ${channel(4)}`;
+}
+
+/** The colours of a day: hour, then the hues of the tint and of the two accents. */
+const DAY: [hour: number, base: number, first: number, second: number][] = [
+  [0, 232, 230, 268], // night
+  [5, 255, 272, 322], // before dawn
+  [7, 335, 344, 28], // dawn
+  [10, 205, 200, 165], // morning
+  [13, 214, 210, 45], // noon
+  [17, 28, 38, 12], // golden hour
+  [19.5, 320, 12, 305], // sunset
+  [21.5, 255, 262, 214], // dusk
+  [24, 232, 230, 268],
+];
+
+/** From one hue to another by the short way round the wheel. */
+const between = (from: number, to: number, share: number) => {
+  const turn = ((((to - from) % 360) + 540) % 360) - 180;
+  return from + turn * share;
+};
+
+/** The palette of a time of day, for the "Horizon" look. */
+export function daylight(minutes: number): Palette {
+  const hour = (minutes / 60) % 24;
+  const next = DAY.findIndex(([at]) => at > hour);
+  const [start, end] = [DAY[next - 1], DAY[next]];
+  const share = (hour - start[0]) / (end[0] - start[0]);
+  const hue = (index: 1 | 2 | 3) => (between(start[index], end[index], share) + 360) % 360;
+  return { base: [hue(1), 0.42, 0.2], first: [hue(2), 0.85, 0.64], second: [hue(3), 0.8, 0.66] };
 }
 
 /** The variables of a dock drawn in these colours. */

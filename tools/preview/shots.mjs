@@ -150,6 +150,9 @@ export const SHOTS = [
   // The chameleon takes the colours of each wallpaper.
   ...["dusk", "forest", "colour", "light", "dark"].map((wall) => (
     { name: `chameleon-${wall}`, query: `scene=desktop&theme=chameleon&wall=${wall}`, ...close })),
+  // "Horizon" through the day.
+  ...["02:00", "07:00", "09:41", "13:00", "17:00", "19:30", "21:30"].map((at) => (
+    { name: `horizon-${at.replace(":", "")}`, query: `scene=desktop&theme=horizon&at=${at}`, ...close })),
   { name: "chameleon-portrait", query: "scene=desktop&theme=chameleon&wall=forest&monitor=display2", width: 1080, height: 520, dpr: 1.5, bottom: 170 },
   // The bold looks on a busy wallpaper, where they differ most.
   ...["neon", "holo", "brut", "phosphor"].flatMap((theme) => [
@@ -158,7 +161,7 @@ export const SHOTS = [
     { name: `bold-${theme}-portrait`, query: `scene=desktop&wall=colour&theme=${theme}&monitor=display2`, width: 1080, height: 520, dpr: 1.5, bottom: 170 },
   ]),
   // Every shipped theme on the dock, a popup, the Start screen and the settings.
-  ...["limpid", "invisible", "chameleon", "crystal", "midnight", "aurora", "ember", "neon", "holo", "brut", "phosphor"].flatMap((theme) => [
+  ...["limpid", "invisible", "chameleon", "horizon", "crystal", "midnight", "aurora", "ember", "neon", "holo", "brut", "phosphor"].flatMap((theme) => [
     { name: `theme-${theme}-dock`, query: `scene=desktop&theme=${theme}`, ...close, steps: [{ hover: "app2" }] },
     { name: `theme-${theme}-popup`, query: `scene=popup&kind=network&theme=${theme}`, ...popup },
     { name: `theme-${theme}-start`, query: `scene=start&windows=1&theme=${theme}`, width: 1600, height: 900 },

@@ -26,6 +26,7 @@ Branche `design/graphite-vivant`, à voir sur les **deux écrans** :
 - **Verre dépoli** (demande du 2026-12-08) : flou derrière le dock et le widget, sur les deux écrans : coins propres (pas de carré ni d'escalier), flou qui suit l'entrée, le dock caché, le glissement ; thème Cristal ; interrupteur « Verre dépoli » dans « créer mon thème » ; effets de transparence de Windows coupés : le dock redevient opaque.
 - **Thèmes osés** (2026-12-08) : Néon, Holographique (l'irisation suit la souris), Brut, Phosphore (icônes ambrées, en couleur au survol) : les deux écrans, un pop-up, le Démarrer, les réglages.
 - **Widget Batteries** (2026-12-08, Réglages > Widgets) : anneaux des appareils connectés qui donnent leur charge, couleurs comme dans le dock ; clic : panneau Bluetooth ; sans appareil : « Aucun appareil ».
+- **Thème Horizon** : couleurs selon l'heure ; à revoir à différents moments de la journée.
 - **Reflet** : au démarrage et à chaque changement de thème, un reflet traverse les docks et les widgets une seule fois.
 - **Clic droit sur le dock** (2026-12-08) : une pastille par thème ; un clic change le thème ; le menu doit rester ouvert pour en essayer plusieurs (le rechargement de la config n'a pas été essayé en vrai : s'il se ferme, le signaler).
 - **Thème Caméléon** (2026-12-08) : deux fonds d'écran différents, un par écran : chaque dock prend ses couleurs ; changer de fond : suivi en 15 s au plus ; fond uni ; retour à un autre thème : plus aucune couleur du fond.

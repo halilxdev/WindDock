@@ -58,6 +58,7 @@ async function main() {
       limpid: ["Clear", "Limpide"],
       invisible: ["Invisible", "Invisible"],
       chameleon: ["Chameleon", "Caméléon"],
+      horizon: ["Horizon", "Horizon"],
       crystal: ["Crystal", "Cristal"],
       midnight: ["Midnight", "Minuit"],
       aurora: ["Aurora", "Aurore"],

@@ -27,7 +27,7 @@ const SIZES: Record<string, [number, number]> = {
   "config-issues": [340, 320],
   update: [340, 420],
   calendar: [280, 480],
-  "dock-menu": [250, 300],
+  "dock-menu": [264, 300],
   forecast: [320, 440],
   search: [400, 500],
 };
