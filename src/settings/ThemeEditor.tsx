@@ -2,13 +2,16 @@ import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/Button";
-import { ColorInput, Field } from "../ui/Field";
+import { ColorInput, Field, Select } from "../ui/Field";
 import { Slider } from "../ui/Slider";
 import { Switch } from "../ui/Switch";
 import styles from "./ThemeEditor.module.css";
 
 /** The colour of the glass. */
 const TINT = "--bar-tint";
+/** Colours that follow the wallpaper or the time of day (`useAdaptiveLook`), or the theme's. */
+const ADAPTIVE = "--bar-adaptive";
+const ADAPTIVE_MODES = ["off", "wallpaper", "daytime"] as const;
 /** `glass`: Windows blurs behind the dock; `none`: plain translucency. */
 const BLUR = "--bar-blur";
 /** The opacity of the glass with the blur, and without. */
@@ -115,15 +118,29 @@ export function ThemeEditor({ name, onDelete }: { name: string; onDelete: () => 
     setValues({ ...values, [key]: value });
   };
 
+  const adaptive = ADAPTIVE_MODES.find((mode) => mode === values[ADAPTIVE]) ?? "off";
+
   return (
     <div className={styles.editor}>
-      <Field label={t("settings.editor.tint")}>
-        <ColorInput
-          value={toHex(values[TINT] ?? "")}
-          aria-label={t("settings.editor.tint")}
-          onChange={(event) => set(TINT, toRgb(event.target.value))}
-        />
+      <Field label={t("settings.editor.colours")}>
+        <Select value={adaptive} onChange={(event) => set(ADAPTIVE, event.target.value)}>
+          {ADAPTIVE_MODES.map((mode) => (
+            <option key={mode} value={mode}>
+              {t(`settings.editor.adaptive.${mode}`)}
+            </option>
+          ))}
+        </Select>
       </Field>
+      {/* Automatic colours replace the tint: the picker would change nothing. */}
+      {adaptive === "off" && (
+        <Field label={t("settings.editor.tint")}>
+          <ColorInput
+            value={toHex(values[TINT] ?? "")}
+            aria-label={t("settings.editor.tint")}
+            onChange={(event) => set(TINT, toRgb(event.target.value))}
+          />
+        </Field>
+      )}
       <Field as="div" label={t("settings.editor.blur")}>
         <Switch
           checked={values[BLUR] !== "none"}

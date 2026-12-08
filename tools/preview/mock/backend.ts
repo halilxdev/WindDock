@@ -9,6 +9,9 @@ const flag = (name: string, fallback: boolean) => get(name, fallback ? "1" : "0"
 const monitor = get("monitor", "display1");
 const orientation = monitor === "display2" ? "portrait" : "landscape";
 const theme = get("theme", "default");
+/** `custom=<theme>`: a theme of one's own, copied from that one, to show the editor. */
+const CUSTOM = "My glass";
+const copied = query.get("custom");
 
 const themeFiles = import.meta.glob("../../../src/themes/*.json", { eager: true }) as Record<
   string,
@@ -103,10 +106,10 @@ const network = {
 
 const settings = {
   language: get("lang", "en"),
-  theme,
+  theme: copied ? CUSTOM : theme,
   hide_native_taskbar: true,
   // The order of theme.rs.
-  themes: ["default", ...SHIPPED],
+  themes: ["default", ...SHIPPED, ...(copied ? [CUSTOM] : [])],
   read_only_themes: SHIPPED,
   monitors: (["display1", "display2"] as const).map((id, index) => ({
     id,
@@ -126,7 +129,7 @@ const settings = {
 
 const answers: Record<string, (args: Record<string, unknown>) => unknown> = {
   ui_settings: () => ({ language: get("lang", "en"), theme, variables: themes[theme] ?? {} }),
-  theme_variables: (args) => themes[String(args.name)] ?? {},
+  theme_variables: (args) => themes[args.name === CUSTOM && copied ? copied : String(args.name)] ?? {},
   bar_context: () => barContext,
   // `calm=1`: nothing minimized (for the pictures of the README).
   // `attention=1`: the terminal and a chat ask for attention.

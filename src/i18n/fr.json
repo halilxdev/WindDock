@@ -361,6 +361,12 @@
     "themeCreateError": "Impossible de créer ce thème : {{error}}",
     "themeDeleteError": "Impossible de supprimer ce thème : {{error}}",
     "editor": {
+      "colours": "Couleurs",
+      "adaptive": {
+        "off": "Celles du thème",
+        "wallpaper": "Selon le fond d'écran",
+        "daytime": "Selon l'heure"
+      },
       "tint": "Teinte du verre",
       "blur": "Verre dépoli (flou derrière le dock)",
       "opacity": "Opacité du verre",

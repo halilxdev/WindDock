@@ -81,6 +81,10 @@ Liste à cocher avant la v1.0. Un test coché ici se reporte dans `TASKS.md`.
 - [ ] Les couleurs correspondent au moment de la journée, sur les deux écrans et les widgets, et glissent sans saut.
 - [ ] Après une mise en veille, le dock reprend la couleur de l'heure en 15 secondes au plus.
 
+**Éditeur de thèmes**
+- [ ] Créer un thème à partir de Caméléon : « Couleurs » indique le fond d'écran, pas de teinte ; passer à « Celles du thème » fait revenir la teinte, qui agit sur le dock.
+- [ ] Sur un thème perso quelconque, choisir « Selon l'heure » : le dock suit l'heure.
+
 **Reflet de passage**
 - [ ] Au lancement : un reflet traverse chaque dock (et les widgets) une fois, après leur montée.
 - [ ] Changer de thème : le reflet repasse sur les deux écrans ; aucun avec Invisible et Brut, ni avec les animations Windows coupées.

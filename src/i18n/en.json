@@ -361,6 +361,12 @@
     "themeCreateError": "Cannot create this theme: {{error}}",
     "themeDeleteError": "Cannot delete this theme: {{error}}",
     "editor": {
+      "colours": "Colours",
+      "adaptive": {
+        "off": "The theme's own",
+        "wallpaper": "From the wallpaper",
+        "daytime": "From the time of day"
+      },
       "tint": "Glass tint",
       "blur": "Frosted glass (blur behind the dock)",
       "opacity": "Glass opacity",

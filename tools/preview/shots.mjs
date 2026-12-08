@@ -8,6 +8,15 @@ const holdSweep = `for (const frame of document.querySelectorAll("iframe")) {
   const dock = frame.contentDocument.querySelector("[data-orientation]");
   if (dock) Object.assign(dock.style, { animation: "none" }) && dock.style.setProperty("--sweep", "45%");
 }`;
+/** Opens the theme editor ("Modifier ce thème"). */
+const openEditor = `[...document.querySelector("iframe").contentDocument.querySelectorAll("button")]
+  .find((button) => button.textContent.startsWith("Modifier"))?.click()`;
+/** Scrolls the settings down, to the theme editor. */
+const toEditor = `for (const frame of document.querySelectorAll("iframe")) {
+  for (const node of frame.contentDocument.querySelectorAll("*")) {
+    if (node.scrollHeight > node.clientHeight + 40) node.scrollTop = node.scrollHeight;
+  }
+}`;
 const closeChat =
   "(() => { const page = document.querySelector('iframe').contentWindow; page.__emit('windows-changed', page.__windows.filter((item) => item.id !== 6)); })()";
 /** Turns the wheel up by `delta` over the dock button whose name starts with `label`. */
@@ -144,6 +153,9 @@ export const SHOTS = [
   { name: "start-portrait", query: "scene=start&monitor=display2", width: 1080, height: 1700, dpr: 0.6 },
   { name: "settings-general", query: "scene=settings", ...settings },
   { name: "settings-appearance", query: "scene=settings&page=1", ...settings },
+  // The theme editor, for a theme of one's own: plain, and with automatic colours.
+  { name: "settings-editor", query: "scene=settings&page=1&custom=midnight&lang=fr", width: 860, height: 800, steps: [{ run: openEditor, wait: 400 }, { run: toEditor, wait: 300 }] },
+  { name: "settings-editor-adaptive", query: "scene=settings&page=1&custom=chameleon&lang=fr", width: 860, height: 800, steps: [{ run: openEditor, wait: 400 }, { run: toEditor, wait: 300 }] },
   { name: "settings-widgets", query: "scene=settings&page=2", ...settings },
   { name: "settings-monitor", query: "scene=settings&page=3", ...settings },
   { name: "settings-monitor-portrait", query: "scene=settings&page=4", ...settings },
