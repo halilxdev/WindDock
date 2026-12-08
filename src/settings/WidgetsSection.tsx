@@ -2,27 +2,30 @@ import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/Button";
-import { Field, TextInput } from "../ui/Field";
+import { Field, Select, TextInput } from "../ui/Field";
 import { Switch } from "../ui/Switch";
-import type { Place, WeatherWidgetConfig } from "../types";
+import type { Place, TimerSettings, WidgetsConfig } from "../types";
 import { searchPlaces } from "../widgets/weather";
 import styles from "./Settings.module.css";
 
 /** Waiting time after the last key before searching, in milliseconds. */
 const SEARCH_DELAY_MS = 350;
+/** Lengths of a focus session offered in the list, in minutes. */
+const SESSIONS = [10, 15, 20, 25, 30, 45, 50, 60, 90];
 
-/** The Widgets page: the widgets of one monitor (for now the main one), the weather and its city. */
+/** The Widgets page: the widgets of one monitor (for now the main one): the weather and its city,
+ *  the system meters and the focus timer. */
 export function WidgetsSection({ monitorId }: { monitorId: string }) {
   const { t, i18n } = useTranslation();
-  const [weather, setWeather] = useState<WeatherWidgetConfig | null>(null);
+  const [widgets, setWidgets] = useState<WidgetsConfig | null>(null);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Place[] | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    invoke<WeatherWidgetConfig>("get_weather_widget", { monitorId })
-      .then(setWeather)
-      .catch(() => setWeather(null));
+    invoke<WidgetsConfig>("get_widgets", { monitorId })
+      .then(setWidgets)
+      .catch(() => setWidgets(null));
   }, [monitorId]);
 
   // Search as the user types, once they pause.
@@ -45,11 +48,17 @@ export function WidgetsSection({ monitorId }: { monitorId: string }) {
   }, [query, i18n.language]);
 
   const save = (enabled: boolean, place?: Place) => {
-    setWeather((old) => ({ ...old, enabled, place: place ?? old?.place }));
+    setWidgets((old) => old && { ...old, weather: { ...old.weather, enabled, place: place ?? old.weather.place } });
     void invoke("save_weather_widget", { monitorId, enabled, place: place ?? null });
   };
 
-  if (!weather) return null;
+  const saveOthers = (system: boolean, timer: TimerSettings) => {
+    setWidgets((old) => old && { ...old, system, timer });
+    void invoke("save_widgets", { monitorId, system, timer });
+  };
+
+  if (!widgets) return null;
+  const { weather, system, timer } = widgets;
 
   return (
     <>
@@ -92,9 +101,45 @@ export function WidgetsSection({ monitorId }: { monitorId: string }) {
             </ul>
           )}
           <p className={styles.note}>{t("settings.widgets.privacy")}</p>
-          <p className={styles.note}>{t("settings.widgets.hint")}</p>
         </>
       )}
+      <Field as="div" label={t("settings.widgets.system")}>
+        <Switch checked={system} label={t("settings.widgets.system")} onChange={(on) => saveOthers(on, timer)} />
+      </Field>
+      <Field as="div" label={t("settings.widgets.timer")}>
+        <Switch
+          checked={timer.enabled}
+          label={t("settings.widgets.timer")}
+          onChange={(enabled) => saveOthers(system, { ...timer, enabled })}
+        />
+      </Field>
+      {timer.enabled && (
+        <>
+          <Field label={t("settings.widgets.duration")}>
+            <Select
+              value={timer.minutes}
+              onChange={(event) => saveOthers(system, { ...timer, minutes: Number(event.target.value) })}
+            >
+              {/* A length set by hand in config.json stays in the list. */}
+              {[...new Set([...SESSIONS, timer.minutes])]
+                .sort((a, b) => a - b)
+                .map((minutes) => (
+                  <option key={minutes} value={minutes}>
+                    {t("settings.widgets.minutes", { count: minutes })}
+                  </option>
+                ))}
+            </Select>
+          </Field>
+          <Field as="div" label={t("settings.widgets.sound")}>
+            <Switch
+              checked={timer.sound}
+              label={t("settings.widgets.sound")}
+              onChange={(sound) => saveOthers(system, { ...timer, sound })}
+            />
+          </Field>
+        </>
+      )}
+      <p className={styles.note}>{t("settings.widgets.hint")}</p>
     </>
   );
 }

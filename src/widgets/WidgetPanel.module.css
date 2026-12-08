@@ -1,0 +1,99 @@
+/* The widget window is a small dock: the same glass, height and corners (composed from the
+   dock). Its sections share the look defined here. */
+.panel {
+  composes: bar from "../bar/Bar.module.css";
+  gap: var(--widget-gap);
+  padding: 0 var(--widget-padding);
+  color: var(--bar-icon-color);
+  font-size: var(--bar-font-size);
+  cursor: grab;
+  user-select: none;
+}
+
+.panel:active {
+  cursor: grabbing;
+}
+
+/* The same room around the tile as on a landscape dock, from the portrait height. */
+.panel[data-orientation="portrait"] {
+  --widget-padding: calc((var(--bar-height-portrait) - var(--widget-tile-size)) / 2);
+}
+
+.panel[data-compact] {
+  gap: var(--space-md);
+}
+
+.divider {
+  composes: separator from "../bar/Bar.module.css";
+  margin: 0;
+  cursor: inherit;
+}
+
+/* One widget: its picture, then two lines of text. */
+.section {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--widget-gap);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-shadow: inherit;
+  cursor: inherit;
+}
+
+.panel[data-compact] .section {
+  gap: var(--space-md);
+}
+
+.section:focus-visible {
+  outline: none;
+  border-radius: var(--slot-radius);
+  box-shadow: var(--focus-ring);
+}
+
+/* The picture grows a little under the mouse, like the apps of the dock. */
+.picture {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--widget-tile-size);
+  height: var(--widget-tile-size);
+  transition: scale var(--motion-duration) var(--motion-spring);
+}
+
+.section:hover .picture {
+  scale: 1.08;
+}
+
+.section:active .picture {
+  scale: var(--button-press-scale);
+}
+
+.details {
+  display: grid;
+  gap: var(--space-xs);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--bar-text-muted);
+  font-size: var(--font-sm);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picture {
+    transition: none;
+  }
+  .section:hover .picture,
+  .section:active .picture {
+    scale: 1;
+  }
+}

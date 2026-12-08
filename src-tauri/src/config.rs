@@ -109,11 +109,43 @@ impl Default for WeatherWidget {
     }
 }
 
-/// The widgets of one monitor: small windows apart from the dock, on its line.
+/// The focus timer widget.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct TimerWidget {
+    pub enabled: bool,
+    /// Length of a focus session, in minutes.
+    pub minutes: u16,
+    /// A soft chime when it ends.
+    pub sound: bool,
+}
+
+impl Default for TimerWidget {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            minutes: 25,
+            sound: true,
+        }
+    }
+}
+
+/// The widgets of one monitor. They share one small window next to the dock, on its line; its
+/// place is kept under `weather`, where it was before there were other widgets.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct WidgetsConfig {
     pub weather: WeatherWidget,
+    /// Processor and memory use.
+    pub system: bool,
+    pub timer: TimerWidget,
+}
+
+impl WidgetsConfig {
+    /// Whether the monitor has any widget to show.
+    pub fn any(&self) -> bool {
+        self.weather.enabled || self.system || self.timer.enabled
+    }
 }
 
 /// Default number of apps shown before the "more" button.
@@ -316,6 +348,26 @@ impl Config {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn widgets_added_later_are_off_in_older_configs() {
+        let text = r#"{ "monitors": { "display1": { "widgets": {
+            "weather": { "enabled": true, "anchor": "left" } } } } }"#;
+        let widgets = serde_json::from_str::<Config>(text)
+            .expect("valid config")
+            .monitor("display1")
+            .widgets;
+        assert!(widgets.weather.enabled && !widgets.system && !widgets.timer.enabled);
+        assert_eq!(widgets.timer.minutes, 25);
+        assert_eq!(widgets.weather.anchor, WidgetAnchor::Left);
+        // Without the weather, another widget still wants the window.
+        let timer_only = r#"{ "weather": { "enabled": false }, "timer": { "enabled": true } }"#;
+        assert!(
+            serde_json::from_str::<WidgetsConfig>(timer_only)
+                .expect("valid")
+                .any()
+        );
+    }
 
     #[test]
     fn pinned_apps_and_order_survive_a_round_trip() {

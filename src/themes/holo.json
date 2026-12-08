@@ -63,6 +63,7 @@
     "--status-warning": "rgb(184 92 0)",
     "--status-danger": "rgb(200 16 24)",
     "--bar-text-muted": "rgb(40 32 76 / 0.82)",
-    "--media-ambient-opacity": "0.45"
+    "--media-ambient-opacity": "0.45",
+    "--meter-memory": "rgb(255 70 180)"
   }
 }

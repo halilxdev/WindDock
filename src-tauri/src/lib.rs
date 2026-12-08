@@ -30,6 +30,7 @@ mod settings;
 mod shell;
 mod shots;
 mod start_menu;
+mod system_stats;
 mod tabs;
 mod theme;
 mod updates;
@@ -83,8 +84,10 @@ pub fn run() {
             widgets::widget_context,
             widgets::set_widget_width,
             widgets::start_widget_drag,
-            widgets::get_weather_widget,
+            widgets::get_widgets,
+            widgets::save_widgets,
             widgets::save_weather_widget,
+            system_stats::system_stats,
             bluetooth::bluetooth_state,
             bluetooth::set_bluetooth,
             network::network_link,

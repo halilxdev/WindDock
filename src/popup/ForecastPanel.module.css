@@ -7,7 +7,7 @@
 }
 
 .tile {
-  composes: tile from "../widgets/WeatherWidget.module.css";
+  composes: tile from "../widgets/WeatherSection.module.css";
 }
 
 .tileGlyph {

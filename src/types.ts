@@ -247,17 +247,44 @@ export interface Place {
   longitude: number;
 }
 
-/** What a widget window shows (`WidgetContext` in src-tauri/src/widgets.rs). */
+/** What the widget window shows (`WidgetContext` in src-tauri/src/widgets.rs). */
 export interface WidgetContext {
-  kind: "weather";
   monitor_id: string;
   /** The way its monitor stands: the widget takes the sizes of the dock there. */
   orientation: Orientation;
+  /** Which widgets the window holds. */
+  weather: boolean;
+  system: boolean;
+  timer: TimerSettings | null;
   place: Place | null;
   /** The dock is a hidden dock: the widget appears and leaves with it (`dock-visible`). */
   auto_hide: boolean;
   /** Narrow monitor: show only the essential. */
   compact: boolean;
+}
+
+/** The focus timer widget (`TimerWidget` in src-tauri/src/config.rs). */
+export interface TimerSettings {
+  enabled: boolean;
+  minutes: number;
+  /** A soft chime when it ends. */
+  sound: boolean;
+}
+
+/** The widget settings of one monitor (`WidgetsConfig` in src-tauri/src/config.rs). */
+export interface WidgetsConfig {
+  weather: WeatherWidgetConfig;
+  system: boolean;
+  timer: TimerSettings;
+}
+
+/** Processor and memory use (`SystemStats` in src-tauri/src/system_stats.rs). */
+export interface SystemStats {
+  /** 0 to 100, null until a second reading. */
+  processor: number | null;
+  memory: number;
+  memory_used_gb: number;
+  memory_total_gb: number;
 }
 
 /** The weather widget settings of one monitor (`WeatherWidget` in src-tauri/src/config.rs). */

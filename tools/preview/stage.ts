@@ -140,7 +140,9 @@ function place() {
   const top = innerHeight - MARGIN_BOTTOM - height - space;
   // bars.rs never makes a dock wider than its monitor: the rest would be cut.
   const width = Math.min(widths.get(dock)!, innerWidth - 48);
-  const left = Math.round((innerWidth - width) / 2);
+  // Centred, unless the widgets on its right need it to move over.
+  const room = widget && widths.has(widget) ? WIDGET_GAP + widths.get(widget)! : 0;
+  const left = Math.round(Math.max(24, Math.min((innerWidth - width) / 2, innerWidth - 24 - room - width)));
   Object.assign(dock.style, {
     left: `${left - space}px`,
     top: `${top}px`,

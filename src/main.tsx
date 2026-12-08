@@ -7,7 +7,7 @@ import { HoverPreview } from "./popup/HoverPreview";
 import { Popup } from "./popup/Popup";
 import { Settings } from "./settings/Settings";
 import { Welcome } from "./welcome/Welcome";
-import { WeatherWidget } from "./widgets/WeatherWidget";
+import { WidgetPanel } from "./widgets/WidgetPanel";
 import "./styles/tokens.css";
 import "./styles/global.css";
 import "./i18n";
@@ -28,7 +28,7 @@ function App() {
   if (label === "welcome") return <Welcome />;
   if (label === "dock-target") return <DockTarget />;
   if (label === "hover-preview") return <HoverPreview />;
-  if (label.startsWith("widget-")) return <WeatherWidget />;
+  if (label.startsWith("widget-")) return <WidgetPanel />;
   return label === "popup" ? <Popup /> : <Bar />;
 }
 

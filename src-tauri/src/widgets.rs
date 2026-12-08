@@ -1,11 +1,12 @@
-//! Widgets: small glass windows apart from the dock but on its line (same height, same
-//! bottom), so they stay in the strip the dock reserves and never cover a maximised window.
-//! Each one sticks to a side of the dock by default (and follows it), or is dragged sideways
-//! to a free place; it snaps back to the dock when dropped near it. Remembered per monitor.
+//! Widgets: a small glass window apart from the dock but on its line (same height, same
+//! bottom), so it stays in the strip the dock reserves and never covers a maximised window.
+//! It sticks to a side of the dock by default (and follows it), or is dragged sideways to a
+//! free place; it snaps back to the dock when dropped near it. Remembered per monitor.
 //!
-//! One window per widget and monitor, labelled `widget-weather-<monitor_id>`. For now only the
-//! main monitor has widgets (it is the landscape one). A widget shows and hides with the dock
-//! of its monitor (hidden dock, full-screen window).
+//! One window per monitor, labelled `widget-panel-<monitor_id>`, holds the widgets turned on
+//! (weather, system, focus timer). For now only the main monitor has widgets (it is the
+//! landscape one). The window shows and hides with the dock of its monitor (hidden dock,
+//! full-screen window).
 
 use std::collections::HashMap;
 use std::sync::Mutex;
@@ -19,17 +20,18 @@ use windows::Win32::Foundation::{POINT, RECT};
 
 use crate::appbar;
 use crate::bars::{self, BarGeometry, Placement};
-use crate::config::{Config, Place, WeatherWidget, WidgetAnchor};
+use crate::config::{Config, Place, TimerWidget, WidgetAnchor, WidgetsConfig};
 use crate::monitors::{MonitorInfo, Orientation};
 
-const PREFIX: &str = "widget-weather-";
+const PREFIX: &str = "widget-panel-";
 /// Free space kept between a widget and the sides of its monitor, in logical pixels.
 const SIDE_MARGIN_LOGICAL: f64 = 24.0;
 /// Width before the page has measured its content, in logical pixels.
 const INITIAL_WIDTH_LOGICAL: f64 = 160.0;
 /// On a monitor narrower than this (logical pixels, e.g. 1080p at 150%), a widget shows only the
-/// essential, so that it fits beside the dock.
+/// essential, so that it fits beside the dock; each further widget raises the bar by the second.
 const COMPACT_BELOW_LOGICAL: f64 = 1440.0;
+const COMPACT_PER_EXTRA_LOGICAL: f64 = 200.0;
 /// Space between the dock and a widget stuck to it, in logical pixels.
 const DOCK_GAP_LOGICAL: f64 = 22.0;
 /// How close to a side of the dock (logical pixels) a dragged widget sticks to it.
@@ -47,10 +49,13 @@ const DRAG_FRAME_MS: u64 = 8;
 /// What a widget's page needs. Mirrored by `WidgetContext` in `src/types.ts`.
 #[derive(Debug, Clone, Serialize)]
 pub struct WidgetContext {
-    pub kind: &'static str,
     pub monitor_id: String,
     /// The way the monitor stands: the widget takes the sizes of the dock there.
     pub orientation: Orientation,
+    /// Which widgets the window holds.
+    pub weather: bool,
+    pub system: bool,
+    pub timer: Option<TimerWidget>,
     /// The city of the weather widget, `None` until the user picks one.
     pub place: Option<Place>,
     /// The dock of the monitor is a hidden dock: the widget appears and leaves with it, with
@@ -367,8 +372,8 @@ pub fn follow_dock(app: &AppHandle, bar: &str, visible: bool) {
 /// Room the widgets of the monitor `monitor_id` take beside its dock (logical pixels, the gap
 /// included). The dock leaves it free, or a widget without room would be pushed over it.
 pub fn room_beside_dock(app: &AppHandle, config: &Config, monitor_id: &str) -> f64 {
-    let weather = config.monitor(monitor_id).widgets.weather;
-    if !weather.enabled || weather.anchor == WidgetAnchor::Free {
+    let widgets = config.monitor(monitor_id).widgets;
+    if !widgets.any() || widgets.weather.anchor == WidgetAnchor::Free {
         return 0.0;
     }
     let width = app
@@ -385,13 +390,19 @@ pub fn room_beside_dock(app: &AppHandle, config: &Config, monitor_id: &str) -> f
     DOCK_GAP_LOGICAL + width
 }
 
+/// Whether `widgets` of them show only the essential on a monitor `logical_width` wide.
+fn is_compact(logical_width: f64, widgets: usize) -> bool {
+    logical_width
+        < COMPACT_BELOW_LOGICAL + COMPACT_PER_EXTRA_LOGICAL * widgets.saturating_sub(1) as f64
+}
+
 /// Creates, updates or removes the widget windows after the bars were placed. Only the main
 /// monitor gets widgets for now, and only while it has a dock.
 pub fn reconcile(app: &AppHandle, config: &Config, primary: Option<&MonitorInfo>) -> Result<()> {
     let wanted = primary.and_then(|monitor| {
         let settings = config.monitor(&monitor.id);
-        let weather: WeatherWidget = settings.widgets.weather;
-        (settings.enabled && weather.enabled).then(|| (monitor.clone(), weather))
+        let widgets: WidgetsConfig = settings.widgets;
+        (settings.enabled && widgets.any()).then(|| (monitor.clone(), widgets))
     });
     let wanted_label = wanted
         .as_ref()
@@ -412,19 +423,27 @@ pub fn reconcile(app: &AppHandle, config: &Config, primary: Option<&MonitorInfo>
             }
         }
     }
-    let (Some((monitor, weather)), Some(label)) = (wanted, wanted_label) else {
+    let (Some((monitor, widgets)), Some(label)) = (wanted, wanted_label) else {
         return Ok(());
     };
 
     let bar = format!("bar-{}", monitor.id);
     let dock = bar.clone();
+    let WidgetsConfig {
+        weather,
+        system,
+        timer,
+    } = widgets;
+    let count = usize::from(weather.enabled) + usize::from(system) + usize::from(timer.enabled);
     let context = WidgetContext {
-        kind: "weather",
         monitor_id: monitor.id.clone(),
         orientation: monitor.orientation,
+        weather: weather.enabled,
+        system,
+        timer: timer.enabled.then_some(timer),
         place: weather.place.clone(),
         auto_hide: config.monitor_for(&monitor.id, &monitor.id).auto_hide,
-        compact: f64::from(monitor.width) / monitor.scale_factor < COMPACT_BELOW_LOGICAL,
+        compact: is_compact(f64::from(monitor.width) / monitor.scale_factor, count),
     };
     let visible = app
         .get_webview_window(&bar)
@@ -617,12 +636,33 @@ pub fn start_widget_drag(app: AppHandle, window: WebviewWindow) -> Result<(), St
     Ok(())
 }
 
-/// The weather widget settings of a monitor, for the settings window.
+/// The widget settings of a monitor, for the settings window.
 #[tauri::command]
-pub fn get_weather_widget(app: AppHandle, monitor_id: String) -> Result<WeatherWidget, String> {
+pub fn get_widgets(app: AppHandle, monitor_id: String) -> Result<WidgetsConfig, String> {
     Config::read(&app)
-        .map(|config| config.monitor(&monitor_id).widgets.weather)
+        .map(|config| config.monitor(&monitor_id).widgets)
         .map_err(|err| format!("{err:#}"))
+}
+
+/// Turns the system widget and the focus timer of a monitor on or off.
+#[tauri::command]
+pub fn save_widgets(
+    app: AppHandle,
+    monitor_id: String,
+    system: bool,
+    timer: TimerWidget,
+) -> Result<(), String> {
+    let save = || -> Result<()> {
+        let mut config = Config::read(&app)?;
+        let entry = config.monitors.entry(monitor_id).or_default();
+        entry.widgets.system = system;
+        entry.widgets.timer = TimerWidget {
+            minutes: timer.minutes.clamp(1, 180),
+            ..timer
+        };
+        config.write(&app)
+    };
+    save().map_err(|err| format!("{err:#}"))
 }
 
 /// Turns the weather widget of a monitor on or off and sets its city (`None` keeps it).
@@ -655,6 +695,15 @@ mod tests {
     const LEFT: i32 = 500;
     // A monitor wide enough for both.
     const ROOMY: (i32, i32) = (0, 2000);
+
+    #[test]
+    fn more_widgets_go_compact_sooner() {
+        // 1080p at 125%: one widget in full, three of them to the essential.
+        assert!(!is_compact(1536.0, 1));
+        assert!(is_compact(1536.0, 3));
+        assert!(is_compact(1280.0, 1));
+        assert!(!is_compact(1920.0, 3));
+    }
 
     #[test]
     fn sticks_within_the_magnet() {

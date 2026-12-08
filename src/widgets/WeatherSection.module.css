@@ -1,24 +1,4 @@
-/* A widget is a small dock: the same glass, height and corners (composed from the dock). */
-.widget {
-  composes: bar from "../bar/Bar.module.css";
-  gap: var(--widget-gap);
-  padding: 0 var(--widget-padding);
-  color: var(--bar-icon-color);
-  font-size: var(--bar-font-size);
-  cursor: grab;
-  user-select: none;
-}
-
-.widget:active {
-  cursor: grabbing;
-}
-
-/* The same room around the tile as on a landscape dock, from the portrait height. */
-.widget[data-orientation="portrait"] {
-  --widget-padding: calc((var(--bar-height-portrait) - var(--widget-tile-size)) / 2);
-}
-
-/* The tile behind the sky icon, coloured by the weather. */
+/* The tile behind the sky icon, coloured by the weather (the forecast popup uses it too). */
 .tile {
   flex: none;
   display: grid;
@@ -56,35 +36,12 @@
   line-height: 1;
 }
 
-.details {
-  display: grid;
-  gap: var(--space-xs);
-  line-height: 1.2;
-  white-space: nowrap;
-}
-
-.sky {
-  color: var(--bar-text-muted);
-  font-size: var(--font-sm);
-}
-
-.meta {
-  font-size: var(--font-sm);
+.range {
   font-weight: 400;
 }
 
-.meta,
-.hint {
-  color: var(--bar-text-muted);
-  white-space: nowrap;
-}
-
 /* A narrow monitor: the tile and the temperature only. */
-.widget[data-compact] {
-  gap: var(--space-md);
-}
-
-.widget[data-compact] .sky,
-.widget[data-compact] .meta {
+:global([data-compact]) .sky,
+:global([data-compact]) .range {
   display: none;
 }

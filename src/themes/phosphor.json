@@ -54,6 +54,8 @@
     "--settings-nav-active-bg": "rgb(255 176 0 / 0.16)",
     "--settings-nav-active-ring": "inset 0 0 0 1px rgb(255 176 0 / 0.5)",
     "--slider-fill": "rgb(255 176 0)",
-    "--switch-on": "rgb(214 136 0)"
+    "--switch-on": "rgb(214 136 0)",
+    "--meter-memory": "rgb(255 108 0)",
+    "--timer-done": "rgb(255 220 90)"
   }
 }

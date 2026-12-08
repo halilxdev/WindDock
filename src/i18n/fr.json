@@ -380,9 +380,14 @@
       "noResult": "Aucune ville trouvée",
       "searchError": "Recherche impossible (hors ligne ?)",
       "privacy": "La météo vient d'Open-Meteo : seule la position de la ville choisie est envoyée.",
-      "hint": "Un widget se colle à droite du dock. Glissez-le pour le déplacer : près du dock, il s'aimante à son côté gauche ou droit et le suit. Un clic dessus montre les prochains jours.",
+      "hint": "Les widgets partagent une petite barre à droite du dock. Glissez-la pour la déplacer : près du dock, elle s'aimante à son côté gauche ou droit et le suit. Un clic sur la météo montre les prochains jours, sur le système ouvre le Gestionnaire des tâches, sur le minuteur le lance ou le met en pause (molette : durée).",
       "choose": "Choisir",
-      "primaryOnly": "Sur l'écran principal pour l'instant"
+      "primaryOnly": "Sur l'écran principal pour l'instant",
+      "system": "Système (processeur et mémoire)",
+      "timer": "Minuteur de concentration",
+      "duration": "Durée d'une séance",
+      "minutes": "{{count}} min",
+      "sound": "Son à la fin"
     },
     "bugReport": {
       "title": "Signaler un bug",
@@ -438,6 +443,24 @@
         "snow": "Neige",
         "storm": "Orage"
       }
+    },
+    "system": {
+      "processor": "Processeur",
+      "memory": "Mémoire",
+      "percent": "{{value}} %",
+      "unknown": "…",
+      "tooltip": "Mémoire : {{used}} Go sur {{total}} Go",
+      "open": "Ouvrir le Gestionnaire des tâches"
+    },
+    "timer": {
+      "focus": "Concentration",
+      "paused": "En pause",
+      "done": "Terminé !",
+      "start": "Lancer le minuteur",
+      "pause": "Mettre en pause",
+      "resume": "Reprendre",
+      "reset": "Remettre à zéro",
+      "hint": "Clic : lancer. Molette : durée"
     }
   },
   "update": {

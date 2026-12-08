@@ -329,6 +329,23 @@
   --widget-gap: 12px;
   --widget-icon-size: 22px;
   --widget-temperature-size: 22px;
+  /* The system and focus timer widgets: rings on a track (the stroke is in the 40 units of the
+     drawing). */
+  --meter-track: var(--white-14);
+  --meter-processor: var(--accent);
+  --meter-memory: var(--purple);
+  --meter-high: var(--status-danger);
+  --meter-stroke: 4;
+  --meter-ease: 800ms;
+  --meter-dot: 7px;
+  --meter-number-width: 34px;
+  --timer-color: var(--accent);
+  --timer-done: var(--status-good);
+  --timer-icon-size: 16px;
+  --timer-time-width: 58px;
+  --timer-reset-size: 28px;
+  --timer-tick: 1s;
+  --timer-done-duration: 1.2s;
   /* The weather sits on a tile coloured by the sky. */
   --widget-tile-size: 40px;
   --widget-tile-glyph: rgb(255 242 196);

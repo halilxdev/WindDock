@@ -35,6 +35,7 @@
     "--settings-nav-active-ring": "inset 0 0 0 1px rgb(255 43 214 / 0.5)",
     "--slider-fill": "rgb(0 229 255)",
     "--switch-on": "rgb(255 43 214)",
-    "--media-ambient-opacity": "0.9"
+    "--media-ambient-opacity": "0.9",
+    "--meter-memory": "rgb(255 43 214)"
   }
 }

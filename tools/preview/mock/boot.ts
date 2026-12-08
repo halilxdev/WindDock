@@ -24,4 +24,12 @@ window.Date = class extends RealDate {
   }
 } as DateConstructor;
 
+// `left=870`: a focus session with that many seconds left (the clock being fixed, it stays).
+const left = Number(new URLSearchParams(location.search).get("left"));
+if (left) {
+  window.localStorage.setItem("winddock.timer.display1", JSON.stringify({ session: { state: "running", ends: NOW + left * 1000 } }));
+} else {
+  window.localStorage.removeItem("winddock.timer.display1");
+}
+
 void import("../../../src/main");

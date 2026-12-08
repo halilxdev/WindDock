@@ -16,6 +16,7 @@
     "--settings-nav-active-bg": "rgb(139 108 255 / 0.2)",
     "--settings-nav-active-ring": "inset 0 0 0 1px rgb(139 108 255 / 0.42)",
     "--slider-fill": "rgb(167 139 250)",
-    "--switch-on": "rgb(139 108 255)"
+    "--switch-on": "rgb(139 108 255)",
+    "--meter-memory": "rgb(86 200 250)"
   }
 }

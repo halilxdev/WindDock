@@ -1,0 +1,76 @@
+.rings {
+  width: 100%;
+  height: 100%;
+  /* The rings start at the top. */
+  rotate: -90deg;
+}
+
+.track,
+.value {
+  fill: none;
+  stroke-width: var(--meter-stroke);
+}
+
+.track {
+  stroke: var(--meter-track);
+}
+
+.value {
+  stroke-linecap: round;
+  transition:
+    stroke-dasharray var(--meter-ease) var(--motion-out),
+    stroke var(--motion-slow) ease;
+}
+
+.value[data-meter="processor"] {
+  stroke: var(--meter-processor);
+}
+
+.value[data-meter="memory"] {
+  stroke: var(--meter-memory);
+}
+
+.value[data-high] {
+  stroke: var(--meter-high);
+}
+
+/* Two lines: a dot of the ring's colour, the figure, its name. */
+.figures {
+  grid-template-columns: auto auto auto;
+  align-items: center;
+  column-gap: var(--space-sm);
+  row-gap: var(--space-xs);
+}
+
+.dot {
+  width: var(--meter-dot);
+  height: var(--meter-dot);
+  border-radius: 50%;
+}
+
+.dot[data-meter="processor"] {
+  background: var(--meter-processor);
+}
+
+.dot[data-meter="memory"] {
+  background: var(--meter-memory);
+}
+
+.number {
+  min-width: var(--meter-number-width);
+  font-size: var(--font-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* A narrow monitor: the rings alone. */
+:global([data-compact]) .figures {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .value {
+    transition: none;
+  }
+}

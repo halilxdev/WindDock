@@ -399,9 +399,10 @@ pub fn shadow_space(scale: f64) -> i32 {
 }
 
 /// Widest a dock may be on `monitor`, in logical pixels: the side margins stay free, and `room`
-/// on each side (the dock is centred) for the widgets beside it.
+/// for the widgets beside it. They are on one side: a wide dock moves over to leave it to them
+/// (`dock_metrics`), a narrower one stays centred.
 fn max_dock_width(monitor: &MonitorInfo, room: f64) -> f64 {
-    f64::from(monitor.width) / monitor.scale_factor - 2.0 * (BAR_SIDE_MARGIN_LOGICAL + room)
+    f64::from(monitor.width) / monitor.scale_factor - 2.0 * BAR_SIDE_MARGIN_LOGICAL - room
 }
 
 /// A widget of `monitor` changed width: its dock may show more or fewer apps.
@@ -1077,6 +1078,21 @@ mod tests {
             offset: 0.0,
             room,
         }
+    }
+
+    #[test]
+    fn the_widest_dock_and_its_widgets_share_the_monitor() {
+        let room = 380.0;
+        let layout = layout((0, room as i32));
+        let widest = max_dock_width(&layout.monitor, room);
+        // It moves over to the left instead of staying centred, and the widgets fit.
+        let rect = dock_rect(&layout, widest, 0.0);
+        let margin = BAR_SIDE_MARGIN_LOGICAL as i32;
+        assert_eq!(rect.left + shadow_space(1.0), margin);
+        assert_eq!(rect.right - shadow_space(1.0), 1920 - margin - 380);
+        // A dock narrow enough stays in the middle.
+        let narrow = dock_rect(&layout, 800.0, 0.0);
+        assert_eq!(narrow.left + narrow.right, 1920);
     }
 
     #[test]

@@ -19,6 +19,12 @@ const themes = Object.fromEntries(
 );
 
 const SHIPPED = ["limpid", "invisible", "crystal", "midnight", "aurora", "ember", "neon", "holo", "brut", "phosphor"];
+const LYON = { name: "Lyon, France", latitude: 45.76, longitude: 4.84 };
+const widgetList = () => get("widgets", "weather").split(",");
+const has = (widget: string) => widgetList().includes(widget);
+/** As `is_compact` in widgets.rs. */
+const compact = () => window.parent.innerWidth < 1440 + 200 * (widgetList().length - 1);
+const widgetsWidth = () => widgetList().length * (compact() ? 112 : 160);
 /** A first start: nothing pinned, nothing open. */
 const fresh = flag("fresh", false);
 
@@ -48,10 +54,8 @@ const barContext = {
   app_order: [],
   max_apps: 8,
   // The margins of bars.rs, on the screen of the preview: the main dock also leaves room for
-  // the widget beside it (about its width, compact or not, and the gap).
-  max_width:
-    window.parent.innerWidth -
-    2 * (24 + (monitor === "display1" && get("widget", "1") === "1" ? 22 + (window.parent.innerWidth < 1440 ? 112 : 176) : 0)),
+  // the widgets beside it (about their width, compact or not, and the gap).
+  max_width: window.parent.innerWidth - 48 - (monitor === "display1" && get("widget", "1") === "1" ? 22 + widgetsWidth() : 0),
   auto_hide: false,
 };
 
@@ -189,18 +193,28 @@ const answers: Record<string, (args: Record<string, unknown>) => unknown> = {
     can_uninstall: flag("installed", true),
   }),
   bug_report_info: () => ({ version: "1.0.0", windows: "Windows 11 (26100)", log: ["[info] WindDock started"] }),
-  get_weather_widget: () => ({
-    enabled: true,
-    place: { name: "Lyon, France", latitude: 45.76, longitude: 4.84 },
-    anchor: "right",
+  // `widgets=weather,system,timer`: which ones are on (the weather alone by default).
+  get_widgets: () => ({
+    weather: { enabled: has("weather"), place: LYON, anchor: "right" },
+    system: has("system"),
+    timer: { enabled: has("timer"), minutes: 25, sound: true },
   }),
   widget_context: () => ({
-    kind: "weather",
     monitor_id: monitor,
     orientation,
-    place: fresh ? null : { name: "Lyon, France", latitude: 45.76, longitude: 4.84 },
+    weather: has("weather"),
+    system: has("system"),
+    timer: has("timer") ? { enabled: true, minutes: 25, sound: false } : null,
+    place: fresh ? null : LYON,
     auto_hide: false,
-    compact: window.parent.innerWidth < 1440,
+    compact: compact(),
+  }),
+  // `cpu=92`: a busy processor.
+  system_stats: () => ({
+    processor: Number(get("cpu", "17")),
+    memory: 46,
+    memory_used_gb: 7.4,
+    memory_total_gb: 16,
   }),
   set_bar_width: (args) => resize(Number(args.width)),
   // The stage blurs the wallpaper under the glass, as Windows would (`blur=0`: no blur).

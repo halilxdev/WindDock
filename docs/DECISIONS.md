@@ -689,3 +689,9 @@ Les textes disaient tantôt « barre » (bar), tantôt « dock » pour la même 
 - **Limpide** : Windows impose le rayon de son flou ; pour un flou « léger », les copies sont à 74 % (`--bar-glass-strength`) et le fond net transparaît.
 - **Tuiles** : leur arrondi est une part de celui du dock, au lieu de valeurs fixes (la tuile météo ne suivait pas). Le widget reçoit aussi l'orientation de son écran, pour avoir les arrondis du dock portrait.
 - **Heure au survol** : lueur centrée sans bord, à la place du fond rectangulaire.
+
+## 2026-12-08 : nouveaux widgets dans la même fenêtre (demande du mainteneur : « ajoute des choses wow, un nouveau widget »)
+- **Choix** : les widgets sont des sections d'une seule petite barre à côté du dock, pas une fenêtre chacun. **Pourquoi** : le placement, l'aimantation, le dock caché et le plein écran restent ceux, éprouvés, du widget météo ; deux fenêtres collées au même côté auraient demandé une logique d'empilement. La place reste mémorisée sous `widgets.weather` (configs existantes). Nouveaux widgets **désactivés par défaut**.
+- **Système** : `GetSystemTimes` et `GlobalMemoryStatusEx` (documentées, sans droits particuliers, rien ne sort de l'ordinateur) ; nouvelle feature `Win32_System_SystemInformation` de la crate `windows`, aucune dépendance ajoutée.
+- **Minuteur** : tout côté page (aucun Rust) ; la séance survit à un rechargement, pas à un redémarrage de Windows ; son de fin désactivable.
+- **Place du dock** : elle comptait la largeur des widgets des deux côtés ; elle ne la compte plus qu'une fois, le dock se décalant déjà quand il le faut (plus d'applis visibles).
