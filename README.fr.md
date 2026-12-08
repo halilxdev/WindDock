@@ -14,11 +14,17 @@ Un remplaçant de la barre des tâches de Windows 11 : un dock en verre façon A
 
 ![La souris balaie le dock : les icônes gonflent à son passage et le verre accroche la lumière](docs/images/wave.png)
 
-## Sept thèmes, ou le vôtre
+## Treize thèmes, ou le vôtre
 
-![Le dock dans ses sept thèmes fournis : Graphite, Limpide, Invisible, Cristal, Minuit, Aurore et Braise](docs/images/themes.png)
+![Le dock dans ses treize thèmes fournis : Graphite, Limpide, Invisible, Caméléon, Horizon, Cristal, Minuit, Aurore, Braise, Néon, Holographique, Brut et Phosphore](docs/images/themes.png)
 
-On choisit en regardant, dans les réglages. Ou on part de l'un d'eux pour faire le sien dans le créateur de thèmes, puis on l'exporte pour le partager.
+Du graphite calme à l'aplat jaune « brut » ou à l'écran cathodique ambré. **Caméléon** prend les couleurs du fond d'écran de chaque écran, **Horizon** suit l'heure de la journée. On choisit en regardant, dans les réglages ou d'un clic droit sur le dock. Ou on part de l'un d'eux pour faire le sien dans le créateur de thèmes, puis on l'exporte pour le partager.
+
+## Des widgets à côté du dock
+
+![À côté du dock : météo, processeur et mémoire, anneaux de batterie des appareils et minuteur de concentration, dans trois thèmes](docs/images/widgets.png)
+
+Un petit dock à côté du dock, dans le même verre : la météo et ses prévisions, le processeur et la mémoire, la charge de vos appareils, et un minuteur de concentration. Chacun s'active dans les réglages (écran principal pour l'instant).
 
 ## Un écran Démarrer qui montre vos fenêtres
 
@@ -31,13 +37,13 @@ On choisit en regardant, dans les réglages. Ou on part de l'un d'eux pour faire
 - **Fenêtres ouvertes** regroupées par application, sur le dock de leur écran ou sur tous ; clic pour mettre au premier plan ou réduire, aperçu au survol (ou le nom d'une appli fermée). Une appli qui réclame votre attention s'allume en orange.
 - **Apps épinglées**, identiques sur tous les docks : épingler / détacher au clic droit, réordonner par glisser-déposer. Maj+clic ou clic du milieu ouvre une nouvelle fenêtre.
 - **Écran Démarrer** (touche Windows ou bouton Démarrer) : recherche au clavier des applis et des pages des Paramètres Windows, fenêtres ouvertes en images (avec leur nombre d'onglets, fermeture en un clic), apps épinglées et les plus utilisées, actions d'alimentation.
-- **Lecteur média** dans le dock (titre, pochette, lecture / pause, précédent / suivant).
+- **Lecteur média** dans le dock (titre, pochette, lecture / pause, précédent / suivant) ; les couleurs de la pochette éclairent le verre pendant la lecture (désactivable par écran).
 - **Volume, Bluetooth et Wi-Fi** : pop-ups rapides, molette sur le haut-parleur, icônes vivantes, batterie des appareils Bluetooth connectés, et de votre portable.
 - **Calendrier** (et centre de notifications) d'un clic sur l'horloge ; **Gestionnaire des tâches** d'un clic droit sur le dock.
 - **Dock caché** (par écran) : il n'apparaît que lorsque la souris touche le bas de l'écran. Le dock s'efface aussi devant une application en plein écran (vidéo, jeu).
 - **Dock déplaçable** horizontalement, aimanté au centre, position mémorisée par écran.
-- **Widget Météo** collé au dock, avec les prévisions sur six jours au clic (données Open-Meteo, seule la ville choisie est envoyée), compact sur les petits écrans.
-- **Réglages et thèmes** : galerie avec sept thèmes fournis, créateur de thèmes, import / export, choix par écran (dock actif, éléments affichés et leur ordre) avec un aperçu de chaque écran, rechargement à chaud de la configuration.
+- **Widgets** collés au dock : météo avec les prévisions sur six jours au clic (données Open-Meteo, seule la ville choisie est envoyée), processeur et mémoire, anneaux de batterie, minuteur de concentration ; compacts sur les petits écrans.
+- **Réglages et thèmes** : galerie avec treize thèmes fournis, créateur de thèmes, import / export, choix par écran (dock actif, éléments affichés et leur ordre) avec un aperçu de chaque écran, rechargement à chaud de la configuration.
 - **Visite de bienvenue** au premier lancement : vos écrans, votre thème, les quelques gestes à connaître, et le lancement avec Windows ou non.
 - **Remplacement de la barre native** : WindDock masque la barre des tâches de Windows (option désactivable), avec un raccourci d'urgence **`Ctrl+Alt+Shift+F12`** qui la restaure et quitte l'app.
 - **Signaler un bug** depuis les réglages : un ticket GitHub pré-rempli que vous relisez avant de l'ouvrir dans le navigateur.

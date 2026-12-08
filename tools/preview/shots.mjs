@@ -178,7 +178,8 @@ export const SHOTS = [
   { name: "welcome-en-3", query: "scene=welcome&theme=aurora", ...settings, steps: [{ run: next }, { run: next }] },
   // The pictures of the README (copied to docs/images/).
   { name: "readme-hero", page: "compose.html", query: "layout=hero", width: 1600, height: 840, dpr: 1.25 },
-  { name: "readme-themes", page: "compose.html", query: "layout=themes", width: 1400, height: 690, dpr: 1.25 },
+  { name: "readme-themes", page: "compose.html", query: "layout=themes", width: 1400, height: 808, dpr: 1.25 },
+  { name: "readme-widgets", page: "compose.html", query: "layout=widgets", width: 1000, height: 432, dpr: 1.5 },
   // Animated: the mouse sweeps the dock, which shows the magnification wave and the light.
   {
     name: "readme-wave",

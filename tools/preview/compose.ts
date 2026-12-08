@@ -1,4 +1,4 @@
-// Several screens in one picture, for the README: compose.html?layout=hero|themes
+// Several screens in one picture, for the README: compose.html?layout=hero|themes|widgets
 // Each screen is a stage (index.html) shown scaled down.
 const query = new URLSearchParams(location.search);
 const layout = query.get("layout") ?? "hero";
@@ -52,6 +52,22 @@ async function main() {
     // (`calm`): a dimmed icon would read as a broken one in a picture.
     hero = screen("scene=desktop&windows=1&wall=dusk&calm=1&monitor=display1", 1280, 720, 48, 132, 1040);
     screen("scene=desktop&windows=1&wall=dusk&calm=1&monitor=display2", 864, 1536, 1130, 40, 420);
+  } else if (layout === "widgets") {
+    // The widgets close up beside a short dock, in three looks.
+    ["default", "midnight", "crystal"].forEach((theme, row) => {
+      const stage = screen(
+        `scene=desktop&elements=start,clock&widgets=weather,system,batteries,timer&left=1118&theme=${theme}&wall=dusk`,
+        2100,
+        122,
+        24,
+        20 + row * 138,
+        2100,
+      );
+      // Only the part with the dock and its widgets.
+      const box = stage.parentElement!;
+      Object.assign(box.style, { width: "952px", border: "none" });
+      stage.style.marginLeft = "-880px";
+    });
   } else {
     const names: Record<string, [string, string]> = {
       default: ["Graphite", "Graphite"],
@@ -72,7 +88,9 @@ async function main() {
     Object.entries(names).forEach(([theme, [en, fr]], index) => {
       const x = 24 + (index % 2) * 688;
       const y = 18 + Math.floor(index / 2) * 112;
-      const strip = screen(`scene=desktop&theme=${theme}&wall=dusk&widget=0&monitor=display1`, 1000, 122, x, y + 24, 664);
+      // "Horizon" shown at sunset (the other pictures are taken in the morning).
+      const time = theme === "horizon" ? "&at=19:30" : "";
+      const strip = screen(`scene=desktop&theme=${theme}&wall=dusk&widget=0&monitor=display1${time}`, 1060, 122, x, y + 24, 664);
       // A plain strip of wallpaper, not a monitor.
       strip.parentElement!.style.border = "none";
       label(lang === "fr" ? fr : en, x + 6, y);
