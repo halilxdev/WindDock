@@ -66,6 +66,7 @@
     "--app-icon-filter": "drop-shadow(2px 2px 0 rgb(0 0 0))",
     "--media-ambient-opacity": "0",
     "--meter-memory": "rgb(255 60 140)",
-    "--meter-track": "rgb(0 0 0 / 0.18)"
+    "--meter-track": "rgb(0 0 0 / 0.18)",
+    "--sweep-alpha": "0"
   }
 }

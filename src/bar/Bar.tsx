@@ -13,6 +13,7 @@ import { useConfigIssues } from "../useConfigIssues";
 import { useUpdateStatus } from "../update/useUpdate";
 import { useAdaptiveLook } from "../ui/useAdaptiveLook";
 import { useGlass } from "../ui/useGlass";
+import { useLightSweep } from "../ui/useLightSweep";
 import { usePointerLight } from "../ui/usePointerLight";
 import { UpdateButton } from "./UpdateButton";
 import type { BarContext, BarElement, WindowInfo } from "../types";
@@ -56,6 +57,7 @@ export function Bar() {
   const barRef = useContentWidth<HTMLDivElement>();
   usePointerLight(barRef);
   useAdaptiveLook(barRef);
+  useLightSweep(barRef);
   useGlass(barRef, context?.auto_hide);
   const issues = useConfigIssues();
   const [update] = useUpdateStatus();

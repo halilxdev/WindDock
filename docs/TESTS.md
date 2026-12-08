@@ -77,6 +77,10 @@ Liste à cocher avant la v1.0. Un test coché ici se reporte dans `TASKS.md`.
 - [ ] Page d'un écran : couper « Halo aux couleurs de la pochette » éteint la lueur sur ce seul écran (l'écran 2 suit l'écran 1 tant qu'il n'est pas « différent »).
 - [ ] Écran portrait : même effet, dans la hauteur du dock.
 
+**Reflet de passage**
+- [ ] Au lancement : un reflet traverse chaque dock (et les widgets) une fois, après leur montée.
+- [ ] Changer de thème : le reflet repasse sur les deux écrans ; aucun avec Invisible et Brut, ni avec les animations Windows coupées.
+
 **Thèmes depuis le clic droit**
 - [ ] Clic droit sur le dock (et sur un widget) : le menu propose une pastille par thème, celle en cours entourée.
 - [ ] Survol d'une pastille : son nom s'affiche. Clic : le thème s'applique sur les deux écrans ; le menu reste ouvert.

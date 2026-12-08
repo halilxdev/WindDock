@@ -16,6 +16,12 @@
   /* The first layers are the light that follows the pointer (`usePointerLight`), and the
      holographic band some themes put under it. */
   background:
+    linear-gradient(
+      105deg,
+      transparent calc(var(--sweep) - var(--sweep-width)),
+      rgb(var(--light-rgb) / var(--sweep-alpha)) var(--sweep),
+      transparent calc(var(--sweep) + var(--sweep-width))
+    ),
     radial-gradient(
       circle var(--light-radius) at var(--light-x, 50%) var(--light-y, 0px),
       rgb(var(--light-rgb) / calc(var(--light-strength) * var(--light-surface-alpha))),
@@ -55,6 +61,22 @@
   from {
     opacity: 0;
     translate: 0 var(--dock-slide);
+  }
+}
+
+/* One band of light across the glass, once the dock is in place (`useLightSweep`). */
+.bar[data-sweep] {
+  animation:
+    dock-in var(--motion-slow) var(--motion-out) backwards,
+    dock-sweep var(--sweep-duration) var(--motion-slow) ease-in-out;
+}
+
+@keyframes dock-sweep {
+  from {
+    --sweep: -30%;
+  }
+  to {
+    --sweep: 130%;
   }
 }
 
@@ -135,7 +157,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .bar,
-  .bar[data-hidden] {
+  .bar[data-hidden],
+  .bar[data-sweep] {
     transition: opacity var(--dock-duration) ease;
     animation: none;
   }

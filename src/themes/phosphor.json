@@ -56,6 +56,7 @@
     "--slider-fill": "rgb(255 176 0)",
     "--switch-on": "rgb(214 136 0)",
     "--meter-memory": "rgb(255 108 0)",
-    "--timer-done": "rgb(255 220 90)"
+    "--timer-done": "rgb(255 220 90)",
+    "--sweep-alpha": "0.2"
   }
 }

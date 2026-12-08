@@ -88,6 +88,7 @@ Décision du mainteneur (2026-12-05) : **pas de deadline, la qualité d'abord.**
   - [ ] **Nouveaux widgets : Système et Minuteur de concentration** (demande du mainteneur, 2026-12-08), dans la même petite barre que la météo, désactivés par défaut (Réglages > Widgets) : code et tests en place, vus dans l'aperçu, **à tester** (Claude Code / claude-sonnet-5-5)
   - [ ] **Thème « Caméléon »** (2026-12-08, ajout « wow ») : chaque dock prend les couleurs du fond d'écran de son écran et le suit quand il change : lecture du fond essayée sur le vrai bureau, couleurs vues dans l'aperçu, **à tester** (Claude Code / claude-sonnet-5-5)
   - [ ] **Widget Batteries** (2026-12-08, ajout « wow ») : un anneau de charge par appareil Bluetooth connecté (et la batterie d'un portable), 4 au plus, désactivé par défaut : vu dans l'aperçu, **à tester** (Claude Code / claude-sonnet-5-5)
+  - [ ] **Reflet de passage** (2026-12-08) : une bande de lumière traverse le dock et les widgets au démarrage et à chaque changement de thème : vu dans l'aperçu (image arrêtée), **à tester** (Claude Code / claude-sonnet-5-5)
   - [ ] **Thèmes dans le clic droit du dock** (2026-12-08) : une pastille par thème sous le menu, un clic l'applique, le nom survolé s'affiche : vu dans l'aperçu, **à tester** (Claude Code / claude-sonnet-5-5)
   - [x] Test visuel du mainteneur : épinglage / détachement, glisser-déposer, bouton « plus » validés (2026-12-04)
 

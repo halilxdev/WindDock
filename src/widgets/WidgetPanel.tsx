@@ -6,6 +6,7 @@ import { openDockMenu } from "../bar/apps";
 import { useDockVisible } from "../bar/useDockVisible";
 import { useAdaptiveLook } from "../ui/useAdaptiveLook";
 import { useGlass } from "../ui/useGlass";
+import { useLightSweep } from "../ui/useLightSweep";
 import { usePointerLight } from "../ui/usePointerLight";
 import { Batteries } from "./Batteries";
 import { FocusTimer } from "./FocusTimer";
@@ -43,6 +44,7 @@ export function WidgetPanel() {
   const pressed = useRef(0);
   usePointerLight(root);
   useAdaptiveLook(root);
+  useLightSweep(root);
   useGlass(root, context?.auto_hide);
 
   // The window hugs the content, like the dock.

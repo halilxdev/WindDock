@@ -41,6 +41,7 @@
     "--shadow-lg": "0 14px 36px rgb(20 30 60 / 0.22)",
     "--light-rgb": "10 132 255",
     "--light-rim-alpha": "0.55",
-    "--media-ambient-opacity": "0.45"
+    "--media-ambient-opacity": "0.45",
+    "--sweep-alpha": "0.4"
   }
 }

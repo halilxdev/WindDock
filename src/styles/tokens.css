@@ -22,6 +22,13 @@
  */
 
 /* Strength of the light on the glass (0 to 1). Registered so that it can be animated. */
+/* Where the band of light that crosses the glass is (`dock-sweep`); out of the dock at rest. */
+@property --sweep {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: -50%;
+}
+
 @property --light-strength {
   syntax: "<number>";
   inherits: true;
@@ -282,6 +289,10 @@
   /* The glow on the glass itself follows the rim. */
   --light-surface-alpha: calc(var(--light-rim-alpha) * 0.1);
   --light-fade: 420ms;
+  /* The band of light that crosses the glass once (start-up, new theme); alpha 0: none. */
+  --sweep-alpha: 0.3;
+  --sweep-width: 16%;
+  --sweep-duration: 1100ms;
   /* Under an icon lifted by drag and drop (dock, Start screen). */
   --drag-shadow: drop-shadow(0 8px 10px rgb(0 0 0 / 0.35));
 

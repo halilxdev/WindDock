@@ -3,6 +3,11 @@ const close = { width: 1500, height: 520, dpr: 1.5, bottom: 190 };
 const popup = { width: 1500, height: 520, dpr: 1 };
 const settings = { width: 860, height: 800 };
 /** Closes the chat window of the demo: its icon leaves the portrait dock. */
+/** Stops the light sweep of every dock halfway, to see it. */
+const holdSweep = `for (const frame of document.querySelectorAll("iframe")) {
+  const dock = frame.contentDocument.querySelector("[data-orientation]");
+  if (dock) Object.assign(dock.style, { animation: "none" }) && dock.style.setProperty("--sweep", "45%");
+}`;
 const closeChat =
   "(() => { const page = document.querySelector('iframe').contentWindow; page.__emit('windows-changed', page.__windows.filter((item) => item.id !== 6)); })()";
 /** Turns the wheel up by `delta` over the dock button whose name starts with `label`. */
@@ -59,6 +64,9 @@ export const SHOTS = [
   { name: "dock-hover-edge", query: "scene=desktop", ...close, steps: [{ hover: "app0", dx: -20, dy: -20 }] },
   { name: "dock-calm", query: "scene=desktop", ...close, reducedMotion: true, steps: [{ hover: "app2" }] },
   { name: "dock-widget-hover", query: "scene=desktop", ...close, steps: [{ hover: "widget", dx: -30 }] },
+  // The band of light that crosses the glass at start-up or with a new theme, held midway.
+  ...["default", "midnight", "crystal", "holo", "neon"].map((theme) => (
+    { name: `sweep-${theme}`, query: `scene=desktop&theme=${theme}`, ...close, steps: [{ run: holdSweep, wait: 100 }] })),
   // The three widgets in their shared window, on a wide monitor, a laptop and a portrait one.
   { name: "widgets-all", query: "scene=desktop&widgets=weather,system,timer&media=0", width: 1900, height: 520, dpr: 1.25, bottom: 170 },
   { name: "widgets-system-busy", query: "scene=desktop&widgets=system,timer&cpu=93&media=0&devices=0", width: 1600, height: 520, dpr: 1.5, bottom: 170 },
