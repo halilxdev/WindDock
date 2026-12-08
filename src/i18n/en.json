@@ -86,6 +86,7 @@
     "openWindows": "Open windows",
     "noWindows": "No open windows",
     "pinned": "Pinned",
+    "pinHint": "Type the name of an app: its pin keeps it here and on the dock.",
     "frequent": "Most used",
     "tabs_one": "{{count}} tab",
     "tabs_other": "{{count}} tabs"

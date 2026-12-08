@@ -366,43 +366,48 @@ export function StartScreen({ payload }: { payload: StartPayload | null }) {
         </div>
       </section>
 
-      {(pinned.length > 0 || frequent.length > 0) && (
-        <section className={styles.apps} onClick={dismiss} hidden={searching}>
-          {pinned.length > 0 && (
-            <div className={styles.appGroup}>
-              <h2 className={styles.sectionTitle}>{t("start.pinned")}</h2>
-              <div ref={reorder.container} className={styles.shortcuts}>
-                {pinned.map((app) => (
-                  <AppShortcut
-                    key={appKey(app.aumid, app.exe)}
-                    name={app.name || appName(apps, app.aumid, app.exe)}
-                    aumid={app.aumid}
-                    exe={app.exe}
-                    windows={windows}
-                    drag={reorder.bind(appKey(app.aumid, app.exe))}
-                  />
-                ))}
-              </div>
+      <section className={styles.apps} onClick={dismiss} hidden={searching}>
+        {/* A first start: nothing to show yet, so say how to get something here. */}
+        {pinned.length === 0 && frequent.length === 0 && (
+          <div className={styles.appGroup}>
+            <h2 className={styles.sectionTitle}>{t("start.pinned")}</h2>
+            <p className={styles.empty}>{t("start.pinHint")}</p>
+          </div>
+        )}
+        {pinned.length > 0 && (
+          <div className={styles.appGroup}>
+            <h2 className={styles.sectionTitle}>{t("start.pinned")}</h2>
+            <div ref={reorder.container} className={styles.shortcuts}>
+              {pinned.map((app) => (
+                <AppShortcut
+                  key={appKey(app.aumid, app.exe)}
+                  name={app.name || appName(apps, app.aumid, app.exe)}
+                  aumid={app.aumid}
+                  exe={app.exe}
+                  windows={windows}
+                  drag={reorder.bind(appKey(app.aumid, app.exe))}
+                />
+              ))}
             </div>
-          )}
-          {frequent.length > 0 && (
-            <div className={styles.appGroup}>
-              <h2 className={styles.sectionTitle}>{t("start.frequent")}</h2>
-              <div className={styles.shortcuts}>
-                {frequent.map((app) => (
-                  <AppShortcut
-                    key={appKey(app.aumid, app.exe)}
-                    name={app.name}
-                    aumid={app.aumid}
-                    exe={app.exe}
-                    windows={windows}
-                  />
-                ))}
-              </div>
+          </div>
+        )}
+        {frequent.length > 0 && (
+          <div className={styles.appGroup}>
+            <h2 className={styles.sectionTitle}>{t("start.frequent")}</h2>
+            <div className={styles.shortcuts}>
+              {frequent.map((app) => (
+                <AppShortcut
+                  key={appKey(app.aumid, app.exe)}
+                  name={app.name}
+                  aumid={app.aumid}
+                  exe={app.exe}
+                  windows={windows}
+                />
+              ))}
             </div>
-          )}
-        </section>
-      )}
+          </div>
+        )}
+      </section>
 
       <footer className={styles.actions} onClick={dismiss}>
         <button

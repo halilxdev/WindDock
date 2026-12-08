@@ -66,7 +66,7 @@ function popupContent() {
       appOrder: entries.map((entry) => entry.key),
     },
     "apps-overflow": { entries: entries.slice(5) },
-    start: { pinned: demo.PINNED, app_order: [], dock_space: Number(get("dock_space", "92")) },
+    start: { pinned: fresh ? [] : demo.PINNED, app_order: [], dock_space: Number(get("dock_space", "92")) },
     search: { query: get("q", "co") },
     forecast: { place: { name: "Lyon, Auvergne-Rhône-Alpes, France", latitude: 45.76, longitude: 4.84 } },
   };
@@ -148,7 +148,7 @@ const answers: Record<string, (args: Record<string, unknown>) => unknown> = {
   popup_request: popupContent,
   hover_request: () => ({ key: appKey(demo.PINNED[1].aumid, demo.PINNED[1].exe), monitor_id: monitor }),
   list_start_apps: () => demo.START_APPS,
-  frequent_apps: () => demo.FREQUENT,
+  frequent_apps: () => (fresh ? [] : demo.FREQUENT),
   config_issues: () =>
     flag("issues", false) ? [{ source: "theme", message: "expected `,` or `}` at line 3 column 5" }] : [],
   update_status: () => ({

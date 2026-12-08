@@ -75,6 +75,8 @@ export const SHOTS = [
     height: 900,
     steps: [{ run: SELECT_SEARCH }, { type: "so" }],
   },
+  // The Start screen of a first start: no window, nothing pinned, no history.
+  { name: "start-first-start", query: "scene=start&fresh=1&media=0", width: 1600, height: 900 },
   { name: "start-portrait", query: "scene=start&monitor=display2", width: 1080, height: 1700, dpr: 0.6 },
   { name: "settings-general", query: "scene=settings", ...settings },
   { name: "settings-appearance", query: "scene=settings&page=1", ...settings },
