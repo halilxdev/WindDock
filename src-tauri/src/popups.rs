@@ -11,8 +11,7 @@ use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use windows::Win32::Foundation::RECT;
 
-use crate::bars::{self, BarGeometry, Placement};
-use crate::sidebar::{self, Edge};
+use crate::bars::{self, Placement};
 use crate::{appbar, backdrop, popup_guard, widgets};
 
 const LABEL: &str = "popup";
@@ -159,33 +158,6 @@ pub fn hide_if(app: &AppHandle, generation: u64) -> Result<()> {
     hide(app)
 }
 
-/// A popup opened from a sidebar: beside the column, on its inner side, its bottom level with the
-/// column's (the page pins its panel to the bottom of the window), inside the monitor.
-fn beside_column(
-    geometry: &BarGeometry,
-    edge: Edge,
-    width: i32,
-    height: i32,
-    gap: i32,
-    margin: i32,
-) -> RECT {
-    let left = match edge {
-        Edge::Left => geometry.rect.right + gap,
-        Edge::Right => geometry.rect.left - gap - width,
-    };
-    let bottom = geometry
-        .rect
-        .bottom
-        .max(geometry.monitor.top + margin + height)
-        .min(geometry.monitor.bottom - margin);
-    RECT {
-        left,
-        top: bottom - height,
-        right: left + width,
-        bottom,
-    }
-}
-
 /// Opens the popup above `bar`, or over the bar's whole monitor when `full_screen` (the Start
 /// screen).
 fn show(
@@ -219,30 +191,24 @@ fn show(
         return Ok(());
     }
 
-    // `bar` may also be a widget: its popup is anchored to it and belongs to its dock. From a
-    // sidebar, it opens beside the column.
-    let beside = sidebar::geometry(app, bar.label());
-    let edge = beside.as_ref().map(|(_, edge)| *edge);
+    // `bar` may also be a widget: its popup is anchored to it and belongs to its dock.
     let (geometry, owner) = bars::geometry(app, bar.label())
         .map(|geometry| (geometry, bar.label().to_string()))
         .or_else(|| widgets::geometry(app, bar))
-        .or_else(|| beside.map(|(geometry, _)| (geometry, bar.label().to_string())))
         .context("unknown bar geometry")?;
     let scale = geometry.scale;
     let width = (request.width * scale).round() as i32;
     let height = (request.height * scale).round() as i32;
-    let edge_px = (EDGE_LOGICAL * scale).round() as i32;
+    let edge = (EDGE_LOGICAL * scale).round() as i32;
     let gap = (GAP_LOGICAL * scale).round() as i32;
     let centre = geometry.rect.left + (request.anchor_x * scale).round() as i32;
-    let min_left = geometry.monitor.left + edge_px;
-    let max_left = (geometry.monitor.right - edge_px - width).max(min_left);
+    let min_left = geometry.monitor.left + edge;
+    let max_left = (geometry.monitor.right - edge - width).max(min_left);
     let left = (centre - width / 2).clamp(min_left, max_left);
     let bottom = geometry.rect.top - gap;
     let placement = Placement {
         rect: if full_screen {
             geometry.monitor
-        } else if let Some(edge) = edge {
-            beside_column(&geometry, edge, width, height, gap, edge_px)
         } else {
             RECT {
                 left,

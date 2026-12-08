@@ -6,7 +6,7 @@ import { Card } from "../ui/Card";
 import { Field, Select, TextInput } from "../ui/Field";
 import { Segmented } from "../ui/Segmented";
 import { Switch } from "../ui/Switch";
-import type { Place, SettingsMonitor, SidebarSettings, SystemMeter, WidgetKind, WidgetSettings } from "../types";
+import type { Place, SettingsMonitor, SystemMeter, WidgetKind, WidgetSettings } from "../types";
 import { searchPlaces } from "../widgets/weather";
 import styles from "./Settings.module.css";
 import own from "./WidgetsSection.module.css";
@@ -22,7 +22,7 @@ const METERS: SystemMeter[] = ["processor", "memory", "gpu", "disk", "network"];
 const MOST_METERS = 4;
 
 /** The Widgets page: the widgets of each screen (which, in what order, in one dock or each in its
- *  own, or in a sidebar on a landscape screen) and their settings. */
+ *  own) and their settings. */
 export function WidgetsSection({ monitors }: { monitors: SettingsMonitor[] }) {
   const { t } = useTranslation();
   const [monitorId, setMonitorId] = useState(
@@ -99,10 +99,7 @@ function MonitorWidgets({ monitor }: { monitor: SettingsMonitor }) {
   }, [query, i18n.language]);
 
   if (!widgets) return null;
-  const { shown, grouped, timer, place, meters, disk, sidebar } = widgets;
-  // A portrait screen is too narrow for a sidebar: its widgets stay beside the dock.
-  const landscape = monitor.orientation === "landscape";
-  const inSidebar = landscape && sidebar.enabled;
+  const { shown, grouped, timer, place, meters, disk } = widgets;
   const hidden = KINDS.filter((kind) => !shown.includes(kind));
   const spareMeters = meters.length < MOST_METERS ? METERS.filter((meter) => !meters.includes(meter)) : [];
 
@@ -117,12 +114,6 @@ function MonitorWidgets({ monitor }: { monitor: SettingsMonitor }) {
       meters: next.meters,
       disk: next.disk,
     });
-  };
-
-  const saveSidebar = (change: Partial<SidebarSettings>) => {
-    const next = { ...sidebar, ...change };
-    setWidgets({ ...widgets, sidebar: next });
-    void invoke("save_sidebar", { monitorId, sidebar: next });
   };
 
   /** `list` with the item at `index` swapped with its neighbour `step` away. */
@@ -141,42 +132,14 @@ function MonitorWidgets({ monitor }: { monitor: SettingsMonitor }) {
   return (
     <>
       <Card>
-        {!monitor.enabled && !inSidebar && <p className={styles.note}>{t("settings.widgets.noDock")}</p>}
-        {landscape && (
-          <Field
-            as="div"
-            label={t("settings.widgets.sidebar")}
-            hint={t(inSidebar ? "settings.widgets.sidebarOn" : "settings.widgets.sidebarOff")}
-          >
-            <Switch
-              checked={inSidebar}
-              label={t("settings.widgets.sidebar")}
-              onChange={(on) => saveSidebar({ enabled: on })}
-            />
-          </Field>
-        )}
-        {inSidebar ? (
-          <Field label={t("settings.widgets.side")} hint={t("settings.widgets.sideHint")}>
-            <Select
-              value={sidebar.side}
-              onChange={(event) => saveSidebar({ side: event.target.value as SidebarSettings["side"] })}
-            >
-              {(["auto", "left", "right"] as const).map((side) => (
-                <option key={side} value={side}>
-                  {t(`settings.widgets.sides.${side}`)}
-                </option>
-              ))}
-            </Select>
-          </Field>
-        ) : (
-          <Field
-            as="div"
-            label={t("settings.widgets.grouped")}
-            hint={t(grouped ? "settings.widgets.groupedOn" : "settings.widgets.groupedOff")}
-          >
-            <Switch checked={grouped} label={t("settings.widgets.grouped")} onChange={(on) => save({ grouped: on })} />
-          </Field>
-        )}
+        {!monitor.enabled && <p className={styles.note}>{t("settings.widgets.noDock")}</p>}
+        <Field
+          as="div"
+          label={t("settings.widgets.grouped")}
+          hint={t(grouped ? "settings.widgets.groupedOn" : "settings.widgets.groupedOff")}
+        >
+          <Switch checked={grouped} label={t("settings.widgets.grouped")} onChange={(on) => save({ grouped: on })} />
+        </Field>
 
         <h3 className={styles.subTitle}>{t("settings.widgets.shown")}</h3>
         <ul className={styles.list}>
@@ -222,7 +185,7 @@ function MonitorWidgets({ monitor }: { monitor: SettingsMonitor }) {
             ))}
           </div>
         )}
-        <p className={styles.note}>{t(inSidebar ? "settings.widgets.hintSidebar" : "settings.widgets.hint")}</p>
+        <p className={styles.note}>{t("settings.widgets.hint")}</p>
       </Card>
 
       {shown.includes("weather") && (

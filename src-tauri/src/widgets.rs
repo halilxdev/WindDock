@@ -7,9 +7,6 @@
 //! there. Places are remembered in `config.json`. The windows show and hide with the dock of
 //! their monitor (hidden dock, full-screen window).
 //!
-//! On a landscape monitor, the widgets may instead stand in a column at its side (`sidebar.rs`):
-//! that monitor then has no widget dock.
-//!
 //! A window label never changes, while a dock may change monitor: the windows are numbered
 //! (`widget-1`, `widget-2`...) and matched to what the config wants by monitor and contents.
 
@@ -26,10 +23,9 @@ use windows::Win32::Foundation::{POINT, RECT};
 use crate::appbar;
 use crate::bars::{self, BarGeometry, Placement};
 use crate::config::{
-    Config, Place, SidebarConfig, SystemMeter, TimerWidget, WidgetAnchor, WidgetKind, WidgetPlace,
+    Config, Place, SystemMeter, TimerWidget, WidgetAnchor, WidgetKind, WidgetPlace,
 };
 use crate::monitors::{self, MonitorInfo, Orientation};
-use crate::sidebar::Edge;
 
 const PREFIX: &str = "widget-";
 /// Free space kept between a widget and the sides of its monitor, in logical pixels.
@@ -77,8 +73,6 @@ pub struct WidgetContext {
     pub auto_hide: bool,
     /// Narrow monitor: show only the essential.
     pub compact: bool,
-    /// The widgets stand in the sidebar of the monitor, along this edge (`None`: a widget dock).
-    pub sidebar: Option<Edge>,
 }
 
 /// Which widgets a dock holds: all those of its monitor, or one.
@@ -546,12 +540,8 @@ pub fn room_beside_dock(
     monitor: &MonitorInfo,
     primary: bool,
 ) -> f64 {
-    let widgets = config.monitor(&monitor.id).widgets;
-    // In a sidebar, the widgets leave the dock line alone.
-    if widgets.in_sidebar(monitor.orientation) {
-        return 0.0;
-    }
     measured_room(app, &bar_of(monitor)).unwrap_or_else(|| {
+        let widgets = config.monitor(&monitor.id).widgets;
         let kinds = widgets.kinds(primary);
         let stuck = if kinds.is_empty() {
             0
@@ -612,7 +602,7 @@ fn wanted_docks(config: &Config, monitors: &[MonitorInfo], primary_id: &str) -> 
         let primary = monitor.id == primary_id;
         let widgets = config.monitor(&monitor.id).widgets;
         let kinds = widgets.kinds(primary);
-        if !settings.enabled || kinds.is_empty() || widgets.in_sidebar(monitor.orientation) {
+        if !settings.enabled || kinds.is_empty() {
             continue;
         }
         let place = widgets.weather.place.clone().or_else(|| any_place(config));
@@ -633,7 +623,6 @@ fn wanted_docks(config: &Config, monitors: &[MonitorInfo], primary_id: &str) -> 
             place: place.clone(),
             auto_hide: settings.auto_hide,
             compact,
-            sidebar: None,
         };
         if widgets.grouped {
             wanted.push(Wanted {
@@ -654,34 +643,6 @@ fn wanted_docks(config: &Config, monitors: &[MonitorInfo], primary_id: &str) -> 
         }
     }
     wanted
-}
-
-/// What the sidebar of `monitor` shows, along `edge`: all the widgets of the monitor, in order.
-/// `None` when they are not in a sidebar, or there are none. Not compact: the column shows each
-/// figure under its picture (only the names and second lines go, for want of width).
-pub fn sidebar_context(
-    config: &Config,
-    monitor: &MonitorInfo,
-    primary_id: &str,
-    edge: Edge,
-) -> Option<WidgetContext> {
-    let widgets = config.monitor(&monitor.id).widgets;
-    let kinds = widgets.kinds(monitor.id == primary_id);
-    if !widgets.in_sidebar(monitor.orientation) || kinds.is_empty() {
-        return None;
-    }
-    Some(WidgetContext {
-        monitor_id: monitor.id.clone(),
-        orientation: monitor.orientation,
-        widgets: kinds,
-        timer: widgets.timer.clone(),
-        system_meters: widgets.meters(),
-        system_disk: widgets.disk(),
-        place: widgets.weather.place.clone().or_else(|| any_place(config)),
-        auto_hide: false,
-        compact: false,
-        sidebar: Some(edge),
-    })
 }
 
 /// Creates, updates or removes the widget windows after the bars were placed.
@@ -1174,8 +1135,6 @@ pub struct WidgetSettings {
     /// What the widget System shows, in order, and its drive (`None`: that of Windows).
     pub meters: Vec<SystemMeter>,
     pub disk: Option<String>,
-    /// The column at the side of a landscape monitor.
-    pub sidebar: SidebarConfig,
 }
 
 /// The widget settings of a monitor, for the settings window.
@@ -1193,7 +1152,6 @@ pub fn get_widgets(app: AppHandle, monitor_id: String) -> Result<WidgetSettings,
             meters: widgets.meters(),
             disk: widgets.disk(),
             timer: widgets.timer,
-            sidebar: widgets.sidebar,
         })
     };
     read().map_err(|err| format!("{err:#}"))
@@ -1226,26 +1184,6 @@ pub fn save_widgets(
         config.write(&app)
     };
     // The config watcher then updates the widget windows.
-    save().map_err(|err| format!("{err:#}"))
-}
-
-/// Puts the widgets of a monitor in its sidebar, or back on the dock line, and chooses its edge.
-#[tauri::command]
-pub fn save_sidebar(
-    app: AppHandle,
-    monitor_id: String,
-    sidebar: SidebarConfig,
-) -> Result<(), String> {
-    let save = || -> Result<()> {
-        let mut config = Config::read(&app)?;
-        config
-            .monitors
-            .entry(monitor_id)
-            .or_default()
-            .widgets
-            .sidebar = sidebar;
-        config.write(&app)
-    };
     save().map_err(|err| format!("{err:#}"))
 }
 

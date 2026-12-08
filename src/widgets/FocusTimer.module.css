@@ -114,11 +114,6 @@
   }
 }
 
-/* In a sidebar: the reset button under the timer. */
-:global([data-sidebar]) .timer {
-  flex-direction: column;
-}
-
 /* A narrow monitor: the ring and the time. */
 :global([data-compact]) .status {
   display: none;

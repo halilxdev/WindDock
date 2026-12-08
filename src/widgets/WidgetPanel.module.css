@@ -29,71 +29,6 @@
   cursor: inherit;
 }
 
-/* The sidebar: the dock turned a quarter. As thick as the window (the dock's height), as tall
-   as its widgets, which stand one under the other, each picture above its figure. It slides in
-   from its edge of the monitor, and does not move. */
-.panel[data-sidebar] {
-  inset: var(--dock-shadow-space) var(--dock-shadow-space) auto var(--dock-shadow-space);
-  width: auto;
-  height: max-content;
-  flex-direction: column;
-  padding: var(--widget-padding) 0;
-  cursor: default;
-  --sidebar-slide: var(--dock-slide);
-}
-
-.panel[data-sidebar="left"] {
-  --sidebar-slide: calc(var(--dock-slide) * -1);
-}
-
-.panel[data-sidebar],
-.panel[data-sidebar][data-sweep] {
-  animation: sidebar-in var(--motion-slow) var(--motion-out) backwards;
-}
-
-.panel[data-sidebar][data-sweep] {
-  animation:
-    sidebar-in var(--motion-slow) var(--motion-out) backwards,
-    sidebar-sweep var(--sweep-duration) var(--motion-slow) ease-in-out;
-}
-
-@keyframes sidebar-in {
-  from {
-    opacity: 0;
-    translate: var(--sidebar-slide) 0;
-  }
-}
-
-@keyframes sidebar-sweep {
-  from {
-    --sweep: -30%;
-  }
-  to {
-    --sweep: 130%;
-  }
-}
-
-.panel[data-sidebar] .divider {
-  width: var(--separator-height);
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--separator-color) 30%, var(--separator-color) 70%, transparent);
-}
-
-.panel[data-sidebar] .section {
-  flex-direction: column;
-  gap: var(--space-xs);
-  text-align: center;
-}
-
-.panel[data-sidebar] .details {
-  justify-items: center;
-}
-
-/* Too thin for names and second lines: the figure alone, the rest in the tooltip or a click. */
-.panel[data-sidebar] .muted {
-  display: none;
-}
-
 /* One widget: its picture, then two lines of text. */
 .section {
   position: relative;
@@ -154,10 +89,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .panel[data-sidebar],
-  .panel[data-sidebar][data-sweep] {
-    animation: none;
-  }
   .picture {
     transition: none;
   }

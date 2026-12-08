@@ -272,18 +272,6 @@ export interface WidgetContext {
   auto_hide: boolean;
   /** Narrow monitor: show only the essential. */
   compact: boolean;
-  /** The widgets stand in the sidebar of the monitor, along this edge (null: a widget dock). */
-  sidebar: SidebarEdge | null;
-}
-
-/** The edge of a monitor a sidebar stands along (`Edge` in src-tauri/src/sidebar.rs). */
-export type SidebarEdge = "left" | "right";
-
-/** The column at the side of a landscape screen (`SidebarConfig` in src-tauri/src/config.rs):
- *  `auto` takes the outer edge. */
-export interface SidebarSettings {
-  enabled: boolean;
-  side: "auto" | SidebarEdge;
 }
 
 /** The focus timer widget (`TimerWidget` in src-tauri/src/config.rs). */
@@ -306,8 +294,6 @@ export interface WidgetSettings {
   /** What the widget System shows, in order, and its drive (null: that of Windows). */
   meters: SystemMeter[];
   disk: string | null;
-  /** The widgets in a column at the side of the screen (landscape only). */
-  sidebar: SidebarSettings;
 }
 
 /** The wallpaper of a monitor (`Wallpaper` in src-tauri/src/wallpaper.rs). */

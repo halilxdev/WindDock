@@ -1,5 +1,5 @@
-//! Hides the bar of a monitor (and its widgets, and its sidebar) while a window covers that whole
-//! monitor (a video in full screen, a game...), and shows it again afterwards.
+//! Hides the bar of a monitor while a window covers that whole monitor (a video in full
+//! screen, a game...), and shows it again afterwards.
 //!
 //! A short polling loop is enough here: it only reads the foreground window.
 
@@ -15,7 +15,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     GetWindowThreadProcessId, IsIconic, IsWindowVisible, IsZoomed, WS_CAPTION,
 };
 
-use crate::{appbar, bars, popups, sidebar};
+use crate::{appbar, bars, popups};
 
 const POLL: Duration = Duration::from_millis(250);
 
@@ -109,25 +109,6 @@ pub fn start(app: &AppHandle) {
             }
             let rect = current.map(|(rect, _)| rect);
             for (label, window) in app.webview_windows() {
-                if sidebar::is_sidebar(&label) {
-                    let Some(monitor) = sidebar::monitor_of(&app, &label) else {
-                        continue;
-                    };
-                    let fullscreen = rect.is_some_and(|rect| covers(&rect, &monitor));
-                    if fullscreen && hidden.insert(label.clone()) {
-                        set_covered(&label, true);
-                        let _ = app.run_on_main_thread(move || {
-                            if let Ok(hwnd) = window.hwnd() {
-                                appbar::hide_window(hwnd);
-                            }
-                        });
-                    } else if !fullscreen && hidden.remove(&label) {
-                        set_covered(&label, false);
-                        let target = app.clone();
-                        let _ = app.run_on_main_thread(move || sidebar::place(&target, &label));
-                    }
-                    continue;
-                }
                 if !bars::is_bar(&label) {
                     continue;
                 }

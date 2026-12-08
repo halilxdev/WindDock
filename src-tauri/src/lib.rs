@@ -29,7 +29,6 @@ mod radios;
 mod settings;
 mod shell;
 mod shots;
-mod sidebar;
 mod start_menu;
 mod system_stats;
 mod tabs;
@@ -79,7 +78,6 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(bars::BarsState::default())
         .manage(widgets::WidgetsState::default())
-        .manage(sidebar::SidebarState::default())
         .manage(window_tracker::WindowsState::default())
         .manage(popups::PopupState::default())
         .manage(usage::UsageState::default())
@@ -95,9 +93,6 @@ pub fn run() {
             widgets::get_widgets,
             widgets::save_widgets,
             widgets::save_weather_place,
-            widgets::save_sidebar,
-            sidebar::sidebar_context,
-            sidebar::set_sidebar_height,
             system_stats::system_stats,
             system_stats::system_drives,
             wallpaper::wallpaper,
@@ -176,18 +171,6 @@ pub fn run() {
                 // Clicking elsewhere closes the popup.
                 if let WindowEvent::Focused(false) = event {
                     let _ = popups::hide(window.app_handle());
-                }
-                return;
-            }
-            if sidebar::is_sidebar(window.label()) {
-                match event {
-                    WindowEvent::ScaleFactorChanged { .. } => {
-                        bars::schedule_reconcile(window.app_handle());
-                    }
-                    WindowEvent::Moved(_) | WindowEvent::Resized(_) => {
-                        sidebar::keep_in_place(window);
-                    }
-                    _ => {}
                 }
                 return;
             }

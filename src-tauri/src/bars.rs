@@ -147,15 +147,6 @@ pub fn geometry(app: &AppHandle, label: &str) -> Option<BarGeometry> {
     })
 }
 
-/// Top of the strip the dock of the monitor `monitor_id` sits in (physical pixels), `None` if
-/// that monitor has no dock. A sidebar stops above it.
-pub fn strip_top(app: &AppHandle, monitor_id: &str) -> Option<i32> {
-    let label = format!("{LABEL_PREFIX}{monitor_id}");
-    let state = app.state::<BarsState>();
-    let layouts = state.layouts.lock().ok()?;
-    layouts.get(&label).map(|layout| layout.strip.top)
-}
-
 /// Whether the bar `label` is a hidden dock.
 pub fn is_auto_hide(app: &AppHandle, label: &str) -> bool {
     app.state::<BarsState>()
@@ -959,9 +950,7 @@ pub fn reconcile(app: &AppHandle) -> Result<()> {
             }
         }
     }
-    // Sidebars stop above the dock strips, and widgets sit on the dock line: placed once the
-    // docks are.
-    crate::sidebar::reconcile(app, &config, &monitor_list, &primary_id)?;
+    // Widgets sit on the dock line: placed once the docks are.
     widgets::reconcile(app, &config, &monitor_list, &primary_id)?;
     Ok(())
 }
@@ -1034,10 +1023,10 @@ pub fn schedule_reconcile(app: &AppHandle) {
     });
 }
 
-/// Gives every reserved screen strip back to the desktop (docks and sidebars).
+/// Gives every reserved screen strip back to the desktop.
 pub fn unregister_all(app: &AppHandle) {
     for (label, window) in app.webview_windows() {
-        if (label.starts_with(LABEL_PREFIX) || crate::sidebar::is_sidebar(&label))
+        if label.starts_with(LABEL_PREFIX)
             && let Ok(hwnd) = window.hwnd()
         {
             appbar::unregister(hwnd);

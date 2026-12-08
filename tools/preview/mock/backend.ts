@@ -36,8 +36,6 @@ const compact = () => window.parent.innerWidth < 1440 + 200 * (widgetList().leng
 const widgetsWidth = () =>
   widgetList().reduce((sum, name) => sum + (name === "batteries" ? 140 : compact() ? 112 : 160), 0) +
   (split ? 22 * (widgetList().length - 1) : 0);
-/** `sidebar=left|right`: the widgets of the main screen stand in a sidebar along that edge. */
-const sidebar = query.get("sidebar");
 /** A first start: nothing pinned, nothing open. */
 const fresh = flag("fresh", false);
 
@@ -45,15 +43,8 @@ export function windowLabel(): string {
   const kind = get("window", "bar");
   if (kind === "bar") return `bar-${monitor}`;
   if (kind === "widget") return `widget-${holds ?? monitor}`;
-  if (kind === "sidebar") return `sidebar-${monitor}`;
   if (kind === "hover") return "hover-preview";
   return kind;
-}
-
-/** Tells the stage how tall the content of this sidebar is: the backend would size the window. */
-function resizeColumn(height: number) {
-  const stage = (window.parent as unknown as { __stage?: { column(frame: Element, height: number): void } }).__stage;
-  if (stage && window.frameElement) stage.column(window.frameElement, height);
 }
 
 /** Tells the stage how wide the content of this frame is: the backend would size the window. */
@@ -244,7 +235,6 @@ const answers: Record<string, Answer> = {
     meters: meters(),
     disk: null,
     timer: { enabled: widgetList().includes("timer"), minutes: 25, sound: true },
-    sidebar: { enabled: Boolean(sidebar), side: sidebar ?? "auto" },
   }),
   widget_context: () => ({
     monitor_id: monitor,
@@ -256,19 +246,6 @@ const answers: Record<string, Answer> = {
     place: fresh ? null : LYON,
     auto_hide: false,
     compact: compact(),
-    sidebar: null,
-  }),
-  sidebar_context: () => ({
-    monitor_id: monitor,
-    orientation,
-    widgets: widgetList(),
-    timer: { enabled: true, minutes: 25, sound: false },
-    system_meters: meters(),
-    system_disk: null,
-    place: fresh ? null : LYON,
-    auto_hide: false,
-    compact: false,
-    sidebar: sidebar ?? "right",
   }),
   // The colours of the stage's wallpaper (`wall=`), roughly as it draws it.
   wallpaper: desktop,
@@ -318,7 +295,6 @@ const answers: Record<string, Answer> = {
       args.request,
     ),
   set_widget_width: (args) => resize(Number(args.width)),
-  set_sidebar_height: (args) => resizeColumn(Number(args.height)),
 };
 
 export function answer(command: string, args: Record<string, unknown>, headers: Record<string, string> = {}): unknown {

@@ -752,12 +752,8 @@ Les textes disaient tantôt « barre » (bar), tantôt « dock » pour la même 
 - **Disposition** : actions en haut (le dock reste la seule barre du bas), « Quitter WindDock » en retrait, la confirmation d'une action d'alimentation s'écrit dans son bouton (plus de texte qui fait sauter la barre). Les rangées de fenêtres préfèrent une dernière rangée pleine.
 - **Pas encore** : le vrai flou de `glass.rs` derrière le Démarrer (risque d'écran vide à vérifier sur Windows) ; il garde l'acrylique de `backdrop.rs`.
 
-## 2026-12-08 : barre latérale sur les écrans paysage (demande du mainteneur)
+## 2026-12-08 : pas de barre latérale sur le bureau (malentendu)
 
-- **Demande** : « une sidebar fine sur les écrans en paysage pour y rajouter certaines choses ».
-- **Ce qu'elle contient** : les widgets de l'écran, à la place de la ligne du dock (un troisième rangement après « un seul dock » et « un dock par widget »). Un widget n'a donc qu'une place : pas de minuteur en double qui sonnerait deux fois, et les futurs widgets y vont d'office. Désactivée par défaut, réglage par écran (`widgets.sidebar` : `enabled`, `side` auto/gauche/droite), ignoré sur un écran portrait (trop étroit) : les widgets y reviennent à côté du dock.
-- **Forme** : le dock tourné d'un quart : aussi épaisse que le dock est haut (`--bar-height`, lu par `theme::look`), haute comme son contenu, centrée entre le haut de l'écran et la bande du dock, mêmes marges que le dock (20 côté bord, 16 côté intérieur). Chaque mesure sous son image ; les noms et secondes lignes disparaissent (dans l'infobulle ou au clic). Elle entre en glissant depuis son bord et ne se déplace pas à la souris.
-- **Bord « auto »** : le bord extérieur (droite, sauf si un autre écran touche ce bord et aucun le gauche) : une barre entre deux écrans gênerait la souris qui passe de l'un à l'autre.
-- **Espace réservé** : une AppBar de plus, sur le bord gauche ou droit, sur toute la hauteur. Le shell ne raccourcit une AppBar de côté que par d'autres AppBars de côté ; celle du dock (bas) est rognée en largeur par le shell, sans effet puisque `reserve_bottom` ignore le rectangle accordé. Rendue au bureau quand on la désactive, à la fermeture (`bars::unregister_all`, les deux chemins de sortie) ; un arrêt brutal la libère comme celle du dock (Windows oublie l'AppBar d'une fenêtre détruite).
-- **Pop-ups** : à côté de la colonne, côté intérieur, le bas au niveau du sien (la page colle son panneau en bas de sa fenêtre).
-- **Pas fait** : masquage automatique (un déclencheur au bord intérieur se déclencherait en passant d'un écran à l'autre), glissement, Démarrer par-dessus (il la couvre, comme les autres fenêtres).
+- **Ce qui s'est passé** : la demande « une sidebar fine sur les écrans en paysage » a été comprise comme une colonne de widgets au bord du bureau, et faite ainsi (commit `323e5a5`). Le mainteneur la voulait **dans le menu Démarrer** seulement.
+- **Décision du mainteneur** : retirée pour l'instant (commit d'annulation) ; les widgets ne sont qu'autour des docks. La version Démarrer est à reprendre avec lui (`TASKS.md`).
+- **Si on y revient** : le commit `323e5a5` garde une colonne de verre réutilisable (page des widgets en colonne, AppBar de côté `ABE_LEFT`/`ABE_RIGHT`, pop-ups à côté).

@@ -8,7 +8,7 @@ Court et réécrit à chaque session. Détail des tâches : `TASKS.md`. Pourquoi
 
 - **Validé par le mainteneur** : étapes 0 à 5 ; réglages, thèmes, import/export ; design « verre à l'Apple » ; Démarrer plein écran en trois parties ; recherche ; touche Windows ; dock déplaçable ; dock caché ; widget Météo (première version) ; installation, désinstallation et signalement de bug.
 - **Validé le 2026-12-07** : épingler depuis la recherche, champ de recherche, dock visible au-dessus du Démarrer, réordonner les épinglées.
-- **Branche `design/graphite-vivant`** (travail en autonomie, **rien de validé à l'écran**, ni poussée ni fusionnée) : voir l'entrée « Graphite vivant » de `TASKS.md`. Vérifiée par compilation, tests et captures du banc d'aperçu (`tools/preview/`), pas dans l'application.
+- **Travail de la branche `design/graphite-vivant`** (en autonomie, **rien de validé à l'écran**), fusionné dans `main` et poussé le 2026-12-08 à la demande du mainteneur, avant ses tests : voir l'entrée « Graphite vivant » de `TASKS.md`. Vérifiée par compilation, tests et captures du banc d'aperçu (`tools/preview/`), pas dans l'application.
 - **À surveiller** : le menu Démarrer natif est revenu une fois avec la touche Windows ; cause non établie, trace temporaire dans le journal (`keyhook.rs`), à retirer avant la v1.0.
 - **Jalon en cours** : première release publique (v1.0), voir `TASKS.md`.
 - **Prochain grand projet** : le rangement intelligent des fenêtres (`docs/ARRANGEMENT.md`) ; réponses partielles du mainteneur, questions 2 à 6, 8 et 9 à reprendre avec lui.
@@ -17,7 +17,7 @@ Court et réécrit à chaque session. Détail des tâches : `TASKS.md`. Pourquoi
 
 Liste à cocher : [`TESTS.md`](TESTS.md).
 
-Branche `design/graphite-vivant`, à voir sur les **deux écrans**. Pour essayer vite les derniers ajouts : clic droit sur le dock (thèmes), puis Réglages > Widgets et Réglages > Fonds d'écran.
+Sur `main`, à voir sur les **deux écrans**. Pour essayer vite les derniers ajouts : clic droit sur le dock (thèmes), puis Réglages > Widgets et Réglages > Fonds d'écran.
 
 - **Fonds d'écran** (2026-12-08, nouveau) : rien n'a encore été appliqué sur un vrai bureau (l'agent ne change pas vos fonds). Commencer par un seul écran, puis « Remettre ». Essayer aussi « Au fil du jour », qui suit l'heure. Cases détaillées dans `docs/TESTS.md`.
 
@@ -27,7 +27,6 @@ Branche `design/graphite-vivant`, à voir sur les **deux écrans**. Pour essayer
 - Widget météo : ne recouvre plus le dock ; sur un écran principal de moins de 1440 px logiques il est compact (icône et température). Vérifier aussi un grand écran (version complète) et le déplacement du widget.
 - **Menu Démarrer refait** (2026-12-08, nouveau) : il suit le thème comme le dock (essayer Brut, Caméléon, Cristal) ; actions déplacées en haut.
 - **Plein écran depuis un navigateur agrandi** (bug du 2026-12-08, corrigé) : vidéo YouTube ou X en plein écran, le dock doit disparaître.
-- **Barre latérale** (2026-12-08, nouveau) : Réglages > Widgets, écran paysage, « Dans une barre latérale ». Vérifier que les fenêtres agrandies s'arrêtent à côté, qu'elle disparaît en plein écran, que les panneaux (météo, Bluetooth) s'ouvrent à côté d'elle, puis qu'en la désactivant l'espace est rendu au bureau.
 - **Widget Système personnalisable** (2026-12-08, nouveau) : GPU, espace disque, réseau en plus du processeur et de la mémoire ; comparer au Gestionnaire des tâches.
 - **Widgets sur chaque écran, séparés ou groupés** (2026-12-08, nouveau) : Réglages > Widgets, un onglet par écran ; « Un seul dock » coupé, chaque widget a sa barre. Glisser un widget le long du dock (il s'aimante entre deux autres), puis jusqu'à l'autre écran : il y reste après un redémarrage de WindDock.
 - **Dock glissé vers un widget** (retour du 2026-12-08, corrigé) : le dock s'arrête quand le widget collé touche la marge ; un widget libre au bord passe de l'autre côté.
