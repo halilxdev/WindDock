@@ -313,7 +313,7 @@ export function AppsList({ context, windows }: { context: BarContext; windows: W
   };
 
   return (
-    <div ref={listRef} className={styles.list} data-intro={intro || undefined}>
+    <div ref={listRef} className={styles.list} data-apps data-intro={intro || undefined}>
       {visible.map((entry, index) => (
         <AppButton
           key={entry.key}

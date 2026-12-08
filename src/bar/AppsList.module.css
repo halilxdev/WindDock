@@ -9,6 +9,11 @@
   gap: var(--bar-gap);
 }
 
+/* Nothing pinned and nothing open: no room kept for it (see `[data-apps]` in Bar.module.css). */
+.list:empty {
+  display: none;
+}
+
 .app {
   position: relative;
   flex: none;

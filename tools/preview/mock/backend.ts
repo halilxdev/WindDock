@@ -19,6 +19,8 @@ const themes = Object.fromEntries(
 );
 
 const SHIPPED = ["crystal", "midnight", "aurora", "ember"];
+/** A first start: nothing pinned, nothing open. */
+const fresh = flag("fresh", false);
 
 export function windowLabel(): string {
   const kind = get("window", "bar");
@@ -40,8 +42,9 @@ const barContext = {
   scale_factor: 1,
   position: "bottom",
   windows_scope: "monitor",
-  elements: demo.ELEMENTS,
-  pinned: demo.PINNED,
+  // `elements=windows,clock`: another set or order than the demo's.
+  elements: query.get("elements")?.split(",") ?? demo.ELEMENTS,
+  pinned: fresh ? [] : demo.PINNED,
   app_order: [],
   max_apps: 8,
   // The margins of bars.rs, on the screen of the preview: the main dock also leaves room for
@@ -118,7 +121,8 @@ const answers: Record<string, (args: Record<string, unknown>) => unknown> = {
   theme_variables: (args) => themes[String(args.name)] ?? {},
   bar_context: () => barContext,
   // `calm=1`: nothing minimized (for the pictures of the README).
-  list_windows: () => (flag("calm", false) ? demo.WINDOWS.map((item) => ({ ...item, minimized: false })) : demo.WINDOWS),
+  list_windows: () =>
+    fresh ? [] : flag("calm", false) ? demo.WINDOWS.map((item) => ({ ...item, minimized: false })) : demo.WINDOWS,
   get_icon: (args) => {
     const key = String(args.key);
     const id = Object.keys(demo.ICONS).find((name) => key.includes(`\\${name}.exe`) || key.startsWith(`demo.${name}`));

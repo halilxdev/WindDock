@@ -15,6 +15,10 @@ const SELECT_SEARCH = `(() => {
 })()`;
 
 export const SHOTS = [
+  // What a first start shows: nothing pinned, nothing open, nothing playing.
+  { name: "dock-first-start", query: "scene=desktop&fresh=1&media=0", width: 1600, height: 900, bottom: 140 },
+  // The apps first and empty, then the player: no separator at either end.
+  { name: "dock-first-start-apps-first", query: "scene=desktop&fresh=1&elements=windows,media,clock", width: 1600, height: 900, bottom: 140 },
   // The pictures of the installer, at their exact sizes (see tools/installer/to-bmp.mjs).
   { name: "installer-sidebar", page: "installer.html", query: "part=sidebar", width: 164, height: 314 },
   { name: "installer-header", page: "installer.html", query: "part=header", width: 150, height: 57 },

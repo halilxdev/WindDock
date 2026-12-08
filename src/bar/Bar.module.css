@@ -209,6 +209,14 @@
   touch-action: none;
 }
 
+/* An empty list of apps leaves no doubled separator behind: the one before it goes, or the one
+   after it when it comes first. */
+.separator:has(+ [data-apps]:empty),
+[data-apps]:empty:first-child + .separator,
+[data-apps]:empty:first-child + * .separator:first-child {
+  display: none;
+}
+
 .separator::after {
   content: "";
   position: absolute;
