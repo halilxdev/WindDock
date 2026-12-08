@@ -94,5 +94,14 @@ export const SHOTS = [
   // The pictures of the README (copied to docs/images/).
   { name: "readme-hero", page: "compose.html", query: "layout=hero", width: 1600, height: 840, dpr: 1.25 },
   { name: "readme-themes", page: "compose.html", query: "layout=themes", width: 1280, height: 670, dpr: 1.25 },
+  // Animated: the mouse sweeps the dock, which shows the magnification wave and the light.
+  {
+    name: "readme-wave",
+    query: "scene=desktop&widget=0&wall=dusk&media=1",
+    width: 1100,
+    height: 220,
+    dpr: 1.25,
+    sweep: { from: "app0", to: "app5", margin: 70, step: 12, settle: 110, delay: 40 },
+  },
   { name: "readme-start", query: "scene=start&windows=1&wall=dusk&calm=1", width: 1600, height: 900, dpr: 1.25 },
 ];

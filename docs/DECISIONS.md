@@ -648,3 +648,7 @@ Les textes disaient tantôt « barre » (bar), tantôt « dock » pour la même 
 ## 2026-12-08 : le centre de notifications depuis l'horloge
 - **Pourquoi** : son bouton est dans la barre des tâches de Windows, masquée par WindDock ; seul le raccourci Win+N restait.
 - **Choix** : une entrée dans le calendrier qui envoie Win+N (`SendInput`, marqué comme touche de WindDock pour que le hook de la touche Windows le laisse passer). Pas d'adresse `ms-actioncenter:`, dont le comportement sous Windows 11 n'est pas documenté. À vérifier sur la machine : si Windows ne l'ouvre pas quand sa barre est masquée, retirer l'entrée.
+
+## 2026-12-08 : une animation du dock dans le README
+- **Pourquoi** : la vague et le reflet sont ce qui donne envie, et une image fixe ne les montre pas.
+- **Choix** : un PNG animé (`docs/images/wave.png`, ~1,6 Mo), que GitHub affiche, enregistré au banc d'aperçu (prise `readme-wave` : la souris balaie le dock, curseur dessiné) et encodé par `tools/preview/png.mjs` sans dépendance (seuls les changements visibles sont stockés). Pas de GIF : 256 couleurs dégraderaient le verre.

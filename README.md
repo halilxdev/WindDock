@@ -10,6 +10,10 @@ A Windows 11 taskbar replacement: an Apple-style glass dock, **one dock per moni
 
 *One dock per monitor, each adapted to its screen. The pictures show WindDock's real interface with demo apps and a drawn wallpaper (see `tools/preview/`).*
 
+## Alive under the mouse
+
+![The mouse sweeps the dock: the icons swell as it passes and the glass catches the light](docs/images/wave.png)
+
 ## Five themes, or your own
 
 ![The dock in its five built-in themes: Graphite, Crystal, Midnight, Aurora and Ember](docs/images/themes.png)

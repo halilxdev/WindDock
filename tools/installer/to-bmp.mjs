@@ -3,50 +3,11 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { inflateSync } from "node:zlib";
+import { decode } from "../preview/png.mjs";
 
 const source = process.argv[2];
 if (!source) throw new Error("give the folder with installer-sidebar.png and installer-header.png");
 const target = fileURLToPath(new URL("../../src-tauri/windows/", import.meta.url));
-
-/** Pixels of an 8-bit RGB or RGBA PNG (not interlaced), as the browser writes them. */
-function decode(png) {
-  let at = 8;
-  let width = 0;
-  let height = 0;
-  let channels = 0;
-  const data = [];
-  while (at < png.length) {
-    const length = png.readUInt32BE(at);
-    const type = png.toString("latin1", at + 4, at + 8);
-    const body = png.subarray(at + 8, at + 8 + length);
-    if (type === "IHDR") {
-      width = body.readUInt32BE(0);
-      height = body.readUInt32BE(4);
-      channels = body[9] === 6 ? 4 : 3;
-      if (body[8] !== 8 || (body[9] !== 6 && body[9] !== 2) || body[12] !== 0) throw new Error("unexpected PNG");
-    }
-    if (type === "IDAT") data.push(body);
-    at += 12 + length;
-  }
-  const raw = inflateSync(Buffer.concat(data));
-  const stride = width * channels;
-  const pixels = Buffer.alloc(stride * height);
-  for (let y = 0; y < height; y++) {
-    const filter = raw[y * (stride + 1)];
-    for (let x = 0; x < stride; x++) {
-      const left = x >= channels ? pixels[y * stride + x - channels] : 0;
-      const up = y ? pixels[(y - 1) * stride + x] : 0;
-      const corner = y && x >= channels ? pixels[(y - 1) * stride + x - channels] : 0;
-      const p = left + up - corner;
-      const distance = [Math.abs(p - left), Math.abs(p - up), Math.abs(p - corner)];
-      const paeth = distance[0] <= distance[1] && distance[0] <= distance[2] ? left : distance[1] <= distance[2] ? up : corner;
-      const predicted = [0, left, up, (left + up) >> 1, paeth][filter];
-      pixels[y * stride + x] = (raw[y * (stride + 1) + 1 + x] + predicted) & 255;
-    }
-  }
-  return { width, height, channels, pixels };
-}
 
 /** A bottom-up 24-bit BMP, rows padded to 4 bytes. */
 function bitmap({ width, height, channels, pixels }) {

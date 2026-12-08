@@ -10,6 +10,10 @@ Un remplaçant de la barre des tâches de Windows 11 : un dock en verre façon A
 
 *Un dock par écran, adapté à chaque écran. Les images montrent la vraie interface de WindDock avec des applis de démonstration et un fond d'écran dessiné (voir `tools/preview/`).*
 
+## Vivant sous la souris
+
+![La souris balaie le dock : les icônes gonflent à son passage et le verre accroche la lumière](docs/images/wave.png)
+
 ## Cinq thèmes, ou le vôtre
 
 ![Le dock dans ses cinq thèmes fournis : Graphite, Cristal, Minuit, Aurore et Braise](docs/images/themes.png)
