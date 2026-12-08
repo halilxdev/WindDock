@@ -152,7 +152,12 @@ const answers: Record<string, (args: Record<string, unknown>) => unknown> = {
   wifi_scan: () => network,
   get_volume: () => ({ level: 64, muted: false }),
   popup_request: popupContent,
-  hover_request: () => ({ key: appKey(demo.PINNED[1].aumid, demo.PINNED[1].exe), monitor_id: monitor }),
+  hover_request: () =>
+    (window.parent as unknown as { __hover?: unknown }).__hover ?? {
+      key: appKey(demo.PINNED[1].aumid, demo.PINNED[1].exe),
+      monitor_id: monitor,
+      name: null,
+    },
   list_start_apps: () => demo.START_APPS,
   frequent_apps: () => (fresh ? [] : demo.FREQUENT),
   config_issues: () =>
@@ -187,6 +192,12 @@ const answers: Record<string, (args: Record<string, unknown>) => unknown> = {
     compact: window.parent.innerWidth < 1440,
   }),
   set_bar_width: (args) => resize(Number(args.width)),
+  // The stage places the preview window as hover_preview.rs would.
+  show_hover_preview: (args) =>
+    (window.parent as unknown as { __stage?: { hover(frame: Element, request: unknown): void } }).__stage?.hover(
+      window.frameElement as Element,
+      args.request,
+    ),
   set_widget_width: (args) => resize(Number(args.width)),
 };
 

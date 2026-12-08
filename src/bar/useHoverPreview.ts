@@ -31,20 +31,31 @@ function previewSize(count: number): Pick<HoverRequest, "width" | "height"> {
   };
 }
 
+/** Size of the label naming an app: its name in the popup font, with its padding. */
+function labelSize(name: string): Pick<HoverRequest, "width" | "height"> {
+  const style = getComputedStyle(document.documentElement);
+  const context = document.createElement("canvas").getContext("2d");
+  if (context) context.font = `${style.getPropertyValue("--popup-font-size")} ${style.getPropertyValue("--font-family")}`;
+  const text = context?.measureText(name).width ?? 0;
+  // Two pixels for the border, two to spare: a name must not be cut by rounding.
+  const width = Math.ceil(text + 2 * themeNumber("--hover-label-padding")) + 4;
+  return { width: Math.min(width, themeNumber("--hover-label-max-width")), height: themeNumber("--hover-label-height") };
+}
+
 /**
- * The preview of an app's windows, over its dock button once the pointer has rested on it.
- * Returns the pointer handlers of the button. The backend closes the preview when the mouse
- * leaves it.
+ * Over a dock button once the pointer has rested on it: the preview of the app's windows, or its
+ * name if it has none. Returns the pointer handlers of the button. The backend closes it when the
+ * mouse leaves.
  */
-export function useHoverPreview(key: string, windowCount: number, enabled: boolean) {
+export function useHoverPreview(key: string, name: string, windowCount: number, enabled: boolean) {
   const timer = useRef<number | undefined>(undefined);
   const cancel = () => globalThis.clearTimeout(timer.current);
   useEffect(() => cancel, []);
 
   const onPointerEnter = (event: PointerEvent<HTMLElement>) => {
     cancel();
-    // Nothing to preview, a button held (a drag), or the preview is off for this dock.
-    if (!enabled || windowCount === 0 || event.buttons !== 0) return;
+    // A button held (a drag), or the preview is off for this dock.
+    if (!enabled || event.buttons !== 0) return;
     const button = event.currentTarget;
     const delay = performance.now() - lastLeft < SWITCH_WINDOW_MS ? SWITCH_DELAY_MS : OPEN_DELAY_MS;
     timer.current = globalThis.setTimeout(() => {
@@ -53,7 +64,7 @@ export function useHoverPreview(key: string, windowCount: number, enabled: boole
         key,
         anchor_x: rect.left + rect.width / 2,
         button_width: rect.width,
-        ...previewSize(windowCount),
+        ...(windowCount === 0 ? { name, ...labelSize(name) } : previewSize(windowCount)),
       };
       void invoke("show_hover_preview", { request });
     }, delay);

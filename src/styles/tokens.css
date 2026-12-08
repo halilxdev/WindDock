@@ -374,6 +374,10 @@
   --hover-card-radius: var(--radius-lg);
   --hover-max-columns: 4;
   --hover-footer-height: 34px;
+  /* The name of a dock app with no window, over it. */
+  --hover-label-height: 30px;
+  --hover-label-padding: var(--space-lg);
+  --hover-label-max-width: 320px;
   /* The media player of the dock. */
   --media-cover-size: 40px;
   --media-cover-size-portrait: 36px;

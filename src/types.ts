@@ -189,12 +189,15 @@ export interface HoverRequest {
   button_width: number;
   width: number;
   height: number;
+  /** An app with no window: its name is shown instead of pictures. */
+  name?: string;
 }
 
 /** What the hover preview shows (`HoverContent` in src-tauri/src/hover_preview.rs). */
 export interface HoverContent {
   key: string;
   monitor_id: string;
+  name: string | null;
 }
 
 /** What plays now (`MediaState` in src-tauri/src/media.rs). */

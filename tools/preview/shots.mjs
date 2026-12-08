@@ -64,6 +64,8 @@ export const SHOTS = [
   { name: "popup-calendar-fr", query: "scene=popup&kind=calendar&lang=fr&anchor=Afficher le calendrier", width: 1500, height: 640 },
   { name: "popup-update", query: "scene=popup&kind=update&update=1&anchor=Wi-Fi", ...popup },
   { name: "hover", query: "scene=hover", ...popup },
+  // Resting on an app with no window: its name, over it.
+  { name: "hover-name", query: "scene=desktop&lang=fr&media=0", width: 1600, height: 900, bottom: 190, dpr: 1.5, steps: [{ hover: "app0" }, { wait: 900 }] },
   { name: "start", query: "scene=start&windows=1", width: 1600, height: 900 },
   // The second tile under the mouse: it rises and shows its close button.
   { name: "start-hover", query: "scene=start&windows=1", width: 1600, height: 900, steps: [{ hover: "tile", x: 399, y: 345 }] },

@@ -160,7 +160,7 @@ function AppButton({
 }) {
   const { t } = useTranslation();
   const icon = useIcon(entry.iconKey);
-  const hover = useHoverPreview(entry.key, entry.windows.length, !dragging);
+  const hover = useHoverPreview(entry.key, entry.name, entry.windows.length, !dragging);
   const attention = needsAttention(entry);
   const active = entry.windows.some((window) => window.active);
   const minimized = entry.windows.length > 0 && entry.windows.every((window) => window.minimized);
@@ -177,8 +177,7 @@ function AppButton({
       data-attention={attention || undefined}
       style={{ "--index": index, transform: offset ? `translateX(${offset}px)` : undefined } as CSSProperties}
       data-key={entry.key}
-      // A running app shows its preview instead of a tooltip, which would cover it.
-      title={entry.windows.length === 0 ? entry.name : undefined}
+      // No tooltip: the hover preview shows the windows, or the name (`useHoverPreview`).
       aria-label={attention ? t("bar.apps.attention", { name: entry.name }) : entry.name}
       onPointerEnter={hover.onPointerEnter}
       onPointerLeave={hover.onPointerLeave}

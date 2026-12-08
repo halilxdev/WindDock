@@ -6,6 +6,7 @@ Liste à cocher avant la v1.0. Un test coché ici se reporte dans `TASKS.md`.
 
 **Graphite vivant (branche `design/graphite-vivant`), sur les deux écrans**
 - [ ] Dock : vague d'agrandissement, reflet, rebond au lancement, assemblage au démarrage, départ d'une appli fermée sans saccade ; tout calme avec « Effets d'animation » désactivés dans Windows.
+- [ ] Survol d'une appli épinglée sans fenêtre : son nom au-dessus, centré, jamais coupé (noms longs, écran portrait, dock caché) ; il disparaît en quittant l'icône ou au clic.
 - [ ] Attention : une appli en arrière-plan qui clignote (message reçu dans une messagerie, par exemple) : case orange et trois rebonds ; un clic ouvre cette fenêtre et l'orange s'éteint ; aussi dans le Démarrer et l'aperçu au survol.
 - [ ] Beaucoup d'applis sur un écran étroit : le dock reste entier, le surplus est dans « ⋯ ».
 - [ ] Visite, dernière étape : couper « Lancer au démarrage » le coupe aussi dans les réglages (et, avec WindDock installé, au prochain démarrage de Windows).

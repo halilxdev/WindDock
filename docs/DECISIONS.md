@@ -661,3 +661,7 @@ Les textes disaient tantôt « barre » (bar), tantôt « dock » pour la même 
 - **Pourquoi** : une fois la barre de Windows masquée, son clignotement orange (message reçu, fin de transfert, fenêtre qui n'a pas pu prendre le focus) disparaît avec elle.
 - **Choix** : un hook shell (`RegisterShellHookWindow`, message `HSHELL_FLASH`), seul moyen d'entendre ce clignotement sans injection ; vérifié sur Windows 11 par un test manuel. Microsoft le dit « not intended for general use » : s'il disparaissait, le dock n'afficherait simplement rien (échec journalisé).
 - **Limites** : l'état dure jusqu'au passage au premier plan (un `FLASHW_STOP` de l'appli n'est pas distinguable) ; le dock caché ne sort pas tout seul.
+
+## 2026-12-08 : le nom d'une appli au survol, dans la fenêtre d'aperçu
+- **Pourquoi** : l'infobulle grise de Windows jurait avec le verre ; le dock ne peut pas dessiner hors de sa fenêtre.
+- **Choix** : la fenêtre d'aperçu au survol, à la taille du nom (mesuré dans la police du thème), avec le même délai et la même fermeture que les aperçus. Les autres boutons du dock gardent l'infobulle native.

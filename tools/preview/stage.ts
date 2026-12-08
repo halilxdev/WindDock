@@ -114,10 +114,25 @@ function place() {
   }
 }
 
+let preview: HTMLIFrameElement | null = null;
+
 (window as unknown as { __stage: unknown }).__stage = {
   resize(node: HTMLIFrameElement, width: number) {
     widths.set(node, Math.round(width));
     place();
+  },
+  /** A hover preview asked by the dock page `from`, placed as hover_preview.rs does. */
+  hover(from: HTMLIFrameElement, request: { key: string; anchor_x: number; width: number; height: number; name?: string }) {
+    const bounds = from.getBoundingClientRect();
+    const space = token(from, "--dock-shadow-space", 16);
+    const left = Math.min(Math.max(bounds.left + request.anchor_x - request.width / 2, EDGE), innerWidth - EDGE - request.width);
+    const bottom = bounds.top + space - POPUP_GAP;
+    (window as unknown as { __hover: unknown }).__hover = { key: request.key, monitor_id: monitor, name: request.name ?? null };
+    preview?.remove();
+    preview = frame(
+      { window: "hover" },
+      { left: `${Math.round(left)}px`, top: `${Math.round(bottom - request.height)}px`, width: `${request.width}px`, height: `${request.height}px`, zIndex: "6" },
+    );
   },
 };
 

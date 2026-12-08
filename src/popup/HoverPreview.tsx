@@ -71,6 +71,8 @@ function Tile({ window: info }: { window: WindowInfo }) {
 export function HoverPreview() {
   const [key, setKey] = useState<string | null>(null);
   const [windows, setWindows] = useState<WindowInfo[]>([]);
+  // The name of an app with no window, shown alone.
+  const [label, setLabel] = useState<string | null>(null);
   // How many windows the opened preview was sized for: another number means it is stale.
   const sizedFor = useRef(0);
   // Counts the opens: the cards play their entrance again each time.
@@ -92,13 +94,19 @@ export function HoverPreview() {
       sizedFor.current = 0;
       setOpens((count) => count + 1);
       setKey(content.key);
-      load(content.key);
+      setLabel(content.name);
+      if (content.name === null) load(content.key);
+      else {
+        asked.current += 1;
+        setWindows([]);
+      }
     };
     const unlisten = getCurrentWebviewWindow().listen<HoverContent>("hover-open", (event) => opened(event.payload));
     // Closed: forget the windows, or their pictures would be taken again and again unseen.
     const closed = getCurrentWebviewWindow().listen("hover-closed", () => {
       asked.current += 1;
       setKey(null);
+      setLabel(null);
       setWindows([]);
     });
     void invoke<HoverContent | null>("hover_request").then((initial) => initial && opened(initial));
@@ -110,7 +118,8 @@ export function HoverPreview() {
 
   // Live: a window of the app opens or closes while the preview is up.
   useEffect(() => {
-    if (!key) return;
+    // A label is sized for a name, not for pictures.
+    if (!key || label !== null) return;
     const unlisten = listen<WindowInfo[]>("windows-changed", (event) => {
       const mine = event.payload.filter((info) => belongsTo(info, key));
       if (sizedFor.current > 0 && mine.length !== sizedFor.current) {
@@ -121,11 +130,19 @@ export function HoverPreview() {
       setWindows(mine);
     });
     return () => void unlisten.then((off) => off());
-  }, [key]);
+  }, [key, label]);
 
   useEffect(() => {
     if (windows.length > 0 && sizedFor.current === 0) sizedFor.current = windows.length;
   }, [windows]);
+
+  if (label !== null) {
+    return (
+      <div key={opens} className={styles.label}>
+        <span>{label}</span>
+      </div>
+    );
+  }
 
   return (
     <div key={opens} className={styles.panel}>

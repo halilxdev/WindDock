@@ -45,6 +45,8 @@ pub struct HoverRequest {
     /// Size of the preview, in logical pixels.
     pub width: f64,
     pub height: f64,
+    /// An app with no window: its name is shown instead of pictures.
+    pub name: Option<String>,
 }
 
 /// What the preview's page shows. Mirrored by `HoverContent` in `src/types.ts`.
@@ -52,6 +54,7 @@ pub struct HoverRequest {
 pub struct HoverContent {
     pub key: String,
     pub monitor_id: String,
+    pub name: Option<String>,
 }
 
 #[derive(Default)]
@@ -185,6 +188,7 @@ fn show(
     let content = HoverContent {
         key: request.key.clone(),
         monitor_id: geometry.monitor_id,
+        name: request.name.clone(),
     };
     *state
         .content
