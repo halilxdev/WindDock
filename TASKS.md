@@ -87,6 +87,7 @@ Décision du mainteneur (2026-12-05) : **pas de deadline, la qualité d'abord.**
   - [ ] **Halo de la pochette** (2026-12-08, ajout « wow ») : les couleurs de l'album débordent sur le verre pendant la lecture : code en place, vu dans l'aperçu, **à tester** (Claude Code / claude-sonnet-5-5)
   - [ ] **Nouveaux widgets : Système et Minuteur de concentration** (demande du mainteneur, 2026-12-08), dans la même petite barre que la météo, désactivés par défaut (Réglages > Widgets) : code et tests en place, vus dans l'aperçu, **à tester** (Claude Code / claude-sonnet-5-5)
   - [ ] **Thème « Caméléon »** (2026-12-08, ajout « wow ») : chaque dock prend les couleurs du fond d'écran de son écran et le suit quand il change : lecture du fond essayée sur le vrai bureau, couleurs vues dans l'aperçu, **à tester** (Claude Code / claude-sonnet-5-5)
+  - [ ] **Thèmes dans le clic droit du dock** (2026-12-08) : une pastille par thème sous le menu, un clic l'applique, le nom survolé s'affiche : vu dans l'aperçu, **à tester** (Claude Code / claude-sonnet-5-5)
   - [x] Test visuel du mainteneur : épinglage / détachement, glisser-déposer, bouton « plus » validés (2026-12-04)
 
 ## À faire

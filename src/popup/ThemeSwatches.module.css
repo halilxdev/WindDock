@@ -1,0 +1,118 @@
+/* The themes in the dock's menu: a tiny dock in each, round, over the same wallpaper. */
+.themes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-top: var(--space-xs);
+  padding: var(--space-md) var(--popup-row-padding) var(--space-xs);
+  border-top: 1px solid var(--line);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.name {
+  overflow: hidden;
+  color: var(--text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-sm) 0;
+  /* Many themes of one's own: they scroll rather than push the menu out of its window. */
+  max-height: var(--menu-swatches-height);
+  /* Room for the sample that grows under the pointer. */
+  padding: var(--space-xs) 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.swatch {
+  justify-self: center;
+  padding: var(--menu-swatch-ring);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--menu-swatch-ring) transparent;
+  cursor: pointer;
+  transition:
+    scale var(--motion-duration) var(--motion-spring),
+    box-shadow var(--motion-duration) ease;
+}
+
+.swatch:hover {
+  scale: 1.14;
+}
+
+.swatch[aria-checked="true"] {
+  box-shadow: inset 0 0 0 var(--menu-swatch-ring) var(--accent);
+}
+
+.swatch:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.face {
+  display: block;
+  width: var(--menu-swatch-size);
+  height: var(--menu-swatch-size);
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--theme-preview-wallpaper);
+}
+
+/* The glass of that theme over the wallpaper, with its rim, and its Start tile in the middle. */
+.glass {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background:
+    var(--bar-sheen),
+    color-mix(in srgb, var(--bar-tint) calc(var(--bar-opacity) * 100%), transparent);
+}
+
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: var(--bar-ring-width);
+  border-radius: inherit;
+  background: var(--bar-ring);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+.plate {
+  width: var(--menu-swatch-plate);
+  height: var(--menu-swatch-plate);
+  border-radius: calc(var(--menu-swatch-plate) * var(--bar-radius-ratio));
+  background: var(--start-plate);
+}
+
+@container style(--bar-blur: glass) {
+  .glass {
+    --bar-opacity: var(--bar-glass-opacity);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swatch {
+    transition: none;
+  }
+  .swatch:hover {
+    scale: 1;
+  }
+}

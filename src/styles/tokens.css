@@ -393,6 +393,11 @@
   --popup-opacity: 0.94;
   --popup-font-size: var(--font-sm);
   --popup-row-height: 36px;
+  /* The theme samples of the dock's menu. */
+  --menu-swatch-size: 26px;
+  --menu-swatch-ring: 2px;
+  --menu-swatch-plate: 11px;
+  --menu-swatches-height: 112px;
   --popup-row-padding: 10px;
   --popup-row-radius: var(--radius-sm);
   --popup-icon-size: 22px;

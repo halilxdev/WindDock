@@ -1,35 +1,9 @@
-import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
-import { useEffect, useState, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { cx } from "../ui/cx";
+import { useThemeVariables, type Variables } from "../ui/useThemeVariables";
 import { MiniDock, useClockTime, useOpenIcons } from "./MiniDock";
 import styles from "./ThemeGallery.module.css";
-
-type Variables = Record<string, string>;
-
-/** The variables of every theme, read again when a theme file changes (the editor saves). */
-function useThemeVariables(names: string[]) {
-  const [variables, setVariables] = useState<Record<string, Variables>>({});
-  const list = names.join("\n");
-  useEffect(() => {
-    let alive = true;
-    const load = () => {
-      const all = list.split("\n").map(async (name) => {
-        const values = await invoke<Variables>("theme_variables", { name }).catch(() => ({}));
-        return [name, values] as const;
-      });
-      void Promise.all(all).then((entries) => alive && setVariables(Object.fromEntries(entries)));
-    };
-    load();
-    const unlisten = listen("ui-settings", load);
-    return () => {
-      alive = false;
-      void unlisten.then((off) => off());
-    };
-  }, [list]);
-  return variables;
-}
 
 /** A small dock drawn with the variables of one theme, over a wallpaper. */
 function Miniature({ variables, icons, time }: { variables: Variables; icons: string[]; time: string }) {

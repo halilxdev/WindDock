@@ -76,6 +76,11 @@ Liste à cocher avant la v1.0. Un test coché ici se reporte dans `TASKS.md`.
 - [ ] Lancer de la musique avec une pochette colorée : lueur douce de ses couleurs derrière le lecteur, sans bord ; elle suit le changement de morceau et s'efface en pause.
 - [ ] Écran portrait : même effet, dans la hauteur du dock.
 
+**Thèmes depuis le clic droit**
+- [ ] Clic droit sur le dock (et sur un widget) : le menu propose une pastille par thème, celle en cours entourée.
+- [ ] Survol d'une pastille : son nom s'affiche. Clic : le thème s'applique sur les deux écrans ; le menu reste ouvert.
+- [ ] Sur l'écran portrait aussi, le menu reste entier et au-dessus du dock.
+
 **Thème « Caméléon »**
 - [ ] Un fond d'écran différent sur chaque écran : chaque dock (et les widgets) prend les couleurs du sien.
 - [ ] Changer de fond d'écran : le dock suit en 15 secondes au plus. Diaporama de fonds : il suit aussi.

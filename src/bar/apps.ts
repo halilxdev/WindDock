@@ -140,7 +140,8 @@ export function openDockMenu(event: MouseEvent<HTMLElement>) {
     kind: "dock-menu",
     anchor_x: event.clientX,
     width: 250,
-    height: 140,
+    // Room for the themes (the menu sits at the bottom of its window, the rest stays clear).
+    height: 300,
     payload: null,
   });
 }

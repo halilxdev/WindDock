@@ -86,6 +86,8 @@ export const SHOTS = [
   { name: "popup-network-off", query: "scene=popup&kind=network&radios=0&lang=fr&anchor=Pas", ...popup },
   { name: "popup-app-menu", query: "scene=popup&kind=app-menu", ...popup },
   { name: "popup-dock-menu", query: "scene=popup&kind=dock-menu&lang=fr&anchor=Volume", ...popup },
+  ...["brut", "holo", "phosphor", "invisible"].map((theme) => (
+    { name: `popup-dock-menu-${theme}`, query: `scene=popup&kind=dock-menu&anchor=Volume&theme=${theme}&wall=colour`, ...popup })),
   { name: "popup-forecast", query: "scene=popup&kind=forecast&lang=fr", width: 1500, height: 640 },
   { name: "popup-forecast-crystal", query: "scene=popup&kind=forecast&theme=crystal", width: 1500, height: 640 },
   { name: "popup-search", query: "scene=popup&kind=search&anchor=Start", width: 1500, height: 640 },
