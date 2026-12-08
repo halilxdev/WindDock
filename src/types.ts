@@ -259,6 +259,7 @@ export interface WidgetContext {
   /** Which widgets the window holds. */
   weather: boolean;
   system: boolean;
+  batteries: boolean;
   timer: TimerSettings | null;
   place: Place | null;
   /** The dock is a hidden dock: the widget appears and leaves with it (`dock-visible`). */
@@ -279,6 +280,8 @@ export interface TimerSettings {
 export interface WidgetsConfig {
   weather: WeatherWidgetConfig;
   system: boolean;
+  /** Charge rings of the devices. */
+  batteries: boolean;
   timer: TimerSettings;
 }
 

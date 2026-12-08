@@ -7,6 +7,7 @@ import { useDockVisible } from "../bar/useDockVisible";
 import { useAdaptiveLook } from "../ui/useAdaptiveLook";
 import { useGlass } from "../ui/useGlass";
 import { usePointerLight } from "../ui/usePointerLight";
+import { Batteries } from "./Batteries";
 import { FocusTimer } from "./FocusTimer";
 import { SystemMeters } from "./SystemMeters";
 import { WeatherSection } from "./WeatherSection";
@@ -60,6 +61,7 @@ export function WidgetPanel() {
   const sections: ReactElement[] = [];
   if (context?.weather) sections.push(<WeatherSection key="weather" place={context.place} isClick={isClick} />);
   if (context?.system) sections.push(<SystemMeters key="system" visible={visible} isClick={isClick} />);
+  if (context?.batteries) sections.push(<Batteries key="batteries" isClick={isClick} />);
   if (context?.timer) {
     sections.push(<FocusTimer key="timer" monitorId={context.monitor_id} settings={context.timer} isClick={isClick} />);
   }

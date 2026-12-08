@@ -382,10 +382,11 @@
       "noResult": "Aucune ville trouvée",
       "searchError": "Recherche impossible (hors ligne ?)",
       "privacy": "La météo vient d'Open-Meteo : seule la position de la ville choisie est envoyée.",
-      "hint": "Les widgets partagent une petite barre à droite du dock. Glissez-la pour la déplacer : près du dock, elle s'aimante à son côté gauche ou droit et le suit. Un clic sur la météo montre les prochains jours, sur le système ouvre le Gestionnaire des tâches, sur le minuteur le lance ou le met en pause (molette : durée).",
+      "hint": "Les widgets partagent une petite barre à droite du dock. Glissez-la pour la déplacer : près du dock, elle s'aimante à son côté gauche ou droit et le suit. Un clic sur la météo montre les prochains jours, sur le système ouvre le Gestionnaire des tâches, sur les batteries le panneau Bluetooth, sur le minuteur le lance ou le met en pause (molette : durée).",
       "choose": "Choisir",
       "primaryOnly": "Sur l'écran principal pour l'instant",
       "system": "Système (processeur et mémoire)",
+      "batteries": "Batteries des appareils",
       "timer": "Minuteur de concentration",
       "duration": "Durée d'une séance",
       "minutes": "{{count}} min",
@@ -463,6 +464,10 @@
       "resume": "Reprendre",
       "reset": "Remettre à zéro",
       "hint": "Clic : lancer. Molette : durée"
+    },
+    "batteries": {
+      "title": "Batteries",
+      "none": "Aucun appareil"
     }
   },
   "update": {

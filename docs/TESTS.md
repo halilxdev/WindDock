@@ -92,7 +92,8 @@ Liste à cocher avant la v1.0. Un test coché ici se reporte dans `TASKS.md`.
 - [ ] Réglages > Widgets : activer « Système » et « Minuteur » ; la petite barre les ajoute à côté de la météo, le dock se pousse si besoin.
 - [ ] Système : chiffres proches de ceux du Gestionnaire des tâches ; anneau rouge au-delà de 85 % ; un clic ouvre le Gestionnaire des tâches.
 - [ ] Minuteur : un clic lance, un autre met en pause ; la molette change la durée (à l'arrêt) ; le bouton remet à zéro sans déplacer la barre ; à la fin, l'anneau passe au vert, rebondit et un son discret retentit.
-- [ ] Les trois ensemble, puis le minuteur seul (météo désactivée).
+- [ ] Batteries : un anneau par appareil connecté qui donne sa charge (vert, orange, rouge), pourcentages identiques au panneau Bluetooth ; clic : panneau Bluetooth au-dessus du widget ; tout déconnecter : « Aucun appareil ».
+- [ ] Les quatre ensemble, puis le minuteur seul (météo désactivée).
 - [ ] Glisser le widget : il s'aimante aux côtés du dock sans jamais se poser dessus.
 - [ ] Widget collé à gauche, dock glissé tout à gauche : le dock s'arrête quand le widget touche la marge (pareil à droite) ; widget libre près d'un bord : le dock le fait passer de l'autre côté sans le recouvrir.
 - [ ] Dock au bord, activer le widget ou changer sa ville : le dock se décale pour lui laisser la place, et la reprend quand le widget est désactivé.

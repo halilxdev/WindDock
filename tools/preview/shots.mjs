@@ -64,7 +64,14 @@ export const SHOTS = [
   { name: "widgets-system-busy", query: "scene=desktop&widgets=system,timer&cpu=93&media=0&devices=0", width: 1600, height: 520, dpr: 1.5, bottom: 170 },
   { name: "widgets-laptop", query: "scene=desktop&widgets=weather,system,timer&media=0&devices=0", width: 1280, height: 520, dpr: 1.5, bottom: 170 },
   { name: "widgets-running", query: "scene=desktop&widgets=weather,system,timer&left=870&media=0", width: 1900, height: 520, dpr: 1.25, bottom: 170 },
-  { name: "settings-widgets-all", query: "scene=settings&page=2&widgets=weather,system,timer&lang=fr", width: 860, height: 800 },
+  { name: "settings-widgets-all", query: "scene=settings&page=2&widgets=weather,system,batteries,timer&lang=fr", width: 860, height: 900 },
+  // The battery rings: alone, among the others, with a laptop, and empty.
+  { name: "widgets-batteries", query: "scene=desktop&widgets=batteries", ...close },
+  { name: "widgets-batteries-all", query: "scene=desktop&widgets=weather,system,batteries,timer&battery=64&plugged=1", width: 2200, height: 520, dpr: 1, bottom: 170 },
+  { name: "widgets-batteries-laptop", query: "scene=desktop&widgets=batteries,timer&battery=14&theme=holo&wall=colour", ...close },
+  { name: "widgets-batteries-none", query: "scene=desktop&widgets=weather,batteries&devices=0", ...close },
+  ...["brut", "phosphor", "neon", "crystal"].map((theme) => (
+    { name: `widgets-batteries-${theme}`, query: `scene=desktop&widgets=batteries,system&theme=${theme}&wall=colour`, ...close })),
   ...["crystal", "neon", "brut", "phosphor", "midnight", "invisible"].map((theme) => (
     { name: `widgets-theme-${theme}`, query: `scene=desktop&widgets=weather,system,timer&left=870&media=0&devices=0&theme=${theme}&wall=dusk`, width: 1700, height: 520, dpr: 1.5, bottom: 170 })),
   { name: "widgets-portrait", query: "scene=desktop&monitor=display2&widget=1&widgets=system,timer&left=870&media=0&devices=0&elements=start,windows,clock", width: 1080, height: 520, dpr: 1.5, bottom: 170 },

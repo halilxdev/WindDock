@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "../ui/Button";
 import { Field, Select, TextInput } from "../ui/Field";
 import { Switch } from "../ui/Switch";
-import type { Place, TimerSettings, WidgetsConfig } from "../types";
+import type { Place, WidgetsConfig } from "../types";
 import { searchPlaces } from "../widgets/weather";
 import styles from "./Settings.module.css";
 
@@ -52,13 +52,21 @@ export function WidgetsSection({ monitorId }: { monitorId: string }) {
     void invoke("save_weather_widget", { monitorId, enabled, place: place ?? null });
   };
 
-  const saveOthers = (system: boolean, timer: TimerSettings) => {
-    setWidgets((old) => old && { ...old, system, timer });
-    void invoke("save_widgets", { monitorId, system, timer });
+  /** The widgets without settings of their own, and the timer: saved together. */
+  const saveOthers = (change: Partial<Pick<WidgetsConfig, "system" | "batteries" | "timer">>) => {
+    if (!widgets) return;
+    const next = { ...widgets, ...change };
+    setWidgets(next);
+    void invoke("save_widgets", {
+      monitorId,
+      system: next.system,
+      batteries: next.batteries,
+      timer: next.timer,
+    });
   };
 
   if (!widgets) return null;
-  const { weather, system, timer } = widgets;
+  const { weather, system, batteries, timer } = widgets;
 
   return (
     <>
@@ -104,13 +112,20 @@ export function WidgetsSection({ monitorId }: { monitorId: string }) {
         </>
       )}
       <Field as="div" label={t("settings.widgets.system")}>
-        <Switch checked={system} label={t("settings.widgets.system")} onChange={(on) => saveOthers(on, timer)} />
+        <Switch checked={system} label={t("settings.widgets.system")} onChange={(on) => saveOthers({ system: on })} />
+      </Field>
+      <Field as="div" label={t("settings.widgets.batteries")}>
+        <Switch
+          checked={batteries}
+          label={t("settings.widgets.batteries")}
+          onChange={(on) => saveOthers({ batteries: on })}
+        />
       </Field>
       <Field as="div" label={t("settings.widgets.timer")}>
         <Switch
           checked={timer.enabled}
           label={t("settings.widgets.timer")}
-          onChange={(enabled) => saveOthers(system, { ...timer, enabled })}
+          onChange={(enabled) => saveOthers({ timer: { ...timer, enabled } })}
         />
       </Field>
       {timer.enabled && (
@@ -118,7 +133,7 @@ export function WidgetsSection({ monitorId }: { monitorId: string }) {
           <Field label={t("settings.widgets.duration")}>
             <Select
               value={timer.minutes}
-              onChange={(event) => saveOthers(system, { ...timer, minutes: Number(event.target.value) })}
+              onChange={(event) => saveOthers({ timer: { ...timer, minutes: Number(event.target.value) } })}
             >
               {/* A length set by hand in config.json stays in the list. */}
               {[...new Set([...SESSIONS, timer.minutes])]
@@ -134,7 +149,7 @@ export function WidgetsSection({ monitorId }: { monitorId: string }) {
             <Switch
               checked={timer.sound}
               label={t("settings.widgets.sound")}
-              onChange={(sound) => saveOthers(system, { ...timer, sound })}
+              onChange={(sound) => saveOthers({ timer: { ...timer, sound } })}
             />
           </Field>
         </>

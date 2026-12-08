@@ -24,7 +24,8 @@ const widgetList = () => get("widgets", "weather").split(",");
 const has = (widget: string) => widgetList().includes(widget);
 /** As `is_compact` in widgets.rs. */
 const compact = () => window.parent.innerWidth < 1440 + 200 * (widgetList().length - 1);
-const widgetsWidth = () => widgetList().length * (compact() ? 112 : 160);
+/** Rings of the batteries are narrower than a picture with two lines of text. */
+const widgetsWidth = () => widgetList().reduce((sum, name) => sum + (name === "batteries" ? 140 : compact() ? 112 : 160), 0);
 /** A first start: nothing pinned, nothing open. */
 const fresh = flag("fresh", false);
 
@@ -196,10 +197,11 @@ const answers: Record<string, (args: Record<string, unknown>) => unknown> = {
     can_uninstall: flag("installed", true),
   }),
   bug_report_info: () => ({ version: "1.0.0", windows: "Windows 11 (26100)", log: ["[info] WindDock started"] }),
-  // `widgets=weather,system,timer`: which ones are on (the weather alone by default).
+  // `widgets=weather,system,batteries,timer`: which ones are on (the weather alone by default).
   get_widgets: () => ({
     weather: { enabled: has("weather"), place: LYON, anchor: "right" },
     system: has("system"),
+    batteries: has("batteries"),
     timer: { enabled: has("timer"), minutes: 25, sound: true },
   }),
   widget_context: () => ({
@@ -207,6 +209,7 @@ const answers: Record<string, (args: Record<string, unknown>) => unknown> = {
     orientation,
     weather: has("weather"),
     system: has("system"),
+    batteries: has("batteries"),
     timer: has("timer") ? { enabled: true, minutes: 25, sound: false } : null,
     place: fresh ? null : LYON,
     auto_hide: false,

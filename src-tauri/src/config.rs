@@ -138,13 +138,15 @@ pub struct WidgetsConfig {
     pub weather: WeatherWidget,
     /// Processor and memory use.
     pub system: bool,
+    /// Charge of the computer and its Bluetooth devices.
+    pub batteries: bool,
     pub timer: TimerWidget,
 }
 
 impl WidgetsConfig {
     /// Whether the monitor has any widget to show.
     pub fn any(&self) -> bool {
-        self.weather.enabled || self.system || self.timer.enabled
+        self.weather.enabled || self.system || self.batteries || self.timer.enabled
     }
 }
 

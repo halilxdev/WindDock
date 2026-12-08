@@ -55,6 +55,7 @@ pub struct WidgetContext {
     /// Which widgets the window holds.
     pub weather: bool,
     pub system: bool,
+    pub batteries: bool,
     pub timer: Option<TimerWidget>,
     /// The city of the weather widget, `None` until the user picks one.
     pub place: Option<Place>,
@@ -432,14 +433,19 @@ pub fn reconcile(app: &AppHandle, config: &Config, primary: Option<&MonitorInfo>
     let WidgetsConfig {
         weather,
         system,
+        batteries,
         timer,
     } = widgets;
-    let count = usize::from(weather.enabled) + usize::from(system) + usize::from(timer.enabled);
+    let count = [weather.enabled, system, batteries, timer.enabled]
+        .into_iter()
+        .filter(|on| *on)
+        .count();
     let context = WidgetContext {
         monitor_id: monitor.id.clone(),
         orientation: monitor.orientation,
         weather: weather.enabled,
         system,
+        batteries,
         timer: timer.enabled.then_some(timer),
         place: weather.place.clone(),
         auto_hide: config.monitor_for(&monitor.id, &monitor.id).auto_hide,
@@ -644,18 +650,20 @@ pub fn get_widgets(app: AppHandle, monitor_id: String) -> Result<WidgetsConfig, 
         .map_err(|err| format!("{err:#}"))
 }
 
-/// Turns the system widget and the focus timer of a monitor on or off.
+/// Turns the system, battery and focus timer widgets of a monitor on or off.
 #[tauri::command]
 pub fn save_widgets(
     app: AppHandle,
     monitor_id: String,
     system: bool,
+    batteries: bool,
     timer: TimerWidget,
 ) -> Result<(), String> {
     let save = || -> Result<()> {
         let mut config = Config::read(&app)?;
         let entry = config.monitors.entry(monitor_id).or_default();
         entry.widgets.system = system;
+        entry.widgets.batteries = batteries;
         entry.widgets.timer = TimerWidget {
             minutes: timer.minutes.clamp(1, 180),
             ..timer

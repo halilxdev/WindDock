@@ -342,6 +342,13 @@
   --meter-ease: 800ms;
   --meter-dot: 7px;
   --meter-number-width: 34px;
+  /* The battery rings of the widgets, one per device, its figure under it. */
+  --batteries-ring: 32px;
+  --batteries-glyph: 14px;
+  --batteries-gap: var(--space-md);
+  --batteries-figure-gap: 2px;
+  --batteries-figure-size: 11px;
+  --batteries-lift: 2px;
   --timer-color: var(--accent);
   --timer-done: var(--status-good);
   --timer-icon-size: 16px;
