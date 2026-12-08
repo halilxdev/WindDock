@@ -20,3 +20,13 @@
   border-radius: var(--radius-md);
   background: var(--surface-pressed);
 }
+
+/* A theme with frosted glass shows it here too, over the background of the page. */
+@container style(--bar-blur: glass) {
+  .zoom .dock {
+    --bar-opacity: var(--bar-glass-opacity);
+    --bar-grain-opacity: var(--bar-glass-grain-opacity);
+    box-shadow: var(--bar-glass-edge), var(--bar-inner-shadow), var(--bar-drop-shadow);
+    backdrop-filter: blur(var(--theme-preview-blur)) saturate(var(--bar-glass-saturation));
+  }
+}

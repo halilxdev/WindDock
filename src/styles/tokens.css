@@ -489,6 +489,8 @@
   /* The theme cards: a small dock over a wallpaper, drawn with the variables of the theme. */
   --theme-preview-height: 92px;
   --theme-preview-zoom: 0.52;
+  /* The blur of the miniature's glass, near what Windows does behind the real one. */
+  --theme-preview-blur: 24px;
   --theme-preview-wallpaper: linear-gradient(150deg, rgb(104 138 178), rgb(58 70 108) 55%, rgb(104 70 102));
   --settings-small-button: 32px;
   --settings-small-button-padding: var(--space-md);

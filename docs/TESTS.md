@@ -51,6 +51,9 @@ Liste à cocher avant la v1.0. Un test coché ici se reporte dans `TASKS.md`.
 - [ ] Vidéo ou jeu en plein écran : rien ne reste par-dessus ; au retour le flou est là.
 - [ ] Windows > Personnalisation > Couleurs > « Effets de transparence » désactivé : dock opaque comme avant ; réactivé : le flou revient.
 - [ ] Texte et icônes lisibles sur votre fond d'écran (sinon dire quel écran, quel thème).
+- [ ] Paramètres > Écran > changer l'échelle d'un écran : le flou garde la forme du dock.
+- [ ] Quitter WindDock (réglages, puis Ctrl+Alt+Maj+F12 au lancement suivant) : fermeture immédiate, sans message d'erreur.
+- [ ] Réglages (Apparence, pages d'écran) et bienvenue : les petits docks montrent le même verre.
 
 **Widgets**
 - [ ] Glisser le widget : il s'aimante aux côtés du dock sans jamais se poser dessus.

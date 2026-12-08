@@ -64,11 +64,26 @@ export function useGlass(ref: RefObject<HTMLElement | null>) {
     // Its states (not the pointer light, which rewrites its style), and the theme (variables
     // set on the root).
     const changed = new MutationObserver(wake);
-    changed.observe(element, { attributes: true, attributeFilter: ["data-hidden", "data-orientation", "data-compact"] });
+    changed.observe(element, {
+      attributes: true,
+      attributeFilter: ["data-hidden", "data-orientation", "data-compact"],
+    });
     changed.observe(document.documentElement, { attributes: true, attributeFilter: ["style"] });
     const motions = ["transitionrun", "animationstart"] as const;
     motions.forEach((name) => element.addEventListener(name, wake));
     window.addEventListener("resize", wake);
+    // The display scale changed: the same size in CSS pixels, another one on screen.
+    let scale: MediaQueryList | undefined;
+    const watchScale = () => {
+      scale?.removeEventListener("change", rescaled);
+      scale = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+      scale.addEventListener("change", rescaled);
+    };
+    const rescaled = () => {
+      watchScale();
+      wake();
+    };
+    watchScale();
     // Windows' "Transparency effects" was switched.
     const unlisten = listen("glass-changed", () => {
       sent = "";
@@ -81,6 +96,7 @@ export function useGlass(ref: RefObject<HTMLElement | null>) {
       changed.disconnect();
       motions.forEach((name) => element.removeEventListener(name, wake));
       window.removeEventListener("resize", wake);
+      scale?.removeEventListener("change", rescaled);
       void unlisten.then((off) => off());
     };
   }, [ref]);

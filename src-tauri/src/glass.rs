@@ -10,6 +10,7 @@
 
 use std::cell::RefCell;
 use std::collections::HashMap;
+use std::mem::ManuallyDrop;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use anyhow::Result;
@@ -85,12 +86,17 @@ struct Pane {
     saturation: f32,
 }
 
+// Never dropped: at process exit, the destructors of thread-local values run under the loader
+// lock, where releasing composition objects can hang. The blur of a closed window is still freed.
 thread_local! {
-    static COMPOSING: RefCell<Option<Composing>> = const { RefCell::new(None) };
+    static COMPOSING: RefCell<ManuallyDrop<Option<Composing>>> =
+        const { RefCell::new(ManuallyDrop::new(None)) };
     /// By window label.
-    static PANES: RefCell<HashMap<String, Pane>> = RefCell::new(HashMap::new());
+    static PANES: RefCell<ManuallyDrop<HashMap<String, Pane>>> =
+        RefCell::new(ManuallyDrop::new(HashMap::new()));
     /// Kept alive for its change event.
-    static SETTINGS: RefCell<Option<UISettings>> = const { RefCell::new(None) };
+    static SETTINGS: RefCell<ManuallyDrop<Option<UISettings>>> =
+        const { RefCell::new(ManuallyDrop::new(None)) };
 }
 
 /// Set when Windows refuses the attribute (before Windows 11): no use asking again.
@@ -228,10 +234,10 @@ fn compositor() -> Result<Compositor> {
         }?),
     };
     let compositor = Compositor::new()?;
-    COMPOSING.set(Some(Composing {
+    COMPOSING.set(ManuallyDrop::new(Some(Composing {
         compositor: compositor.clone(),
         _queue: queue,
-    }));
+    })));
     Ok(compositor)
 }
 
@@ -331,11 +337,11 @@ pub fn forget(label: &str) {
 }
 
 fn settings() -> Result<UISettings> {
-    if let Some(settings) = SETTINGS.with_borrow(Clone::clone) {
+    if let Some(settings) = SETTINGS.with_borrow(|settings| settings.as_ref().cloned()) {
         return Ok(settings);
     }
     let settings = UISettings::new()?;
-    SETTINGS.set(Some(settings.clone()));
+    SETTINGS.set(ManuallyDrop::new(Some(settings.clone())));
     Ok(settings)
 }
 
